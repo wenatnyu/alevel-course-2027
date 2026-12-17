@@ -27,7 +27,7 @@ export const EXAM_ARCHIVE = [
     year: 2026,
     sessions: [
       { name: "May / June", components: "11–13 · 21–23 · 31–33 · 41–43", status: "released", note: "Results were released on 11 August 2026; the full question-paper and mark-scheme set is available to registered centres in the School Support Hub.", threshold: "https://www.cambridgeinternational.org/Images/761508-computer-science-9618-june-2026-grade-threshold-table.pdf" },
-      { name: "October / November", components: "11–13 · 21–23 · 31–33 · 41–43", status: "pending", note: "Not yet available: this series has not been examined. Cambridge is scheduled to release results on 7 January 2027; papers normally enter the Hub on results day." },
+      { name: "October / November", components: "11–13 · 21–23 · 31–33 · 41–43", status: "pending", note: "The exams have taken place. Cambridge lists 7 January 2027, 06:00 UTC (14:00 in Shanghai), for results. This is not a confirmed release time for the papers or mark schemes. Teachers can check the School Support Hub for availability." },
     ],
   },
 ] as const;
