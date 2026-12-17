@@ -61,6 +61,7 @@ const publishedLessons = [
   { href: "./lesson-27/", label: "THEORY · A2-27", title: "Recursion and the call stack", topics: "Base case · winding · frames · unwinding", syllabus: "19.2 · PAPER 3" },
   { href: "./lesson-28/", label: "THEORY · A2-28", title: "Programming paradigms", topics: "Low-level · procedural · OOP · declarative", syllabus: "20.1 · PAPER 3" },
   { href: "./lesson-29/", label: "THEORY · A2-29", title: "Files and exception handling", topics: "Serial · sequential · random · try/except", syllabus: "20.2 · PAPER 3 + 4" },
+  { href: "./practice-priority-queue/", label: "PYTHON · A2-PRACTICE", title: "Priority Print Queue", topics: "Queue ADT · text files · boundary testing", syllabus: "19–20 · PAPER 4", lab: true },
   { href: "./lab-01/", label: "PYTHON · A2-P01", title: "Paper 4 baseline + evidence", topics: "Text files · exceptions · executable evidence", syllabus: "20.2 · PAPER 4", lab: true },
 ] as const;
 
