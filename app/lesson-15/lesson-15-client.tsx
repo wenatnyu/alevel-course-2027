@@ -1,23 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
-
-type GateName = "NOT" | "AND" | "OR" | "NAND" | "NOR" | "XOR";
-
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l15-reveal-${id}`;
-  return <div className="c3-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className={visible ? "c3-reveal__panel visible" : "c3-reveal__panel"} hidden={!visible}>{children}</div></div>;
-}
-
-function GateIcon({ name }: { name: GateName }) {
-  const lower = name.toLowerCase();
-  return <div className={`logic-gate logic-gate--${lower}`} role="img" aria-label={`${name} logic gate symbol`}><div className="logic-gate__drawing"><i className="logic-input logic-input--1" />{name !== "NOT" && <i className="logic-input logic-input--2" />}<span className="logic-shape" /><i className="logic-output" /></div><b>{name}</b></div>;
-}
-
-function MiniTruth({ name, outputs }: { name: GateName; outputs: string }) {
-  return <article className="logic-truth-card"><GateIcon name={name} /><p><span>AB</span><span>00</span><span>01</span><span>10</span><span>11</span></p><p><b>X</b>{outputs.split("").map((value, index) => <strong key={`${name}-${index}`}>{value}</strong>)}</p></article>;
-}
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { GateLab, Symbols } from "../_components/logic-diagrams";
+import "../_components/reading.css";
+import "../_components/logic-diagrams.css";
 
 const homeworkSections: HomeworkSection[] = [
   {
@@ -35,36 +22,254 @@ const homeworkSections: HomeworkSection[] = [
     ],
   },
   {
-    code: "C", title: "Authentic Paper 1 practice", subtitle: "Gate language and a three-input expression", marks: 10,
+    code: "C", title: "Paper 1 practice", subtitle: "Gate language and a three-input expression", marks: 10,
     questions: [
-      { id: "l15-5", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the operation of NAND, NOR, XOR and OR.</b><p>Adapted from 9618/12 M/J 2024 Q1(a). [4]</p></>, answer: <p><b>NAND:</b> 0 only at 11. <b>NOR:</b> 1 only at 00. <b>XOR:</b> 1 when inputs differ. <b>OR:</b> 0 only at 00. <em>[1 each]</em></p> },
-      { id: "l15-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the output column for:</b><p>X = (A XOR B) NAND (A AND (B XOR C))</p><p>Use ABC rows 000 to 111. Adapted from 9618/12 O/N 2024 Q1(a). [2]</p></>, answer: <p>Outputs in row order 000,001,010,011,100,101,110,111: <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>. <em>[1 first four; 1 final four]</em></p> },
+      { id: "l15-5", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the operation of NAND, NOR, XOR and OR.</b><p className="question-source">Adapted from 9618/12 M/J 2024 Q1(a)</p></>, answer: <p><b>NAND:</b> 0 only at 11. <b>NOR:</b> 1 only at 00. <b>XOR:</b> 1 when inputs differ. <b>OR:</b> 0 only at 00. <em>[1 each]</em></p> },
+      { id: "l15-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the output column for:</b><p>X = (A XOR B) NAND (A AND (B XOR C))</p><p>Use ABC rows 000 to 111.</p><p className="question-source">Adapted from 9618/12 O/N 2024 Q1(a)</p></>, answer: <p>Outputs in row order 000,001,010,011,100,101,110,111: <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>. <em>[1 first four; 1 final four]</em></p> },
       { id: "l15-7", marks: 4, lines: 4, prompt: <><b>A student claims: “NAND is OR with a bubble, and XOR means one or more.”</b><p>Identify and correct both errors, then give the 11 output for NAND and XOR.</p></>, answer: <p>NAND is <strong>AND followed by NOT</strong>, not OR followed by NOT. XOR means <strong>exactly one</strong> input is 1, not one or more. At 11, NAND=0 and XOR=0. <em>[4]</em></p> },
     ],
   },
 ];
 
 export default function Lesson15Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "3 min", focus: "Connect physical two-state hardware to Boolean decisions.", prompt: "Ask what 1 and 0 could mean in a security system.", source: "Syllabus 3.2 p.18; Coursebook Chapter 4 printed pp.66-71.", content: <Slide number="01" eyebrow="CHAPTER 3 · LOGIC" sourceLabel="TEXTBOOK CH.4 · pp.66-71" syllabusLabel="SYLLABUS 3.2 · p.18" className="slide--logic-title"><section className="logic-title-grid"><div><span>LESSON 15 · 40-MINUTE CORE</span><h1>Six gates.<br /><em>Two states.</em></h1><p>Recognise the symbols, state the exact rule and build every individual truth table.</p></div><div className="logic-hero"><GateIcon name="AND" /><GateIcon name="XOR" /><strong>0 / 1</strong></div></section></Slide> },
-    { time: "4 min", focus: "Set the boundary between individual gates and full representation conversions.", prompt: "Students read the four success criteria aloud.", source: "Syllabus 3.2 p.18; Coursebook 4.01-4.04.", content: <Slide number="02" eyebrow="TODAY'S SYLLABUS ROUTE" sourceLabel="TEXTBOOK 4.01-4.04" syllabusLabel="SYLLABUS 3.2 · p.18" title="Recognise → define → tabulate → trace." className="slide--c3-map"><section className="c3-route-grid"><article><b>1</b><span>SYMBOL</span><p>six standard shapes</p></article><article><b>2</b><span>FUNCTION</span><p>exact input condition</p></article><article><b>3</b><span>TABLE</span><p>all input combinations</p></article><article><b>4</b><span>TRACE</span><p>one gate at a time</p></article></section><p className="c3-note"><Mark>LESSON 16</Mark> Full statement ↔ expression ↔ circuit ↔ truth-table conversions.</p></Slide> },
-    { time: "5 min", focus: "Define a proposition and separate logical state from physical voltage details.", prompt: "Translate four yes/no statements into 0 or 1.", source: "Coursebook 4.01 printed p.67.", content: <Slide number="03" eyebrow="BOOLEAN PROPOSITIONS" sourceLabel="TEXTBOOK 4.01 · p.67" syllabusLabel="SYLLABUS 3.2" title="A logic input is a proposition that is either false or true." className="slide--logic-bits"><section className="logic-state-pair"><article><b>0</b><span>FALSE</span><p>door is not open</p></article><article><b>1</b><span>TRUE</span><p>door is open</p></article></section><p className="c3-note">The meaning comes from the problem statement; 1 does not always mean “safe” or “on”.</p></Slide> },
-    { time: "7 min", focus: "Teach the visual grammar: inputs left, output right, inversion bubble.", prompt: "Students point to inputs, body, output and inversion bubble.", source: "Coursebook gate symbols pp.67-70; syllabus p.18 symbols.", content: <Slide number="04" eyebrow="READ A GATE SYMBOL" sourceLabel="TEXTBOOK pp.67-70" syllabusLabel="SYLLABUS 3.2 — SYMBOLS" title="Read left to right; a small output bubble means NOT." className="slide--logic-gallery"><section className="logic-gate-grid">{(["NOT","AND","OR","NAND","NOR","XOR"] as GateName[]).map((name) => <GateIcon name={name} key={name} />)}</section></Slide> },
-    { time: "7 min", focus: "Establish NOT as the only one-input gate in this syllabus.", prompt: "Call an input; class responds with the output.", source: "Coursebook 4.02 p.68; syllabus 3.2.", content: <Slide number="05" eyebrow="NOT · INVERTER" sourceLabel="TEXTBOOK 4.02 · p.68" syllabusLabel="SYLLABUS 3.2 — NOT" title="NOT outputs the opposite state." className="slide--logic-focus"><section className="logic-focus-grid"><GateIcon name="NOT" /><div className="logic-one-table"><span>A</span><b>X</b><span>0</span><b>1</b><span>1</span><b>0</b></div><p><strong>X = NOT A</strong><br />One input only.</p></section></Slide> },
-    { time: "8 min", focus: "Contrast restrictive AND with inclusive OR.", prompt: "Use access control and alarm scenarios to test the words all/any.", source: "Coursebook 4.03 pp.68-69.", content: <Slide number="06" eyebrow="AND vs OR" sourceLabel="TEXTBOOK 4.03 · pp.68-69" syllabusLabel="SYLLABUS 3.2 — AND / OR" title="AND needs both; OR needs at least one." className="slide--logic-pair"><section className="logic-two"><MiniTruth name="AND" outputs="0001" /><MiniTruth name="OR" outputs="0111" /></section><p className="c3-note"><Mark>WORD CLUE</Mark> AND = all conditions; OR = one or more conditions.</p></Slide> },
-    { time: "8 min", focus: "Derive NAND and NOR by complementing AND/OR outputs.", prompt: "Students cover the final row and predict each complement.", source: "Coursebook 4.04 pp.69-70, with printed NAND wording corrected.", content: <Slide number="07" eyebrow="COMPLEMENTED GATES" sourceLabel="TEXTBOOK 4.04 · pp.69-70" syllabusLabel="SYLLABUS 3.2 — NAND / NOR" title="NAND = NOT AND. NOR = NOT OR." className="slide--logic-pair"><section className="logic-two"><MiniTruth name="NAND" outputs="1110" /><MiniTruth name="NOR" outputs="1000" /></section><p className="c3-warning"><b>Coursebook correction:</b> NAND is AND followed by NOT—not “NAND followed by NOT”.</p></Slide> },
-    { time: "6 min", focus: "Lock in XOR as exactly one true input, not at least one.", prompt: "Compare OR and XOR only at row 11.", source: "Coursebook 4.04 pp.70-71.", content: <Slide number="08" eyebrow="XOR · EXCLUSIVE OR" sourceLabel="TEXTBOOK 4.04 · pp.70-71" syllabusLabel="SYLLABUS 3.2 — XOR" title="XOR outputs 1 when the two inputs differ." className="slide--logic-pair"><section className="logic-two"><MiniTruth name="OR" outputs="0111" /><MiniTruth name="XOR" outputs="0110" /></section><p className="c3-note"><Mark>TRAP</Mark> For 11, OR = 1 but XOR = 0.</p></Slide> },
-    { time: "5 min", focus: "Standardise binary row order so tables are complete and comparable.", prompt: "Students generate the rows before calculating any outputs.", source: "Coursebook truth-table convention pp.67-71.", content: <Slide number="09" eyebrow="BUILD THE INPUT ROWS FIRST" sourceLabel="TEXTBOOK pp.67-71" syllabusLabel="SYLLABUS 3.2 — TRUTH TABLE" title="Two inputs give 2² = 4 combinations." className="slide--logic-order"><section className="logic-row-order"><span>00</span><i>→</i><span>01</span><i>→</i><span>10</span><i>→</i><span>11</span></section><p>For <b>n</b> inputs, a complete truth table has <strong>2<sup>n</sup></strong> rows.</p></Slide> },
-    { time: "6 min", focus: "Consolidate all six outputs in one visual retrieval grid.", prompt: "Hide the outputs mentally and recite one row at a time.", source: "Syllabus 3.2 individual truth tables.", content: <Slide number="10" eyebrow="SIX-GATE RETRIEVAL GRID" sourceLabel="SYLLABUS TABLES" syllabusLabel="SYLLABUS 3.2" title="Know the rule; derive the row." className="slide--logic-all"><section className="logic-truth-grid"><MiniTruth name="AND" outputs="0001" /><MiniTruth name="OR" outputs="0111" /><MiniTruth name="NAND" outputs="1110" /><MiniTruth name="NOR" outputs="1000" /><MiniTruth name="XOR" outputs="0110" /><article className="logic-not-card"><GateIcon name="NOT" /><p>0→1 · 1→0</p></article></section></Slide> },
-    { time: "5 min", focus: "Practise symbol recognition without relying on labels.", prompt: "Students identify four shuffled shapes and state one output condition.", source: "Syllabus 3.2 symbol recognition.", content: <Slide number="11" eyebrow="QUICK CHECK · SYMBOLS" sourceLabel="SYLLABUS CHECK" syllabusLabel="SYLLABUS 3.2" title="Name the gate before calculating." className="slide--logic-gallery"><section className="logic-gate-grid compact"><GateIcon name="NOR" /><GateIcon name="XOR" /><GateIcon name="NOT" /><GateIcon name="NAND" /></section><Reveal id="symbols" visible={revealed.has("symbols")} onToggle={toggleReveal}><p>NOR · XOR · NOT · NAND. The output bubbles on NOR, NOT and NAND indicate inversion.</p></Reveal></Slide> },
-    { time: "7 min", focus: "Use an authentic operation-definition question with one mark per precise rule.", prompt: "Four minutes, then reveal and self-mark exact conditions.", source: "Adapted from 9618/12 M/J 2024 Q1(a), verified against the published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/12 M/J 2024 · Q1(a)" syllabusLabel="SYLLABUS 3.2 — EXAM PRACTICE" title="Describe the operation of NAND, NOR, XOR and OR." className="slide--c3-paper"><section className="c3-paper-grid four"><p><b>NAND</b><strong>[1]</strong></p><p><b>NOR</b><strong>[1]</strong></p><p><b>XOR</b><strong>[1]</strong></p><p><b>OR</b><strong>[1]</strong></p></section><Reveal id="gate-paper" visible={revealed.has("gate-paper")} onToggle={toggleReveal}><p>NAND is 0 only at 11; NOR is 1 only at 00; XOR is 1 when inputs differ; OR is 0 only at 00.</p></Reveal><small>Adapted from 9618/12 M/J 2024 Q1(a).</small></Slide> },
-    { time: "8 min", focus: "Model safe truth-table evaluation using intermediate columns.", prompt: "Pairs calculate A XOR B, B XOR C, A AND (B XOR C), then the final NAND.", source: "Adapted from 9618/12 O/N 2024 Q1(a).", content: <Slide number="13" eyebrow="PAST PAPER WORKED METHOD" sourceLabel="9618/12 O/N 2024 · Q1(a)" syllabusLabel="SYLLABUS 3.2 — TRACE" title="One gate per column prevents invisible mistakes." className="slide--logic-worked"><p className="logic-expression">X = (A XOR B) NAND (A AND (B XOR C))</p><section className="logic-column-flow"><span>A XOR B</span><i>→</i><span>B XOR C</span><i>→</i><span>A AND ...</span><i>→</i><strong>NAND</strong></section><Reveal id="worked" visible={revealed.has("worked")} onToggle={toggleReveal}><p>Final X for ABC 000→111: <b>1, 1, 1, 1, 1, 0, 1, 1</b>.</p></Reveal></Slide> },
-    { time: "6 min", focus: "Repair three frequent gate misconceptions before the final check.", prompt: "Students correct each statement in one sentence.", source: "Coursebook/syllabus misconception check.", content: <Slide number="14" eyebrow="MISCONCEPTION CLINIC" sourceLabel="EXAMINER LANGUAGE" syllabusLabel="SYLLABUS 3.2" title="Three statements to reject." className="slide--c3-retrieval"><section className="c3-quiz"><p><b>1</b> “OR means exactly one.”</p><p><b>2</b> “A bubble means output 1.”</p><p><b>3</b> “A three-input gate is fine in this syllabus.”</p></section><Reveal id="clinic" visible={revealed.has("clinic")} onToggle={toggleReveal}><p><b>1</b> XOR means exactly one; OR means one or more. <b>2</b> A bubble means inversion. <b>3</b> Except NOT, syllabus gates have two inputs; cascade gates for three conditions.</p></Reveal></Slide> },
-    { time: "5 min", focus: "End with a complete verbal and tabular gate description.", prompt: "Students choose one gate: name, rule, 00–11 output sequence.", source: "Syllabus 3.2 exit check.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="SYLLABUS 3.2" syllabusLabel="CHAPTER 3 · LOGIC CHECK" title="Name it. Define it. Tabulate it." className="slide--c3-exit"><section className="logic-exit"><GateIcon name="XOR" /><p>Write the exact rule and all four outputs without notes.</p></section><div className="c3-homework-callout"><b>HOMEWORK 15</b><span>30 marks · two verified Paper 1 tasks · inline answers</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect a gate symbol to the decision it makes.",
+      prompt: "Take a vote before naming the gate. Ask what information is missing.",
+      source: "2027–2029 syllabus 3.2, p.18. Coursebook 4.01–4.04, printed pp.66–71.",
+      reference: "Textbook pp. 66–71",
+      content: (
+        <article className="reading-slide reading-cover reading-compact">
+          <h1>Logic gates and truth tables</h1>
+          <p>Two switches are on. Can the output still be 0?</p>
+          <SyllabusExtract lesson="15" width={1467} height={729} />
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 05", core: true,
+      focus: "Define the meaning of each bit before combining inputs.",
+      prompt: "Ask how the value of A changes if we redefine it as “The door is closed.”",
+      source: "Coursebook, printed pp. 67–68.",
+      reference: "Textbook pp. 67–68",
+      content: (
+        <article className="reading-slide">
+          <h2>What does a 1 mean?</h2>
+          <p>A <strong>Boolean proposition</strong> is a statement that can be true (1) or false (0).</p>
+          <dl className="reading-list">
+            <div><dt>Input A</dt><dd>“The door is open.” If it is closed, A = 0.</dd></div>
+            <div><dt>Input B</dt><dd>“The window is open.” If it is open, B = 1.</dd></div>
+            <div><dt>Output X</dt><dd>“The alarm sounds.” A logic gate uses the inputs to decide X.</dd></div>
+          </dl>
+          <p className="reading-note">The inputs are 0 and 1. What rule would sound the alarm?</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 09", core: true,
+      focus: "Identify the distinctive marks on all six Cambridge symbols.",
+      prompt: "Compare the flat back of AND with the curved back of OR. Find the extra curve on XOR.",
+      source: "Cambridge syllabus 3.2, p.18. Coursebook Figure 4.02 and p.71.",
+      reference: "Textbook pp. 70–71",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How to read a gate</h2>
+          <p>Inputs enter on the left. One output leaves on the right. A small circle on the output <strong>inverts</strong> the result.</p>
+          <Symbols />
+          <p className="reading-note">NOT has one input. The other five gates each have two inputs in this syllabus.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 13", core: true,
+      focus: "Use the one-input truth table as a model for reading diagrams.",
+      prompt: "Ask students to predict the other row. Point out the output bubble.",
+      source: "Coursebook, printed pp. 70–71.",
+      reference: "Textbook pp. 70–71",
+      content: (
+        <article className="reading-slide">
+          <h2>NOT reverses one input</h2>
+          <p>Let A mean “the door is open”. Then <strong>X = NOT A</strong> means “the door is closed”.</p>
+          <GateLab key="not" gates={["NOT"]} initial={0} />
+          <p className="reading-note">Switch A. The highlighted row shows the current input and output.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 18", core: true,
+      focus: "Compare both gates with the same inputs.",
+      prompt: "Make a four-row table in binary order. Ask where the two output columns agree.",
+      source: "Coursebook, printed pp. 68–70.",
+      reference: "Textbook pp. 68–70",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>AND and OR</h2>
+          <p><strong>AND</strong> gives 1 when both inputs are 1. <strong className="reading-second">OR</strong> gives 1 when at least one input is 1.</p>
+          <GateLab key="and-or" gates={["AND", "OR"]} initial={1} />
+          <p className="reading-note">Try 01, then 11. Which gate sounds the alarm when only the window is open?</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 23", core: true,
+      focus: "Derive the inverted gates by complementing each row.",
+      prompt: "Read the symbols as AND followed by NOT and OR followed by NOT. The NAND sentence on printed p.71 contains a typo. Use Figure 4.02.",
+      source: "Coursebook, printed pp. 70–71.",
+      reference: "Textbook pp. 70–71",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>NAND and NOR</h2>
+          <p><strong>NAND</strong> inverts AND, so only 11 gives 0. <strong className="reading-second">NOR</strong> inverts OR, so only 00 gives 1.</p>
+          <GateLab key="nand-nor" gates={["NAND", "NOR"]} initial={3} />
+          <p className="reading-note">Change just one input. Which output changes? Try the other three rows.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 27", core: true,
+      focus: "Contrast exactly one with at least one.",
+      prompt: "Compare 11 with 10. Ask why 00 also produces 0 for XOR.",
+      source: "Coursebook, printed pp. 68–70.",
+      reference: "Textbook pp. 68–70",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>When does XOR differ from OR?</h2>
+          <p><strong>Exclusive OR (XOR or EOR)</strong> gives 1 when the inputs differ. Exactly one input must be 1.</p>
+          <GateLab key="xor" gates={["OR", "XOR"]} initial={3} />
+          <p className="reading-note">Find the only row where the outputs differ. How does the extra curved line help you recognise XOR?</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 32", core: true,
+      focus: "Construct every input combination before calculating outputs.",
+      prompt: "Start A with 0011 and B with 0101. Ask how many rows three inputs would need.",
+      source: "Coursebook, printed pp. 69–70.",
+      reference: "Textbook pp. 69–70",
+      content: (
+        <article className="reading-slide">
+          <h2>Build a complete truth table</h2>
+          <p>Write the inputs in binary order. With <strong>n inputs</strong> there are <strong>2<sup>n</sup> rows</strong>. For two inputs, use 00, 01, 10 and 11.</p>
+          <p className="reading-question">Draw columns for A, B, AND, NAND, OR, NOR and XOR. Fill in one output column at a time.</p>
+          <Reveal id="columns" visible={revealed.has("columns")} onToggle={toggleReveal} label="output columns">
+            <p>Read down each column in the same row order.</p>
+            <p>AND <strong>0001</strong>&emsp;NAND <strong>1110</strong>&emsp;OR <strong>0111</strong>&emsp;NOR <strong>1000</strong>&emsp;XOR <strong>0110</strong></p>
+            <p className="reading-note">Each inverted pair must have opposite values in every row.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 37", core: true,
+      focus: "Practise giving one unambiguous condition per mark.",
+      prompt: "Ask students to explain why “if one input is 1” is ambiguous for OR and XOR.",
+      source: "9618/12 M/J 2024 Q1(a), adapted from the question and mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2024 · Q1(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Describe the operation of four gates</h2>
+          <p className="reading-question"><b>Describe</b> NAND, NOR, XOR and OR. Assume two inputs for each gate. <strong>[4]</strong></p>
+          <p className="reading-note">Give the precise input condition for a particular output.</p>
+          <Reveal id="gate-paper" visible={revealed.has("gate-paper")} onToggle={toggleReveal}>
+            <ol>
+              <li>NAND outputs 0 only when both inputs are 1.</li>
+              <li>NOR outputs 1 only when both inputs are 0.</li>
+              <li>XOR outputs 1 only when the inputs differ.</li>
+              <li>OR outputs 1 when one or both inputs are 1.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 40", core: true,
+      focus: "Retrieve the inclusive and exclusive conditions independently.",
+      prompt: "Look for OR (0111) and XOR (0110). Ask which row proves the difference.",
+      source: "Coursebook, printed pp. 70–71.",
+      reference: "Textbook pp. 70–71",
+      content: (
+        <article className="reading-slide">
+          <h2>Which gate fits the alarm?</h2>
+          <p>A is 1 when the door is open. B is 1 when the window is open.</p>
+          <ol>
+            <li>Which gate sounds the alarm if either or both are open?</li>
+            <li>Which gate would sound it if exactly one is open?</li>
+            <li>Draw both symbols. Write the two output columns for 00, 01, 10 and 11.</li>
+          </ol>
+          <p className="reading-note">Homework 15 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Revisit visual recognition without printed gate names.",
+      prompt: "Have students explain the difference between gates 1 and 4.",
+      source: "Coursebook, printed p. 70.",
+      reference: "Textbook p. 70",
+      content: (
+        <article className="reading-slide">
+          <h2>Can you identify these symbols?</h2>
+          <p>Name each gate. Which symbols invert a result?</p>
+          <Symbols quiz />
+          <Reveal id="symbols" visible={revealed.has("symbols")} onToggle={toggleReveal} label="gate names">
+            <p>1. NOR&emsp; 2. XOR&emsp; 3. NOT&emsp; 4. NAND</p>
+            <p>The small circles on 1, 3 and 4 indicate inversion. The extra curve on 2 identifies XOR.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "6 min", core: false,
+      focus: "Preview the intermediate columns used in Lesson 16.",
+      prompt: "Ask why the final result is 0 for 101 even though both branches produce 1.",
+      source: "Adapted from 9618/12 O/N 2024 · Q1(a).",
+      reference: "Adapted from 9618/12 O/N 2024 · Q1(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Trace a three-input expression</h2>
+          <p className="reading-question">Complete the X column for ABC from 000 to 111. <strong>[2]</strong></p>
+          <p><strong>X = (A XOR B) NAND (A AND (B XOR C))</strong></p>
+          <p>Use P = A XOR B, Q = B XOR C and R = A AND Q. Then evaluate P NAND R.</p>
+          <Reveal id="trace" visible={revealed.has("trace")} onToggle={toggleReveal}>
+            <p>For 101, P = 1, Q = 1 and R = 1. This is the only row where both inputs to NAND are 1.</p>
+            <p>X in row order is <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Check whether moving an inverter changes a function.",
+      prompt: "Ask students to draw both circuits and find a second counterexample, 10.",
+      source: "Coursebook Task 4.03 and Extension Question 4.01, printed p.71.",
+      reference: "Textbook p. 71",
+      content: (
+        <article className="reading-slide">
+          <h2>Where does the inversion go?</h2>
+          <p>A student draws two circuits. One inverts the AND output. The other inverts A before the AND gate.</p>
+          <ol>
+            <li>X = NOT (A AND B)</li>
+            <li>Y = (NOT A) AND B</li>
+          </ol>
+          <p>Are the outputs always equal? Find one row that tests the claim.</p>
+          <Reveal id="inversion" visible={revealed.has("inversion")} onToggle={toggleReveal} label="a counterexample">
+            <p>Try 00. X = NOT 0 = <strong>1</strong>. Y = 1 AND 0 = <strong>0</strong>. Only the first circuit is equivalent to NAND.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="15" slides={slides} homework={<HomeworkSheet lessonNumber="15" title="Logic Gates, Symbols, Functions & Truth Tables" marks={30} minutes={45} syllabusLabel="SYLLABUS 3.2 · p.18" sourceLabel="TEXTBOOK CH.4 · pp.66-71 + PAPER 1" instructions="Use input rows in binary order. State gate functions with exact conditions such as both, at least one, neither or different. Past-paper prompts are concise adaptations with original references." sections={homeworkSections} challenge={{ id: "l15-challenge", prompt: <p><Mark>CHALLENGE</Mark> Can every output of AND, OR and XOR be inverted using only an output bubble? Name the resulting gates where the syllabus provides one.</p>, answer: <p>Yes: inversion complements every output. AND + NOT gives NAND; OR + NOT gives NOR. An inverted XOR is XNOR, but XNOR is not one of the six gates required by this syllabus section.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 3.2 p.18, Coursebook 4.01-4.04 printed pp.67-71, and published 2024 Paper 1 questions and mark schemes." sourceDetail="Core: standard symbols and exact functions for NOT, AND, OR, NAND, NOR and XOR; individual truth tables; all non-NOT gates shown with two inputs. Authentic anchors: 9618/12 M/J 2024 Q1(a) and 9618/12 O/N 2024 Q1(a). Coursebook p.71 NAND wording is corrected. Full representation conversions continue in Lesson 16; Boolean simplification and De Morgan are deferred." />;
+  const homework = <HomeworkSheet lessonNumber="15" title="Logic Gates, Symbols, Functions & Truth Tables" marks={30} minutes={45} syllabusLabel="SYLLABUS 3.2 · p.18" sourceLabel="TEXTBOOK CH.4 · pp.66-71 + PAPER 1" instructions="Use input rows in binary order. State gate functions with exact conditions such as both, at least one, neither or different. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
+    challenge={{ id: "l15-challenge", prompt: <p><Mark>CHALLENGE</Mark> Can every output of AND, OR and XOR be inverted using only an output bubble? Name the resulting gates where the syllabus provides one.</p>, answer: <p>Yes: inversion complements every output. AND + NOT gives NAND; OR + NOT gives NOR. An inverted XOR is XNOR, but XNOR is not one of the six gates required by this syllabus section.</p> }}
+  />;
+
+  return <LessonShell lessonNumber="15" minimal defaultCoreOnly
+    textbookHref="../textbook/lesson-15/" textbookLabel="Coursebook reading · pp.66–71"
+    chapterNoteHref="../notes/chapters/#as-3" chapterNoteLabel="Chapter 3 ZNotes"
+    courseMapHref="../#as-3" slides={slides} homework={homework}
+    sourceSummary="Official 2027–2029 syllabus 3.2 p.18 · Coursebook Chapter 4, printed pp.66–71 · Chapter 3 ZNotes · 2024 Paper 1 questions and mark schemes."
+    sourceDetail="Practice adapts 9618/12 M/J 2024 Q1(a) and 9618/12 O/N 2024 Q1(a). For NAND, follow Figure 4.02 on p.70. The text on p.71 should say AND followed by NOT." />;
 }

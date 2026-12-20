@@ -1,60 +1,115 @@
-import "../paper-two-lessons.css";
 import { lessonMetadata } from "../_components/lesson-metadata";
 import { PaperTwoLesson, type PaperTwoLessonSpec } from "../_components/paper-two-lesson";
 
 export const dynamic = "force-static";
-export const metadata = lessonMetadata("54", "Cambridge 9618 count, pre-condition and post-condition loops plus pseudocode efficiency and Paper 2 practice.");
+export const metadata = lessonMetadata("54", "Practise iteration with FOR, WHILE and REPEAT … UNTIL. Trace boundaries and improve loop efficiency for Cambridge 9618.");
 
 const spec = {
-  lessonNumber: "54", chapter: "11", chapterTitle: "Programming", title: "Iteration & Efficient Loops", tagline: "Choose the loop from what is known before entry, place updates where progress is guaranteed and move invariant work outside repeated code.", syllabus: "11.2–11.3", textbook: "TEXTBOOK CH.14 · pp.255–260",
-  objectives: ["Write and trace count-controlled FOR loops.", "Write and trace pre-condition WHILE loops that may execute zero times.", "Write and trace post-condition REPEAT...UNTIL loops that execute at least once.", "Justify loop choice and remove avoidable repeated computation."],
-  starter: { prompt: "Which loop guarantees its body executes once even when the stopping condition is already true?", answer: "REPEAT...UNTIL, because the condition is tested after the body. WHILE tests before entry and may execute zero times." },
+  lessonNumber: "54", chapter: "11", chapterTitle: "Programming",
+  title: "Iteration and efficient loops", tagline: "Choose a loop from the number of repetitions and the moment a decision can be made.",
+  syllabus: "11.2–11.3", textbook: "TEXTBOOK CH.14 · pp.255–260",
+  objectives: ["Write and justify FOR, WHILE and REPEAT loops.", "Trace updates and termination.", "Avoid calculating the same result on every pass."],
+  starter: { prompt: "You need a valid mark, but nobody has entered one yet. When can you first check it?", answer: "Read a mark before testing it. REPEAT … UNTIL guarantees the first input and stops as soon as the mark is valid." },
+  conceptTitle: "When should the loop stop?",
   concepts: [
-    { label: "FOR", text: "Count-controlled loop for a known number or inclusive range of iterations." },
-    { label: "WHILE", text: "Pre-condition loop; repeat while condition is true, possibly zero times." },
-    { label: "REPEAT...UNTIL", text: "Post-condition loop; body runs first, then stops when condition becomes true." },
-    { label: "CONTROL VARIABLE", text: "FOR automatically changes it; condition loops usually need an explicit update." },
-    { label: "TERMINATION", text: "A reachable state that makes WHILE false or UNTIL true." },
-    { label: "INVARIANT WORK", text: "A calculation unchanged across iterations; compute once before the loop." },
+    { label: "FOR", text: "Count-controlled. Use a known range, such as the 30 entries in a class list." },
+    { label: "WHILE", text: "Pre-condition. Continue while the test is TRUE. The body might never run." },
+    { label: "REPEAT", text: "Post-condition. Run the body first. Stop when the UNTIL test becomes TRUE." },
+    { label: "STEP", text: "Change a FOR counter by a specified integer. STEP -2 counts backwards in twos." },
+    { label: "Nested loops", text: "For each outer iteration, the inner loop runs its full range." },
+    { label: "Efficiency", text: "Calculate an unchanged result once before the loop, then reuse it." },
   ],
-  model: { title: "Three loop shapes in current pseudocode.", code: "FOR Index ← 1 TO 10\n   OUTPUT Index\nNEXT Index\n\nWHILE Balance > 0\n   Balance ← Balance - Payment\nENDWHILE\n\nREPEAT\n   INPUT Password\nUNTIL Password = CorrectPassword", note: "Current WHILE has no DO. FOR ends with NEXT followed by its control identifier. UNTIL is the stopping condition, so avoid mentally reversing it." },
-  worked: { title: "Select a loop for three requirements.", prompt: "Choose and justify: process 30 students; read until EOF; request input at least once until valid.", steps: ["30 known repetitions → FOR.", "File may be empty and condition known before read → WHILE NOT EOF.", "Prompt/input must occur before validity is known → REPEAT...UNTIL.", "In each case, state the contextual reason."], answer: "A correct justification includes both construct and property: known count, possible zero iterations, or mandatory first execution." },
-  comparison: { title: "Loop choice depends on when repetition is known.", rows: [
-    { term: "FOR", distinction: "number/range known before loop", example: "visit indices 1 to 100" },
-    { term: "WHILE", distinction: "continue condition checked before body", example: "read while not EOF" },
-    { term: "REPEAT", distinction: "stop condition checked after body", example: "input until valid" },
-  ] },
-  practice: { title: "Repair a non-terminating WHILE loop.", prompt: "Count starts at 1; loop says WHILE Count <= 10 OUTPUT Count ENDWHILE.", cues: ["Identify which value controls entry.", "Add one update on every path.", "Predict the first value after termination."], answer: "Add Count ← Count + 1 inside the loop after output. It outputs 1 through 10, then Count becomes 11 and the condition is false." },
-  pitfalls: ["WHILE condition has no DO in the 2027–2029 guide.", "REPEAT stops when UNTIL becomes TRUE; do not write the opposite continuation condition by habit.", "A condition-controlled loop must change data used by its condition on every repeating path or it may never terminate."],
-  examMethod: ["Write known count / pre-test / must-run-once beside the requirement before choosing.", "Dry-run 0, 1 and several iterations to expose boundary or termination faults.", "Circle expressions unchanged within the loop and compute them once before entry."],
-  papers: [
-    { source: "9618/23 M/J 2024 · Q5(a)", marks: "2 MARKS", prompt: "Identify and justify the best loop type.", cues: [{ label: "TYPE", text: "count-controlled" }, { label: "EVIDENCE", text: "iteration count known" }, { label: "CONTEXT", text: "link to supplied range" }], answer: "Use a count-controlled FOR loop because the number of iterations is known before the loop starts." },
-    { source: "9618/23 M/J 2024 · Q5(b)", marks: "4 MARKS", prompt: "Find and remove two repeated inefficiencies.", cues: [{ label: "PROBLEM", text: "FormatA/B results unchanged" }, { label: "MOVE", text: "call each routine before loop" }, { label: "REUSE", text: "store local results inside loop" }], answer: "The FormatA and FormatB calls return the same values each iteration, and Label is invariant. Call each once before the loop, store results in local variables and reuse those values in the body." },
-  ],
-  retrieval: ["How does a linear search combine loop and selection?", "Why is EOF normally a WHILE condition?", "What makes code inside a loop inefficient?"],
-  exit: ["Choose a loop for 12 months.", "Choose a loop for password validation.", "State one termination update."],
-  homework: {
-    instructions: "For every loop, name its type, state why it fits, and prove termination. Use current NEXT/WHILE/REPEAT syntax.",
-    sections: [
-      { code: "A", title: "Choose a loop", subtitle: "Control and justification", questions: [
-        { prompt: "Choose loops for 50 records, zero-or-more file lines and at-least-one menu input.", answer: "FOR for known 50; WHILE for possible empty file/pre-test; REPEAT...UNTIL for mandatory first menu input.", marks: 3 },
-        { prompt: "Distinguish pre-condition and post-condition iteration.", answer: "Pre-condition tests before the body and may run zero times; post-condition tests after and therefore runs at least once.", marks: 3 },
-        { prompt: "Explain four features that guarantee a WHILE loop terminates correctly.", answer: "Condition reflects requirement; initial value is defined; body updates condition data on every repeating path; boundary operator eventually makes condition false.", marks: 4 },
-      ] },
-      { code: "B", title: "Write and trace", subtitle: "Exact loop syntax", questions: [
-        { prompt: "Write a FOR loop outputting even values 2 through 20.", answer: "FOR Number ← 2 TO 20 STEP 2; OUTPUT Number; NEXT Number.", marks: 3, lines: 4 },
-        { prompt: "Write REPEAT...UNTIL that rejects values outside 1 to 10.", answer: "REPEAT; OUTPUT prompt; INPUT Value; UNTIL Value >= 1 AND Value <= 10.", marks: 3, lines: 5 },
-        { prompt: "Trace Count=3 in WHILE Count>0: output Count; decrement Count. Give all rows and final value.", answer: "Outputs 3,2,1; updates to 2,1,0; then condition false; final Count 0.", marks: 4 },
-      ] },
-      { code: "C", title: "Published-paper application", subtitle: "Efficiency and choice", questions: [
-        { prompt: "Adapted from 9618/23 M/J 2024 Q5(a): justify count-controlled iteration.", answer: "The number/range of iterations is known before entry, so a FOR loop expresses it directly.", marks: 3 },
-        { prompt: "Adapted from Q5(b): explain why the two FormatA/FormatB calls are invariant and how to move them.", answer: "Their argument Label is unchanged, so each returns the same result on every iteration. Call each once before the loop, store both local results and reuse them inside.", marks: 3 },
-        { prompt: "Rewrite an inefficient loop so two unchanged function results are calculated once and reused 100 times.", answer: "Before loop assign AResult ← FormatA(...), BResult ← FormatB(...); inside FOR 1 TO 100 use AResult/BResult rather than call functions again.", marks: 4, lines: 6 },
-      ] },
-    ], challenge: { prompt: "Explain why replacing every WHILE with REPEAT...UNTIL can change a program.", answer: "REPEAT executes the body once before testing, whereas WHILE may skip it. When the initial condition already says stop, the replacement introduces an unwanted iteration and possible invalid access." },
+  model: { title: "Stop as soon as a mark is valid", code: "DECLARE Mark : INTEGER\nREPEAT\n   OUTPUT \"Enter a mark from 0 to 100\"\n   INPUT Mark\nUNTIL (Mark >= 0) AND (Mark <= 100)\nOUTPUT \"Accepted \", Mark", note: "Try −1, 101 and 100 in sequence. The prompt appears three times. Only 100 reaches the final output." },
+  worked: {
+    title: "How many entries contribute?",
+    prompt: "Scores[1:3] contains 4, 7 and 2. Trace a FOR loop that adds each score to Total in order.",
+    steps: [
+      "Start with Total ← 0.",
+      "Visit both endpoints of the range."
+    ],
+    answer: "Total ← 0\nFOR I ← 1 TO 3\n   Total ← Total + Scores[I]\nNEXT I\n// Running totals are 4, 11 and 13."
   },
-  sourceSummary: "Checked against syllabus 11.2–11.3, Coursebook Chapter 14 printed pp.255–260, the official Pseudocode Guide pp.20–21 and published Paper 2 questions/mark schemes.",
-  sourceDetail: "Core: count-, pre-condition and post-condition loops; justified selection; termination; efficient pseudocode. Authentic anchor: 9618/23 M/J 2024 Q5(a–b) [6], with 9618/21 M/J 2025 Q4(a) as a corroborating loop-choice pattern. FOR uses NEXT Identifier and WHILE has no DO.",
+  comparison: { title: "When does the loop finish?", rows: [
+    { term: "FOR", distinction: "Stop after the last reachable counter value.", example: "1 TO 5 STEP 2 visits 1, 3, 5." },
+    { term: "WHILE", distinction: "Stop when the test becomes FALSE.", example: "WHILE N < 3 skips the body for N = 3." },
+    { term: "REPEAT", distinction: "Stop when the test becomes TRUE.", example: "UNTIL N >= 3 runs after the update." },
+  ] },
+  practice: {
+    title: "Repair the loop",
+    prompt: "Count starts at 1. A WHILE loop repeatedly outputs Count while Count <= 3. No statement changes Count. Rewrite the loop and predict the final value.",
+    cues: [
+      "Identify the variable in the test.",
+      "Change it once per pass."
+    ],
+    answer: "WHILE Count <= 3\n   OUTPUT Count\n   Count ← Count + 1\nENDWHILE\n// Displays 1, 2, 3. Count finishes at 4."
+  },
+  pitfalls: [
+    "With the default step, FOR I ← 1 TO 3 visits all three values.",
+    "For an inclusive valid range, UNTIL must become TRUE when the value is valid.",
+    "Before moving a calculation outside a loop, check whether its inputs or result can change."
+  ],
+  examMethod: [
+    "Decide whether zero passes are possible.",
+    "State the loop type and the requirement that supports it.",
+    "Trace the value that controls the next iteration."
+  ],
+  papers: [
+    {
+      source: "9618/23 M/J 2024 · Q5(a)", marks: "2 MARKS",
+      prompt: "A procedure fills Data[1:1000] in order. Its WHILE loop starts at 1 and increases Index by one after each assignment. Suggest a better loop and justify it.",
+      cues: [{ label: "Count", text: "How many assignments must the procedure make?" }],
+      answer: "Use a count-controlled FOR loop from 1 to 1000. The number of iterations is known before the loop starts.",
+    },
+    {
+      source: "9618/23 M/J 2024 · Q5(b)", marks: "4 MARKS",
+      prompt: "Each even position gets FormatA(Label) and each odd position gets FormatB(Label). Both routines apply fixed changes to an unchanged Label. Explain the waste and propose a faster design.",
+      cues: [{ label: "Calls", text: "How many different results can occur?" }],
+      answer: "Each routine gives the same result on every call because Label is unchanged. Store FormatA(Label) and FormatB(Label) in two local variables before the loop. Use those variables inside it.",
+    },
+  ],
+  retrieval: [
+    "What happens with FOR I ← 3 TO 3?",
+    "Why does WHILE suit a possibly empty file?",
+    "Why keep INPUT inside a validation loop?"
+  ],
+  retrievalAnswers: [
+    "The body runs once, with I equal to 3.",
+    "The end-of-file test can prevent the first read.",
+    "A new value must be available for the next test."
+  ],
+  exit: [
+    "Process exactly 25 items. Which loop and why?",
+    "A test must follow the first input. Which loop?",
+    "Which values does 5 TO 1 STEP -2 visit?"
+  ],
+  exitAnswers: [
+    "FOR, because the count is known.",
+    "REPEAT … UNTIL.",
+    "5, 3 and 1."
+  ],
+  homework: {
+    instructions: "Give a reason for each loop choice. Show the update and the stopping condition.",
+    sections: [
+      { code: "A", title: "Control and trace", subtitle: "Predict execution", questions: [
+        { prompt: "Choose one loop for each task. Process 30 marks, read a possibly empty file, request input until it is valid.", answer: "FOR for 30 marks. WHILE for the file. REPEAT … UNTIL for validated input.", marks: 3, lines: 3 },
+        { prompt: "List the counter values for FOR I ← 7 TO 2 STEP -2.", answer: "7, 5, 3. The next value 1 would pass the end of the range.", marks: 3, lines: 3 },
+        { prompt: "N starts at 3. Trace two loops independently. Both add one per pass. One uses WHILE N < 3, the other REPEAT … UNTIL N >= 3. Give each final N and explain why.", answer: "WHILE tests before entry, so N remains 3. REPEAT performs one update before testing, so N becomes 4.", marks: 4, lines: 4 },
+      ] },
+      { code: "B", title: "Write a loop", subtitle: "Use the given variables", questions: [
+        { prompt: "Use FOR to display the squares of integers 1 to 10. Counter I is already declared.", answer: "FOR I ← 1 TO 10\n   OUTPUT I * I\nNEXT I", marks: 3, lines: 4 },
+        { prompt: "Use REPEAT to read integer Mark until it is in 0–100 inclusive.", answer: "REPEAT\n   INPUT Mark\nUNTIL (Mark >= 0) AND (Mark <= 100)", marks: 3, lines: 4 },
+        { prompt: "Use WHILE to display 3, 2, 1. Initialise integer N and state its final value.", answer: "N ← 3\nWHILE N > 0\n   OUTPUT N\n   N ← N - 1\nENDWHILE\n// Final N is 0.", marks: 4, lines: 6 },
+      ] },
+      { code: "C", title: "Paper 2 practice", subtitle: "Avoid repeated work", questions: [
+        { prompt: "A WHILE loop assigns one value to each of 1000 array positions. Which alternative is more suitable? Justify it.", answer: "A count-controlled FOR loop is appropriate because all 1000 iterations are known in advance.", marks: 2, lines: 2, source: "9618/23 M/J 2024 Q5(a)" },
+        { prompt: "For the same Label, FormatA and FormatB always give fixed results. A loop calls FormatA(Label) at even indices and FormatB(Label) at odd ones. Explain the inefficiency and how to improve it.", answer: "Label never changes, so each routine repeats the same calculation. Store both results in separate local variables before the loop. Assign the saved values instead of calling the routines again.", marks: 4, lines: 5, source: "9618/23 M/J 2024 Q5(b)" },
+        { prompt: "A and B hold those saved results. Use FOR and IF to assign A to even indices and B to odd indices of Data[1:1000].", answer: "FOR Index ← 1 TO 1000\n   IF Index MOD 2 = 0 THEN\n      Data[Index] ← A\n   ELSE\n      Data[Index] ← B\n   ENDIF\nNEXT Index", marks: 4, lines: 8 },
+      ] },
+    ],
+    challenge: { prompt: "A routine uses the current time as well as Label. Is it safe to save just one result for all iterations?", answer: "Only if the requirement allows a single time for the entire run. Otherwise a later call could legitimately return a different result." },
+  },
+  sourceSummary: "Syllabus 11.2–11.3 · Coursebook Chapter 14, pp. 255–260 · Pseudocode Guide 2027–2029, pp. 20–21.",
+  sourceDetail: "Adapted from 9618/23 M/J 2024 Q5(a)–(b). The final array rewrite is original practice. The 2027 guide uses WHILE without DO and NEXT followed by the counter.",
 } satisfies PaperTwoLessonSpec;
 
 export default function Lesson54Page() { return <PaperTwoLesson spec={spec} />; }

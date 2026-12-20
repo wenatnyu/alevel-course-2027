@@ -1,4 +1,4 @@
-name: Deploy AS Course to GitHub Pages
+name: Deploy A Level Computer Science to GitHub Pages
 
 on:
   push:

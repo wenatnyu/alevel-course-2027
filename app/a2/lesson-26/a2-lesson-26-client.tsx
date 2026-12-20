@@ -1,54 +1,200 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { AdtBoard } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "ADT operations", subtitle: "Name the contract before choosing a representation", marks: 10,
-    questions: [
-      { id: "a2-26-1", marks: 3, lines: 6, prompt: <><b>Explain what is meant by an Abstract Data Type.</b></>, answer: <p>An ADT defines a set of values/data and permitted operations <em>[1]</em> while hiding implementation details <em>[1]</em>. The same external behaviour can therefore be implemented using different built-in types or other ADTs <em>[1]</em>.</p> },
-      { id: "a2-26-2", marks: 3, lines: 6, prompt: <><b>Compare a stack and a queue.</b></>, answer: <p>A stack is LIFO: both insertion (PUSH) and deletion (POP) occur at the top <em>[1]</em>. A queue is FIFO: ENQUEUE adds at the rear and DEQUEUE removes from the front <em>[1]</em>. Therefore they remove items in different orders <em>[1]</em>.</p> },
-      { id: "a2-26-3", marks: 4, lines: 8, prompt: <><b>Describe how a dictionary ADT could be implemented and used.</b></>, answer: <p>A dictionary stores key-value pairs and keys are unique <em>[1]</em>. It provides add/update, lookup-by-key and delete operations <em>[1]</em>. It may be implemented by a built-in map/hash table or a list of records <em>[1]</em>, allowing fast retrieval of a value such as a student record from its ID <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "26",
+  chapter: "19",
+  chapterTitle: "Computational Thinking and Problem-solving",
+  title: "Abstract Data Types and their algorithms",
+  tagline: "Decide which item should come out next, then choose how to store it.",
+  syllabus: "19.1",
+  textbook: "TEXTBOOK CH.23 · pp.415–429",
+  objectives: [
+    "Implement stack and queue operations and handle full and empty states.",
+    "Find, insert and delete linked list items. Find and insert keys in a binary search tree.",
+    "Build one ADT from another ADT. Choose a dictionary, binary tree or graph for a particular task.",
+  ],
+  starter: {
+    prompt: "If A, B and C arrive in that order, which comes out first in a print queue? What about Undo?",
+    answer: "A prints first. Undo reverses C first because C was the last change. The same arrivals can produce different results depending on the operations allowed.",
+  },
+  conceptTitle: "Which item can we remove?",
+  concepts: [
+    { label: "Abstract Data Type", text: "An ADT specifies the data and operations, including what each operation does. An implementation chooses how to store the data and perform those operations." },
+    { label: "Stack · LIFO", text: "Last in, first out. Push adds to the top. Pop removes the top. In a fixed array, check for space before pushing and for an item before popping." },
+    { label: "Queue · FIFO", text: "First in, first out. Enqueue at the rear and dequeue at the front. In a circular array, wrap the indices and use a count to distinguish full from empty." },
+    { label: "Stack from a list", text: "Use the head of a linked list as the top. To push, link a new node to the old head, then move the head. To pop, save the head value and advance to its successor." },
+    { label: "Dictionary", text: "Map each unique key to a value. Store key–value pairs in a list. To update a score, find the student ID and change its value. If the key is new, add a pair." },
+    { label: "Queue from stacks", text: "Let a stack hold the queue with the oldest item on top. Where must a new arrival go? Use a second stack to move the older items out of the way." },
+  ],
+  model: {
+    title: "How can we insert 6 without losing 9?",
+    code: "Start → 3 → 9 → null. After insertion, Start → 3 → 6 → 9 → null.",
+    caption: "A linked list uses array indices as pointers. Slot 1 receives 6 between the nodes in slots 0 and 2.",
+    note: "Each node stores a value and a next index. Find 3 at the head. Take slot 1 from the free list, leaving Free = −1. Store 6 there. Copy the old link to 9 into slot 1 before pointing slot 0 at slot 1.",
+  },
+  worked: {
+    title: "Remove 6 and reuse the slot",
+    prompt: "The list now reads 3 → 6 → 9. These values occupy slots 0, 1 and 2. The free list is empty. Which links change when 6 is deleted?",
+    steps: [
+      "Start at the head and follow each link. Keep the previous index as you go.",
+      "At slot 1, copy its next index to the previous node.",
+      "Return the removed slot to the front of the free list.",
+    ],
+    answer: "Set Next[0] to 2. Then set Next[1] to −1 and Free to 1. The live list is 3 → 9. To delete the head, move Head to the next node instead.",
+  },
+  practice: {
+    title: "Which structure can describe a bus network?",
+    prompt: "Two bus routes join the same stops. Some roads are one-way and each journey takes a different time. Justify a graph ADT for this network. No graph code is required.",
+    cues: ["Choose a vertex and an edge.", "How could the model store both direction and cost?"],
+    answer: "Each stop is a vertex. A directed edge records a permitted journey and its weight stores minutes. Multiple paths and cycles can represent alternative routes or a return journey. An adjacency list can store each stop’s outgoing connections.",
+  },
+  pitfalls: [
+    "State what each pointer means. Rear may indicate the last occupied slot or the next free slot. Update it to match the question.",
+    "Save a link before overwriting it. Handle an empty list and deletion at the head separately.",
+    "Check the ordering rule before searching a tree. A binary tree allows up to two children. Only an ordered search tree tells you which branch to take.",
+  ],
+  examMethod: [
+    "Draw the state before and after one operation.",
+    "Check the result, then check the pointers and the number of items.",
+    "Try the operation at a boundary such as an empty structure or the final space.",
+  ],
+  papers: [
+    {
+      source: "9618/31 M/J 2023 · Q11(c)",
+      marks: "4 MARKS",
+      prompt: "Stack 1 holds a queue with A on top, then B. Stack 2 is empty. Explain how to add C at the rear and leave the queue in Stack 1.",
+      cues: [
+        { label: "Reverse", text: "What is on top after you move both items to Stack 2?" },
+        { label: "Restore", text: "Where should C go before the older items move back?" },
+      ],
+      answer: "Pop A then B from Stack 1, pushing each onto Stack 2. B is now on top. Push C onto empty Stack 1. Pop B then A from Stack 2 and push each back onto Stack 1. From top to bottom the order is A, B, C.",
+    },
+    {
+      source: "9618/42 M/J 2025 · Q1(c)",
+      marks: "4 MARKS",
+      prompt: "Write Pop() in Python. The global array Stack stores strings. Top is the index of the last item, or −1 when empty. Return the top string, or the string \"-1\" on an empty stack.",
+      cues: [
+        { label: "Guard", text: "An empty stack must leave Top unchanged." },
+        { label: "Order", text: "Which value do you need to save before changing Top?" },
+      ],
+      answer: "def Pop():\n    global Top\n    if Top == -1:\n        return \"-1\"\n    item = Stack[Top]\n    Top -= 1\n    return item",
+    },
+  ],
+  comparison: {
+    title: "Which link should change?",
+    rows: [
+      { term: "Stack", distinction: "Push increments Top before storing. Pop reads before decrementing.", example: "Start at −1. Push A into slot 0. Pop A to return to −1." },
+      { term: "Circular queue", distinction: "Write at the rear. Read at the front. Advance that index modulo capacity.", example: "With four slots, index 3 wraps to 0. Update the count." },
+      { term: "Linked list", distinction: "Follow Next from Head until the key or null. Insert by linking through a new node. Delete by bypassing it.", example: "To remove B from A → B → C, set the next link of A to C." },
+      { term: "Binary search tree", distinction: "Go left for smaller keys and right for larger ones. Insert at a null link.", example: "Find 6 from 8 by going left to 4 then right to 6." },
     ],
   },
-  {
-    code: "B", title: "Linked-list algorithms", subtitle: "Change pointers without losing the remaining chain", marks: 10,
-    questions: [
-      { id: "a2-26-4", marks: 3, lines: 8, prompt: <><b>Write pseudocode to find Target in a singly linked list</b> using StartPointer, Data and Next.</>, answer: <pre><code>{`Current ← StartPointer\nWHILE Current <> -1 AND Data[Current] <> Target\n   Current ← Next[Current]\nENDWHILE\nRETURN Current`}</code></pre> },
-      { id: "a2-26-5", marks: 3, lines: 7, prompt: <><b>Explain how to insert NewNode between Previous and Current.</b></>, answer: <p>Store <code>Next[NewNode] ← Current</code> <em>[1]</em>, then set <code>Next[Previous] ← NewNode</code> <em>[1]</em>. If insertion is at the head, update <code>StartPointer ← NewNode</code> instead of a previous link <em>[1]</em>.</p> },
-      { id: "a2-26-6", marks: 4, lines: 8, prompt: <><b>Explain how to delete Current from a singly linked list safely.</b></>, answer: <p>Find Current while retaining Previous <em>[1]</em>. Bypass it using <code>Next[Previous] ← Next[Current]</code> <em>[1]</em>; if Current is the head, set <code>StartPointer ← Next[Current]</code> <em>[1]</em>. Return the removed node to the free list/mark it unused without losing the successor pointer <em>[1]</em>.</p> },
+  exit: [
+    "A stack and a queue receive 3 then 5. What leaves each first?",
+    "In a search tree, 4 is left of 8 and 6 is right of 4. Where does 5 go?",
+    "What makes a dictionary useful for storing student scores?",
+  ],
+  exitAnswers: [
+    "Pop returns 5. Dequeue returns 3.",
+    "Follow 8 → 4 → 6, then attach 5 as the left child of 6 if that link is null.",
+    "A unique student ID can retrieve or update the corresponding score.",
+  ],
+  retrieval: [
+    "What happens if you overwrite the old next link too early during insertion?",
+    "How can a circular queue distinguish full and empty when the front and next free indices coincide?",
+    "Why can a transport network need a graph?",
+  ],
+  retrievalAnswers: [
+    "You can lose access to the rest of the list. Save the successor first.",
+    "Keep a count. Zero means empty and capacity means full.",
+    "Directed, weighted edges allow cycles, several routes and different journey times.",
+  ],
+  homework: {
+    instructions: "Use the pointer meanings given in each question. Show the final state after each operation.",
+    sections: [
+      {
+        code: "A",
+        title: "Stacks and queues",
+        subtitle: "Check before changing state.",
+        questions: [
+          {
+            marks: 4, lines: 5,
+            prompt: "Write the body of Push(Item) in pseudocode. Stack[0:99] holds strings. Top is the last occupied index or −1. Report a full stack.",
+            answer: "IF Top < 99 THEN\n   Top ← Top + 1\n   Stack[Top] ← Item\nELSE\n   OUTPUT \"Stack full\"\nENDIF",
+            source: "9618/32 O/N 2025 Q12(a)(i)",
+          },
+          {
+            marks: 3,
+            prompt: "A linear queue Q[0:19] starts with Head = Tail = −1. Tail marks the last item. Explain how to enqueue A into this empty queue and how to reject an overflow.",
+            answer: "Check Tail first. If it is 19, return FALSE without changing the queue. Otherwise set Head to 0 for the first item. Increase Tail to 0, store A in Q[0] and return TRUE.",
+            source: "9618/41 M/J 2024 Q3(b)",
+          },
+          {
+            marks: 3,
+            prompt: "A circular queue Q[0:3] has Front = 3 and Length = 2. Q[3] holds P and Q[0] holds R. Give the value returned by Dequeue and both updated variables.",
+            answer: "Return P from Q[3]. Front wraps to (3 + 1) MOD 4 = 0. Length decreases to 1.",
+            source: "9618/31 M/J 2023 Q11(b)",
+          },
+        ],
+      },
+      {
+        code: "B",
+        title: "Follow and change links",
+        subtitle: "Show values and pointer updates.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "A linked list contains 7 → 2 → 8. Explain how to find and remove the first 2. What should happen if the search fails?",
+            answer: "Start at the head and keep the previous node while following links. When 2 is found, make the node holding 7 link to the node holding 8. If null is reached without a match, leave the list unchanged and return FALSE.",
+            source: "9618/43 M/J 2025 Q3(b)(iv)",
+          },
+          {
+            marks: 4,
+            prompt: "A binary search tree has root 20, left child 8 and right child 30. Insert 4, 11 and 25 in order. Give their parent and side, then the search path for 11.",
+            answer: "4 goes left of 8, 11 right of 8, and 25 left of 30. The search for 11 visits 20, 8, 11.",
+            source: "9618/31 M/J 2025 Q4(a)",
+          },
+          {
+            marks: 3,
+            prompt: "A map needs to show a one-way road, a journey time and two different paths to one destination. Explain how a graph represents these features.",
+            answer: "Use directed edges for one-way roads. Give each edge a weight equal to its journey time. Different sequences of edges can end at the same destination vertex.",
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "Build one ADT from another",
+        subtitle: "Connect each operation to an implementation.",
+        questions: [
+          {
+            marks: 4,
+            prompt: "Write the Python method InsertNode(self, value) to add a new Node(value) at the head of a linked list. Use SetNextNode() and self.HeadNode.",
+            answer: "def InsertNode(self, value):\n    new = Node(value)\n    new.SetNextNode(self.HeadNode)\n    self.HeadNode = new",
+            source: "9618/43 M/J 2025 Q3(b)(ii)",
+          },
+          {
+            marks: 3,
+            prompt: "Explain how the method above could implement Push. Why might dynamically allocated nodes help when the maximum stack size is unknown?",
+            answer: "Treat the list head as the top, so adding a node there pushes the new item. A fixed array has a preset capacity. A linked implementation can allocate and release nodes as needed, subject to available memory.",
+            source: "9618/32 O/N 2023 Q9(b)",
+          },
+          {
+            marks: 3,
+            prompt: "A dictionary is stored as a list of ID–score pairs [(7, 61), (9, 81)]. Describe how to store 75 for ID 7 and 90 for ID 8. Show the final list.",
+            answer: "Search by ID. Replace the score for existing key 7. Append a pair for missing key 8. The list is [(7, 75), (9, 81), (8, 90)].",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "A queue pushes arrivals onto In. To remove an item, it moves all of In to Out only if Out is empty, then pops Out. Enqueue A and B, dequeue once, enqueue C, then dequeue again. Why wait until Out is empty?",
+      answer: "The first transfer puts A above B. The first dequeue returns A. C joins In while B waits in Out. The next dequeue returns B. Moving C too soon would put it above B and violate FIFO.",
+    },
   },
-  {
-    code: "C", title: "Trees, graphs and composition", subtitle: "Use structural invariants and build one ADT from another", marks: 10,
-    questions: [
-      { id: "a2-26-7", marks: 3, lines: 7, prompt: <><b>Describe how to find a value in a binary search tree.</b></>, answer: <p>Begin at the root and compare the target with the node data <em>[1]</em>. If smaller follow the left pointer; if larger follow the right pointer <em>[1]</em>. Stop when equal or when a null pointer proves the target is absent <em>[1]</em>.</p> },
-      { id: "a2-26-8", marks: 3, lines: 6, prompt: <><b>Explain why a graph is an ADT and justify one use.</b></>, answer: <p>A graph is defined by vertices, edges and operations such as adding/finding vertices or neighbours, independent of its representation <em>[2]</em>. It suits a route network because weighted edges can represent connections and costs <em>[1]</em>.</p> },
-      { id: "a2-26-9", marks: 4, lines: 8, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>A queue is held in Stack1 with its front at the top. Explain how Stack2 can be used to add NewItem at the rear.</b></p><p>Adapted from 9618/31 M/J 2023 Q11(c). [4]</p></>, answer: <p>Pop every existing item from Stack1 and push it onto empty Stack2 <em>[1]</em>, reversing the order <em>[1]</em>. Push NewItem onto Stack1 <em>[1]</em>. Pop every item from Stack2 back onto Stack1 so the original front is again at the top and NewItem is at the bottom/rear <em>[1]</em>.</p> },
-    ],
-  },
-];
+  sourceSummary: "Syllabus 19.1 · Coursebook Chapter 23, pp.415–429 · Papers 3 and 4",
+  sourceDetail: "Sections 23.05–23.12 cover ADTs and their implementations. Examples use distinct search tree keys. A graph requires description and justification only. Candidates are not required to write graph code. Paper 4 examples use Python. Referenced tasks adapt the named questions and mark schemes. Other exercises are original.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson26Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Separate promised behaviour from storage detail.", prompt: "Can two different data structures implement the same ADT?", source: "2027–2029 syllabus 19.1 p.37; coursebook Chapter 23 printed pp.415–429.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch23" syllabusLabel="SYLLABUS 19.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 26 · 2-HOUR SESSION</span><h1>Define the behaviour.<br /><em>Hide the storage.</em></h1><p>stack · queue · linked list · binary tree · dictionary · graph</p></div><div className="a2-at-hero" role="img" aria-label="Abstract data type lesson themes"><strong>ABSTRACT DATA TYPE</strong><span>LIFO</span><span>FIFO</span><span>POINTER</span><span>KEY → VALUE</span></div></section></Slide> },
-    { time: "5 min", focus: "Map the unusually detailed ADT algorithm requirement.", prompt: "Which structures require find, insert or delete algorithms?", source: "Official 2027–2029 syllabus 19.1 p.37.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.37" syllabusLabel="19.1 · REQUIRED" title="Describe six ADTs, write named operations and demonstrate composition." className="a2-slide a2-at-slide"><CompareTable headers={["Requirement", "Structures"]} rows={[["find", "linked list · binary tree"], ["insert", "stack · queue · linked list · binary tree"], ["delete", "stack · queue · linked list"], ["describe / implement", "stack · queue · linked list · dictionary · binary tree"], ["justify, no structure code", "graph"], ["build from another ADT", "for example queue from stacks"]]} /></Slide> },
-    { time: "5 min", focus: "Define abstraction as an operation contract.", prompt: "Which details should a stack user not need to know?", source: "Coursebook §23.05 p.415; syllabus 19.1.", content: <Slide number="03" eyebrow="ADT CONTRACT" sourceLabel="TEXTBOOK p.415" syllabusLabel="19.1 · ABSTRACT" title="An ADT says what operations mean, not how bytes are arranged." className="a2-slide a2-at-slide"><CompareTable headers={["Interface / behaviour", "Possible implementation"]} rows={[["PUSH, POP, PEEK", "array + Top pointer or linked list"], ["ENQUEUE, DEQUEUE", "circular array or linked list"], ["lookup(key), add, remove", "hash table or list of records"], ["find / insert tree value", "array of node records with pointers"]]} /></Slide> },
-    { time: "6 min", focus: "Recognise structure and removal order at a glance.", prompt: "Which structure removes C first, and which removes A first?", source: "Coursebook §§23.06–23.10 pp.415–425.", content: <Slide number="04" eyebrow="STRUCTURE GALLERY" sourceLabel="TEXTBOOK pp.415–425" syllabusLabel="19.1 · DESCRIBE" title="Each ADT preserves a different relationship or access rule." className="a2-slide a2-at-slide"><AdtBoard /></Slide> },
-    { time: "6 min", focus: "Write bounded stack operations.", prompt: "Which pointer update happens before storing during PUSH?", source: "Coursebook §23.08 pp.421–422; 9618/32 O/N 2025 Q12(a).", content: <Slide number="05" eyebrow="STACK · LIFO" sourceLabel="9618/32 O/N 2025 · Q12(a)" syllabusLabel="19.1 · INSERT / DELETE" title="PUSH adds at Top; POP removes the most recently added item." className="a2-slide a2-at-slide"><CompareTable headers={["PUSH(NewData)", "POP()"]} rows={[["if Top = Max: overflow", "if Top = -1: underflow"], ["Top ← Top + 1", "Item ← Stack[Top]"], ["Stack[Top] ← NewData", "Top ← Top - 1"], ["inserts one item", "returns/deletes one item"]]} /></Slide> },
-    { time: "6 min", focus: "Write queue operations with front and rear roles.", prompt: "Why must a circular queue also track length or a full flag?", source: "Coursebook §23.09 pp.422–423; 9618/31 M/J 2023 Q11.", content: <Slide number="06" eyebrow="QUEUE · FIFO" sourceLabel="9618/31 M/J 2023 · Q11" syllabusLabel="19.1 · INSERT / DELETE" title="ENQUEUE at Rear; DEQUEUE from Front; wrap pointers without changing FIFO order." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "ENQUEUE", title: "advance Rear", body: "wrap after Max" }, { eyebrow: "STORE", title: "Queue[Rear] ← Item" }, { eyebrow: "DEQUEUE", title: "read Queue[Front]" }, { eyebrow: "REMOVE", title: "advance Front", body: "decrease Length" }]} /></Slide> },
-    { time: "6 min", focus: "Read a linked list as logical order rather than array order.", prompt: "Which field tells us the next logical node?", source: "Coursebook §23.06 pp.415–417.", content: <Slide number="07" eyebrow="LINKED LIST" sourceLabel="TEXTBOOK pp.415–417" syllabusLabel="19.1 · STRUCTURE" title="Each node stores data and a pointer; StartPointer identifies the first logical node." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "NODE", title: "Data field", body: "Value held by this logical item." }, { eyebrow: "LINK", title: "Next pointer", body: "Index/address of the successor." }, { eyebrow: "HEAD", title: "StartPointer", body: "Entry to the chain." }, { eyebrow: "END", title: "Null pointer", body: "No further node." }]} /></Slide> },
-    { time: "6 min", focus: "Find, insert and delete while preserving the chain.", prompt: "Why must deletion retain Previous?", source: "Coursebook linked-list algorithms pp.415–417.", content: <Slide number="08" eyebrow="LINKED-LIST ALGORITHMS" sourceLabel="TEXTBOOK pp.415–417" syllabusLabel="19.1 · FIND / INSERT / DELETE" title="Traverse by pointers; rewire links in an order that never loses the tail." className="a2-slide a2-at-slide"><CompareTable headers={["Operation", "Essential pointer action"]} rows={[["find", "Current ← Start; repeat Current ← Next[Current]"], ["insert after Previous", "Next[New] ← Next[Previous], then Next[Previous] ← New"], ["insert at head", "Next[New] ← Start, then Start ← New"], ["delete after Previous", "Next[Previous] ← Next[Current]"], ["delete head", "Start ← Next[Current]"]]} /></Slide> },
-    { time: "6 min", focus: "Distinguish a binary tree from an ordered binary search tree.", prompt: "Does every binary tree guarantee smaller values on the left?", source: "Coursebook §23.07 pp.418–420.", content: <Slide number="09" eyebrow="BINARY TREE" sourceLabel="TEXTBOOK pp.418–420" syllabusLabel="19.1 · STRUCTURE" title="Binary means at most two children; ordering is an extra invariant." className="a2-slide a2-at-slide"><CompareTable headers={["Binary tree", "Binary search tree / ordered binary tree"]} rows={[["each node has up to two children", "also has up to two children"], ["left/right do not automatically imply value order", "left subtree values smaller, right larger (by chosen rule)"], ["a general find may traverse many nodes", "comparison selects one branch per level"], ["useful for hierarchies", "useful for ordered search and insertion"]]} /></Slide> },
-    { time: "6 min", focus: "Write iterative ordered-tree search and insertion.", prompt: "Which pointer changes only when the new null position is found?", source: "Coursebook binary-tree algorithms pp.418–420; 9618/31 O/N 2024 Q11.", content: <Slide number="10" eyebrow="TREE · FIND + INSERT" sourceLabel="9618/31 O/N 2024 · Q11" syllabusLabel="19.1 · WRITE" title="Compare at a node, choose left or right, and stop at equal or null." className="a2-slide a2-at-slide"><WorkedBoard label="Search rule"><pre><code>{`Current ← Root\nWHILE Current <> -1 AND Tree[Current].Data <> Target\n   IF Target < Tree[Current].Data THEN\n      Current ← Tree[Current].Left\n   ELSE\n      Current ← Tree[Current].Right\n   ENDIF\nENDWHILE`}</code></pre><p>Insertion follows the same comparisons while retaining Parent, then connects NewNode to the null child pointer.</p></WorkedBoard></Slide> },
-    { time: "7 min", focus: "Describe dictionary behaviour independently of hashing.", prompt: "What makes a key different from a position number?", source: "Coursebook §23.12 pp.428–429.", content: <Slide number="11" eyebrow="DICTIONARY" sourceLabel="TEXTBOOK pp.428–429" syllabusLabel="19.1 · DESCRIBE / IMPLEMENT" title="A dictionary maps each unique key to a value." className="a2-slide a2-at-slide"><CompareTable headers={["Operation", "Example", "Possible implementation"]} rows={[["add / update", <code key="add">Age[&quot;Sam&quot;] ← 17</code>, "built-in map or hash table"], ["lookup", <code key="lookup">Age[&quot;Sam&quot;]</code>, "hash key or search records"], ["membership", <code key="member">&quot;Sam&quot; in Age</code>, "check key exists"], ["delete", <code key="delete">remove &quot;Sam&quot;</code>, "remove key-value pair"]]} /></Slide> },
-    { time: "7 min", focus: "Treat graph behaviour as an ADT and respect the no-code boundary.", prompt: "What graph feature makes it better than a tree for a road network?", source: "Coursebook §23.10 pp.424–426; syllabus 19.1 p.37.", content: <Slide number="12" eyebrow="GRAPH AS AN ADT" sourceLabel="TEXTBOOK pp.424–426" syllabusLabel="19.1 · JUSTIFY · NO CODE" title="Graphs allow arbitrary many-to-many connections, directions and weights." className="a2-slide a2-at-slide"><CompareTable headers={["Feature", "Why useful"]} rows={[["vertices + edges", "models entities and relationships"], ["directed / undirected", "one-way or mutual relationships"], ["weighted / unweighted", "stores cost or simple reachability"], ["cycles and multiple paths", "models real transport/social/network systems"], ["representations", "adjacency list or matrix can implement the same ADT"]]} /></Slide> },
-    { time: "7 min", focus: "Demonstrate one ADT implemented using another.", prompt: "When should OutStack be refilled?", source: "Syllabus 19.1; coursebook ADT composition; 9618/31 M/J 2023 Q11(c).", content: <Slide number="13" eyebrow="ADT FROM ANOTHER ADT" sourceLabel="9618/31 M/J 2023 · Q11(c)" syllabusLabel="19.1 · DEMONSTRATE" title="Two LIFO stacks can expose FIFO queue behaviour." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "ENQUEUE", title: "PUSH onto InStack" }, { eyebrow: "NEED FRONT", title: "If OutStack empty…" }, { eyebrow: "TRANSFER", title: "POP In; PUSH Out", body: "reverses order" }, { eyebrow: "DEQUEUE", title: "POP OutStack", body: "oldest item emerges" }]} /></Slide> },
-    { time: "8 min", focus: "Explain the exact two-stack transformation in mark-point order.", prompt: "Track where the old front and the new rear finish.", source: "Adapted from Cambridge 9618/31 M/J 2023 Q11(c) and published mark scheme.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 M/J 2023 · Q11(c)" syllabusLabel="19.1 · 4 MARKS" title="Reverse, add, restore." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/31 M/J 2023 · Q11(c) · ADAPTED" marks={4} prompt={<p>A queue is stored in Stack1 with its front at the top. Explain how empty Stack2 can be used to add NewItem at the rear. [4]</p>} answer={<ul><li>POP every item from Stack1 and PUSH it onto Stack2. [1]</li><li>This reverses the existing order. [1]</li><li>PUSH NewItem onto empty Stack1. [1]</li><li>POP all items from Stack2 back to Stack1; the old front is again on top and NewItem is at the bottom/rear. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve operation, invariant and implementation for every ADT.", prompt: "Students name one invariant and one implementation choice.", source: "Syllabus 19.1 synthesis; coursebook Chapter 23 pp.415–429.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch23 · SYLLABUS p.37" syllabusLabel="19.1 · LESSON CLOSE" title="Protect the contract, preserve the links and choose a fitting implementation." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>ORDER</span><p>LIFO or FIFO.</p></article><article><span>LINK</span><p>Rewire without losing nodes.</p></article><article><span>INVARIANT</span><p>Ordered-tree branch rule.</p></article><article><span>ABSTRACTION</span><p>Same behaviour, many implementations.</p></article></section><div className="homework-callout"><b>HOMEWORK 26</b><span>30 marks · ADT operations and composition</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="26" title="Abstract Data Types and their algorithms" syllabusLabel="SYLLABUS 19.1" sourceLabel="TEXTBOOK Ch23 · pp.415–429" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 19.1 p.37 · endorsed coursebook Chapter 23 printed pp.415–429 · verified 2023–2025 Paper 3 questions and mark schemes" sourceDetail="The lesson describes stacks, queues, linked lists, dictionaries, binary trees and graphs; writes the required find, insert and delete operations; distinguishes binary from ordered binary trees; and demonstrates one ADT implemented from other ADTs." />;
+  return <PaperThreeLesson spec={spec} />;
 }

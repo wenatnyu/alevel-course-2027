@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import "../database-algorithm-lessons.css";
 import Lesson40Client from "./lesson-40-client";
 
 const title = "AS Computer Science · Lesson 40";
 const description = "A 40-minute Cambridge 9618 core lesson with optional extension on SQL aggregation, joins and data maintenance.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("lesson-40/", siteUrl).toString();
 

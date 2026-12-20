@@ -1,30 +1,99 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
+const logoPage = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/textbook/rendered/lesson-04/page-06.webp`;
+const letter = ["00001000", "00010100", "00100010", "01000001", "01111111", "01000001", "01000001", "00000000"];
+
+function PixelRows() {
+  const [row, setRow] = useState(3);
   return (
-    <div className="lesson-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={`l4-reveal-${id}`}>
-        {visible ? "Hide answer" : "Reveal answer"}
-      </button>
-      <div id={`l4-reveal-${id}`} className={visible ? "lesson-reveal__panel visible" : "lesson-reveal__panel"} hidden={!visible}>
-        {children}
+    <figure className="s4-letter">
+      <div role="group" aria-label="Select a row in an eight-by-eight image of the letter A">
+        {letter.map((bits, index) => (
+          <button type="button" key={index} aria-pressed={row === index} onClick={() => setRow(index)}
+            aria-label={`Row ${index + 1}, ${bits.split("").join(" ")}`}>
+            <span>{index + 1}</span>
+            {[...bits].map((bit, col) => <i key={col} data-bit={bit} />)}
+          </button>
+        ))}
       </div>
-    </div>
+      <figcaption>
+        <p>Select a row. Read left to right, using <strong>1 for blue</strong> and 0 for white.</p>
+        <p aria-live="polite" aria-atomic="true">Row {row + 1} &nbsp; <strong className="reading-second"><code>{letter[row].slice(0, 4)} {letter[row].slice(4)}</code></strong></p>
+        <p>The <strong>file header</strong> gives the width, height and colour depth. Here the software reads eight rows of eight one-bit pixels.</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+// Sample the same scene at each pixel centre. Quantise the samples to the selected palette.
+function landscape(width: number, depth: number) {
+  const height = width / 2;
+  const paths = Array<string>(2 ** depth).fill("");
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const x = (col + 0.5) / width;
+      const y = (row + 0.5) / height;
+      const sun = (2 * (x - .69)) ** 2 + (y - .1875) ** 2 < .128 ** 2;
+      const ridge = Math.min(.22 + Math.abs(x - .23) * 1.55, .42 + Math.abs(x - .48) * 1.5, .31 + Math.abs(x - .98) * 1.9);
+      let tone = sun ? 1 : .15 + y * .95;
+      if (y > ridge) tone = .105 + y * .08;
+      if (y > .69) tone = .63 - (y - .69) * .85 + (Math.abs(x - .69) < .33 * (1 - y) ? .29 : 0);
+      if (y > .51 + x * .8 || y > .68 + (1 - x) * 1.5) tone = 0;
+      const colour = Math.round(tone * (paths.length - 1));
+      paths[colour] += `M${col} ${row}h1v1h-1z`;
+    }
+  }
+  return paths.map((path, i) => {
+    const t = i / (paths.length - 1);
+    const colour = `hsl(${222 - 46 * t} 56% ${20 + t * 77}%)`;
+    return <path key={i} fill={colour} d={path} />;
+  });
+}
+
+function BitmapLab() {
+  const [width, setWidth] = useState(32);
+  const [depth, setDepth] = useState(2);
+  const height = width / 2;
+  const size = width * height * depth;
+  return (
+    <>
+      <figure className="s4-lab">
+        <svg role="img" viewBox={`0 0 ${width} ${height}`} shapeRendering="crispEdges"
+          aria-label={`Sun above a mountain lake sampled at ${width} by ${height} pixels, ${depth} bits per pixel.`}>
+          {landscape(width, depth)}
+        </svg>
+        <figcaption>
+          <div role="group" aria-label="Image resolution in pixels">
+            <strong>Image resolution</strong>
+            {[16, 32, 64].map((w) => (
+              <button key={w} type="button" aria-pressed={width === w} onClick={() => setWidth(w)}>{w} × {w / 2}</button>
+            ))}
+          </div>
+          <div role="group" aria-label="Colour depth in bits per pixel">
+            <strong>Colour depth</strong>
+            {[1, 2, 4].map((d) => (
+              <button key={d} type="button" aria-pressed={depth === d} onClick={() => setDepth(d)}>{d} {d === 1 ? "bit" : "bits"}</button>
+            ))}
+          </div>
+        </figcaption>
+      </figure>
+      <div className="reading-example" aria-live="polite" aria-atomic="true">
+        <p>{width * height} pixels · up to <strong>{2 ** depth} colours</strong></p>
+        <p>{width} × {height} × {depth} = {size} bits. Divide by 8 to get <strong>{size / 8} bytes</strong> of pixel data.</p>
+      </div>
+    </>
   );
 }
 
@@ -32,14 +101,14 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A",
     title: "Character data",
-    subtitle: "Use supplied codes; do not memorise a table",
+    subtitle: "Use supplied character codes · slides 02–04",
     marks: 10,
     questions: [
       {
         id: "l4-1",
         marks: 2,
         lines: 3,
-        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain how text is represented using a character set.</b></p><p>Adapted from 9618/13 O/N 2025 Q1(b). [2]</p></>,
+        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain how text is represented using a character set.</b></p><p className="question-source">Adapted from 9618/13 O/N 2025 · Q1(b)</p></>,
         answer: <p>Each character has a <strong>unique code</strong>; each character in the text is replaced, in order, by its code and stored in binary. <em>[1 unique code; 1 sequential replacement]</em></p>,
       },
       {
@@ -68,7 +137,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "B",
     title: "Bitmap structure",
-    subtitle: "Pixels, headers, resolution and colour depth",
+    subtitle: "Pixels, headers, resolution and colour depth · slides 05–09",
     marks: 12,
     questions: [
       {
@@ -111,7 +180,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "C",
     title: "Quality and size",
-    subtitle: "Write linked cause-and-effect explanations",
+    subtitle: "Compare changes in image quality and size · slides 07–10",
     marks: 8,
     questions: [
       {
@@ -133,193 +202,268 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson04Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Frame two data types around one idea: binary needs an agreed interpretation.",
-      prompt: "Ask: how can 0100 0001 be a letter, while 0101 1010 might be part of a picture?",
-      source: "Coursebook Sections 1.04-1.05, printed pp.14-20; syllabus 1.1 and 1.2.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect the character data outcome on p.14 with bitmap graphics on p.15.",
+      prompt: "Ask what information you would need to interpret 0100 0001. Keep the byte visible for slides 2 and 5.",
+      source: "Cambridge 9618 syllabus 2027–2029, 1.1–1.2 pp.14–15 · Coursebook 1.04–1.05, pp.14–20.",
+      reference: "Textbook pp. 14–20",
       content: (
-        <Slide number="01" eyebrow="INFORMATION REPRESENTATION" sourceLabel="TEXTBOOK 1.04-1.05 · pp.14-20" syllabusLabel="SYLLABUS 1.1 · SYLLABUS 1.2" className="slide--l4-title">
-          <section className="l4-title-grid">
-            <div><span>LESSON 04 · 40-MINUTE CORE</span><h1>Character Data<br /><em>&amp; Bitmap Graphics</em></h1><p>Bits become meaningful when a shared code tells us how to read them.</p></div>
-            <div className="l4-dual-code"><article><small>AS TEXT</small><code>0100 0001</code><b>A</b></article><article><small>AS PIXELS</small><div className="l4-mini-pixels"><i /><i /><i /><i /><i /><i /><i /><i /></div><b>an image fragment</b></article></div>
-          </section>
-        </Slide>
+        <article className="reading-slide reading-cover s4-cover">
+          <h1>Character data and bitmap graphics</h1>
+          <p>How can 0100 0001 represent a letter or a row of pixels?</p>
+          <SyllabusExtract lesson="04" width={1040} height={470} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Make the textbook path and syllabus boundary visible.",
-      prompt: "Students label the character outcomes 1.1 and bitmap outcomes 1.2.",
-      source: "Syllabus pp.14-15; Coursebook printed pp.14-20.",
+      time: "4 min · cumulative 06", core: true,
+      focus: "Separate the character, its assigned code and the binary representation of that code.",
+      prompt: "Trace A to 65 to 0100 0001. Ask what changes for a lower-case a. Explain that codes can also represent controls such as a line feed.",
+      source: "Coursebook 1.04 pp.14–15, Table 1.09 · 9618/13 O/N 2025 Q1(b).",
+      reference: "Textbook pp. 14–15",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK pp.14-20" syllabusLabel="SYLLABUS 1.1 · SYLLABUS 1.2" title="Two representations. One exam habit: define the code before interpreting the bits." className="slide--l4-map">
-          <section className="l4-route-grid"><article><span>1.1 · CHARACTER DATA</span><h3>Character set → code → binary</h3><ul><li>ASCII and extended ASCII</li><li>Unicode and UTF-8 context</li><li>use a supplied code table</li></ul></article><article><span>1.2 · BITMAP GRAPHICS</span><h3>Grid → pixel codes → image</h3><ul><li>pixel and file header</li><li>image vs screen resolution</li><li>colour depth and quality</li></ul></article></section>
-          <p className="l4-boundary"><Mark>WEEK 04 / 32</Mark><span>Formal bitmap calculations continue in Lesson 05. Compression begins in Lesson 06.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How does a letter become a byte?</h2>
+          <p>A <strong>character set</strong> assigns each character a unique number. The computer stores the binary codes in the same order as the characters in the text.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Character</th><th scope="col">ASCII code</th><th scope="col">Stored in one byte</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>65</td><td><code>0100 0001</code></td></tr>
+              <tr><th scope="row">a</th><td>97</td><td><code>0110 0001</code></td></tr>
+              <tr><th scope="row">0</th><td>48</td><td><code>0011 0000</code></td></tr>
+            </tbody>
+          </table>
+          <p>Standard ASCII uses <strong className="reading-second">7 bits</strong>, giving 2⁷ = 128 codes. A leading zero fills the eighth position when each code occupies a byte.</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Retrieve binary place values and expose the need for a representation label.",
-      prompt: "Students convert 0100 0001 to denary and identify the supplied ASCII character before revealing either answer.",
-      source: "Coursebook transition from 1.03 to 1.04, printed p.14.",
+      time: "4 min · cumulative 10", core: true,
+      focus: "Convert supplied character codes into bytes and preserve their order in a string.",
+      prompt: "Use 66 = 64 + 2 as the first example. Ask why a code table alone does not tell the receiver which character came first.",
+      source: "Original practice using the ASCII scheme from Table 1.09, p.15. Syllabus 1.1 exempts students from memorising individual codes.",
+      reference: "Textbook p. 15",
       content: (
-        <Slide number="03" eyebrow="DO NOW · RETRIEVAL" sourceLabel="TEXTBOOK p.14" title="A bit pattern does not carry its meaning with it." className="slide--l4-retrieval">
-          <div className="l4-bit-identity"><code>0100 0001</code><div><p><b>Unsigned integer</b><span>?</span></p><p><b>ASCII code</b><span>?</span></p><p><b>Pixel data</b><span>needs depth + position</span></p></div></div>
-          <Reveal id="retrieval" visible={revealed.has("retrieval")} onToggle={toggleReveal}><p>The place values give 64 + 1 = <strong>65</strong>. A supplied character set maps code 65 to <strong>A</strong>. Without its representation and metadata, the bits are ambiguous.</p></Reveal>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Encode a three-character message</h2>
+          <p className="reading-question">Use these ASCII codes to store <b>Ba!</b> in three bytes. <strong>[3]</strong></p>
+          <figure className="s4-message" aria-label="B has code 66, lower-case a has code 97, and the exclamation mark has code 33.">
+            {["B", "a", "!"].map((letter, index) => (
+              <div key={letter}><strong>{letter}</strong><span>{[66, 97, 33][index]}</span>
+                <code>{revealed.has("ba") ? ["0100 0010", "0110 0001", "0010 0001"][index] : "???? ????"}</code>
+              </div>
+            ))}
+          </figure>
+          <Reveal id="ba" visible={revealed.has("ba")} onToggle={toggleReveal} label="bytes">
+            <p>66 = 64 + 2, &nbsp; 97 = 64 + 32 + 1, &nbsp; 33 = 32 + 1. Keep all eight bits in each group.</p>
+          </Reveal>
+          <p className="reading-note">For 2027–2029 you can use the supplied codes. You do not need to memorise the table.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define a character set as an agreed one-to-one mapping.",
-      prompt: "Ask what breaks if sender and receiver use different mappings.",
-      source: "Coursebook 1.04, printed p.14.",
+      time: "4 min · cumulative 14", core: true,
+      focus: "Compare the size and coverage of ASCII, extended ASCII and Unicode.",
+      prompt: "Can the same extended ASCII byte above 127 mean different things on two machines? Ask how both users can agree on one meaning.",
+      source: "Coursebook pp.15–16 · syllabus 1.1 · 9618/13 O/N 2025 Q1(c).",
+      reference: "Textbook pp. 15–16",
       content: (
-        <Slide number="04" eyebrow="CHARACTER SETS" sourceLabel="TEXTBOOK 1.04 · p.14" title="A character set assigns each character a unique numeric code." className="slide--l4-codebook">
-          <section className="l4-encode-flow"><article><span>CHARACTER</span><strong>A</strong><small>human-readable symbol</small></article><b>character set</b><article><span>CODE POINT</span><strong>65</strong><small>agreed number</small></article><b>binary encode</b><article><span>STORED BITS</span><code>0100 0001</code><small>one byte here</small></article></section>
-          <p className="l4-takeaway"><b>Communication rule:</b> encoder and decoder must agree on the character set and encoding.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can one message mix writing systems?</h2>
+          <p>A student wants to send <strong>Hello, <span lang="zh">你好</span>, <bdi lang="ar">مرحبا</bdi></strong> in one message.</p>
+          <dl className="reading-list">
+            <div><dt>ASCII</dt><dd>Its 128 codes include English letters, digits, punctuation and controls. The Chinese and Arabic characters have no codes.</dd></div>
+            <div><dt>Extended ASCII</dt><dd>An eighth bit gives 256 positions. Different versions assign the extra positions to different characters.</dd></div>
+            <div><dt className="reading-second">Unicode</dt><dd>Each character has a unique number called a code point. One standard covers many writing systems and symbols.</dd></div>
+          </dl>
+          <p className="reading-note">An encoding such as UTF-8 specifies how to store the code points as bytes.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Teach the scope and storage distinction of standard ASCII.",
-      prompt: "Students explain why 7 bits give 128 possible codes and why an ASCII byte begins with 0.",
-      source: "Coursebook pp.14-15, Table 1.09; syllabus 1.1.",
+      time: "5 min · cumulative 19", core: true,
+      focus: "Read a one-bit bitmap row by row. Position comes from the order and image dimensions.",
+      prompt: "Read row 4 first. Compare it with the byte for A on slide 2. Select row 5 and ask how the horizontal stroke is encoded.",
+      source: "Coursebook 1.05 pp.18 and 20 · syllabus 1.2, pixels and the file header. Original one-bit image.",
+      reference: "Textbook pp. 18, 20",
       content: (
-        <Slide number="05" eyebrow="ASCII" sourceLabel="TEXTBOOK pp.14-15 · TABLE 1.09" title="Standard ASCII is a 7-bit character set: 2⁷ = 128 codes." className="slide--l4-ascii">
-          <section className="l4-ascii-grid"><article><span>PRINTING</span><p><code>0100 0001</code><b>A</b></p><p><code>0110 0001</code><b>a</b></p><p><code>0011 0000</code><b>0</b></p></article><article><span>CONTROL</span><p>Some codes represent actions such as a line break, not a visible symbol.</p><div className="l4-byte"><i>0</i><b>7 ASCII bits</b></div></article></section>
-          <p className="l4-takeaway"><b>Exam precision:</b> ASCII is 7-bit. It is often stored in an 8-bit byte with the most significant bit set to 0.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>From a row of bits to a picture</h2>
+          <p>A <strong>bitmap</strong> stores a grid of pixels. Each <strong>pixel</strong> is a single picture element with a position and a colour.</p>
+          <PixelRows />
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Apply supplied character codes through denary-to-binary conversion.",
-      prompt: "Pairs encode ‘Ba!’ using only the supplied mini-table.",
-      source: "Coursebook Table 1.09, printed p.15; syllabus note: codes need not be memorised.",
+      time: "4 min · cumulative 23", core: true,
+      focus: "Relate the bits per pixel to the number of available colour codes.",
+      prompt: "Ask students to encode a row of blue, teal, navy and white. Then compare four bits per pixel with four colours.",
+      source: "Coursebook p.18, colour depth and bit depth. Original four-colour palette.",
+      reference: "Textbook p. 18",
       content: (
-        <Slide number="06" eyebrow="USE A SUPPLIED TABLE" sourceLabel="TEXTBOOK p.15 · TABLE 1.09" title="The syllabus tests representation — not memory of individual codes." className="slide--l4-practice">
-          <section className="l4-code-table"><div><b>Character</b><b>Supplied denary code</b><b>Your 8-bit storage</b></div><div><span>B</span><span>66</span><code>???? ????</code></div><div><span>a</span><span>97</span><code>???? ????</code></div><div><span>!</span><span>33</span><code>???? ????</code></div></section>
-          <div className="l4-string-task"><p>Encode <strong>Ba!</strong> as three bytes.</p><Reveal id="ba" visible={revealed.has("ba")} onToggle={toggleReveal}><code>0100 0010 &nbsp; 0110 0001 &nbsp; 0010 0001</code></Reveal></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How many colours can a pixel use?</h2>
+          <p><strong>Colour depth</strong> is the number of bits used for one pixel. With <strong>n bits</strong>, a pixel can select up to <strong className="reading-second">2ⁿ colours</strong>.</p>
+          <figure className="s4-palette" aria-label="Four colours in a two-bit palette">
+            {["White", "Blue", "Teal", "Navy"].map((name, index) => (
+              <div key={name}><i /><code>{index.toString(2).padStart(2, "0")}</code>{name}</div>
+            ))}
+          </figure>
+          <p>Two bits give four choices. Eight bits per pixel give 2⁸ = 256 choices.</p>
+          <p className="reading-note">Check the units. An RGB bit depth of 8 bits per channel means 8 red + 8 green + 8 blue = 24 bits per pixel, or 16,777,216 possible colours.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Distinguish extended ASCII variants from standard ASCII and motivate Unicode.",
-      prompt: "Ask why adding one bit does not create one universal extended standard.",
-      source: "Coursebook pp.15-16; syllabus 1.1.",
+      time: "4 min · cumulative 27", core: true,
+      focus: "Distinguish the pixel grid in a file from the grid a screen can display.",
+      prompt: "Open the logo comparison. Ask which two images share their original pixel data and where the extra detail in the third image came from.",
+      source: "Coursebook pp.18–19, Figure 1.06 on p.19. The illustration is a detail from the course reading.",
+      reference: "Textbook pp. 18–19",
       content: (
-        <Slide number="07" eyebrow="EXTENDED ASCII" sourceLabel="TEXTBOOK pp.15-16" title="An eighth bit doubles the space — but not the agreement." className="slide--l4-extended">
-          <section className="l4-capacity-bars"><article><span>ASCII</span><div style={{ "--fill": "50%" } as CSSProperties} /><b>128 codes · 7 bits</b><p>English letters, digits, punctuation and control codes.</p></article><article><span>EXTENDED ASCII</span><div style={{ "--fill": "100%" } as CSSProperties} /><b>256 codes · 8 bits</b><p>Extra regional characters, but several different variants exist.</p></article></section>
-          <p className="l4-warning"><b>Limitation:</b> 256 positions cannot cover all languages and symbols, and a byte value above 127 may mean different characters in different variants.</p>
-        </Slide>
+        <IllustratedSlide title="Image and screen resolution" showLabel="Compare logos" backLabel="Back to definitions"
+          illustration={
+            <figure className="s4-logos">
+              <svg viewBox="91 342 620 258" role="img" aria-label="The small logo in A becomes blurred when enlarged in B. C shows a sharper version created at higher resolution.">
+                <image href={logoPage} width="1061" height="1446" />
+              </svg>
+              <figcaption>
+                <p><strong>A and B</strong> use the same stored pixels. Magnification makes the steps along the edges more visible. <strong className="reading-second">C</strong> was created with more pixels and retains finer detail.</p>
+                <p className="reading-note">Coursebook p. 19 · Figure 1.06</p>
+              </figcaption>
+            </figure>
+          }>
+          <dl className="reading-list">
+            <div><dt>Image resolution</dt><dd>The width and height in pixels stored in the file. A photo contains <strong>800 × 600</strong> pixels.</dd></div>
+            <div><dt className="reading-second">Screen resolution</dt><dd>The width and height in pixels the display can show. A screen offers <strong className="reading-second">1600 × 1200</strong> pixels.</dd></div>
+          </dl>
+          <p>When the photo fills this screen, each image pixel can cover a 2 × 2 block of screen pixels. Enlarging the photo reveals no new detail.</p>
+        </IllustratedSlide>
       ),
     },
     {
-      time: "5 min",
-      focus: "Present Unicode as a universal repertoire, not a fixed bit width.",
-      prompt: "Students correct three claims: Unicode is a language, always 16-bit, and replaces every encoding.",
-      source: "Coursebook p.16; syllabus 1.1; recent Paper 1 wording.",
+      time: "5 min · cumulative 32", core: true,
+      focus: "Estimate uncompressed data size while holding one variable constant. The model samples a scene afresh at each resolution.",
+      prompt: "Start at 32 × 16 and 2 bits. Double both dimensions. Ask why storage quadruples. Return to 32 × 16 and double only the colour depth.",
+      source: "Coursebook pp.18–20, bitmap quality and size. Original landscape sampled at the chosen resolution and palette size.",
+      reference: "Textbook pp. 18–20",
       content: (
-        <Slide number="08" eyebrow="UNICODE" sourceLabel="TEXTBOOK p.16" title="Unicode gives characters universal code points across writing systems." className="slide--l4-unicode">
-          <section className="l4-script-cloud"><b>A</b><b>中</b><b>ع</b><b>Ω</b><b>🙂</b><b>अ</b></section>
-          <div className="l4-unicode-facts"><p><b>Code point</b><span>a universal identifier such as U+0041</span></p><p><b>Encoding</b><span>a rule such as UTF-8 for turning code points into bytes</span></p><p><b>Width</b><span>not always 16-bit; it depends on the encoding and character</span></p></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>What changes the size of a bitmap?</h2>
+          <p>Pixel data in bits = <strong>width × height × colour depth</strong>. Ignore the header and palette.</p>
+          <BitmapLab />
+          <p className="reading-note">More pixels sharpen edges. More bits per pixel allow smoother changes in sky colour.</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Use UTF-8 to resolve the common fixed-width misconception without overloading the syllabus.",
-      prompt: "Ask why keeping the first 128 codes compatible with ASCII is useful.",
-      source: "Coursebook p.16, UTF-8 formats. Context supporting syllabus Unicode understanding.",
+      time: "4 min · cumulative 36", core: true,
+      focus: "Separate the grid, the mapping from colours to codes and the order of storage.",
+      prompt: "Give two minutes for writing. Ask students to underline the point in their answer that explains how the decoder locates each pixel.",
+      source: "9618/12 M/J 2024 Q2(d)(i), question paper and published mark scheme.",
+      reference: "9618/12 M/J 2024 · Q2(d)(i)",
       content: (
-        <Slide number="09" eyebrow="UTF-8 CONTEXT" syllabusLabel="TEXTBOOK CONTEXT" sourceLabel="TEXTBOOK p.16" title="UTF-8 uses one to four bytes and preserves ASCII compatibility." className="slide--l4-utf8">
-          <section className="l4-utf8-lanes"><p><span>1 byte</span><code>0xxxxxxx</code><b>ASCII-range code points</b></p><p><span>2 bytes</span><code>110xxxxx 10xxxxxx</code><b>more code points</b></p><p><span>3-4 bytes</span><code>1110… / 11110…</code><b>wider repertoire</b></p></section>
-          <p className="l4-takeaway"><b>Safe exam wording:</b> Unicode supports a much larger range of characters; UTF-8 is one variable-length way to encode them.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Sending a picture to a VR headset</h2>
+          <p>A computer sends a video to a headset. Each frame is a bitmap.</p>
+          <p className="reading-question"><b>Describe</b> how the data for a bitmapped image is encoded. <strong>[3]</strong></p>
+          <Reveal id="headset" visible={revealed.has("headset")} onToggle={toggleReveal}>
+            <ol>
+              <li>The image consists of <strong>pixels</strong>, each with one colour.</li>
+              <li>Each colour has a unique <strong>binary code</strong>.</li>
+              <li>The computer stores the colour code of each pixel <strong className="reading-second">in sequence</strong>, for example row by row.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Transition from sequential character codes to a two-dimensional pixel grid.",
-      prompt: "Students read the 8 × 8 icon row-by-row as 1-bit pixel data.",
-      source: "Coursebook 1.05, printed p.18; syllabus 1.2.",
+      time: "4 min · cumulative 40", core: true,
+      focus: "Connect character encoding, uncompressed file size and the effect of changing colour depth.",
+      prompt: "Ask which information is stored once per image and which information is repeated for every pixel.",
+      source: "Original practice based on syllabus 1.1–1.2 and Coursebook pp.14–20.",
+      reference: "Original practice",
       content: (
-        <Slide number="10" eyebrow="BITMAP MODEL" sourceLabel="TEXTBOOK 1.05 · p.18" syllabusLabel="SYLLABUS 1.2" title="A bitmap stores a colour code for every pixel in a fixed grid." className="slide--l4-bitmap">
-          <section className="l4-bitmap-grid"><div className="l4-pixel-art" role="img" aria-label="An eight by eight one-bit bitmap">{[0,0,1,1,1,1,0,0,0,1,1,0,0,1,1,0,1,1,0,1,1,0,1,1,1,1,0,0,0,0,1,1,1,1,0,1,1,0,1,1,1,1,0,0,0,0,1,1,0,1,1,1,1,1,1,0,0,0,1,0,0,1,0,0].map((bit, index) => <i className={bit ? "on" : ""} key={index} />)}</div><article><span>PIXEL</span><p>The smallest identifiable component of a bitmap.</p><span>POSITION</span><p>Its row and column locate it in the image matrix.</p><span>VALUE</span><p>Its bits select a colour.</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>One letter, two files</h2>
+          <p>One file stores A as an ASCII character in one byte. Another stores its shape as an <strong>8 × 8 bitmap</strong> using 1 for blue and 0 for white.</p>
+          <ol>
+            <li>What does 0100 0001 mean in each file?</li>
+            <li>How many bytes are needed for the bitmap’s pixel data?</li>
+            <li>What changes if each pixel uses two bits?</li>
+          </ol>
+          <Reveal id="two-files" visible={revealed.has("two-files")} onToggle={toggleReveal} label="answers">
+            <p>ASCII code 65 gives <strong>A</strong>. As pixels, the byte gives one row with blue in positions 2 and 8. The grid uses 64 bits or <strong>8 bytes</strong>. Two bits per pixel allow four colours and double the data to <strong className="reading-second">16 bytes</strong>.</p>
+          </Reveal>
+          <p className="reading-note">Homework 04 · 22 core marks · 8 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Connect each pixel value to a palette or colour model and make traversal order explicit.",
-      prompt: "Read the supplied palette together, then model how the four visible pixel colours become one row-major bit sequence.",
-      source: "Coursebook p.18; syllabus bitmap encoding terms.",
+      time: "5 min", core: false,
+      focus: "Distinguish Unicode code points from a specific encoding. No UTF-8 conversion procedure is required for syllabus 1.1.",
+      prompt: "Ask why the ASCII byte for A still works in UTF-8. Count the bytes for the three characters together.",
+      source: "Coursebook p.16, UTF-8 context. Examples use hexadecimal bytes.",
+      reference: "Textbook p. 16",
       content: (
-        <Slide number="11" eyebrow="FROM PIXELS TO BITS" sourceLabel="TEXTBOOK p.18" syllabusLabel="SYLLABUS 1.2" title="With 2 bits per pixel, each code selects one of four colours." className="slide--l4-palette">
-          <section className="l4-palette-grid"><div><p><i className="c0" /><code>00</code><span>white</span></p><p><i className="c1" /><code>01</code><span>blue</span></p><p><i className="c2" /><code>10</code><span>orange</span></p><p><i className="c3" /><code>11</code><span>navy</span></p></div><article><div className="l4-four-pixels"><i className="c1" /><i className="c2" /><i className="c3" /><i className="c0" /></div><code>01 10 11 00</code><p>One possible row-major sequence for four pixels.</p></article></section>
-          <p className="l4-takeaway">The file format/header tells software how to interpret dimensions, depth and pixel data.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How many bytes does a character need?</h2>
+          <p><strong>Unicode</strong> identifies characters. <strong className="reading-second">UTF-8</strong> stores each code point in one to four bytes and preserves the ASCII codes.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Character</th><th scope="col">Code point</th><th scope="col">UTF-8 bytes in hex</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>U+0041</td><td>41</td></tr>
+              <tr><th scope="row">é</th><td>U+00E9</td><td>C3 A9</td></tr>
+              <tr><th scope="row">中</th><td>U+4E2D</td><td>E4 B8 AD</td></tr>
+            </tbody>
+          </table>
+          <p className="reading-note">UTF-8 byte patterns are textbook context. The 2027–2029 syllabus focuses on how a character set represents text.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Derive the 2^n colour relationship and distinguish bits per pixel from bits per RGB component.",
-      prompt: "Use the displayed powers of two to establish the rule, then ask students to calculate 12-bit colour independently.",
-      source: "Coursebook p.18; syllabus colour depth/bit depth.",
+      time: "4 min", core: false,
+      focus: "Use sequential character codes to explain how text is represented without memorising codes.",
+      prompt: "Ask which pair of letters looks similar but needs different codes. Emphasise that case matters.",
+      source: "9618/13 M/J 2024 Q1(d)(ii), question paper and published mark scheme.",
+      reference: "9618/13 M/J 2024 · Q1(d)(ii)",
       content: (
-        <Slide number="12" eyebrow="COLOUR DEPTH" sourceLabel="TEXTBOOK p.18" syllabusLabel="SYLLABUS 1.2" title="n bits per pixel can identify up to 2ⁿ colours." className="slide--l4-depth">
-          <section className="l4-depth-scale"><article><b>1 bit</b><strong>2</strong><span>colours</span></article><article><b>4 bits</b><strong>16</strong><span>colours</span></article><article><b>8 bits</b><strong>256</strong><span>colours</span></article><article><b>24 bits</b><strong>16,777,216</strong><span>colours</span></article></section>
-          <div className="l4-rgb-note"><b>24-bit RGB</b><span>8 bits red + 8 bits green + 8 bits blue = 24 bits per pixel</span></div>
-          <p className="l4-takeaway">More depth can represent smoother colour changes, but every pixel needs more bits.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>What does a character set tell us?</h2>
+          <p className="reading-question"><b>Explain</b> how the word ‘Clock’ is represented by a character set. <strong>[2]</strong></p>
+          <Reveal id="clock" visible={revealed.has("clock")} onToggle={toggleReveal}>
+            <ol>
+              <li>Each character has a <strong>unique binary code</strong>. Upper-case C and lower-case c have different codes.</li>
+              <li>The computer stores the five codes <strong className="reading-second">in order</strong>, from C through to k.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Distinguish stored image dimensions from display dimensions.",
-      prompt: "Ask whether a 1920 × 1080 image gains detail when shown on a 4K screen.",
-      source: "Coursebook pp.18-19; syllabus image and screen resolution.",
+      time: "6 min", core: false,
+      focus: "Convert physical dimensions to pixels before calculating the storage required for 24-bit RGB.",
+      prompt: "Ask students to label every step with its unit. Divide by 1024 only after converting the data into bytes.",
+      source: "Coursebook pp.19–20, Worked Example 1.04. Uncompressed pixel data only.",
+      reference: "Textbook pp. 19–20",
       content: (
-        <Slide number="13" eyebrow="TWO RESOLUTIONS" sourceLabel="TEXTBOOK pp.18-19" syllabusLabel="SYLLABUS 1.2" title="Image resolution belongs to the file. Screen resolution belongs to the display." className="slide--l4-resolution">
-          <section className="l4-resolution-pair"><article><span>IMAGE RESOLUTION</span><div className="l4-image-frame"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div><b>width × height pixels stored</b></article><article><span>SCREEN RESOLUTION</span><div className="l4-screen"><div /></div><b>width × height pixels available</b></article></section>
-          <p className="l4-warning"><b>Do not claim:</b> a higher-resolution display invents extra image detail. Scaling maps stored pixels onto display pixels.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "8 min",
-      focus: "Link resolution and colour depth to both quality and raw size, and introduce header overhead.",
-      prompt: "Students complete each increase/decrease arrow with one quality effect and one size effect.",
-      source: "Coursebook pp.19-20; syllabus bitmap quality/file-size effects.",
-      content: (
-        <Slide number="14" eyebrow="QUALITY × FILE SIZE" sourceLabel="TEXTBOOK pp.19-20" syllabusLabel="SYLLABUS 1.2" title="Every extra pixel and every extra bit must be stored." className="slide--l4-tradeoff">
-          <section className="l4-trade-grid"><article><span>IMAGE RESOLUTION ↑</span><b>more pixels</b><p>Potentially finer spatial detail and less visible pixelation.</p><strong>raw size increases</strong></article><article><span>COLOUR DEPTH ↑</span><b>more bits per pixel</b><p>More colours and potentially smoother gradients.</p><strong>raw size increases</strong></article><article><span>FILE HEADER</span><b>metadata overhead</b><p>Dimensions, depth and format information sit alongside pixel data.</p><strong>actual file may be larger</strong></article></section>
-          <div className="l4-formula"><span>estimated pixel bits</span><b>width × height × colour depth</b><small>Full calculations: Lesson 05</small></div>
-        </Slide>
-      ),
-    },
-    {
-      time: "8 min",
-      focus: "Finish with recent-Paper-1-style description and calculation demands.",
-      prompt: "Students answer silently for five minutes, then reveal and self-mark for three.",
-      source: "Representative Paper 1 questions from 2024-2025; adapted, not reproduced verbatim.",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET · 7 MARKS" sourceLabel="RECENT PAPER STYLE · 2024-25" syllabusLabel="SYLLABUS 1.1 · SYLLABUS 1.2" title="Use precise terms, then link every change to an effect." className="slide--l4-exit">
-          <section className="l4-exit-grid"><article><span>01 · [2]</span><p>Why is Unicode used instead of ASCII for a global messaging app?</p><Reveal id="exit-a" visible={revealed.has("exit-a")} onToggle={toggleReveal}><p>It has a much larger repertoire, so it can represent characters from many writing systems and symbols that ASCII cannot.</p></Reveal></article><article><span>02 · [3]</span><p>Describe how a bitmap stores an image.</p><Reveal id="exit-b" visible={revealed.has("exit-b")} onToggle={toggleReveal}><p>A grid of pixels is stored; each pixel has a binary colour code; header metadata supports interpretation.</p></Reveal></article><article><span>03 · [2]</span><p>What happens when colour depth increases?</p><Reveal id="exit-c" visible={revealed.has("exit-c")} onToggle={toggleReveal}><p>More colours can be represented and raw file size increases because every pixel stores more bits.</p></Reveal></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How large is the image for a print?</h2>
+          <p>A 5 × 3 inch print needs 72 pixels per inch in each direction. Red, green and blue each use 8 bits per pixel.</p>
+          <p className="reading-question">Estimate the uncompressed pixel data in <b>KiB</b>. Ignore the header.</p>
+          <Reveal id="print" visible={revealed.has("print")} onToggle={toggleReveal} label="working">
+            <ol>
+              <li>Width = 5 × 72 = 360 pixels. Height = 3 × 72 = 216 pixels.</li>
+              <li>360 × 216 = 77,760 pixels.</li>
+              <li>24 bits per pixel gives 3 bytes per pixel. 77,760 × 3 = 233,280 bytes.</li>
+              <li>233,280 ÷ 1024 ≈ <strong className="reading-second">227.8 KiB</strong>.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
   ];
@@ -345,25 +489,16 @@ export default function Lesson04Client() {
   return (
     <LessonShell
       lessonNumber="04"
-      defaultCoreOnly
+      minimal defaultCoreOnly
       textbookHref="../textbook/lesson-04/"
       textbookLabel="Textbook · pp.14–20"
       chapterNoteHref="../notes/chapters/#as-1"
       chapterNoteLabel="Chapter 1 ZNotes"
       slides={slides}
       homework={homework}
-      lessonLinks={[
-        { label: "01", href: "../" },
-        { label: "02", href: "../lesson-02/" },
-        { label: "03", href: "../lesson-03/" },
-        { label: "04", href: "../lesson-04/", active: true },
-        { label: "05", href: "../lesson-05/" },
-        { label: "06", href: "../lesson-06/" },
-        { label: "07", href: "../lesson-07/" },
-      ]}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against the 2027-2029 syllabus, Coursebook printed pp.14-20 and locally archived 2024 AS Paper 1 questions."
-      sourceDetail="Syllabus p.14 Section 1.1: character data, ASCII, extended ASCII and Unicode; p.15 Section 1.2: bitmap encoding, pixels, file headers, image/screen resolution, colour depth, file-size estimation and quality effects · Coursebook Section 1.04 printed pp.14-16 and bitmap material in Section 1.05 printed pp.18-20 · Verified anchor: 2024 M/J 13 Q1(d). UTF-8 is labelled textbook context. Individual character codes are supplied rather than memorised."
+      courseMapHref="../#as-1"
+      sourceSummary="Cambridge 9618 (2027–2029) · Syllabus 1.1 p.14 for character data · Syllabus 1.2 p.15 for bitmaps · Coursebook 1.04–1.05, pp.14–20 · Chapter 1 ZNotes."
+      sourceDetail="Table 1.09, Figure 1.06 and Worked Example 1.04 support the examples. Paper 1 practice uses 9618/12 M/J 2024 Q2(d)(i), 9618/13 M/J 2024 Q1(d)(ii) and their published mark schemes. Homework combines an adaptation of 9618/13 O/N 2025 Q1(b) with original exercises. UTF-8 byte patterns are optional textbook context."
     />
   );
 }

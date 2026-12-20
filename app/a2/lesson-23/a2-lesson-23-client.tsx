@@ -1,54 +1,198 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, Formula, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { WeightedGraph } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Graph structure", subtitle: "Name the objects before searching them", marks: 10,
-    questions: [
-      { id: "a2-23-1", marks: 3, lines: 5, prompt: <><b>Define vertex, edge and weight</b> in a graph.</>, answer: <p>A vertex/node represents an object or state <em>[1]</em>. An edge/arc represents a connection between two vertices <em>[1]</em>. A weight is the numerical cost attached to an edge, such as distance, time or price <em>[1]</em>.</p> },
-      { id: "a2-23-2", marks: 3, lines: 6, prompt: <><b>Distinguish directed and undirected graphs.</b> Give one suitable use of each.</>, answer: <p>A directed edge has a specified direction, so A→B need not allow B→A; one-way roads are suitable <em>[2]</em>. An undirected edge can be followed both ways; a mutual-friend network is suitable <em>[1]</em>.</p> },
-      { id: "a2-23-3", marks: 4, lines: 7, prompt: <><b>Explain why a route-finding problem can be represented as a weighted graph.</b></>, answer: <p>Locations are represented by vertices <em>[1]</em>, available direct routes by edges <em>[1]</em>, and distance/time/cost by weights <em>[1]</em>. A graph-search algorithm can then compare path totals to select a least-cost route <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "23",
+  chapter: "18",
+  chapterTitle: "Artificial Intelligence",
+  title: "Graphs, Dijkstra and A* search",
+  tagline: "Trace two searches by hand. You are not required to write code for graph operations or searches.",
+  syllabus: "18.1",
+  textbook: "TEXTBOOK CH.22 · pp.397–403",
+  objectives: [
+    "Represent a problem with nodes, edges and weights.",
+    "Trace Dijkstra’s algorithm and A* on the same graph.",
+    "Distinguish the order of visits, the final path and its cost.",
+  ],
+  starter: {
+    prompt: "A direct bus takes 18 minutes. Two buses take 5 and 7 minutes with no wait. Which route wins?",
+    answer: "With no waiting time, the connection takes 12 minutes. The route with the fewest edges can take longer.",
+  },
+  conceptTitle: "What does a route planner need?",
+  concepts: [
+    { label: "Graph", text: "Each vertex (node) represents a place or state. An edge connects two nodes when a direct move is possible." },
+    { label: "Weight", text: "A number on an edge gives its cost. Here, each road works in both directions and the weight is travel time in minutes." },
+    { label: "Path", text: "A path follows edges from start to goal. Add the weights along it. AI search can compare possible paths to find the lowest total." },
+    { label: "Actual cost g", text: "Add edge weights from the start. Keep the cheapest route found to each node so far. Dijkstra chooses the open node with the smallest g." },
+    { label: "Heuristic h", text: "Estimate the remaining cost to the goal. A straight-line distance can estimate road distance. Use the same units as g and avoid overestimates." },
+    { label: "Priority f", text: "A* chooses the open node with the smallest f = g + h. A good estimate can save work. Report the final route cost using edge weights alone." },
+  ],
+  model: {
+    title: "A shorter route can appear later",
+    code: "S–A 2, S–B 3, A–C 2, A–G 8, B–G 9, C–G 2",
+    caption: "Undirected roads from S to G, with travel times on the edges.",
+    note: "After reaching A, we can reach G in 2 + 8 = 10 minutes. Look at C. Can another connection improve that first estimate?",
+  },
+  worked: {
+    title: "Trace Dijkstra from S to G",
+    prompt: "Start with S = 0 and all others at ∞. Take the cheapest unvisited node. Record the predecessor for each improvement.",
+    steps: [
+      "Visit S. Record A = 2 and B = 3. Visit A next. Record C = 4 and G = 10.",
+      "Visit B. Its route to G costs 3 + 9 = 12, so keep 10.",
+      "Visit C. Try G again. Which node now comes before G?",
+    ],
+    answer: "C improves G to 4 + 2 = 6. Take G. Trace predecessors back to S, then reverse the list. S → A → C → G takes 6 minutes.",
+  },
+  practice: {
+    title: "Choose the next node twice",
+    prompt: "Two nodes are open. P has g = 4 and h = 6. Q has g = 6 and h = 2. Which would Dijkstra visit next? Which would A* visit? Explain each choice.",
+    cues: ["Compare costs so far for Dijkstra.", "Add the estimate at each candidate for A*."],
+    answer: "Dijkstra takes P because 4 < 6. A* takes Q because f(Q) = 6 + 2 = 8 is less than f(P) = 4 + 6 = 10.",
+  },
+  pitfalls: [
+    "Initialise the start to 0 and other distances to ∞. Mark each visit and retain evidence of any replacement.",
+    "Compare all open nodes. A tempting edge beside the last node may lead to a more expensive route.",
+    "Finding a route to the goal is only a first estimate. With these graphs, stop when the goal is selected.",
+  ],
+  examMethod: [
+    "Check directions and units. Use non-negative weights for Dijkstra.",
+    "Record the predecessor every time a cost improves.",
+    "Trace the route backwards. Reverse it and add its weights to check the final answer.",
+  ],
+  papers: [
+    {
+      source: "9618/33 O/N 2025 · Q8",
+      marks: "5 MARKS",
+      prompt: "Use Dijkstra from S. Show the updates and report the shortest distances to T, V, W, X, Y and Z.",
+      cues: [
+        { label: "First visit", text: "S starts at 0. T costs 6 and Y costs 22." },
+        { label: "Revision", text: "Does going through W improve the cost of X?" },
+      ],
+      answer: "Start at S = 0, all others ∞. Take T(6), V(10), W(13). W improves X from 19 to 18. X improves Y from 22 to 21 and gives Z = 28. Visit Y then Z. In order T, V, W, X, Y, Z the distances are 6, 10, 13, 18, 21, 28.",
+    },
+    {
+      source: "9618/32 M/J 2023 · Q10(b)",
+      marks: "5 MARKS",
+      prompt: "Use A* from S to T. The row below gives h. Record g, h and f for each candidate, then give the path.",
+      cues: [
+        { label: "From S", text: "A has g = 5 and h = 8. Compare its f with B, C and D." },
+        { label: "From G", text: "Check the route through F before settling T." },
+      ],
+      answer: "S 0+12=12. A 5+8=13, B 6+7=13, C 5+7=12, D 4+11=15. C gives G 7+5=12. G gives T 14+0=14 and F 11+1=12. F improves T to 12+0=12. S → C → G → F → T costs 12.",
+    },
+  ],
+  comparison: {
+    title: "Same destination, different work",
+    rows: [
+      { term: "Dijkstra", distinction: "Rank by g. Stop at G for a single destination.", example: "In the demo, B costs 3 and C costs 4. Visit B first." },
+      { term: "A*", distinction: "Rank by g + h, using an estimate to this goal.", example: "B scores 3 + 6 = 9. C scores 4 + 2 = 6. Visit C first." },
+      { term: "Zero estimate", distinction: "When every h = 0, priority depends only on g.", example: "With the same tie rule, A* now visits nodes in Dijkstra’s order." },
     ],
   },
-  {
-    code: "B", title: "Shortest-path search", subtitle: "Track cost so far and make each update explicit", marks: 10,
-    questions: [
-      { id: "a2-23-4", marks: 3, lines: 6, prompt: <><b>Describe the purpose of relaxation in Dijkstra&apos;s algorithm.</b></>, answer: <p>For an edge from the current node to a neighbour, calculate current distance + edge weight <em>[1]</em>. If this is less than the neighbour&apos;s tentative distance, replace it <em>[1]</em> and record the current node as its predecessor <em>[1]</em>.</p> },
-      { id: "a2-23-5", marks: 3, lines: 6, prompt: <><b>State how Dijkstra&apos;s algorithm chooses and finalises nodes.</b></>, answer: <p>Choose the unvisited node with the smallest tentative distance <em>[1]</em>. Mark/finalise it as visited <em>[1]</em>, then relax its unvisited neighbours; repeat until the destination is finalised or no reachable node remains <em>[1]</em>.</p> },
-      { id: "a2-23-6", marks: 4, lines: 7, prompt: <><b>Use Dijkstra&apos;s algorithm on the lesson graph to find the least-cost route from S to G.</b> Show the route and total.</>, answer: <p>The successive best distances include A=2, C=4, D=6 and G=7 <em>[2]</em>. Following predecessors gives S→A→C→D→G <em>[1]</em>, with total 2+2+2+1=<strong>7</strong> <em>[1]</em>.</p> },
+  exit: [
+    "What does a road’s weight represent here?",
+    "A cost drops from 12 to 9 via P. What changes?",
+    "In the demo, why is B absent from the final route?",
+  ],
+  exitAnswers: [
+    "Travel time in minutes along that road.",
+    "Store 9 and set the predecessor to P.",
+    "Dijkstra visits B but the cheapest route goes through A and C.",
+  ],
+  retrieval: [
+    "How could a game represent moves as a graph?",
+    "Which running total changes when a cheaper path to X is found?",
+    "A goal has h = 0. Does first discovering it prove the route is optimal?",
+  ],
+  retrievalAnswers: [
+    "Use nodes for positions and edges for legal moves. A weight could measure the time each move takes.",
+    "The cost g decreases. For A*, f falls by the same amount because h at X stays fixed.",
+    "No. In the demo the goal’s cost fell from 10 to 6 before it was selected.",
+  ],
+  homework: {
+    instructions: "All edges work both ways. Show changes of cost and mark the nodes you visit.",
+    sections: [
+      {
+        code: "A",
+        title: "Represent and search",
+        subtitle: "Work from the labelled graph.",
+        questions: [
+          {
+            marks: 2,
+            prompt: "Describe the structure of a graph for planning journeys.",
+            answer: "Nodes represent destinations. Edges join places with a direct connection and may carry a travel cost.",
+            source: "9618/32 M/J 2025 Q6(a)",
+          },
+          {
+            marks: 3,
+            prompt: "Explain how a graph helps an AI system solve a route problem.",
+            answer: "It stores relationships between places. Route planning becomes a path search. An algorithm such as Dijkstra can use the edge costs to find a least-cost path.",
+            source: "9618/32 M/J 2021 Q5(b)",
+          },
+          {
+            marks: 5,
+            prompt: "Use Dijkstra from S. Show your working and give the distances to A, B, C, D, E and F.",
+            answer: "S = 0, others ∞. Visit S, A(8), F(10), B(12), D(14), E(16), C(19). D improves E from 17 to 16. E gives C = 16 + 3 = 19, equal to the route via F. A to F in order are 8, 12, 19, 14, 16, 10.",
+            source: "9618/32 O/N 2023 Q8",
+          },
+        ],
+      },
+      {
+        code: "B",
+        title: "Compare the priorities",
+        subtitle: "Show both totals when comparing candidates.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "State the shared purpose of A* and Dijkstra and explain how their priorities differ.",
+            answer: "Both seek a least-cost route between nodes. Dijkstra ranks nodes by cost so far. A* adds a heuristic estimate of the remaining cost to guide its choice.",
+            source: "9618/33 M/J 2025 Q10(a–b)",
+          },
+          {
+            marks: 4,
+            prompt: "P has g = 5, h = 6. Q has g = 7, h = 2. Find both f values. Which node does each search take?",
+            answer: "P scores 11 and Q scores 9. Dijkstra takes P because 5 < 7. A* takes Q because 9 < 11.",
+          },
+          {
+            marks: 3,
+            prompt: "R costs 12 via P. Q costs 7 and Q–R costs 2. State the new cost, predecessor and f if h(R) = 3.",
+            answer: "7 + 2 = 9 improves 12. Record Q as predecessor. f(R) = 9 + 3 = 12.",
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "From base to six towns",
+        subtitle: "Use the same map for all three parts.",
+        questions: [
+          {
+            marks: 5,
+            lines: 8,
+            prompt: "Starting at base S, use Dijkstra to calculate the minimum cost to towns 1–6. Show your working.",
+            answer: "Set S = 0 and the rest to ∞. S gives 1 = 4, 2 = 5, 3 = 2. Town 3 improves 1 to 3 and gives 5 = 3. Town 1 offers 4 at 10. Town 5 improves 4 to 9 and gives 6 = 8. Town 2 offers 6 at 13, so keep 8. Final costs in town order are 3, 5, 2, 9, 3, 8.",
+            source: "9618/32 M/J 2021 Q5(a)",
+          },
+          {
+            marks: 2,
+            prompt: "Give the cheapest path to town 4 and check its total cost.",
+            answer: "S → 3 → 5 → 4. The cost is 2 + 1 + 6 = 9.",
+          },
+          {
+            marks: 3,
+            prompt: "For an A* search to town 4, h(1) = 7, h(2) = 8 and h(3) = 6. Calculate f for all three neighbours of S. Which comes first?",
+            answer: "Town 1 scores 4 + 7 = 11. Town 2 scores 5 + 8 = 13. Town 3 scores 2 + 6 = 8 and comes first.",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "What happens if the road between towns 3 and 5 closes? Find a new cheapest route to town 4.",
+      answer: "S → 3 → 1 → 4 costs 2 + 1 + 7 = 10. Via town 2 then 5 costs 5 + 3 + 6 = 14.",
+    },
   },
-  {
-    code: "C", title: "A* and exam comparison", subtitle: "Separate accumulated cost from the estimate", marks: 10,
-    questions: [
-      { id: "a2-23-7", marks: 3, lines: 6, prompt: <><b>Define g(n), h(n) and f(n) in A* search.</b></>, answer: <p><code>g(n)</code> is known path cost from the start to n <em>[1]</em>. <code>h(n)</code> is an estimate of cost from n to the goal <em>[1]</em>. <code>f(n)=g(n)+h(n)</code> ranks candidates <em>[1]</em>.</p> },
-      { id: "a2-23-8", marks: 3, lines: 6, prompt: <><b>Explain how A* differs from Dijkstra&apos;s algorithm.</b></>, answer: <p>Dijkstra ranks nodes using accumulated cost only <em>[1]</em>. A* adds a heuristic estimate of remaining cost <em>[1]</em>, so a useful heuristic can prioritise promising nodes and explore fewer alternatives <em>[1]</em>.</p> },
-      { id: "a2-23-9", marks: 4, lines: 8, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>State the purpose of A* and Dijkstra&apos;s algorithms and outline one difference.</b></p><p>Adapted from 9618/33 M/J 2025 Q10(a)–(b). [4 adapted marks]</p></>, answer: <p>Both find a path/least-cost route between vertices in a weighted graph <em>[1]</em>. Dijkstra chooses by lowest known accumulated distance <em>[1]</em>; A* also uses a heuristic estimate of remaining cost <em>[1]</em>, which gives priority to nodes estimated to lead more cheaply toward the goal <em>[1]</em>.</p> },
-    ],
-  },
-];
+  sourceSummary: "Syllabus 18.1 · Coursebook Chapter 22, pp.397–403 · Paper 3",
+  sourceDetail: "Coursebook Figures 22.01–22.03 and Table 22.01 motivate the classroom graph. The four exam graphs preserve the original edge weights. S denotes the starting point and T denotes End in the A* question. The syllabus requires hand traces. Candidates are not required to write code to set up, access or search a graph. Unattributed exercises are original classroom tasks.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson23Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame graph search as a representation problem before an algorithm problem.", prompt: "What is a node and what is a connection in a route planner?", source: "2027–2029 syllabus 18.1 p.36; coursebook Chapter 22 printed pp.397–402.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch22" syllabusLabel="SYLLABUS 18.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 23 · 2-HOUR SESSION</span><h1>Model the space.<br /><em>Find the best path.</em></h1><p>graphs · weights · Dijkstra · A* · heuristic</p></div><div className="a2-at-hero" role="img" aria-label="Graph search lesson themes"><strong>GRAPH SEARCH</strong><span>VERTEX</span><span>WEIGHT</span><span>g(n)</span><span>h(n)</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every syllabus requirement and the explicit coding boundary.", prompt: "Which two algorithms must candidates use, rather than write from scratch?", source: "Official 2027–2029 syllabus p.36.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.36" syllabusLabel="18.1 · REQUIRED" title="Understand the structure, then perform two graph searches." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "MODEL", title: "Graph", body: "Purpose, vertices, edges and weights." }, { eyebrow: "PERFORM", title: "Dijkstra", body: "Least accumulated cost first." }, { eyebrow: "PERFORM", title: "A*", body: "Cost so far plus a heuristic." }, { eyebrow: "BOUNDARY", title: "No graph code", body: "Setup, access and search code are not required." }]} /></Slide> },
-    { time: "5 min", focus: "Build precise graph vocabulary.", prompt: "Which word describes a sequence of connected edges?", source: "Coursebook §22.02 pp.398–399.", content: <Slide number="03" eyebrow="GRAPH VOCABULARY" sourceLabel="TEXTBOOK pp.398–399" syllabusLabel="18.1 · STRUCTURE" title="A graph stores objects and the relationships between them." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "VERTEX / NODE", title: "Object or state", body: "A city, web page, position or decision state." }, { eyebrow: "EDGE / ARC", title: "Connection", body: "Directed or undirected relationship." }, { eyebrow: "WEIGHT", title: "Cost", body: "Distance, time, price or risk." }, { eyebrow: "PATH", title: "Edge sequence", body: "A route from one vertex to another." }]} /></Slide> },
-    { time: "6 min", focus: "Read a weighted graph without confusing layout with cost.", prompt: "Why is the visually shortest line not necessarily the cheapest path?", source: "Coursebook Figure 22.01 and graph examples pp.398–401.", content: <Slide number="04" eyebrow="READ THE MODEL" sourceLabel="TEXTBOOK pp.398–401" syllabusLabel="18.1 · WEIGHTED GRAPH" title="Edge labels determine path cost; page geometry does not." className="a2-slide a2-at-slide"><WeightedGraph /></Slide> },
-    { time: "6 min", focus: "Connect AI problems to state-space graphs.", prompt: "What could a vertex and edge mean in a game-playing system?", source: "Coursebook Chapter 22 overview and §22.02.", content: <Slide number="05" eyebrow="WHY AI USES GRAPHS" sourceLabel="TEXTBOOK Ch22" syllabusLabel="18.1 · PURPOSE" title="Many AI tasks are searches through possible states and actions." className="a2-slide a2-at-slide"><CompareTable headers={["Application", "Vertex", "Edge", "Weight"]} rows={[["route planner", "location", "road/rail link", "distance or time"], ["game playing", "board position", "legal move", "estimated cost/risk"], ["robot navigation", "reachable position", "movement", "energy or time"], ["network routing", "device/router", "link", "latency or cost"]]} /></Slide> },
-    { time: "6 min", focus: "Initialise Dijkstra's working state.", prompt: "Why does every non-start node begin at infinity?", source: "Coursebook Dijkstra algorithm pp.399–400.", content: <Slide number="06" eyebrow="DIJKSTRA · INITIALISE" sourceLabel="TEXTBOOK pp.399–400" syllabusLabel="18.1 · PERFORM" title="Store a tentative distance, predecessor and visited state for each vertex." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "START", title: "distance = 0" }, { eyebrow: "OTHERS", title: "distance = ∞" }, { eyebrow: "ALL", title: "unvisited" }, { eyebrow: "REPEAT", title: "choose smallest tentative distance" }]} /></Slide> },
-    { time: "6 min", focus: "Apply edge relaxation correctly.", prompt: "When is an existing tentative distance replaced?", source: "Coursebook Dijkstra structured-English steps pp.399–400.", content: <Slide number="07" eyebrow="DIJKSTRA · RELAX" sourceLabel="TEXTBOOK pp.399–400" syllabusLabel="18.1 · PERFORM" title="A newly discovered route matters only when its total is smaller." className="a2-slide a2-at-slide"><Formula>candidate = distance[current] + weight(current, neighbour)</Formula><WorkedBoard label="Update rule"><p>If <code>candidate &lt; distance[neighbour]</code>, store the candidate and set the neighbour&apos;s predecessor to the current vertex.</p></WorkedBoard></Slide> },
-    { time: "6 min", focus: "Trace Dijkstra on a small graph.", prompt: "After S is visited, which node is selected next and why?", source: "Coursebook worked shortest-path method pp.399–400.", content: <Slide number="08" eyebrow="DIJKSTRA · TRACE" sourceLabel="TEXTBOOK pp.399–400" syllabusLabel="18.1 · WORKED" title="Finalise the unvisited node with the least tentative distance." className="a2-slide a2-at-slide"><CompareTable headers={["Finalised", "A", "B", "C", "D", "G"]} rows={[["S (0)", "2 via S", "5 via S", "∞", "∞", "∞"], ["A (2)", "—", "5 via S", "4 via A", "∞", "∞"], ["C (4)", "—", "5 via S", "—", "6 via C", "11 via C"], ["B (5)", "—", "—", "—", "6 via C", "11 via C"], ["D (6)", "—", "—", "—", "—", "7 via D"]]} /></Slide> },
-    { time: "6 min", focus: "Recover the route from predecessor links.", prompt: "Why is the final distance alone insufficient to print the route?", source: "Coursebook Dijkstra method pp.399–400.", content: <Slide number="09" eyebrow="DIJKSTRA · FINISH" sourceLabel="TEXTBOOK pp.399–400" syllabusLabel="18.1 · SHORTEST PATH" title="The destination cost is 7; predecessors reconstruct the path backwards." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "GOAL", title: "G", body: "distance 7" }, { eyebrow: "PREDECESSOR", title: "D" }, { eyebrow: "PREDECESSOR", title: "C" }, { eyebrow: "PREDECESSOR", title: "A" }, { eyebrow: "START", title: "S", body: "reverse to report route" }]} /></Slide> },
-    { time: "6 min", focus: "Define the two A* score components.", prompt: "Which score is measured and which is estimated?", source: "Coursebook A* method pp.401–402; syllabus 18.1.", content: <Slide number="10" eyebrow="A* SCORE" sourceLabel="TEXTBOOK pp.401–402" syllabusLabel="18.1 · PERFORM" title="A* combines known cost with an estimate of what remains." className="a2-slide a2-at-slide"><Formula>f(n) = g(n) + h(n)</Formula><ConceptCards items={[{ eyebrow: "g(n)", title: "Cost so far", body: "Exact accumulated path cost from the start." }, { eyebrow: "h(n)", title: "Heuristic", body: "Estimated cost from n to the goal." }, { eyebrow: "f(n)", title: "Priority", body: "Choose the open node with the smallest total estimate." }]} /></Slide> },
-    { time: "7 min", focus: "Use heuristic labels without treating them as edge weights.", prompt: "At A, what are g, h and f after following S→A?", source: "Coursebook A* worked example pp.401–402.", content: <Slide number="11" eyebrow="A* · WORKED GRAPH" sourceLabel="TEXTBOOK pp.401–402" syllabusLabel="18.1 · HEURISTIC" title="The heuristic points toward the goal; edge weights still build g." className="a2-slide a2-at-slide"><WeightedGraph showHeuristic /></Slide> },
-    { time: "7 min", focus: "Compare A* and Dijkstra using the same vocabulary.", prompt: "What value of h would make A* rank nodes like Dijkstra?", source: "Coursebook pp.399–402; 9618/33 M/J 2025 Q10.", content: <Slide number="12" eyebrow="COMPARE THE SEARCHES" sourceLabel="9618/33 M/J 2025 · Q10" syllabusLabel="18.1 · EXPLAIN" title="Both seek a least-cost path; only A* adds informed direction." className="a2-slide a2-at-slide"><CompareTable headers={["Feature", "Dijkstra", "A*"]} rows={[["priority", "lowest g", "lowest g + h"], ["heuristic", "none", "estimate to goal"], ["edge costs", "requires non-negative weights", "normally non-negative costs + suitable h"], ["search behaviour", "expands outward by cost", "can focus toward goal"], ["special relationship", "—", "h = 0 behaves like Dijkstra"], ["shared record", "distance + predecessor", "g/f + predecessor"]]} /></Slide> },
-    { time: "7 min", focus: "Hold the exact current-syllabus boundary.", prompt: "What might an exam ask you to do with a supplied graph?", source: "Official 2027–2029 syllabus 18.1 p.36.", content: <Slide number="13" eyebrow="EXAM BOUNDARY" sourceLabel="SYLLABUS p.36" syllabusLabel="18.1 · NO GRAPH CODE" title="You perform the searches; you are not required to program graph setup, access or search." className="a2-slide a2-at-slide"><CompareTable headers={["Required", "Not required by 18.1"]} rows={[["identify graph structure and purpose", "write code to create a graph"], ["apply Dijkstra to a supplied graph", "write a full Dijkstra implementation"], ["apply A* using supplied heuristics", "write graph traversal/search code"], ["state route, cost and comparison", "invent hidden data structures"]]} /></Slide> },
-    { time: "8 min", focus: "Answer a current-style comparison in mark-point language.", prompt: "Give a purpose shared by both, then one algorithmic distinction.", source: "Adapted from Cambridge 9618/33 M/J 2025 Q10(a)–(b) and published mark scheme.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/33 M/J 2025 · Q10(a)–(b)" syllabusLabel="18.1 · 3 MARKS" title="Purpose first; heuristic distinction second." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/33 M/J 2025 · Q10(a)–(b) · ADAPTED" marks={3} prompt={<p>State the purpose of A* and Dijkstra&apos;s algorithms. Outline one difference between them. [3]</p>} answer={<ul><li>They find a path/least-cost route between two vertices in a weighted graph. [1]</li><li>A* ranks a candidate using a heuristic estimate as well as accumulated cost. [1]</li><li>Dijkstra uses accumulated/tentative distance without a heuristic, so it may explore more alternatives. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve the complete graph-search decision process.", prompt: "Students state one graph term, one Dijkstra step and the A* formula.", source: "Syllabus 18.1 synthesis; coursebook Chapter 22 pp.397–402.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch22 · SYLLABUS p.36" syllabusLabel="18.1 · LESSON CLOSE" title="Represent connections, accumulate cost, then choose the next frontier." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>GRAPH</span><p>Vertices joined by weighted edges.</p></article><article><span>DIJKSTRA</span><p>Lowest tentative g first.</p></article><article><span>A*</span><p>Lowest f = g + h first.</p></article><article><span>REPORT</span><p>Path plus total cost.</p></article></section><div className="homework-callout"><b>HOMEWORK 23</b><span>30 marks · graphs, Dijkstra and A*</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="23" title="Graphs, Dijkstra and A* search" syllabusLabel="SYLLABUS 18.1" sourceLabel="TEXTBOOK Ch22 · pp.397–402" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 18.1 p.36 · endorsed coursebook Chapter 22 printed pp.397–402 · verified 2023 and 2025 Paper 3 questions and mark schemes" sourceDetail="The lesson establishes graph structure and purpose, then performs Dijkstra and A* searches. It explicitly respects the syllabus boundary that candidates are not required to write graph setup, access or search algorithms." />;
+  return <PaperThreeLesson spec={spec} />;
 }

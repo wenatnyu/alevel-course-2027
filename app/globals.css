@@ -699,6 +699,8 @@ sub, sup { font-size: .6em; line-height: 0; }
 .writing-lines.lines-6 { height: 168px; }
 .writing-lines.lines-7 { height: 196px; }
 .writing-lines.lines-8 { height: 224px; }
+.writing-lines.lines-9 { height: 252px; }
+.writing-lines.lines-10 { height: 280px; }
 .challenge { margin: 44px 58px 0; padding: 24px 28px; display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 18px; color: white; background: var(--blue); border-left: 8px solid var(--acid); }
 .challenge span { color: var(--acid); font: 850 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
 .challenge p { margin: 0; font-size: 15px; line-height: 1.5; }
@@ -916,79 +918,95 @@ sub, sup { font-size: .6em; line-height: 0; }
   body { background: white; }
   .course-bar, .textbook-callout, .source-footer, .homework-instructions button, .deck-controls, .teacher-notes { display: none !important; }
   .homework-page, .roadmap-page { width: auto; margin: 0; background: white; box-shadow: none; }
+  /* A compact worksheet for both AS and A2. Keep the questions and their
+     sources, without the on-screen controls or space for personal details. */
+  .homework-page { font: 10.5pt/1.32 Arial, Helvetica, sans-serif; }
   .homework-page,
   .homework-page * { color: #000 !important; }
+  .student-fields, .homework-stats, .homework-hero > div:first-child > span,
+  .homework-source-badges, .homework-optional-banner, .homework-section__title p,
+  .homework-section__title > b, .homework-page .syllabus-mark,
+  .homework-page .inline-answer-toggle, .inline-answer::before { display: none; }
+
   .homework-hero {
     min-height: 0;
-    padding: 0 0 4mm;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 6mm;
-    color: #000;
-    background: #fff !important;
+    display: block;
+    padding: 0 0 2mm;
+    background: none;
     border: 0;
-    border-bottom: .5mm solid #000;
+    border-bottom: .25mm solid #555;
+    break-after: avoid;
   }
-  .homework-hero > div:first-child > span { color: #000 !important; font-size: 7.5pt; }
-  .homework-hero h1 { margin: 2mm 0 0; font-size: 21pt; line-height: 1; letter-spacing: -.02em; }
-  .homework-hero > div:first-child p { margin: 1.5mm 0 0; color: #000 !important; font-size: 9.5pt; }
-  .homework-stats { gap: 1.5mm; }
-  .homework-stats p {
-    width: 19mm;
-    padding: 1.5mm 1mm;
-    color: #000;
-    background: #fff !important;
-    border: .3mm solid #000;
+  .homework-hero h1, .homework-hero > div:first-child p {
+    display: inline;
+    margin: 0;
+    font: 12pt/1.2 Arial, Helvetica, sans-serif;
+    letter-spacing: normal;
   }
-  .homework-stats b { font-size: 13pt; }
-  .homework-stats span { margin-top: .7mm; font-size: 7.2pt; }
-  .student-fields, .homework-instructions, .homework-section { padding-right: 0; padding-left: 0; }
-  .student-fields { padding-top: 3mm; padding-bottom: 3mm; gap: 5mm; background: #fff !important; border-color: #000; font-size: 9pt; }
-  .homework-instructions { padding-top: 3mm; padding-bottom: 3mm; grid-template-columns: auto 1fr; gap: 4mm; border-color: #000; }
-  .homework-instructions p { font-size: 8.7pt; line-height: 1.35; }
-  .homework-source-badges { gap: 1mm; }
-  .homework-source-badges .syllabus-mark,
-  .homework-source-badges .textbook-mark { padding: 1mm 1.4mm; color: #000 !important; background: #fff !important; border: .25mm solid #000; font-size: 7pt; }
-  .homework-page .syllabus-mark { color: #000 !important; background: #fff !important; border: .25mm solid #000; }
-  .homework-section { padding-top: 6mm; }
+  .homework-hero h1 { font-weight: 700; }
+  .homework-hero h1::after { content: "  ·  "; white-space: pre; font-weight: 400; }
+  .homework-instructions { display: block; padding: 1.5mm 0 0; border: 0; break-after: avoid; }
+  .homework-instructions p { font: 9.5pt/1.3 Arial, Helvetica, sans-serif; }
+  .reading-lesson .homework-instructions { display: none; }
+
+  .homework-section { padding: 0; margin: 0; background: none; border: 0; }
+  .homework-section__title {
+    display: block;
+    padding: 3.5mm 0 0;
+    border: 0;
+    font-size: 11pt;
+    font-weight: bold;
+    break-after: avoid;
+  }
+  .homework-page .homework-section__title > span, .homework-section__title h2, .homework-section__title > div {
+    display: inline;
+    margin: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: normal;
+  }
+  .homework-page .homework-section__title > span { background: none !important; }
+  .homework-section__title > span::after { content: ".  "; white-space: pre; }
+  .homework-section--optional h2::after { content: " (optional)"; font-weight: normal; }
+
+  .question-list { list-style: decimal outside; padding: 0 0 0 6mm; }
   .question-list > li, .challenge, .answer-grid p, .exam-blueprint article, .pace-notes { break-inside: avoid; }
-  .homework-section__title { padding-bottom: 2.5mm; grid-template-columns: 9mm 1fr auto; gap: 3mm; border-color: #000; break-after: avoid; }
-  .homework-section__title > span { width: 8mm; color: #000 !important; background: #fff !important; border: .3mm solid #000; font-size: 8pt; }
-  .homework-section__title h2 { margin: 0 0 .7mm; font-size: 16pt; }
-  .homework-section__title p { font-size: 8pt; }
-  .homework-section__title > b { font-size: 7.5pt; }
-  .question-list > li { padding-top: 4mm; padding-bottom: 4mm; border-color: #000; font-size: 10.5pt; line-height: 1.42; }
-  .question-list > li::marker { color: #000 !important; }
-  .question-copy b { font-size: 10.5pt; }
-  .question-copy p { margin-top: 2mm; }
-  .question-list > li > span { top: 4.8mm; font-size: 8.5pt; }
-  .writing-lines { background: repeating-linear-gradient(to bottom, transparent 0 7mm, rgba(0,0,0,.28) 7mm 7.2mm); }
-  .writing-lines.lines-2 { height: 15mm; }
-  .writing-lines.lines-3 { height: 22mm; }
-  .writing-lines.lines-4 { height: 29mm; }
-  .writing-lines.lines-5 { height: 36mm; }
-  .writing-lines.lines-6 { height: 43mm; }
-  .writing-lines.lines-7 { height: 50mm; }
-  .writing-lines.lines-8 { height: 57mm; }
-  .homework-page.all-answers-visible .writing-lines { display: none; }
-  .challenge { margin: 7mm 0 0; padding: 4mm; color: #000; background: #fff !important; border: .4mm solid #000; border-left-width: 1.2mm; }
-  .challenge span { color: #000 !important; }
-  .inline-answer-toggle { display: none !important; }
-  .inline-answer-wrap { margin-top: 0; }
+  .question-list > li { padding: 2.6mm 9mm 0 .75mm; border: 0; font: inherit; overflow-wrap: anywhere; }
+  .question-list > li::marker { color: #000 !important; font-weight: bold; }
+  .question-list > li > span { top: 2.6mm; right: 0; font: 700 10pt/1.35 Arial, Helvetica, sans-serif; }
+  .question-copy p { margin: 0; line-height: inherit; }
+  .question-copy b { font-size: inherit; }
+  .homework-page .question-source {
+    display: inline-block;
+    margin: 0 0 0 1.6mm;
+    font-size: 8.5pt;
+    font-weight: normal;
+    letter-spacing: normal;
+  }
+  .question-copy > p + .question-source, .question-copy > div + .question-source { margin-left: 0; }
+  .homework-page pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 9.5pt/1.3 Menlo, monospace; }
+
+  /* Real borders survive printing with background graphics disabled. */
+  .question-list .writing-lines { height: auto; margin: 0 -9mm 0 0; background: none; }
+  .writing-lines > span { display: block; height: 6.4mm; border-bottom: .15mm solid #aaa; }
+  .homework-page.all-answers-visible .writing-lines,
+  .question-list > li:has(.inline-answer.visible) .writing-lines { display: none; }
+
+  .challenge { display: block; margin: 3.5mm 0 0; padding: 0; background: none; border: 0; }
+  .challenge > span { font: 700 10pt/1.35 Arial, Helvetica, sans-serif; letter-spacing: normal; }
+  .challenge p { font: inherit; }
+  .inline-answer-wrap { display: block; margin: 0; }
   .inline-answer { display: none !important; }
   .inline-answer.visible {
     display: block !important;
-    margin-top: 3mm;
-    padding: 3.5mm 4mm 3.5mm 12mm;
-    color: #000;
-    background: #fff !important;
-    border: .3mm solid #000;
-    border-left-width: 1.2mm;
-    font-size: 10.5pt;
-    line-height: 1.45;
-    break-inside: avoid;
+    margin: 1.25mm 0 0;
+    padding: 0 0 0 2.5mm;
+    border-left: .35mm solid #999;
+    background: none;
+    font: 10pt/1.32 Arial, Helvetica, sans-serif;
   }
-  .inline-answer.visible::before { top: 3.4mm; left: 3.5mm; width: 6mm; height: 6mm; color: #fff !important; background: #000 !important; font-size: 8pt; }
+  .inline-answer > span { display: none; }
+  .inline-answer p { margin: .6mm 0 0; }
   .answer-key.visible { margin: 12mm 0 0; padding: 12mm; break-before: page; }
   .roadmap-hero { min-height: 72mm; padding: 12mm; }
   .roadmap-hero h1 { font-size: 44pt; }

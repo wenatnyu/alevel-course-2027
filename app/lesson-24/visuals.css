@@ -1,0 +1,23 @@
+.asm-adjust { display: flex; flex-wrap: wrap; gap: 0 3em; }
+.asm-byte {
+  display: grid;
+  grid-template-columns: 4em repeat(8, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  min-height: 2.03em;
+}
+.asm-byte > span { color: var(--subtle); text-align: left; font-size: .9em; }
+.asm-byte code { font-size: 1.22em; line-height: 1.6; }
+.asm-byte button { color: var(--subtle); min-height: 42px; cursor: pointer; border-bottom: 2px solid transparent; }
+.asm-byte button[aria-pressed=true] { border-color: currentColor; font-weight: 600; }
+.asm-byte button:hover { color: var(--accent); }
+.asm-byte [data-active=true] { color: var(--accent); background: #f0f4ff; font-weight: 600; }
+.asm-byte:last-of-type { border-top: 1px solid var(--hairline); }
+.asm-byte:last-of-type [data-active=true] { color: var(--teal); background: #edf8f6; }
+.asm-bytes figcaption { margin-top: .65em; font-size: .93em; }
+.asm-bytes figcaption strong { color: var(--teal); }
+@media (max-width: 720px) {
+  .asm-byte { grid-template-columns: 3.3em repeat(8, minmax(0, 1fr)); }
+  .asm-byte code { font-size: 1.1em; }
+  .asm-adjust { flex-direction: column; }
+}

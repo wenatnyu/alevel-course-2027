@@ -1,54 +1,221 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip } from "../../_components/a2-theory-lesson";
-import { LogicTable, SrLatchDiagram } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Truth tables and adders", subtitle: "Trace every row systematically", marks: 10,
-    questions: [
-      { id: "a2-15-1", marks: 3, lines: 5, prompt: <><b>State the number of rows</b> needed for truth tables with 2, 3 and 4 inputs. Give the rule.</>, answer: <p>Two inputs: 4 rows <em>[1]</em>; three inputs: 8 rows <em>[1]</em>; four inputs: 16 rows, following <code>2ⁿ</code> rows for n inputs <em>[1]</em>.</p> },
-      { id: "a2-15-2", marks: 3, lines: 5, prompt: <><b>Give the two half-adder outputs</b> and their expressions.</>, answer: <p>Sum output <code>S = A XOR B</code> <em>[1]</em>; carry output <code>C = A AND B</code> <em>[1]</em>. The half adder adds exactly two input bits and has no carry-in <em>[1]</em>.</p> },
-      { id: "a2-15-3", marks: 4, lines: 7, prompt: <><b>Explain how two half adders and one OR gate form a full adder.</b></>, answer: <p>The first half adder adds A and B <em>[1]</em>; the second adds the first sum to <code>Cin</code> <em>[1]</em>; their sum output is final S <em>[1]</em>; the OR gate combines the two carry outputs to form <code>Cout</code> <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "15",
+  chapter: "15",
+  chapterTitle: "Hardware and Virtual Machines",
+  title: "Adders and flip-flops",
+  tagline: "Calculate a binary sum, then see how feedback stores one bit.",
+  syllabus: "15.2",
+  textbook: "TEXTBOOK CH.19 · pp.351–356",
+  objectives: [
+    "Derive truth tables for half adders, full adders and multi-input gates.",
+    "Draw an SR circuit and trace a JK flip-flop.",
+    "Use previous state and clock events to explain one-bit storage.",
+  ],
+  starter: {
+    prompt: "A and B are both 1. Why does a half adder output 0 for its sum bit?",
+    answer: "1 + 1 is binary 10. The units bit is 0 and the carry into the next column is 1.",
+  },
+  conceptTitle: "Which circuits can store a bit?",
+  concepts: [
+    { label: "Half adder", text: "Adds two bits. The sum is A XOR B. The carry is A·B. This combinational circuit has no memory." },
+    {
+      label: "Full adder",
+      text: "Adds A, B and a carry-in from the previous column. The sum is 1 for an odd number of ones. Carry-out is 1 for two or three ones.",
+    },
+    { label: "Flip-flop", text: "Stores one bit using feedback. A sequential circuit can keep its previous state when the inputs change." },
+    {
+      label: "SR latch",
+      text: "Two cross-coupled NOR gates hold a bit. For active-high S and R, 10 sets, 01 resets, 00 holds and 11 is forbidden.",
+    },
+    {
+      label: "JK flip-flop",
+      text: "At the active clock edge, JK = 00 holds, 10 sets, 01 resets and 11 toggles Q. Between edges the stored state holds.",
+    },
+    { label: "Storage", text: "Q is the stored bit. In a valid state Q′ is its complement. Eight such storage elements can hold one byte." },
+  ],
+  model: {
+    title: "Build a full adder from two half adders",
+    code: "A and B enter the first half adder. Its sum and Cin enter the second. An OR gate combines both carry outputs.",
+    note: "First find P = A XOR B. The sum is P XOR Cin. The carry is A·B + P·Cin. Trace 1, 0, 1 to see the second half adder generate a carry.",
+    caption: "A and B enter the first half adder. Its sum and Cin enter the second. An OR gate combines both carry outputs.",
+  },
+  worked: {
+    title: "Build all eight rows",
+    prompt: "List ABCin in order from 000 to 111. Compare the sum and carry-out with a single three-input AND.",
+    steps: [
+      "Count the ones in each row, including Cin.",
+      "The low bit of this count is Sum. The next bit is Cout.",
+      "An AND with three inputs requires all three to be 1.",
+    ],
+    answer: "Read each column from row 000 to row 111.\nSum       0 1 1 0 1 0 0 1\nCout      0 0 0 1 0 1 1 1\nA·B·Cin   0 0 0 0 0 0 0 1",
+  },
+  comparison: {
+    title: "Current inputs or stored state?",
+    rows: [
+      {
+        term: "Adder",
+        distinction: "Only the present inputs determine the result.",
+        example: "A half adder with 11 always gives Sum = 0, Carry = 1.",
+      },
+      {
+        term: "NOR SR",
+        distinction: "S = 1 sets Q. R = 1 resets Q. Never assert both together.",
+        example: "After a set pulse, SR = 00 holds Q = 1.",
+      },
+      {
+        term: "Rising-edge JK",
+        distinction: "The input pair controls the change at each rising edge.",
+        example: "With JK = 11, two rising edges return Q to its original state.",
+      },
     ],
   },
-  {
-    code: "B", title: "SR storage", subtitle: "Follow feedback and active input levels", marks: 10,
-    questions: [
-      { id: "a2-15-4", marks: 3, lines: 7, prompt: <><b>Draw and label a NOR SR latch</b> and state its hold-input combination.</>, answer: <p>Draw two NOR gates with the output of each cross-coupled to one input of the other <em>[1]</em>; label inputs S/R and outputs Q/Q̅ <em>[1]</em>; for a NOR SR latch, <code>S=0,R=0</code> holds the previous state <em>[1]</em>.</p> },
-      { id: "a2-15-5", marks: 3, lines: 5, prompt: <><b>Explain why S=1, R=1 is invalid</b> for a NOR SR latch.</>, answer: <p>Both NOR outputs are forced to 0 <em>[1]</em>, so Q and ¬Q are no longer complements <em>[1]</em>; when the inputs return low the final stored state may be unpredictable <em>[1]</em>.</p> },
-      { id: "a2-15-6", marks: 4, lines: 7, prompt: <><b>Give the NAND SR actions</b> for 11, 01, 10 and 00.</>, answer: <p>For active-low inputs: 11 holds <em>[1]</em>; 01 sets Q <em>[1]</em>; 10 resets Q <em>[1]</em>; 00 is invalid because both inputs are asserted and outputs cease to be complements <em>[1]</em>.</p> },
+  practice: {
+    title: "Trace one bit through time",
+    prompt: "Start with Q = 0. At four rising clock edges the input pairs JK are 10, 00, 11, 01. Write Q after each edge. What happens if J changes between edges?",
+    cues: [
+      "Use the previous output as the next starting state.",
+      "Toggle means invert the old Q.",
     ],
+    answer: "Q becomes 1, 1, 0, 0. The actions are set, hold, toggle and reset. An input change between edges does not change Q on this rising-edge device.",
   },
-  {
-    code: "C", title: "JK and exam clinic", subtitle: "Replace the invalid state with toggle", marks: 10,
-    questions: [
-      { id: "a2-15-7", marks: 3, lines: 5, prompt: <><b>Distinguish combinational and sequential logic.</b></>, answer: <p>Combinational output depends only on current inputs <em>[1]</em>. Sequential output also depends on previous state/output <em>[1]</em>, normally using feedback or storage <em>[1]</em>.</p> },
-      { id: "a2-15-8", marks: 3, lines: 5, prompt: <><b>State the JK actions</b> for 00, 10 and 11 at the active clock edge.</>, answer: <p><code>J=0,K=0</code>: hold <em>[1]</em>; <code>1,0</code>: set Q to 1 <em>[1]</em>; <code>1,1</code>: toggle Q to its complement <em>[1]</em>.</p> },
-      { id: "a2-15-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>A circuit has outputs E = 0,1,1,0 and F = 0,0,0,1 for inputs 00,01,10,11. Identify the circuit and outputs.</b></p><p>Adapted from 9618/32 M/J 2022 Q6(a)–(b). [4 adapted marks]</p></>, answer: <p>The circuit is a <strong>half adder</strong> <em>[1]</em>. E is the sum output/XOR of the two inputs <em>[1]</em>; F is the carry output/AND of the inputs <em>[1]</em>; a half adder adds two bits without a carry-in <em>[1]</em>.</p> },
+  pitfalls: [
+    "Label the outputs before filling a table. Sum is the low bit and Carry is the high bit.",
+    "On a NOR SR circuit, R enters the gate producing Q and S enters the gate producing Q′.",
+    "A crossing with no dot is not a junction. Keep the two feedback paths separate.",
+  ],
+  examMethod: [
+    "For a combinational circuit, write one column for every intermediate gate.",
+    "For a storage circuit, include Q before and Q after.",
+    "Specify the active clock edge or the SR gate type before interpreting 11.",
+  ],
+  papers: [
+    {
+      source: "9618/32 O/N 2022 · Q8(a–b)",
+      marks: "5 MARKS",
+      prompt: "Draw an SR flip-flop using two NOR gates. Label S, R, Q and Q′. State what one flip-flop stores.",
+      cues: [
+        { label: "Connect", text: "Feed each output into the other gate." },
+        { label: "Check", text: "Apply R = 1. Which gate must produce 0?" },
+      ],
+      answer: "The circuit stores one bit. Q = (R + Q′)′ and Q′ = (S + Q)′.",
+    },
+    {
+      source: "9618/32 M/J 2022 · Q6(a–b)",
+      marks: "5 MARKS",
+      prompt: "Inputs A and B feed an XOR gate with output E and an AND gate with output F. Give both output columns in order 00, 01, 10, 11. Name the circuit and explain each output.",
+      cues: [
+        { label: "Columns", text: "Which rows have exactly one 1?" },
+        { label: "Binary addition", text: "Where does 1 + 1 send its carry?" },
+      ],
+      answer: "E gives 0, 1, 1, 0. F gives 0, 0, 0, 1. This is a half adder. E is the sum bit and F is the carry into the next column.",
+    },
+  ],
+  exit: [
+    "What does a full adder output for 111?",
+    "What does SR = 00 do in a NOR latch?",
+    "What does JK = 11 do at a rising edge?",
+  ],
+  exitAnswers: [
+    "Sum = 1, Cout = 1 because the total is binary 11.",
+    "It holds the previous state through feedback.",
+    "It toggles Q on this rising-edge flip-flop.",
+  ],
+  retrieval: [
+    "Why does an adder need eight rows if it has carry-in?",
+    "Why avoid SR = 11 for a NOR pair?",
+    "How can a circuit keep a bit with both SR inputs low?",
+  ],
+  retrievalAnswers: [
+    "Three independent bits yield 2³ = 8 input combinations.",
+    "Both outputs are forced to 0. On simultaneous release the final state is uncertain.",
+    "Each output feeds the other gate, reinforcing a stable pair of complementary outputs.",
+  ],
+  homework: {
+    instructions: "Show the input order. Distinguish the NOR SR latch from a rising-edge JK flip-flop.",
+    sections: [
+      {
+        code: "A",
+        title: "Combinational logic",
+        subtitle: "List rows in ascending binary input order.",
+        questions: [
+          {
+            marks: 5,
+            prompt: "An XOR gate and an AND gate both take A and B. Give both output columns from 00 to 11, name the circuit and state each output’s purpose.",
+            answer: "XOR gives 0, 1, 1, 0. AND gives 0, 0, 0, 1. This half adder uses XOR for the sum bit and AND for the carry bit.",
+            source: "9618/32 M/J 2022 Q6(a–b)",
+          },
+          {
+            marks: 3,
+            prompt: "A full adder receives A = 1, B = 1, Cin = 1. Give Sum and Cout and justify them using binary addition.",
+            answer: "1 + 1 + 1 = binary 11. Sum is the low bit 1 and Cout the high bit 1.",
+          },
+          {
+            marks: 2,
+            prompt: "In which rows of a three-input truth table do AND and OR respectively output 1?",
+            answer: "AND only in row 111. OR in every row except 000.",
+          },
+        ],
+      },
+      {
+        code: "B",
+        title: "Store a bit",
+        subtitle: "Assume active-high NOR SR and rising-edge JK.",
+        questions: [
+          {
+            marks: 5,
+            workspace: "circuit",
+            prompt: "Draw two NOR gates as an SR flip-flop. Label S, R, Q and Q′. State its purpose.",
+            answer: "Feed Q′ and R into the gate producing Q, and Q and S into the other. The circuit stores one bit.",
+            source: "9618/32 O/N 2022 Q8(a–b)",
+            lines: 6,
+          },
+          { marks: 3, prompt: "For SR = 10, 00, 01 in sequence, give Q after each input pair.", answer: "Set gives 1. Hold keeps 1. Reset gives 0." },
+          {
+            marks: 2,
+            prompt: "A JK flip-flop starts at Q = 0 with JK = 11. Give Q after the next two rising edges.",
+            answer: "The output toggles to 1 at the first edge and back to 0 at the second.",
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "Construct and check tables",
+        subtitle: "Track all input combinations or previous states.",
+        questions: [
+          {
+            marks: 4,
+            workspace: "full-adder",
+            prompt: "For a three-input circuit, Y = (A XOR B) XOR C and Z = A·B + (A XOR B)·C. Write a truth table including the intermediate XOR and name the circuit.",
+            answer: "This is a full adder. Y is the sum bit and Z is the carry-out.",
+            source: "9618/32 M/J 2021 Q7(a–b)",
+            lines: 9,
+          },
+          {
+            marks: 4,
+            workspace: "jk",
+            prompt: "Draw a next-state table for a rising-edge JK flip-flop. Use one row per JK pair and columns for old Q = 0 and old Q = 1.",
+            answer: "For JK = 11 the next state depends on the old one. The output toggles.",
+            lines: 5,
+          },
+          {
+            marks: 2,
+            prompt: "Explain why active-high SR = 11 differs from JK = 11.",
+            answer: "Both NOR outputs are forced low, violating complementarity. JK = 11 toggles at the active edge.",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "A bank of storage elements must keep a 12-bit word. How many flip-flops are needed, and how can they update together?",
+      answer: "Use 12 flip-flops, one per bit. Drive them from a common active clock edge with their required inputs set.",
+    },
   },
-];
+  sourceSummary: "Syllabus 15.2 · Coursebook Chapter 19, pp.351–356 · Paper 3",
+  sourceDetail: "See Chapter 19, Figures 19.03, 19.05 and 19.06. Paper 3 practice adapts M/J 2021 Q7, M/J 2022 Q6 and O/N 2022 Q8 on variant 32. The SR drawing uses active-high NOR gates. Unattributed exercises are original classroom tasks.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson15Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Connect binary addition and one-bit memory to logic gates.", prompt: "Which circuits only calculate, and which remember?", source: "2027–2029 syllabus 15.2; coursebook Chapter 19 printed pp.351–356.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch19" syllabusLabel="SYLLABUS 15.2" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 15 · 2-HOUR SESSION</span><h1>Calculate a bit.<br /><em>Remember a bit.</em></h1><p>truth tables · half/full adders · SR and JK flip-flops</p></div><div className="a2-at-hero" role="img" aria-label="Logic circuits calculate and store bits"><strong>1-BIT LOGIC</strong><span>SUM</span><span>CARRY</span><span>SET / RESET</span><span>TOGGLE</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every circuit skill to syllabus 15.2.", prompt: "Students distinguish produce, draw, derive and explain.", source: "Syllabus p.34; coursebook pp.351–356.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.34" syllabusLabel="15.2 · LOGIC CIRCUITS" title="Truth tables describe both calculation and stored state." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "PRODUCE", title: "Truth tables", body: "Including more than two inputs." }, { eyebrow: "BUILD", title: "Adders", body: "Half and full binary addition." }, { eyebrow: "DERIVE", title: "SR / JK", body: "Circuit → next-state table." }, { eyebrow: "EXPLAIN", title: "Storage", body: "Feedback preserves one bit." }]} /></Slide> },
-    { time: "5 min", focus: "Generate truth-table rows systematically.", prompt: "Why does one extra input double the row count?", source: "Coursebook §19.01 pp.351–352.", content: <Slide number="03" eyebrow="TRUTH TABLE DISCIPLINE" sourceLabel="TEXTBOOK pp.351–352" syllabusLabel="15.2 · PRODUCE" title="n binary inputs require 2ⁿ input combinations." className="a2-slide a2-at-slide"><CompareTable headers={["Inputs n", "Rows 2ⁿ", "Input order starts"]} rows={[[2,4,"00, 01, 10, 11"], [3,8,"000, 001, 010, …"], [4,16,"0000, 0001, 0010, …"]]} /></Slide> },
-    { time: "6 min", focus: "Produce truth tables for gates with more than two inputs.", prompt: "Which rows make a three-input AND or OR output 1?", source: "Coursebook pp.351–352; syllabus explicitly includes gates with more than two inputs.", content: <Slide number="04" eyebrow="MORE THAN TWO INPUTS" sourceLabel="TEXTBOOK pp.351–352" syllabusLabel="15.2 · MULTI-INPUT" title="The gate rule stays the same when a third input is added." className="a2-slide a2-at-slide"><LogicTable headers={["A", "B", "C", "A·B·C", "A+B+C"]} rows={[[0,0,0,0,0], [0,0,1,0,1], [0,1,0,0,1], [0,1,1,0,1], [1,0,0,0,1], [1,0,1,0,1], [1,1,0,0,1], [1,1,1,1,1]]} /></Slide> },
-    { time: "6 min", focus: "Explain the need for sum and carry outputs.", prompt: "Add 1 + 1 in binary and label both result bits.", source: "Coursebook §19.01 pp.351–352.", content: <Slide number="05" eyebrow="BINARY ADDITION" sourceLabel="TEXTBOOK pp.351–352" syllabusLabel="15.2 · ADDERS" title="One column can produce a sum bit and a carry bit." className="a2-slide a2-at-slide"><CompareTable headers={["A", "B", "Binary total", "Sum S", "Carry C"]} rows={[[0,0,"0",0,0], [0,1,"1",1,0], [1,0,"1",1,0], [1,1,"10",0,1]]} /></Slide> },
-    { time: "6 min", focus: "Derive the half-adder table and expressions.", prompt: "Which familiar gates match the S and C columns?", source: "Coursebook pp.351–352; 9618/32 M/J 2022 Q6.", content: <Slide number="06" eyebrow="HALF ADDER" sourceLabel="9618/32 M/J 2022 · Q6" syllabusLabel="15.2 · TRUTH TABLE" title="A half adder combines two bits—but has no carry-in." className="a2-slide a2-at-slide"><LogicTable headers={["A", "B", "S = A XOR B", "C = A AND B"]} rows={[[0,0,0,0], [0,1,1,0], [1,0,1,0], [1,1,0,1]]} /></Slide> },
-    { time: "6 min", focus: "Explain why a full adder needs three inputs.", prompt: "Where does Cin come from in a multi-bit addition?", source: "Coursebook §19.01 pp.352–353.", content: <Slide number="07" eyebrow="FULL ADDER" sourceLabel="TEXTBOOK pp.352–353" syllabusLabel="15.2 · TRUTH TABLE" title="A full adder includes the carry from the previous column." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "INPUT 1", title: "A", body: "bit from first number" }, { eyebrow: "INPUT 2", title: "B", body: "bit from second number" }, { eyebrow: "INPUT 3", title: "Cin", body: "carry from less significant column" }]} /></Slide> },
-    { time: "6 min", focus: "Read all eight full-adder cases.", prompt: "Which rows have Cout=1, and why?", source: "Coursebook p.353.", content: <Slide number="08" eyebrow="FULL ADDER TABLE" sourceLabel="TEXTBOOK p.353" syllabusLabel="15.2 · PRODUCE" title="Sum is odd parity; carry is 1 when at least two inputs are 1." className="a2-slide a2-at-slide"><LogicTable headers={["A", "B", "Cin", "S", "Cout"]} rows={[[0,0,0,0,0], [0,0,1,1,0], [0,1,0,1,0], [0,1,1,0,1], [1,0,0,1,0], [1,0,1,0,1], [1,1,0,0,1], [1,1,1,1,1]]} /></Slide> },
-    { time: "6 min", focus: "Build a full adder from smaller blocks.", prompt: "Trace both possible carry outputs into Cout.", source: "Coursebook p.353.", content: <Slide number="09" eyebrow="COMPOSE THE CIRCUIT" sourceLabel="TEXTBOOK p.353" syllabusLabel="15.2 · FULL ADDER" title="Two half adders plus OR create a full adder." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "HA 1", title: "Add A + B" }, { eyebrow: "HA 2", title: "Add first sum + Cin" }, { eyebrow: "SUM", title: "Second sum → S" }, { eyebrow: "OR", title: "carry₁ + carry₂ → Cout" }]} /></Slide> },
-    { time: "6 min", focus: "Separate combinational outputs from stored state.", prompt: "Why can no truth-table row for a latch be complete without previous Q?", source: "Coursebook p.353 introduction to sequential logic.", content: <Slide number="10" eyebrow="COMBINATIONAL VS SEQUENTIAL" sourceLabel="TEXTBOOK p.353" syllabusLabel="15.2 · STORAGE" title="Feedback makes previous state part of the next output." className="a2-slide a2-at-slide"><CompareTable headers={["Combinational", "Sequential"]} rows={[["output uses current inputs only", "output uses inputs + previous state"], ["no memory required", "feedback/storage required"], ["adder example", "flip-flop/latch example"], ["same inputs → same output", "same inputs may hold different prior Q"]]} /></Slide> },
-    { time: "7 min", focus: "Draw the NOR SR latch and trace its cross-coupled feedback.", prompt: "Point to S, R, Q, Q̅ and both feedback paths before deriving any row.", source: "Coursebook §19.02 pp.353–354; 9618/32 O/N 2022 Q8(a).", content: <Slide number="11" eyebrow="DRAW THE SR LATCH" sourceLabel="9618/32 O/N 2022 · Q8(a)" syllabusLabel="15.2 · DRAW + LABEL" title="Two cross-coupled NOR gates preserve one binary state." className="a2-slide a2-at-slide"><SrLatchDiagram /></Slide> },
-    { time: "7 min", focus: "Derive the NOR table and contrast active-low NAND control.", prompt: "Which input pair holds, and which is invalid, in each version?", source: "Coursebook §19.02 pp.353–355; O/N 2022 Paper 32.", content: <Slide number="12" eyebrow="DERIVE THE STATE TABLE" sourceLabel="TEXTBOOK pp.353–355" syllabusLabel="15.2 · SR" title="NOR asserts high; NAND asserts low." className="a2-slide a2-at-slide"><CompareTable headers={["Action", "NOR SR", "NAND SR (active-low)"]} rows={[["hold previous Q", "00", "11"], ["set Q=1", "10", "01"], ["reset Q=0", "01", "10"], ["invalid", "11", "00"]]} /></Slide> },
-    { time: "7 min", focus: "Explain how JK removes the invalid control combination.", prompt: "At the active clock edge, what does J=K=1 do?", source: "Coursebook pp.355–356.", content: <Slide number="13" eyebrow="JK FLIP-FLOP" sourceLabel="TEXTBOOK pp.355–356" syllabusLabel="15.2 · FLIP-FLOP" title="JK uses the 11 case to toggle the stored bit." className="a2-slide a2-at-slide"><LogicTable headers={["J", "K", "Next Q", "Action"]} rows={[[0,0,"previous Q","hold"], [1,0,1,"set"], [0,1,0,"reset"], [1,1,"¬Q","toggle"]]} /></Slide> },
-    { time: "8 min", focus: "Complete and interpret an authentic half-adder table.", prompt: "Derive both output columns before naming the circuit.", source: "Adapted from Cambridge 9618/32 M/J 2022 Q6(a)–(b).", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/32 M/J 2022 · Q6(a)–(b)" syllabusLabel="15.2 · 5 MARKS" title="Read a truth table as a circuit specification." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/32 M/J 2022 · Q6(a)–(b) · ADAPTED" marks={5} prompt={<p>Complete E and F for inputs 00,01,10,11; then name the circuit and state the purpose of each output. [5]</p>} answer={<ul><li>E: 0,1,1,0 and F: 0,0,0,1. [2]</li><li>The circuit is a half adder. [1]</li><li>E is sum; F is carry. [2]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve calculate versus remember.", prompt: "Students complete one adder row and one next-state row.", source: "Syllabus 15.2 synthesis; coursebook pp.351–356.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch19 · SYLLABUS p.34" syllabusLabel="15.2 · CHECKPOINT" title="Adders calculate; feedback circuits store." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>2ⁿ</span><p>Rows for n binary inputs.</p></article><article><span>HALF</span><p>A, B → sum + carry.</p></article><article><span>FULL</span><p>A, B, Cin → S + Cout.</p></article><article><span>FLIP-FLOP</span><p>Feedback stores one bit.</p></article></section><div className="homework-callout"><b>HOMEWORK 15</b><span>30 marks · adders, SR and JK flip-flops</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="15" title="Adders and flip-flops" syllabusLabel="SYLLABUS 15.2" sourceLabel="TEXTBOOK Ch19 · pp.351–356" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 15.2 p.34 · endorsed coursebook Chapter 19 printed pp.351–356 · verified 2022 Paper 3 questions and mark schemes" sourceDetail="The lesson builds truth tables systematically, keeps half and full adder inputs distinct, and contrasts NOR SR, active-low NAND SR and JK next-state behaviour." />;
+  return <PaperThreeLesson spec={spec} />;
 }

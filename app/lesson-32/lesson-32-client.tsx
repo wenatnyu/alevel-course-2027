@@ -1,15 +1,151 @@
 "use client";
 
-import { ExamReveal } from "../_components/exam-reveal";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, Sequence } from "../_components/software-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "../_components/security-reading.css";
+
+// 9618/12 O/N 2025 Q6(c). The rightmost bit is the row parity bit.
+const questionData = "0101110";
+const receivedBlock = ["10110111", "01110000", "00011011", "01110100", "10100000"];
+
+function ones(bits: string) {
+  return [...bits].reduce((sum, digit) => sum + Number(digit), 0);
+}
+
+function ReceivedBytes() {
+  return (
+    <table className="sec-homework-block" aria-label="Received block. P is the parity byte."><tbody>
+      {receivedBlock.map((bits, row) => (
+        <tr key={row}>
+          <th scope="row">{row === 4 ? "P" : "Row " + (row + 1)}</th>
+          {[...bits].map((bit, col) => <td key={col}>{bit}</td>)}
+        </tr>
+      ))}
+    </tbody></table>
+  );
+}
+
+function MakeByte() {
+  const [mode, setMode] = useState(0);
+  const [bits, setBits] = useState("1010010");
+  const count = ones(bits);
+  const parity = count % 2 === mode ? 0 : 1;
+  return (
+    <>
+      <div className="sec-toggles">
+        <Choices label="Required parity" options={["Even", "Odd"]} selected={mode} onChange={setMode} />
+        <div className="sw-choices"><button type="button" onClick={() => { setMode(0); setBits("1010010"); }}>Reset</button></div>
+      </div>
+      <div className="sec-byte" role="group" aria-label="Seven data bits with a calculated parity bit">
+        {[...bits].map((bit, col) => (
+          <button type="button" key={col} aria-label={"Data bit " + (col + 1) + " is " + bit} onClick={() => setBits(bits.slice(0, col) + (bit === "1" ? "0" : "1") + bits.slice(col + 1))}>{bit}</button>
+        ))}
+        <span className="sec-parity" aria-label={"Parity bit " + parity}>{parity}</span>
+      </div>
+      <p aria-live="polite">Count of 1s in the data: {count}. Set the rightmost bit to <strong>{parity}</strong> for {mode ? "odd" : "even"} parity. The total is {count + parity}.</p>
+    </>
+  );
+}
+
+function ReceiveByte() {
+  const [caseIndex, setCaseIndex] = useState(0);
+  const original = "10100101";
+  const received = [original, "11100101", "11110101"][caseIndex];
+  const count = ones(received);
+  return (
+    <>
+      <Choices label="Transmission error" options={["Original", "One change", "Two changes"]} selected={caseIndex} onChange={setCaseIndex} />
+      <div className="sec-byte" aria-label="Received byte">
+        {[...received].map((bit, col) =>
+          <span key={col} data-flipped={bit !== original[col]} className={col === 7 ? "sec-parity" : ""}>{bit}</span>)}
+      </div>
+      <p aria-live="polite"><b>{count} ones.</b> {[
+        "The byte passes even parity. The final 1 was added by the sender.",
+        "The byte fails. One change turns an even count into an odd count.",
+        "The byte passes despite the two changes. An even number of bit changes preserves parity.",
+      ][caseIndex]}</p>
+    </>
+  );
+}
+
+function BlockCheck({ exam = false }: { exam?: boolean }) {
+  const [checked, setChecked] = useState(!exam);
+  const [selected, setSelected] = useState([0, 1]);
+  const block = receivedBlock.map((row, r) => [...row].map((bit, c) => {
+    if (exam) return bit;
+    // Undo the original question's error, then simulate exactly one selected change.
+    const original = Number(bit) ^ Number(r === 1 && c === 4);
+    return String(original ^ Number(r === selected[0] && c === selected[1]));
+  }).join(""));
+  const failingRow = block.findIndex(row => ones(row) % 2 === 1);
+  const failingCol = [...block[0]].findIndex((_, c) => ones(block.map(row => row[c]).join("")) % 2 === 1);
+  return (
+    <div className="sec-block-layout">
+      <table className="sec-block" aria-label="Even parity block with seven data columns and a parity column">
+        <thead>
+          <tr><th scope="col">Row</th>{[...block[0]].map((_, c) =>
+            <th key={c} scope="col" className={checked && c === failingCol ? "sec-error" : ""}>{c === 7 ? "P" : c + 1}</th>)}</tr>
+        </thead>
+        <tbody>
+          {block.map((row, r) => (
+            <tr key={r}>
+              <th scope="row" className={checked && r === failingRow ? "sec-error" : ""}>{r === 4 ? "P" : r + 1}</th>
+              {[...row].map((bit, c) => (
+                <td key={c} className={checked && r === failingRow && c === failingCol ? "sec-found" : ""}>
+                  {exam || r === 4 || c === 7 ? bit :
+                    <button type="button" aria-label={"Row " + (r + 1) + ", column " + (c + 1) + " is " + bit}
+                      aria-pressed={r === selected[0] && c === selected[1]} onClick={() => setSelected([r, c])}>{bit}</button>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div>
+        <p>{exam ? "One data bit changed. Identify the row and column that fail." : "Select a data bit to simulate one error. Count the ones in its row and column."}</p>
+        <p aria-live="polite">{checked ?
+          <><b className="sec-change">Row {failingRow + 1}, column {failingCol + 1}.</b> Both counts are odd. Change {block[failingRow][failingCol]} to {1 - Number(block[failingRow][failingCol])} to restore even parity.</> :
+          "Count from 1 at the upper left. Include P when checking each line."}</p>
+        {exam && <div className="sw-choices">
+          <button type="button" aria-expanded={checked} onClick={() => setChecked(!checked)}>{checked ? "Hide" : "Reveal"} location</button>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+function ChecksumExample() {
+  const [choice, setChoice] = useState(0);
+  const input = [[80, 90, 100], [80, 90, 101], [81, 89, 100]][choice];
+  const total = input.reduce((sum, num) => sum + num, 0);
+  const value = total % 256;
+  return (
+    <>
+      <Choices label="Received values" options={["No change", "One changed byte", "Two changed bytes"]} selected={choice} onChange={setChoice} />
+      <dl className="reading-list sw-notes" aria-live="polite">
+        <div><dt>Sent</dt><dd>80 + 90 + 100 = 270. 270 MOD 256 = <strong>14</strong>.</dd></div>
+        <div><dt>Received</dt><dd>{input.join(" + ")} = {total}. {total} MOD 256 = <strong>{value}</strong>.</dd></div>
+        <div><dt>Compare</dt><dd>{[
+          "14 matches 14. No error is detected.",
+          "15 differs from 14. Reject the block and request retransmission.",
+          "14 matches 14. The two changes cancel out, so this error goes undetected.",
+        ][choice]}</dd></div>
+      </dl>
+    </>
+  );
+}
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Byte parity", subtitle: "Calculate, detect and state the limit", marks: 10,
     questions: [
       { id: "l32-1", marks: 2, lines: 2, prompt: <><b>State the rule for an even parity bit and for an odd parity bit.</b></>, answer: <p><strong>Even parity:</strong> choose the parity bit so the complete transmitted unit contains an even number of 1s. <strong>Odd parity:</strong> choose it so the complete unit contains an odd number of 1s. <em>[1 each]</em></p> },
-      { id: "l32-2", marks: 4, lines: 3, prompt: <><b>Add the required parity bit at the right of each seven-bit item.</b><p>(i) 1011010 using even parity &nbsp; (ii) 1100100 using odd parity</p><p>(iii) 0000000 using even parity &nbsp; (iv) 1111111 using odd parity</p></>, answer: <p>(i) has four 1s → <strong>0</strong>; (ii) has three 1s and odd is required → <strong>0</strong>; (iii) has zero 1s, already even → <strong>0</strong>; (iv) has seven 1s, already odd → <strong>0</strong>. <em>[1 each]</em></p> },
-      { id: "l32-3", marks: 4, lines: 4, prompt: <><b>Explain why a single parity bit detects any one-bit change but can fail to detect two changed bits.</b></>, answer: <p>One flipped bit changes the number of 1s by one, so even becomes odd or odd becomes even and the recalculated parity fails. Two flips may change the count by zero or two, preserving the expected parity, so the error can pass undetected. Parity detects an odd number of bit changes, not every error. <em>[4]</em></p> },
+      { id: "l32-2", marks: 4, lines: 3, prompt: <><b>Add the required parity bit at the right of each seven-bit item.</b><p>(i) 1011010 using even parity &nbsp; (ii) 1100101 using odd parity</p><p>(iii) 0000001 using even parity &nbsp; (iv) 1111111 using odd parity</p></>, answer: <p>(i) has four 1s → <strong>0</strong>; (ii) has four 1s and odd is required → <strong>1</strong>; (iii) has one 1 and even is required → <strong>1</strong>; (iv) has seven 1s, already odd → <strong>0</strong>. <em>[1 each]</em></p> },
+      { id: "l32-3", marks: 4, lines: 4, prompt: <><b>Explain why a single parity bit detects any one-bit change but can fail to detect two changed bits.</b></>, answer: <p>One flipped bit changes the number of 1s by one and reverses the parity, so the check fails. Two flips may change the count by zero or two, preserving the expected parity, so the error can pass undetected. Parity detects an odd number of bit changes, not every error. <em>[4]</em></p> },
     ],
   },
   {
@@ -17,37 +153,268 @@ const homeworkSections: HomeworkSection[] = [
     questions: [
       { id: "l32-4", marks: 4, lines: 4, prompt: <><b>In an even-parity block, row 3 fails and column 2 fails; all other rows/columns pass.</b><p>Identify the most likely erroneous bit and explain the evidence.</p></>, answer: <p>The likely error is at the <strong>intersection of row 3 and column 2</strong>. That changed bit makes both its row and its column contain the wrong parity while the others remain correct. Under the single-bit-error assumption, flipping that bit restores both checks. <em>[location + three linked points]</em></p> },
       { id: "l32-5", marks: 4, lines: 4, prompt: <><b>A stated checksum algorithm adds byte values and takes the remainder modulo 256.</b><p>Calculate the checksum for 100, 55 and 240. The receiver obtains 100, 55 and 241; show how the error is detected.</p></>, answer: <p>Sender: 100 + 55 + 240 = 395; 395 MOD 256 = <strong>139</strong>. Receiver: 100 + 55 + 241 = 396; 396 MOD 256 = <strong>140</strong>. Since 140 ≠ transmitted 139, an error is detected. <em>[4]</em></p> },
-      { id: "l32-6", marks: 2, lines: 2, prompt: <><b>State what a receiver should do after a parity or checksum mismatch.</b></>, answer: <p>Reject/flag the corrupted block and request retransmission (or use an agreed error-handling procedure). The check normally detects; it does not reconstruct arbitrary corrupted data. <em>[2]</em></p> },
+      { id: "l32-6", marks: 2, lines: 2, prompt: <><b>State what a receiver should do after a parity or checksum mismatch.</b></>, answer: <p>Reject/flag the corrupted block and request retransmission (or use an agreed error-handling procedure). The check normally detects; it cannot in general reconstruct corrupted data. <em>[2]</em></p> },
     ],
   },
   {
-    code: "C", title: "Published transfer checks", subtitle: "Parity calculation and checksum description", marks: 10,
+    code: "C", title: "Paper 1 and original practice", subtitle: "Parity calculation and checksum description", marks: 10,
     questions: [
-      { id: "l32-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>For the supplied even-parity block, calculate the missing parity bit and identify the changed bit from the failing row and column.</b><p>Adapted from 9618/12 O/N 2025 Q6(c). [2]</p></>, answer: <p>The published results are: missing even-parity bit <strong>0</strong>; altered bit at <strong>row 2, column 5</strong>. <em>[1 each]</em></p> },
-      { id: "l32-8", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe how a checksum is used to check transferred data.</b><p>Adapted from 9618/11 M/J 2025 Q7(c). [3]</p></>, answer: <p>The sender calculates a checksum from the data and transmits it with the data; the receiver recalculates the checksum using the same algorithm; the values are compared and a mismatch indicates an error. <em>[3]</em></p> },
-      { id: "l32-9", marks: 5, lines: 5, prompt: <><b>Choose and justify the correct syllabus method for each need:</b><p>(i) test a typed product code; (ii) locate one changed bit in a small transferred block; (iii) check a large transferred file with a compact value.</p></>, answer: <p>(i) <strong>check digit validation</strong>, recalculate from the code and compare. (ii) <strong>block parity</strong>, failing row/column intersect at the likely bit. (iii) <strong>checksum</strong>, calculate/send/recalculate a compact value for the whole data. Award method plus justification; one additional comparative point. <em>[5]</em></p> },
+      { id: "l32-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Use even parity with the parity bit at the right.</b><p>(i) Supply the missing bit in <code>{questionData}?</code>. [1]</p><p>(ii) Circle the single changed data bit in the received block. P is the parity byte. [1]</p><ReceivedBytes /><p className="question-source">Adapted from 9618/12 O/N 2025 Q6(c)</p></>, answer: <p>(i) Four 1s, so the missing bit is <strong>0</strong>. (ii) <strong>Row 2, column 5</strong> contains a 0 that should be 1. This row and column both have an odd number of 1s. <em>[1 each]</em></p> },
+      { id: "l32-8", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe how a checksum is used to check transferred data.</b><p className="question-source">Adapted from 9618/11 M/J 2025 Q7(c)</p></>, answer: <p>The sender calculates a checksum from the data and transmits it with the data; the receiver recalculates the checksum using the same algorithm; the values are compared and a mismatch indicates an error. <em>[3]</em></p> },
+      { id: "l32-9", marks: 5, lines: 5, prompt: <><b>Choose one method per task. [3] Justify (ii) and (iii). [2]</b><p>(i) check the final digit of a typed product code; (ii) locate one changed bit in a small transferred block; (iii) check a large transferred file with a compact value.</p></>, answer: <p>(i) <strong>check digit validation</strong>, recalculate from the code and compare. (ii) <strong>block parity</strong>, failing row/column intersect at the likely bit. (iii) <strong>checksum</strong>, calculate/send/recalculate a compact value for the whole data. Award one mark per method and one for each explanation in (ii) and (iii). <em>[5]</em></p> },
     ],
   },
 ];
 
 export default function Lesson32Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Move from entry integrity to transfer integrity and define today's evidence.", prompt: "Ask what can change between sender and receiver even when entry was perfect.", source: "Syllabus 6.2; Coursebook 9.05 printed pp.141–143.", content: <Slide number="01" eyebrow="CHAPTER 6 · TRANSFER INTEGRITY" sourceLabel="TEXTBOOK §9.05 · pp.141–143" syllabusLabel="SYLLABUS 6.2" className="se-title"><section className="se-title-grid"><div className="se-title-copy"><span>LESSON 32 · 40-MINUTE CORE</span><h1>Check what <em>arrived.</em></h1><p>Add redundancy before transmission; recalculate after it. Use byte parity, block parity and checksums without claiming they detect every possible error.</p></div><div className="se-title-visual"><div><b>1</b><span>CALCULATE BEFORE SENDING</span></div><div><b>2</b><span>TRANSFER DATA + CHECK</span></div><div><b>3</b><span>RECALCULATE AT RECEIVER</span></div><div><b>4</b><span>COMPARE · ACCEPT OR REJECT</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Connect Lesson 31 entry checks to today's transmission checks.", prompt: "Sort each method into entry validation, entry verification or transfer verification.", source: "Syllabus 6.2 full integrity methods; Coursebook 9.05.", content: <Slide number="02" eyebrow="DO NOW · WHERE IS THE ERROR?" sourceLabel="TEXTBOOK §9.05 · pp.140–143" syllabusLabel="SYLLABUS 6.2" title="Different stage—different evidence."><section className="se-compare"><div><b>STAGE</b><b>QUESTION</b><b>METHODS</b></div><div><b>Data entry</b><span>reasonable and copied as intended?</span><span>validation; visual check; double entry</span></div><div><b>Data transfer</b><span>same bits arrived?</span><span>byte parity; block parity; checksum</span></div></section><p className="se-note">All methods add a way to <strong>detect inconsistency</strong>; detection is not the same as automatic correction.</p></Slide> },
-    { time: "6 min", focus: "Define even and odd parity using the total count including the parity bit.", prompt: "Does the parity bit always equal 1 when odd parity is used?", source: "Coursebook 9.05 printed pp.141–142; syllabus 6.2 parity check.", content: <Slide number="03" eyebrow="ONE EXTRA BIT" sourceLabel="TEXTBOOK §9.05 · pp.141–142" syllabusLabel="SYLLABUS 6.2" title="Choose the parity bit to make the total count of 1s even or odd."><section className="se-grid two"><article className="se-card"><span>EVEN PARITY</span><h3>Total number of 1s is even</h3><p>1011010 contains four 1s → parity bit <strong>0</strong>.</p></article><article className="se-card"><span>ODD PARITY</span><h3>Total number of 1s is odd</h3><p>1011010 contains four 1s → parity bit <strong>1</strong>.</p></article></section><p className="se-warning">Count the 1s in the <strong>complete unit, including the parity bit</strong>.</p></Slide> },
-    { time: "6 min", focus: "Practise parity-bit calculation with zero and seven-one edge cases.", prompt: "Students show the count before choosing each bit.", source: "Coursebook 9.05 parity activity; syllabus 6.2 use parity check.", content: <Slide number="04" eyebrow="CALCULATE BYTE PARITY" sourceLabel="TEXTBOOK §9.05 · pp.141–142" syllabusLabel="SYLLABUS 6.2" title="Count → target → choose."><section className="se-compare four"><div><b>DATA</b><b>1s NOW</b><b>RULE</b><b>PARITY BIT</b></div><div><b>1100100</b><span>3</span><span>even</span><span><strong>1</strong></span></div><div><b>0000000</b><span>0</span><span>even</span><span><strong>0</strong></span></div><div><b>1111111</b><span>7</span><span>odd</span><span><strong>0</strong></span></div></section><p className="se-note">The bit is derived from the current count; it is not a fixed marker for “even” or “odd”.</p></Slide> },
-    { time: "6 min", focus: "Explain detection through parity change and expose even-error blindness.", prompt: "Predict the result after one flipped bit, then after two.", source: "Coursebook 9.05 parity limitations; syllabus 6.2 parity.", content: <Slide number="05" eyebrow="WHAT BYTE PARITY CAN DETECT" sourceLabel="TEXTBOOK §9.05 · pp.141–142" syllabusLabel="SYLLABUS 6.2" title="Odd number of changed bits flips the expected parity."><section className="se-grid three"><article className="se-card"><span>1 BIT CHANGES</span><h3>Detected</h3><p>1-count changes by one; even ↔ odd.</p></article><article className="se-card"><span>2 BITS CHANGE</span><h3>May be missed</h3><p>1-count can remain the same or change by two.</p></article><article className="se-card"><span>RESULT</span><h3>Evidence—not certainty</h3><p>Pass means “no detectable parity mismatch”.</p></article></section><p className="se-warning">Single parity detects any odd number of bit flips but can miss an even number.</p></Slide> },
-    { time: "6 min", focus: "Extend parity across rows and columns and explain the extra parity row/column.", prompt: "What two independent checks does every data bit contribute to?", source: "Coursebook 9.05 block parity printed pp.142–143; syllabus 6.2 block parity.", content: <Slide number="06" eyebrow="BLOCK PARITY" sourceLabel="TEXTBOOK §9.05 · pp.142–143" syllabusLabel="SYLLABUS 6.2" title="Give each data bit a row check and a column check."><table className="se-parity-table"><thead><tr><th>EVEN</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>ROW P</th></tr></thead><tbody><tr><th>ROW 1</th><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><th>ROW 2</th><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><th>ROW 3</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th>COL P</th><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table><p className="se-note">The final row and column are derived so every full row and full column satisfies the agreed parity.</p></Slide> },
-    { time: "8 min", focus: "Locate a single changed bit at the intersection of failed row and column.", prompt: "Audit row counts and column counts before naming the intersection.", source: "Coursebook 9.05 block parity; syllabus 6.2; pattern used in 9618/12 O/N 2025 Q6(c).", content: <Slide number="07" eyebrow="LOCATE ONE ERROR" sourceLabel="TEXTBOOK pp.142–143 + PAPER 1" syllabusLabel="SYLLABUS 6.2" title="Failed row 2 × failed column 3 → inspect their intersection."><table className="se-parity-table"><thead><tr><th>EVEN</th><th>D1</th><th>D2</th><th>D3 ↓</th><th>D4</th><th>ROW P</th></tr></thead><tbody><tr><th>ROW 1</th><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><th>ROW 2 →</th><td>0</td><td>1</td><td className="error">0</td><td>0</td><td>0</td></tr><tr><th>ROW 3</th><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th>COL P</th><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table><p className="se-warning">This location logic assumes a single changed bit. Multiple errors can create ambiguous or undetected patterns.</p></Slide> },
-    { time: "6 min", focus: "Explain why block parity improves evidence but has limits.", prompt: "Can two failed rows and two failed columns identify one unique pair of errors?", source: "Coursebook 9.05 block parity limitations; syllabus 6.2.", content: <Slide number="08" eyebrow="DETECT, LOCATE, QUALIFY" sourceLabel="TEXTBOOK §9.05 · pp.142–143" syllabusLabel="SYLLABUS 6.2" title="Block parity can locate a single error—not every multi-bit pattern."><section className="se-grid three"><article className="se-card"><span>ONE ERROR</span><p>one failed row + one failed column → unique intersection</p></article><article className="se-card"><span>MULTIPLE ERRORS</span><p>several failed lines may give several possible intersections</p></article><article className="se-card"><span>EVEN PATTERNS</span><p>some changes preserve every row/column parity and remain hidden</p></article></section></Slide> },
-    { time: "6 min", focus: "Define checksum as a compact value computed from the whole data block.", prompt: "What three things must sender and receiver share for the comparison to be meaningful?", source: "Coursebook 9.05 printed p.141; syllabus 6.2 checksum.", content: <Slide number="09" eyebrow="CHECKSUM" sourceLabel="TEXTBOOK §9.05 · p.141" syllabusLabel="SYLLABUS 6.2" title="Calculate → send with data → recalculate → compare."><section className="se-flow"><span>SENDER USES<br />AGREED ALGORITHM</span><i>→</i><span>DATA + CHECKSUM<br />TRANSMITTED</span><i>→</i><span>RECEIVER<br />RECALCULATES</span><i>→</i><span>MATCH?<br />ACCEPT / FLAG</span></section><p className="se-note">A checksum is compact evidence about a block/file. A mismatch detects change; a match does not mathematically guarantee perfection.</p></Slide> },
-    { time: "6 min", focus: "Use a simple stated modulo checksum and show a mismatch after one byte changes.", prompt: "Calculate both results without a calculator; identify the first divergent step.", source: "Coursebook 9.05 checksum example; syllabus 6.2 describe and use checksum.", content: <Slide number="10" eyebrow="USE A STATED CHECKSUM" sourceLabel="TEXTBOOK §9.05 · p.141" syllabusLabel="SYLLABUS 6.2" title="Example algorithm: sum bytes MOD 256."><div className="se-sum-strip"><span>100</span><span>+</span><span>55</span><span>+</span><span>240</span><span>= 395</span><span>MOD 256</span><span>139</span></div><p className="se-note">Receiver gets 100, 55, <strong>241</strong>: sum 396 → checksum 140. Because <strong>140 ≠ 139</strong>, flag the data or request retransmission.</p></Slide> },
-    { time: "5 min", focus: "Differentiate three methods by stage, evidence and scale.", prompt: "Choose the method for a typed ISBN-like code, a small bit block and a downloaded file.", source: "Syllabus 6.2 check digit, block parity and checksum; Coursebook 9.05.", content: <Slide number="11" eyebrow="DO NOT MIX THE CHECKS" sourceLabel="TEXTBOOK §9.05 · pp.141–143" syllabusLabel="SYLLABUS 6.2" title="Derived digit, parity geometry or block summary."><section className="se-compare four"><div><b>METHOD</b><b>STAGE</b><b>EVIDENCE</b><b>BEST FIT HERE</b></div><div><b>Check digit</b><span>data entry validation</span><span>digit derived from code</span><span>product/identifier entry</span></div><div><b>Block parity</b><span>transfer verification</span><span>row + column parity</span><span>locate one bit error</span></div><div><b>Checksum</b><span>transfer verification</span><span>compact value for data</span><span>block/file comparison</span></div></section></Slide> },
-    { time: "6 min", focus: "Consolidate the whole of Chapter 6 around threat, control and evidence.", prompt: "Students connect one threat to one preventive control and one integrity check.", source: "Syllabus 6.1–6.2; Coursebook Chapter 9 summary printed p.144.", content: <Slide number="12" eyebrow="CHAPTER 6 · COMPLETE MAP" sourceLabel="TEXTBOOK CH.9 · p.144" syllabusLabel="SYLLABUS 6.1–6.2" title="Protect access; protect content; detect bad data."><section className="se-grid four"><article className="se-card"><span>L29</span><h3>Promises + threats</h3><p>security, privacy, integrity; virus, spyware, hacker, phishing, pharming</p></article><article className="se-card"><span>L30</span><h3>Protective layers</h3><p>accounts, authentication, filtering, anti-malware, encryption, rights</p></article><article className="se-card"><span>L31</span><h3>Entry integrity</h3><p>validation, check digit, visual check and double entry</p></article><article className="se-card"><span>L32</span><h3>Transfer integrity</h3><p>byte parity, block parity and checksum</p></article></section></Slide> },
-    { time: "8 min", focus: "Practise a published even-parity calculation and error location.", prompt: "Complete independently in two minutes; explain the row-column evidence before reveal.", source: "Adapted from 9618/12 O/N 2025 Q6(c), checked against the published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 2 MARKS" sourceLabel="9618/12 O/N 2025 · Q6(c)" syllabusLabel="SYLLABUS 6.2 — EXAM PRACTICE" title="Complete even parity; locate the altered bit." className="slide--se-paper"><section className="se-paper-grid"><article><span>1 MARK</span><p>Calculate the supplied block&apos;s missing <strong>even-parity bit</strong>.</p></article><article><span>1 MARK</span><p>Use its failed row and column to identify the <strong>altered position</strong>.</p></article></section><ExamReveal><p>Published answers: parity bit <strong>0</strong>; altered position <strong>row 2, column 5</strong>.</p></ExamReveal><small className="se-source-line">Concise adaptation of 9618/12 O/N 2025 Q6(c); original allocation [2].</small></Slide> },
-    { time: "7 min", focus: "Practise the three-stage checksum mark scheme.", prompt: "Underline the sender action, receiver action and comparison in the answer.", source: "Adapted from 9618/11 M/J 2025 Q7(c), checked against the published mark scheme.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE · 3 MARKS" sourceLabel="9618/11 M/J 2025 · Q7(c)" syllabusLabel="SYLLABUS 6.2 — EXAM PRACTICE" title="Describe how a checksum checks transferred data." className="slide--se-paper"><section className="se-paper-grid three"><article><span>SENDER</span><p>What is calculated and transmitted?</p></article><article><span>RECEIVER</span><p>What is recalculated?</p></article><article><span>DECISION</span><p>What is compared—and what does mismatch mean?</p></article></section><ExamReveal><p>The sender calculates a checksum and sends it with the data; the receiver recalculates using the same algorithm; the two values are compared and a mismatch indicates an error.</p></ExamReveal><small className="se-source-line">Concise adaptation of 9618/11 M/J 2025 Q7(c); original allocation [3].</small></Slide> },
-    { time: "5 min", focus: "Check parity reasoning, method selection and Chapter 6 language.", prompt: "Students submit all three; no answer may use 'guarantees'.", source: "Syllabus 6.1–6.2 lesson synthesis; Coursebook Chapter 9.", content: <Slide number="15" eyebrow="EXIT TICKET · CHAPTER 6" sourceLabel="TEXTBOOK CH.9 · REVIEW" syllabusLabel="SYLLABUS 6.1–6.2" title="Finish the chapter with three defensible claims."><section className="se-exit"><article><span>1 · CALCULATE</span><p>Even parity for 1010111 needs bit ___.</p></article><article><span>2 · CHOOSE</span><p>One failed row and column: use ___.</p></article><article><span>3 · QUALIFY</span><p>A checksum match means… but does not prove…</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Switch from input checks to data-transfer verification.",
+      prompt: "Ask what the receiver could check if the original is no longer in front of it.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 6.2, p.24. Coursebook Chapter 9 pp.141–145.",
+      reference: "Textbook pp. 141–145",
+      content: (
+        <article className="reading-slide reading-compact reading-cover">
+          <h1>Checking data in transit</h1>
+          <p>A mark reaches the school as a different number. How could the computer detect a change?</p>
+          <SyllabusExtract lesson="32" width={1467} height={414} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Introduce redundant information and distinguish a check from the original data.",
+      prompt: "Use the words calculate, send, recalculate and compare. Explain that a match means no error was detected.",
+      source: "Coursebook Chapter 9, p. 141 · Verification during transfer.",
+      reference: "Textbook p. 141 · Verification during transfer",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What can the receiver compare?</h2>
+          <p>A change from 0 to 1, or from 1 to 0, is a <strong>bit error</strong>. The receiver usually cannot see the original data.</p>
+          <Sequence items={[["Sender", "Calculates extra check information from the data."], ["Transfer", "Sends the data and the check information."], ["Receiver", "Repeats the check and compares the results."]]} />
+          <p>If the check fails, the receiver can reject the data and request <b>retransmission</b>.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 11", core: true,
+      focus: "Calculate a parity bit for even and odd parity.",
+      prompt: "Ask for predictions before changing the rule. Let students change a data bit. Point out that the sender recalculates the parity bit on this slide.",
+      source: "Coursebook Chapter 9, p. 141 · Byte parity.",
+      reference: "Textbook p. 141 · Byte parity",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What should the eighth bit be?</h2>
+          <p>Count the 1s in the seven data bits. Choose a <b>parity bit</b> so the whole byte contains an even or odd number of 1s, as agreed.</p>
+          <MakeByte />
+          <p className="reading-note">Select a data bit to change it. The question specifies where the parity bit goes.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 15", core: true,
+      focus: "Separate the sender calculating parity from the receiver checking it.",
+      prompt: "Switch between zero, one and two changes. The original rightmost parity bit remains fixed. Ask why an even number of changes can pass.",
+      source: "Coursebook Chapter 9, p. 141 · Byte parity.",
+      reference: "Textbook p. 141 · Byte parity",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can two changed bits pass the check?</h2>
+          <p>The sender sent <code>10100101</code> using <strong>even parity</strong>. The last bit stays fixed here. Underlined bits changed in transit.</p>
+          <ReceiveByte />
+          <p>One parity bit can flag an odd number of changes but cannot tell us which bit changed.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 20", core: true,
+      focus: "Read a two-dimensional parity grid under the single-error assumption.",
+      prompt: "The book places its parity bit on the left. Here it is on the right to match the upcoming paper. Ask why both an odd row and an odd column appear.",
+      source: "Coursebook Chapter 9, pp. 142–143 · Worked example 9.01.",
+      reference: "Textbook pp. 142–143 · Worked example 9.01",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How does a block locate one error?</h2>
+          <p>Add a parity bit to each row. Append a <b>parity byte</b> below the block to check the columns. The labels <strong>P</strong> show both sets of even parity checks.</p>
+          <BlockCheck />
+          <p className="reading-note">With exactly one error, the failing row and column meet at the changed bit.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 24", core: true,
+      focus: "Read the parity rule and bit position from the question.",
+      prompt: "Ask students to point to the four ones before entering the final bit.",
+      source: "Adapted from 9618/12 O/N 2025 · Q6(c)(i). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 O/N 2025 · Q6(c)(i)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which bit completes the byte?</h2>
+          <p className="reading-question">Use <b>even parity</b>. Supply the missing bit at the right of this byte. <strong>[1]</strong></p>
+          <div className="sec-byte">{[...questionData].map((bit, i) => <span key={i}>{bit}</span>)}<span className="sec-parity">?</span></div>
+          <Reveal id="byte" visible={revealed.has("byte")} onToggle={toggleReveal} label="working">
+            <p>The data contain four 1s. Four is even, so the missing bit is <strong>0</strong>. The full byte is <code>01011100</code>.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 28", core: true,
+      focus: "Locate a single error in the actual received bytes.",
+      prompt: "Ask students to circle one bit on paper first. Row 2 contains three ones. Column 5 contains one. The expected correction changes 0 to 1.",
+      source: "Adapted from 9618/12 O/N 2025 · Q6(c)(ii). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 O/N 2025 · Q6(c)(ii)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Where is the changed bit?</h2>
+          <p className="reading-question">Four received bytes are followed by parity byte P. Every row and column should have even parity. <strong>[1]</strong></p>
+          <BlockCheck exam />
+          <p className="reading-note">The rightmost bit of each row is its parity bit.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 33", core: true,
+      focus: "Calculate and compare checksums for three example transmissions.",
+      prompt: "The algorithm here is supplied for practice. MOD gives the remainder after division. Allow students to calculate before choosing the next set of bytes.",
+      source: "Coursebook Chapter 9, p. 141 · Original numerical example.",
+      reference: "Textbook p. 141 · Original numerical example",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How does a checksum work?</h2>
+          <p>A <strong>checksum</strong> is a value calculated from a block of data. Here the rule is to add the byte values and take the remainder after dividing by 256.</p>
+          <ChecksumExample />
+          <p className="reading-note">Use the same algorithm at both ends. Different questions may supply different rules.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 37", core: true,
+      focus: "Explain each transfer step without relying on a particular arithmetic rule.",
+      prompt: "Ask for the direction of travel and what the recipient compares. A mismatch is evidence of an error.",
+      source: "Adapted from 9618/11 M/J 2025 · Q7(c). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/11 M/J 2025 · Q7(c)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How would you describe the whole process?</h2>
+          <p className="reading-question">Explain how a checksum helps verify transferred data. <strong>[3]</strong></p>
+          <Reveal id="scheme" visible={revealed.has("scheme")} onToggle={toggleReveal} label="sample answer">
+            <ol>
+              <li>The sender calculates a checksum and sends it with the data.</li>
+              <li>The receiver calculates a fresh checksum from the received data using the same algorithm.</li>
+              <li>The receiver compares the two values. A mismatch indicates an error.</li>
+            </ol>
+            <p className="reading-note">Matching values mean the check passed. Some errors may still go undetected.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 40", core: true,
+      focus: "Classify verification at entry and during transfer.",
+      prompt: "Ask students to classify the four named methods. Remind them that the check digit in section 6.2 is listed as validation.",
+      source: "Adapted from 9618/12 O/N 2025 · Q1. Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 O/N 2025 · Q1",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which check belongs where?</h2>
+          <p className="reading-question">Group these verification methods into <b>data entry</b> and <b>data transfer</b>. <strong>[2]</strong></p>
+          <p>Byte parity · Checksum · Visual check · Block parity</p>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <dl className="reading-list sw-notes">
+              <div><dt>Data entry</dt><dd>Visual check.</dd></div>
+              <div><dt>Data transfer</dt><dd>Byte parity, checksum and block parity.</dd></div>
+            </dl>
+          </Reveal>
+          <p className="reading-note">Homework 32 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Use the textbook convention for an additional calculation.",
+      prompt: "Distinguish the position of the parity bit from its value. Each question specifies the convention.",
+      source: "Coursebook Chapter 9, pp. 142–143 · Fig. 9.01.",
+      reference: "Textbook pp. 142–143 · Fig. 9.01",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why is the parity bit on the left here?</h2>
+          <p>The textbook uses the <strong>leftmost</strong> bit for parity. A device sends <code>1010011</code> with even parity.</p>
+          <p className="reading-question">Write the complete byte. How would it look with the rightmost position used instead?</p>
+          <Reveal id="side" visible={revealed.has("side")} onToggle={toggleReveal} label="answer">
+            <p>Four 1s require a 0. On the left, the byte is <code>01010011</code>. On the right, it is <code>10100110</code>.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "State a limitation of a simple sum with numerical evidence.",
+      prompt: "Ask students to compare the first and second pairs before calculating the total.",
+      source: "Coursebook Chapter 9, p. 144 · Exam-style practice.",
+      reference: "Textbook p. 144 · Exam-style practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can different data give the same checksum?</h2>
+          <p>One block contains 9, 12, 40. Another contains 10, 11, 40. The checksum is the sum of the three values.</p>
+          <p className="reading-question">Would this checksum distinguish the blocks?</p>
+          <Reveal id="same" visible={revealed.has("same")} onToggle={toggleReveal} label="answer">
+            <p>No. Both sums are 61. The extra 1 in the first byte is offset by the missing 1 in the second.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Integrate data security and data integrity across the whole chapter.",
+      prompt: "Ask for a suitable measure at each stage and the specific problem it detects or prevents.",
+      source: "Coursebook Chapter 9, pp. 144–145 · Chapter review.",
+      reference: "Textbook pp. 144–145 · Chapter review",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Follow one result from paper to portal</h2>
+          <ol>
+            <li>The mark must be from 0 to 100.</li>
+            <li>The mark must match the teacher’s paper record.</li>
+            <li>Detect an accidental change during a network transfer.</li>
+            <li>Keep the mark confidential in transit.</li>
+            <li>Allow only authorised teachers to change the stored mark.</li>
+          </ol>
+          <Reveal id="chapter" visible={revealed.has("chapter")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> Range check. <b>2</b> Visual check against the paper. <b>3</b> Checksum. <b>4</b> Encryption. <b>5</b> Access rights.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="32" slides={slides} homework={<HomeworkSheet lessonNumber="32" title="Data Integrity in Transfer: Parity, Block Checks and Checksums" marks={30} minutes={45} syllabusLabel="SYLLABUS 6.2" sourceLabel="TEXTBOOK CH.9 · pp.141–145 + PAPER 1" instructions="Show every parity count and checksum calculation. Describe sender, receiver and comparison stages in order. State limitations carefully: these methods detect specified error patterns but do not guarantee perfect transfer." sections={homeworkSections} challenge={{ id: "l32-challenge", prompt: <p><Mark>CHALLENGE</Mark> In a rectangular even-parity block, four data bits at the corners of an imaginary rectangle are flipped. Explain why every affected row and column can still pass.</p>, answer: <p>Each of the two affected rows contains two flipped bits, so its number of 1s changes by an even amount and even parity can remain satisfied. The same is true for each of the two affected columns. The rectangular four-bit pattern therefore demonstrates that two-dimensional parity cannot detect every multi-bit error.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 6.2, Coursebook Chapter 9 printed pp.141–145, and the published 2025 Paper 1 parity and checksum questions and mark schemes." sourceDetail="Core: even/odd byte parity, block parity, checksum and their limitations, followed by complete Chapter 6 consolidation. Authentic anchors: 9618/12 O/N 2025 Q6(c) [2] and 9618/11 M/J 2025 Q7(c) [3]. Error-correcting codes and cryptographic hashes are beyond this AS transfer-verification lesson." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="32"
+      title="Parity, Block Checks and Checksums"
+      marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 6.2"
+      sourceLabel="TEXTBOOK CH.9 · pp.141–145 + PAPER 1"
+      instructions="Show every parity count and checksum calculation. Describe sender, receiver and comparison stages in order. State limitations carefully: these methods detect specified error patterns but do not guarantee perfect transfer."
+      sections={homeworkSections}
+      challenge={{
+        id: "l32-challenge",
+        prompt: <p><Mark>CHALLENGE</Mark> In a rectangular even-parity block, four data bits at the corners of an imaginary rectangle are flipped. Explain why every affected row and column can still pass.</p>,
+        answer: <p>Each of the two affected rows contains two flipped bits, so its number of 1s changes by an even amount and even parity can remain satisfied. The same is true for each of the two affected columns. The rectangular four-bit pattern therefore demonstrates that two-dimensional parity cannot detect every multi-bit error.</p>
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="32" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-6"
+      textbookHref="../textbook/lesson-32/" textbookLabel="Textbook pp.141–145"
+      chapterNoteHref="../notes/chapters/#as-6" chapterNoteLabel="Chapter 6 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 6.2 p.24 · Coursebook Chapter 9 pp.141–145 · Chapter 6 ZNotes · Paper 1 and published mark schemes."
+      sourceDetail="Paper 1 practice uses the data from 9618/12 O/N 2025 Q6(c) and adapts that paper’s Q1 and 9618/11 M/J 2025 Q7(c). The modulo 256 example uses a supplied classroom rule."
+    />
+  );
 }

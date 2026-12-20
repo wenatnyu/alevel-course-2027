@@ -1,0 +1,87 @@
+/* Fit the whole 530 × 350 syllabus extract between the opener and pager. */
+.reading-lesson .l8-cover .reading-syllabus { max-width: min(100%, 74dvh); }
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .l8-cover .reading-syllabus {
+  max-width: min(100%, 91dvh);
+}
+
+.l8-network {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--subtle);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.l8-network text {
+  fill: var(--heading);
+  stroke: none;
+  font-size: 22px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.l8-network .l8-label { fill: var(--subtle); font-size: 20px; font-weight: 500; }
+.l8-network circle, .l8-switch rect { fill: white; stroke: var(--accent); }
+.l8-switch rect { fill: #eff2ff; }
+.l8-switch text { font-size: 20px; }
+.l8-crossing { stroke: white; stroke-width: 11; }
+.l8-terminal { stroke: var(--heading); stroke-width: 6; }
+.l8-flow { stroke: var(--teal); stroke-width: 4; }
+.l8-cut { stroke: var(--warm); stroke-width: 3.5; }
+.l8-endpoint circle { fill: var(--teal); stroke: var(--teal); }
+.l8-endpoint text { fill: white; }
+
+.l8-layouts, .l8-routes, .l8-trace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 4cqi;
+}
+.l8-layouts figure {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  align-items: center;
+  gap: 1.4cqi;
+  padding: .85em 0;
+}
+.l8-layouts figure:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+.l8-layouts figcaption { font-size: .9em; line-height: 1.4; }
+.l8-layouts strong { color: var(--accent); font-size: 1.14em; margin-bottom: .18em; }
+.l8-name { display: block; text-transform: lowercase; }
+.l8-name::first-letter { text-transform: uppercase; }
+.l8-trace { grid-template-columns: 44% 1fr; align-items: center; }
+.l8-trace .reading-reveal { margin-top: .35em; }
+.l8-routes h3 { color: var(--heading); }
+.l8-routes .l8-network { width: min(100%, 33cqi); margin: .5em auto .8em; }
+.l8-routes .reading-reveal { margin-top: .35em; }
+.l8-exam { gap: .7em; }
+.l8-exam .reading-reveal > div { font-size: .92em; margin-top: .5em; }
+.l8-exam .reading-reveal p + p { margin-top: .38em; }
+
+@media (max-width: 930px) {
+  .l8-layouts figure { grid-template-columns: 1fr; justify-items: center; gap: .5em; padding-block: .6em; }
+  .l8-layouts .l8-network { width: min(100%, 225px); }
+  .l8-layouts figcaption { text-align: center; font-size: .95em; }
+}
+@media (max-width: 720px) {
+  .l8-trace, .l8-routes { grid-template-columns: 1fr; gap: 1em; }
+  .l8-trace .l8-network, .l8-routes .l8-network { width: min(100%, 340px); justify-self: center; }
+  .l8-routes section + section { border-top: 1px solid var(--hairline); padding-top: 1em; }
+}
+@media (max-width: 539px) {
+  .l8-layouts { grid-template-columns: 1fr; }
+  .l8-layouts figure:first-child { padding-top: 0; }
+  .l8-layouts figure + figure { border-top: 1px solid var(--hairline); }
+  .l8-layouts .l8-network { width: min(100%, 280px); }
+  .l8-layouts figcaption { font-size: 1em; }
+}
+@media print {
+  .reading-lesson .l8-homework-star b { background: white; color: black; }
+}
+@media screen and (max-width: 460px) {
+  .reading-lesson .l8-homework-star :is(span, b) {
+    font-size: clamp(11px, 3.2vw, 14px);
+    padding: .45em .35em;
+  }
+}

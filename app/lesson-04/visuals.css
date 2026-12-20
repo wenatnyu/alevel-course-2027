@@ -1,0 +1,73 @@
+/* Omit the partial line about BCD at the top of the scan. */
+.s4-cover .reading-syllabus img { clip-path: inset(2% 0 0); }
+.s4-message, .s4-palette {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-self: center;
+  width: min(100%, 34em);
+  padding-block: .5em;
+}
+.s4-message > div, .s4-palette > div {
+  display: grid;
+  justify-items: center;
+  gap: .4em;
+  font-variant-numeric: tabular-nums;
+}
+.s4-message strong { color: var(--accent); font-size: 1.55em; }
+.s4-message code, .s4-palette code { color: var(--teal); white-space: nowrap; font-weight: 600; }
+.s4-palette { grid-template-columns: repeat(4, 1fr); }
+.s4-palette i { height: 2.8em; width: 100%; background: white; border: 1px solid var(--hairline); }
+.s4-palette div:nth-child(2) i { background: var(--accent); }
+.s4-palette div:nth-child(3) i { background: var(--teal); }
+.s4-palette div:nth-child(4) i { background: var(--heading); }
+.s4-letter, .s4-lab {
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  align-items: center;
+  gap: 6%;
+}
+.s4-letter figcaption, .s4-lab figcaption { display: grid; gap: .95em; }
+.s4-letter > div {
+  width: min(100%, 42dvh, 16em);
+  min-width: min(100%, 250px);
+  justify-self: center;
+}
+.s4-letter button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(9, 1fr);
+  align-items: center;
+  min-height: 26px;
+  cursor: pointer;
+  color: var(--subtle);
+  font-size: .8em;
+}
+.s4-letter button i { width: 100%; background: white; aspect-ratio: 1; border: 1px solid var(--hairline); }
+.s4-letter button i[data-bit="1"] { background: var(--accent); }
+.s4-letter button[aria-pressed="true"] { outline: .12em solid var(--teal); position: relative; z-index: 1; }
+.s4-letter button[aria-pressed="true"] span { color: var(--teal); font-weight: 600; }
+.s4-letter button:hover span { text-decoration: underline; text-underline-offset: .22em; }
+.s4-logos svg { width: min(100%, 80dvh); max-height: 35dvh; display: block; margin: 0 auto 1em; }
+.s4-logos .reading-note { margin-top: .7em; }
+.s4-lab { grid-template-columns: 51% 1fr; }
+.s4-lab svg { width: min(100%, 64dvh); display: block; justify-self: center; }
+.s4-lab figcaption > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--subtle);
+  gap: .12em 1.1em;
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+.s4-lab strong { flex-basis: 100%; color: var(--heading); }
+.s4-lab button { min-height: 44px; cursor: pointer; }
+.s4-lab button:is([aria-pressed="true"], :hover) { text-decoration: underline; text-underline-offset: .3em; }
+.s4-lab button[aria-pressed="true"] { font-weight: 600; }
+@media (max-width: 720px) {
+  .s4-letter, .s4-lab { grid-template-columns: 1fr; gap: 1.25em; }
+  .s4-lab svg { width: min(100%, 420px); justify-self: center; }
+  .s4-letter figcaption, .s4-lab figcaption { gap: .6em; }
+  .s4-message code { font-size: clamp(14px, 4.3vw, 18px); }
+  .s4-logos svg { max-height: none; }
+}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { COURSE_NAME, SITE_NAME } from "../_data/site-name";
 import { CAMBRIDGE_PAST_PAPERS_URL, EXAM_ARCHIVE, PUBLIC_JUNE_2024_PAPERS, SCHOOL_SUPPORT_HUB_URL } from "../_data/exam-papers";
 import "./resources.css";
 
-const title = "Cambridge 9618 · Question Papers and Mark Schemes";
+const title = `Question Papers and Mark Schemes · ${SITE_NAME}`;
 const description = "An authorised-source index to recent Cambridge 9618 AS, A2-stage and full A Level question papers, mark schemes, inserts and Paper 4 support files.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const pageUrl = new URL("exam-papers/", siteUrl).toString();
 
@@ -13,14 +14,14 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: "website", url: pageUrl, images: [] },
+  openGraph: { title, siteName: SITE_NAME, description, type: "website", url: pageUrl, images: [] },
   twitter: { card: "summary", title, description, images: [] },
 };
 
 export default function ExamPapersPage() {
   return (
     <main className="papers-page">
-      <header className="papers-bar"><a className="papers-brand" href="../"><b>CS</b><span>Cambridge 9618<br />AS + A LEVEL</span></a><nav aria-label="Course areas"><a href="../">AS course</a><a href="../a2/">A2 course</a><a className="active" href="./">Exam papers</a></nav></header>
+      <header className="papers-bar"><a className="papers-brand" href="../"><b>CS</b><span>{COURSE_NAME}<br />Cambridge 9618</span></a><nav aria-label="Course areas"><a href="../">AS course</a><a href="../a2/">A2 course</a><a className="active" href="./">Exam papers</a></nav></header>
 
       <section className="papers-hero"><div><span>QUESTION PAPER · MARK SCHEME · INSERT · SUPPORT FILES</span><h1>Recent papers,<br /><em>one honest index.</em></h1><p>Complete coverage of the 2024–2026 calendar window, with public downloads separated from teacher-account access and unreleased material.</p></div><div className="papers-key"><article><i className="public" /><b>Public download</b><p>Direct official Cambridge file</p></article><article><i className="hub" /><b>Teacher access</b><p>Complete set in School Support Hub</p></article><article><i className="pending" /><b>Not released</b><p>No paper or mark scheme exists yet</p></article></div></section>
 

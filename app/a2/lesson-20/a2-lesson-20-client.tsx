@@ -1,54 +1,198 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { StackMachine } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Interpreter and compiler stages", subtitle: "Use the named syllabus stages precisely", marks: 10,
-    questions: [
-      { id: "a2-20-1", marks: 3, lines: 6, prompt: <><b>Explain how an interpreter executes a program</b> without producing a saved translated version.</>, answer: <p>It reads/checks a source statement <em>[1]</em>, translates and executes it immediately before continuing <em>[1]</em>; translation is repeated for loops and on each later run because no separate complete executable/object-code version is saved <em>[1]</em>.</p> },
-      { id: "a2-20-2", marks: 3, lines: 6, prompt: <><b>Describe lexical analysis.</b></>, answer: <p>Source characters are grouped into lexemes <em>[1]</em> and classified as tokens such as keyword, identifier, operator or literal <em>[1]</em>; comments/unnecessary whitespace are removed and identifier information may be entered in the symbol table <em>[1]</em>.</p> },
-      { id: "a2-20-3", marks: 4, lines: 7, prompt: <><b>Describe syntax analysis, code generation and optimisation.</b></>, answer: <p>Syntax analysis checks the token sequence against grammar and builds a parse structure/reports syntax errors <em>[2]</em>. Code generation produces target/object code <em>[1]</em>. Optimisation improves time or space efficiency without changing program behaviour <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "20",
+  chapter: "16",
+  chapterTitle: "System Software",
+  title: "Translation software, grammar and RPN",
+  tagline: "Follow source code through an interpreter or compiler, then evaluate an expression.",
+  syllabus: "16.2",
+  textbook: "TEXTBOOK CH.20 · pp.375–382",
+  objectives: [
+    "Explain interpretation and the compiler stages of lexical analysis, syntax analysis, code generation and optimisation.",
+    "Read syntax diagrams and write equivalent Backus–Naur Form (BNF) rules.",
+    "Convert expressions to and from Reverse Polish Notation (RPN) and trace a stack.",
+  ],
+  starter: {
+    prompt: "An interpreter stops at line 4. Has it saved an executable file?",
+    answer: "No complete executable is needed. It runs the first three statements, then reports the error on line 4.",
+  },
+  conceptTitle: "How does a translator read a program?",
+  concepts: [
+    { label: "Interpreter", text: "It checks and runs one statement at a time. An error stops execution. Each run repeats the translation." },
+    { label: "Lexical analysis", text: "The lexer turns characters into tokens, ignores comments and unnecessary spaces, and records identifiers in a symbol table." },
+    { label: "Syntax analysis", text: "The parser checks token order against grammar rules. It can build a parse tree or report a missing operand." },
+    { label: "Code generation", text: "A compiler converts an intermediate representation into target instructions. For example, a subtraction may require loading two operands before subtracting." },
+    { label: "Optimisation", text: "Reduce time or memory use while preserving results. A compiler can replace the fixed expression 2 + 3 with 5, saving an addition at run time." },
+    { label: "RPN evaluation", text: "An operator follows its operands. Scan left to right. Push each value. For a binary operator pop right, then left. Push the result of left op right." },
+  ],
+  model: {
+    title: "From a syntax diagram to Backus–Naur Form",
+    code: "<digit> ::= 0 | 1\n<code>  ::= P <digit>\n          | P <digit> <digit>",
+    caption: "Each route starts with P and one digit. A branch allows a second digit. Each digit is 0 or 1.",
+    note: "P0 skips the upper branch. P10 takes it. In BNF, ::= means “is defined as” and | separates alternatives.",
+  },
+  worked: {
+    title: "Put each operator after its operands",
+    prompt: "In Reverse Polish Notation (RPN), the operator comes last. Convert 8 − (2 + 3), then trace the stack with its top at the right.",
+    steps: [
+      "Write the bracketed expression as 2 3 +.",
+      "Place 8 before it and subtraction after it.",
+      "Push numbers. At each operator pop right, then left.",
+    ],
+    answer: "8 2 3 + −\n8       [8]\n2       [8, 2]\n3       [8, 2, 3]\n+       [8, 5]\n−       [3]    8 − 5",
+  },
+  comparison: {
+    title: "How would a compiler handle X ← 2 + 3?",
+    rows: [
+      { term: "Lexical analysis", distinction: "Which tokens occur?", example: "Identifier X, assignment, integer 2, addition, integer 3." },
+      { term: "Syntax analysis", distinction: "Do the tokens fit an assignment rule?", example: "The expression has two operands. X ← 2 + would fail." },
+      { term: "Generation and optimisation", distinction: "Which instructions do we need?", example: "Generate code to store a value in X. Computing 5 at compile time saves a run-time addition." },
     ],
   },
-  {
-    code: "B", title: "Grammar and BNF", subtitle: "Read alternatives, sequence and repetition", marks: 10,
-    questions: [
-      { id: "a2-20-4", marks: 3, lines: 5, prompt: <><b>State the meaning of</b> <code>&lt;digit&gt;</code>, <code>::=</code> and <code>|</code> in BNF.</>, answer: <p><code>&lt;digit&gt;</code> is a non-terminal/syntactic category <em>[1]</em>; <code>::=</code> means “is defined as” <em>[1]</em>; <code>|</code> separates alternatives <em>[1]</em>.</p> },
-      { id: "a2-20-5", marks: 3, lines: 6, prompt: <><b>Write BNF for an operator</b> that is +, −, × or ÷, and an unsigned digit from 0 to 3.</>, answer: <p><code>&lt;operator&gt; ::= + | - | * | /</code> <em>[1]</em>; <code>&lt;digit&gt; ::= 0 | 1 | 2 | 3</code> <em>[1]</em>; use of non-terminal brackets, definition symbol and alternatives is syntactically consistent <em>[1]</em>.</p> },
-      { id: "a2-20-6", marks: 4, lines: 7, prompt: <><b>Use recursive BNF to define a number containing one or more digits.</b> Explain why an empty number is impossible.</>, answer: <p><code>&lt;number&gt; ::= &lt;digit&gt; | &lt;digit&gt;&lt;number&gt;</code> <em>[2]</em>. The first alternative is the base case containing one digit <em>[1]</em>; there is no empty alternative, so every derivation produces at least one digit <em>[1]</em>.</p> },
+  practice: {
+    title: "What if the diagram allows a loop?",
+    prompt: "A code now starts with P followed by one or more binary digits. The path can loop back for another digit. Write BNF rules for a digit, a string of digits and a code. Test P, P101 and P2.",
+    cues: [
+      "Use | to separate the two possible digits.",
+      "Allow one digit as the stopping case.",
+      "Use the rule’s own name to repeat.",
     ],
+    answer: "Only P101 is valid.\n<digit> ::= 0 | 1\n<bits> ::= <digit> | <digit><bits>\n<code> ::= P<bits>",
   },
-  {
-    code: "C", title: "Reverse Polish Notation", subtitle: "Convert, trace the stack and preserve operand order", marks: 10,
-    questions: [
-      { id: "a2-20-7", marks: 3, lines: 6, prompt: <><b>Give two benefits of RPN</b> and identify the data structure used to evaluate it.</>, answer: <p>Operators follow their operands, so brackets are unnecessary <em>[1]</em> and there is no precedence ambiguity/the evaluation order is explicit <em>[1]</em>. A stack is used <em>[1]</em>.</p> },
-      { id: "a2-20-8", marks: 3, lines: 6, prompt: <><b>Convert</b> <code>(A + B) × (C − D)</code> <b>to RPN and outline its evaluation.</b></>, answer: <p><code>A B + C D - *</code> <em>[1]</em>. Push operands; on each operator pop right then left, calculate and push the result <em>[1]</em>; a valid complete expression leaves one value on the stack <em>[1]</em>.</p> },
-      { id: "a2-20-9", marks: 4, lines: 8, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Convert (7 − 2 + 8) / (9 − 5) to RPN and evaluate it.</b></p><p>Adapted from 9618/32 M/J 2024 Q5(a). [4 adapted marks]</p></>, answer: <p>The numerator becomes <code>7 2 - 8 +</code> <em>[1]</em>; denominator becomes <code>9 5 -</code> <em>[1]</em>; complete RPN is <code>7 2 - 8 + 9 5 - /</code> <em>[1]</em>; value is <code>13 / 4 = 3.25</code> <em>[1]</em>.</p> },
+  pitfalls: [
+    "A lexer recognises a token. A parser checks where it can occur. A valid + token can still appear in an invalid position.",
+    "A loop in a syntax diagram allows repetition. A bypass makes a part optional.",
+    "For subtraction and division, the first value popped is the right operand. Keep earlier stack entries.",
+  ],
+  examMethod: [
+    "Follow one complete path or one rule expansion at a time.",
+    "Group the infix expression before moving operators.",
+    "Show every push and every result. The final stack must contain one value.",
+  ],
+  papers: [
+    {
+      source: "9618/32 M/J 2025 · Q8",
+      marks: "4 MARKS",
+      prompt: "Explain the work of lexical analysis during compilation. Use Total ← Count + 1 to illustrate one of your points.",
+      cues: [
+        { label: "Input", text: "What can the lexer discard?" },
+        { label: "Output", text: "What does it give the parser? Where are names recorded?" },
+      ],
+      answer: "It removes unnecessary spaces and comments, splits characters into tokens and classifies them. Count is an identifier and 1 is an integer literal. The lexer records identifiers in a symbol table and passes the token stream to the parser.",
+    },
+    {
+      source: "9618/31 O/N 2023 · Q9(a)(i–ii)",
+      marks: "6 MARKS",
+      prompt: "Convert 5 2 − 5 4 + × 9 / to infix. Show the stack after every token as you evaluate the RPN expression.",
+      cues: [
+        { label: "Grouping", text: "Rebuild a pair of operands at each operator." },
+        { label: "Trace", text: "Keep the first difference below the next two operands." },
+      ],
+      answer: "(5 − 2) × (5 + 4) / 9\n5  [5]       2  [5, 2]\n−  [3]       5  [3, 5]\n4  [3, 5, 4] +  [3, 9]\n×  [27]      9  [27, 9]\n/  [3]",
+    },
+  ],
+  exit: [
+    "Does an interpreter need to save a complete executable?",
+    "Which stage checks a valid sequence of tokens?",
+    "What does 12 3 / evaluate to?",
+  ],
+  exitAnswers: [
+    "No. It can check and execute each statement as it goes.",
+    "Syntax analysis checks the sequence against the grammar.",
+    "4. Pop 3 first, then 12, and evaluate 12 / 3.",
+  ],
+  retrieval: [
+    "One core, two ready processes. Who chooses which one runs?",
+    "Why might dispatch follow a timer interrupt?",
+    "A page loaded first was just accessed again. Is it still first to go under FIFO and LRU?",
+  ],
+  retrievalAnswers: [
+    "The low-level scheduler selects one. The dispatcher gives it the CPU.",
+    "An expired slice can return the current process to ready, giving another a turn.",
+    "FIFO still removes it first. LRU keeps it if another page was used less recently.",
+  ],
+  homework: {
+    instructions: "Use ::= for BNF rules. Show stack contents from bottom to top, with the top at the right.",
+    sections: [
+      {
+        code: "A", title: "Translation", subtitle: "Identify the stage and its output.",
+        questions: [
+          {
+            marks: 4,
+            prompt: "Describe how an interpreter executes a program. Include what happens when it finds an error.",
+            answer: "It translates one statement at a time, executes a valid statement immediately and saves no complete executable. On an error it stops and reports the problem. Repeated statements may need interpreting again.",
+            source: "9618/31 M/J 2025 Q6",
+          },
+          {
+            marks: 4,
+            prompt: "Name two compilation stages besides lexical and syntax analysis. Outline the purpose of syntax analysis.",
+            answer: "Code generation and optimisation. Syntax analysis checks the token stream against grammar rules and reports syntax errors. It can produce a parse tree.",
+            source: "9618/32 O/N 2022 Q2(a–b)",
+          },
+          {
+            marks: 2,
+            prompt: "Explain one change that optimisation can make and its intended benefit.",
+            answer: "A compiler can simplify a constant expression or remove redundant instructions, reducing execution time or storage without changing the program’s behaviour.",
+            source: "9618/33 O/N 2025 Q7(a)",
+          },
+        ],
+      },
+      {
+        code: "B", title: "Grammar and evaluation", subtitle: "Check each alternative and every operation.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "A name starts with a letter, then any number of letters or digits. Explain why 9K fails. Write a BNF rule for an operator chosen from +, −, *, / and ^. Give a valid name at least four characters long.",
+            answer: "9K starts with a digit. A valid example is AC768.\n<operator> ::= + | − | * | / | ^",
+            source: "9618/32 M/J 2025 Q9(a,b,d)",
+          },
+          {
+            marks: 3,
+            prompt: "Write ((6 + 12) / (16 − 10)) * 18 in RPN.",
+            answer: "6 12 + 16 10 − / 18 *",
+            source: "9618/33 O/N 2025 Q7(b)",
+          },
+          {
+            marks: 4,
+            prompt: "Trace the stack after every token of c a / b d − * b +, where a = 3, b = 16, c = 9 and d = 6.",
+            answer: "[9] → [9, 3] → [3] → [3, 16] → [3, 16, 6] → [3, 10] → [30] → [30, 16] → [46].",
+            source: "9618/32 O/N 2025 Q8(c)",
+          },
+        ],
+      },
+      {
+        code: "C", title: "Design and trace", subtitle: "Show how each representation encodes a rule.",
+        questions: [
+          {
+            marks: 3, lines: 5, workspace: "grammar",
+            prompt: "Draw a syntax diagram for a variable, then =, then a variable followed by one or more operator–variable pairs.",
+            answer: "Use the path variable → = → variable → operator → variable → exit. Add a return arrow after the last variable to just before the operator. The first pair is compulsory.",
+            source: "9618/32 M/J 2025 Q9(c)",
+          },
+          {
+            marks: 3,
+            prompt: "Convert a b − c + c a − * d / to an infix expression. Use brackets to preserve the order.",
+            answer: "((a − b) + c) * (c − a) / d",
+            source: "9618/32 O/N 2025 Q8(b)",
+          },
+          {
+            marks: 4,
+            prompt: "A ticket begins with A or B, then one or more digits from 1 and 2. Define it in BNF using <letter>, <digit>, <digits> and <ticket>.",
+            answer: "<letter> ::= A | B\n<digit> ::= 1 | 2\n<digits> ::= <digit> | <digit><digits>\n<ticket> ::= <letter><digits>",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "Compare 8 2 3 + − with 8 2 − 3 +. Why do the same numbers and operators give different answers?",
+      answer: "The first is 8 − (2 + 3) = 3. The second is (8 − 2) + 3 = 9. Each operator acts on the two values available at its position.",
+    },
   },
-];
+  sourceSummary: "Syllabus 16.2 · Coursebook Chapter 20, pp.375–382 · Paper 3",
+  sourceDetail: "Figures 20.07–20.10 and Worked Examples 20.01–20.03 link translation, grammar and stack evaluation. The interpreter follows the Paper 3 teaching model. The P-code grammar is a classroom example. Unattributed tasks are original.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson20Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Connect human-readable source to execution.", prompt: "What must translation software preserve while changing representation?", source: "2027–2029 syllabus 16.2; coursebook Chapter 20 printed pp.375–382.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch20" syllabusLabel="SYLLABUS 16.2" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 20 · 2-HOUR SESSION</span><h1>Read the grammar.<br /><em>Build the meaning.</em></h1><p>interpreter · compiler stages · syntax diagrams · BNF · RPN</p></div><div className="a2-at-hero" role="img" aria-label="Source code passes through translation stages"><strong>TRANSLATION</strong><span>TOKENS</span><span>GRAMMAR</span><span>OBJECT CODE</span><span>RPN STACK</span></div></section></Slide> },
-    { time: "5 min", focus: "Map the complete current-syllabus translation scope.", prompt: "Which four compiler stages are explicitly named?", source: "Official 2027–2029 syllabus p.35.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.35" syllabusLabel="16.2 · REQUIRED" title="Execution, translation, grammar and expression evaluation form one pipeline." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "EXECUTE", title: "Interpreter", body: "No saved complete translated version." }, { eyebrow: "COMPILE", title: "Four stages", body: "Lexical, syntax, generation, optimisation." }, { eyebrow: "DESCRIBE", title: "Grammar", body: "Syntax diagrams and BNF." }, { eyebrow: "EVALUATE", title: "RPN", body: "Postfix expression + stack." }]} /></Slide> },
-    { time: "5 min", focus: "Explain interpreter operation at statement level.", prompt: "What work repeats when the program runs again?", source: "Coursebook §20.06 pp.375–376; 9618/31 M/J 2021 Q3(b).", content: <Slide number="03" eyebrow="INTERPRETER" sourceLabel="9618/31 M/J 2021 · Q3(b)" syllabusLabel="16.2 · EXECUTE" title="Read, check, translate and execute—then repeat." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "READ", title: "Next source statement" }, { eyebrow: "CHECK", title: "Report an error here" }, { eyebrow: "TRANSLATE", title: "Create executable action" }, { eyebrow: "EXECUTE", title: "Perform it immediately" }]} /></Slide> },
-    { time: "6 min", focus: "Compare interpreter and compiler consequences.", prompt: "Which is faster for repeated execution after translation?", source: "Coursebook §20.06 pp.375–376.", content: <Slide number="04" eyebrow="TWO WORKFLOWS" sourceLabel="TEXTBOOK pp.375–376" syllabusLabel="16.2 · INTERPRETER" title="The key distinction is whether a separate translated program is produced." className="a2-slide a2-at-slide"><CompareTable headers={["Interpreter", "Compiler"]} rows={[["translates and executes as it proceeds", "translates the complete source program"], ["no separate complete translated version saved", "produces target/object code"], ["reports error at relevant statement; can stop there", "reports errors after analysis/translation pass"], ["translation repeats on later runs", "translated code can run repeatedly"], ["usually slower execution", "compiled program usually executes faster"]]} /></Slide> },
-    { time: "6 min", focus: "Turn character sequences into token categories.", prompt: "In total = price + 7, which are lexemes and which are token types?", source: "Coursebook lexical analysis pp.376–377.", content: <Slide number="05" eyebrow="LEXICAL ANALYSIS" sourceLabel="TEXTBOOK pp.376–377" syllabusLabel="16.2 · COMPILATION STAGE 1" title="A lexeme is the source spelling; a token is its category." className="a2-slide a2-at-slide"><CompareTable headers={["Lexeme", "Token category"]} rows={[["total", "IDENTIFIER"], ["=", "ASSIGNMENT_OPERATOR"], ["price", "IDENTIFIER"], ["+", "ARITHMETIC_OPERATOR"], ["7", "INTEGER_LITERAL"]]} /></Slide> },
-    { time: "6 min", focus: "Explain lexical outputs and symbol-table purpose.", prompt: "Why is the symbol table not simply a list of tokens?", source: "Coursebook pp.376–377.", content: <Slide number="06" eyebrow="TOKENS + SYMBOL TABLE" sourceLabel="TEXTBOOK pp.376–377" syllabusLabel="16.2 · LEXICAL ANALYSIS" title="Tokens simplify parsing; the symbol table records identifier attributes." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "REMOVE", title: "Noise", body: "Ignore comments and unnecessary whitespace." }, { eyebrow: "EMIT", title: "Token stream", body: "Categories consumed by the parser." }, { eyebrow: "RECORD", title: "Identifiers", body: "Name, type, scope and address information as available." }]} /></Slide> },
-    { time: "6 min", focus: "Explain syntax analysis as grammar checking.", prompt: "Why can every token be valid but their order still be invalid?", source: "Coursebook syntax analysis pp.377–378; 9618/32 O/N 2022 Q2.", content: <Slide number="07" eyebrow="SYNTAX ANALYSIS" sourceLabel="9618/32 O/N 2022 · Q2" syllabusLabel="16.2 · COMPILATION STAGE 2" title="The parser checks token structure against the language grammar." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "INPUT", title: "Token stream" }, { eyebrow: "GRAMMAR", title: "Match productions" }, { eyebrow: "OUTPUT", title: "Parse tree / structure" }, { eyebrow: "FAIL", title: "Report syntax error" }]} /></Slide> },
-    { time: "6 min", focus: "Place the four named stages in order.", prompt: "Which stage may improve code but must not alter meaning?", source: "Syllabus p.35; 9618/31 O/N 2022 Q4.", content: <Slide number="08" eyebrow="COMPILER PIPELINE" sourceLabel="9618/31 O/N 2022 · Q4" syllabusLabel="16.2 · FOUR STAGES" title="Analyse form first; generate and improve target code second." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "01", title: "Lexical analysis", body: "lexemes → tokens" }, { eyebrow: "02", title: "Syntax analysis", body: "tokens → parse structure" }, { eyebrow: "03", title: "Code generation", body: "target/object code" }, { eyebrow: "04", title: "Optimisation", body: "same behaviour; less time/space" }]} /></Slide> },
-    { time: "6 min", focus: "Keep coursebook supporting stages outside the named core list.", prompt: "What extra question does semantic analysis ask?", source: "Coursebook pp.377–379; current syllabus p.35.", content: <Slide number="09" eyebrow="CORE + SUPPORTING DETAIL" sourceLabel="TEXTBOOK pp.377–379" syllabusLabel="16.2 · EXAM BOUNDARY" title="The coursebook adds useful detail; the syllabus names four core stages." className="a2-slide a2-at-slide"><CompareTable headers={["Named in syllabus", "Useful coursebook support"]} rows={[["lexical analysis", "symbol-table creation/update"], ["syntax analysis", "semantic/type checks and intermediate form"], ["code generation", "target instruction selection"], ["optimisation", "remove redundancy; improve time/space"]]} /></Slide> },
-    { time: "6 min", focus: "Read a syntax diagram from entry to exit.", prompt: "What visual pattern represents an alternative and what represents repetition?", source: "Coursebook grammar and syntax diagrams pp.378–379.", content: <Slide number="10" eyebrow="SYNTAX DIAGRAMS" sourceLabel="TEXTBOOK pp.378–379" syllabusLabel="16.2 · GRAMMAR" title="Follow arrows: sequence moves forward, branches choose, loops repeat." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "ENTRY", title: "letter" }, { eyebrow: "LOOP", title: "letter or digit", body: "optional return arrow means repeat" }, { eyebrow: "EXIT", title: "valid identifier" }]} /></Slide> },
-    { time: "7 min", focus: "Decode BNF notation and alternatives.", prompt: "Why is the vertical bar not Boolean OR?", source: "Coursebook pp.378–379; O/N 2021 Paper 31 Q4.", content: <Slide number="11" eyebrow="BACKUS–NAUR FORM" sourceLabel="9618/31 O/N 2021 · Q4" syllabusLabel="16.2 · BNF" title="BNF names grammatical categories and defines how they are formed." className="a2-slide a2-at-slide"><CompareTable headers={["Notation", "Meaning", "Example"]} rows={[[<code key="name">&lt;name&gt;</code>, "non-terminal category", <code key="digit">&lt;digit&gt;</code>], [<code key="defines">::=</code>, "is defined as", <code key="definition">&lt;digit&gt; ::= …</code>], [<code key="alternative">|</code>, "alternative", <code key="choices">0 | 1 | 2</code>], ["adjacent items", "required sequence", <code key="sequence">&lt;letter&gt;&lt;digit&gt;</code>]]} /></Slide> },
-    { time: "7 min", focus: "Use a base case and recursion to express one-or-more repetition.", prompt: "Which alternative stops the recursion?", source: "Coursebook pp.378–379; verified BNF past-paper patterns.", content: <Slide number="12" eyebrow="RECURSIVE BNF" sourceLabel="TEXTBOOK pp.378–379" syllabusLabel="16.2 · BNF" title="A recursive production can generate an unbounded sequence." className="a2-slide a2-at-slide"><WorkedBoard label="One or more digits"><p><code>&lt;number&gt; ::= &lt;digit&gt; | &lt;digit&gt;&lt;number&gt;</code></p><p>The first alternative is the <strong>base case</strong>. The second adds one digit and recurses.</p></WorkedBoard></Slide> },
-    { time: "7 min", focus: "Evaluate RPN with correct operand order.", prompt: "For subtraction, which popped value is right-hand operand?", source: "Coursebook RPN pp.379–382; M/J 2021 Paper 31 Q4.", content: <Slide number="13" eyebrow="RPN STACK MACHINE" sourceLabel="TEXTBOOK pp.379–382" syllabusLabel="16.2 · RPN" title="Operators follow operands, so precedence and brackets are unnecessary." className="a2-slide a2-at-slide"><StackMachine stack={[5, 2]} operation="5 − 2" result={3} /></Slide> },
-    { time: "8 min", focus: "Convert and evaluate an authentic RPN expression.", prompt: "Build each sub-expression before appending its operator.", source: "Adapted from Cambridge 9618/32 M/J 2024 Q5(a).", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/32 M/J 2024 · Q5(a)" syllabusLabel="16.2 · 5 MARKS" title="Postfix records the parse tree in evaluation order." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/32 M/J 2024 · Q5(a) · ADAPTED" marks={5} prompt={<p>Convert <code>(7 − 2 + 8) / (9 − 5)</code> to RPN. Then evaluate it, showing the two sub-expression results. [5]</p>} answer={<ul><li>Numerator: <code>7 2 - 8 +</code> → 13. [2]</li><li>Denominator: <code>9 5 -</code> → 4. [1]</li><li>Complete: <code>7 2 - 8 + 9 5 - /</code>. [1]</li><li>Result: 3.25. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve the whole translation chain.", prompt: "Students distinguish lexeme/token and state the RPN pop order.", source: "Syllabus 16.2 synthesis; coursebook Chapter 20 pp.375–382.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch20 · SYLLABUS p.35" syllabusLabel="16.2 · CHAPTER 16 CLOSE" title="Analyse source, describe grammar, then evaluate without ambiguity." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>INTERPRET</span><p>Translate and execute as needed.</p></article><article><span>COMPILE</span><p>Lexical → syntax → generate → optimise.</p></article><article><span>GRAMMAR</span><p>Syntax diagram or BNF.</p></article><article><span>RPN</span><p>Operands first; stack evaluation.</p></article></section><div className="homework-callout"><b>HOMEWORK 20</b><span>30 marks · translation, BNF and RPN</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="20" title="Translation software, grammar and RPN" syllabusLabel="SYLLABUS 16.2" sourceLabel="TEXTBOOK Ch20 · pp.375–382" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 16.2 p.35 · endorsed coursebook Chapter 20 printed pp.375–382 · verified 2021–2024 Paper 3 questions and mark schemes" sourceDetail="The lesson covers interpreter operation, the four named compilation stages, syntax diagrams, BNF and stack-based RPN evaluation. Semantic analysis is identified as useful coursebook support, not substituted for a named syllabus stage." />;
+  return <PaperThreeLesson spec={spec} />;
 }

@@ -1,0 +1,7 @@
+.cell-model { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+.cell-model > div { display: grid; align-content: start; align-items: center; grid-template-rows: auto 2.5em auto; gap: .35em; text-align: center; }
+.cell-model b { color: var(--heading); font-weight: 600; }
+.cell-model strong { color: var(--accent); font-size: 1.65em; }
+.cell-model span { color: var(--subtle); font-size: .92em; }
+.cell-charge { width: min(90%, 11em); height: 1.3em; border: 1px solid var(--teal); padding: 3px; margin: auto; }
+.cell-charge i { display: block; height: 100%; background: var(--teal); }

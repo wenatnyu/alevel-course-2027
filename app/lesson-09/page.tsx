@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import "../chapter2-lessons.css";
 import Lesson09Client from "./lesson-09-client";
 
 const title = "AS Computer Science · Lesson 09";
-const description = "A 40-minute Cambridge 9618 core lesson with optional extension on Ethernet, CSMA/CD, internet infrastructure, the WWW and bit streaming.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "Compare network media, trace a route through LAN hardware, explain Ethernet and CSMA/CD, and test how broadband speed affects bit streaming in Cambridge 9618 section 2.1.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("lesson-09/", siteUrl).toString();
 

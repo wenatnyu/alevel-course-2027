@@ -1,13 +1,13 @@
 export type SyllabusBrief = {
   section: string;
   title: string;
-  page: number;
+  page: number | string;
   outcome: string;
   focus: string;
   asset?: string;
 };
 
-type BriefRow = readonly [section: string, title: string, page: number, outcome: string, focus: string, asset?: string];
+type BriefRow = readonly [section: string, title: string, page: number | string, outcome: string, focus: string, asset?: string];
 
 const asLessons: BriefRow[] = [
   ["1.1", "Number systems", 14, "Use binary, denary and hexadecimal; convert integer values between them and explain uses of hexadecimal.", "64%", "syllabus-lesson-01.png"],
@@ -32,7 +32,7 @@ const asLessons: BriefRow[] = [
   ["4.2", "Assembly language and instruction groups", 20, "Relate assembly to machine code and classify instruction groups.", "50%", "syllabus-lesson-20.png"],
   ["4.2", "Addressing modes", 20, "Use immediate, direct, indirect, indexed and relative addressing.", "86%", "syllabus-lesson-21.png"],
   ["4.2", "Two-pass assembler", 20, "Apply the stages of a two-pass assembler to a simple program.", "29%", "syllabus-lesson-22.png"],
-  ["4.2", "Tracing assembly programs", 21, "Trace programs using the syllabus instruction set and operand notation.", "50%", "syllabus-lesson-23.png"],
+  ["4.2", "Tracing assembly programs", 20, "Trace programs using the syllabus instruction set and operand notation.", "50%", "syllabus-lesson-23.png"],
   ["4.3", "Bit manipulation", 22, "Perform binary shifts and use masks to test and set bits.", "35%", "syllabus-lesson-24.png"],
   ["5.1", "Operating systems and management", 23, "Explain why an OS is required and its key management tasks.", "25%", "syllabus-lesson-25.png"],
   ["5.1", "Utilities and program libraries", 23, "Explain utility software, program libraries and DLL benefits.", "48%", "syllabus-lesson-26.png"],
@@ -47,12 +47,12 @@ const asLessons: BriefRow[] = [
   ["7.1", "AI applications and impacts", 25, "Evaluate ethical and societal impacts of computing and AI applications.", "61%", "syllabus-lesson-35.png"],
   ["8.1", "Relational databases and keys", 25, "Explain file-based limitations, relational tables, keys and relationships.", "82%", "syllabus-lesson-36.png"],
   ["8.1", "E-R diagrams and normalisation", 25, "Model relationships and normalise data to first and second normal form.", "94%", "syllabus-lesson-37.png"],
-  ["8.1-8.2", "Third normal form and DBMS", 26, "Normalise to 3NF and explain DBMS features and tools.", "32%", "syllabus-lesson-38.png"],
-  ["8.3", "SQL DDL and core DML", 26, "Write SQL to define tables and query or modify data.", "72%", "syllabus-lesson-39.png"],
+  ["8.1-8.2", "Third normal form and DBMS", "25–26", "Normalise to 3NF and explain DBMS features and tools.", "32%", "syllabus-lesson-38.png"],
+  ["8.3", "SQL DDL and core DML", "26–27", "Define databases, tables and keys, then filter and sort rows using SQL.", "72%", "syllabus-lesson-39.png"],
   ["8.3", "SQL aggregation, joins and maintenance", 27, "Use aggregate functions, two-table joins and data-maintenance statements.", "13%", "syllabus-lesson-40.png"],
   ["9.1", "Abstraction and decomposition", 27, "Apply abstraction and decomposition to formulate a problem.", "43%", "syllabus-lesson-41.png"],
-  ["9.1-9.2", "Algorithm design, identifiers and IPO", 27, "Identify inputs, processes and outputs and design precise algorithms.", "64%", "syllabus-lesson-42.png"],
-  ["9.2", "Logic, control and representations", 27, "Use structured English, flowcharts, pseudocode and logic statements.", "82%", "syllabus-lesson-43.png"],
+  ["9.2", "Algorithm design, identifiers and IPO", 27, "Identify inputs, processes and outputs and design precise algorithms.", "64%", "syllabus-lesson-42.png"],
+  ["9.2", "Logic, control and representations", "27–28", "Use structured English, flowcharts, pseudocode and logic statements.", "82%", "syllabus-lesson-43.png"],
   ["9.2", "Stepwise refinement", 28, "Refine an algorithm to a level of detail from which it can be programmed.", "10%", "syllabus-lesson-44.png"],
   ["10.1", "Data types and records", 28, "Select data types and define, read and write record structures.", "38%", "syllabus-lesson-45.png"],
   ["10.2", "One-dimensional arrays and linear search", 28, "Declare and process arrays and implement a linear search.", "65%", "syllabus-lesson-46.png"],
@@ -61,18 +61,18 @@ const asLessons: BriefRow[] = [
   ["10.3", "Text files", 28, "Explain why files are needed and write pseudocode for text files.", "91%", "syllabus-lesson-49.png"],
   ["10.4", "Stacks and queues", 29, "Describe, justify and manipulate stack and queue ADTs.", "19%", "syllabus-lesson-50.png"],
   ["10.4", "Linked lists", 29, "Describe, justify and manipulate linked lists and their array implementation.", "27%", "syllabus-lesson-51.png"],
-  ["11.1", "Programming essentials", 29, "Write declarations, assignments, expressions, input/output and library calls.", "57%"],
-  ["11.2", "Selection", 29, "Write IF, nested IF and CASE structures.", "78%"],
-  ["11.2", "Iteration", 29, "Write and justify count-, pre- and post-condition loops.", "89%"],
-  ["11.3", "Modules, procedures and functions", 30, "Define and use procedures and functions with clear interfaces and scope.", "25%"],
-  ["11.3", "Parameters, BYVAL and BYREF", 30, "Use parameters, arguments, return values and reference/value passing.", "37%"],
-  ["12.1", "Program development life cycle", 30, "Explain development stages and select a suitable life-cycle model.", "59%"],
-  ["12.1", "Waterfall, iterative and RAD", 30, "Compare principles, benefits and drawbacks of development life cycles.", "68%"],
-  ["12.2", "Structure charts and interfaces", 30, "Construct structure charts and express parameters between modules.", "83%"],
-  ["12.2", "Structure charts, code and state diagrams", 30, "Derive pseudocode from structure charts and use state-transition diagrams.", "94%"],
-  ["12.3", "Errors and developer testing", 31, "Locate syntax, logic and run-time errors and choose testing methods.", "36%"],
-  ["12.3", "Test strategy, data and release testing", 31, "Design test plans using normal, abnormal and boundary data.", "65%"],
-  ["12.3", "Maintenance", 31, "Distinguish perfective, adaptive and corrective maintenance.", "88%"],
+  ["11.1", "Programming essentials", 29, "Write declarations, assignments, expressions, input/output and library calls.", "57%", "syllabus-lesson-52.png"],
+  ["11.2", "Selection", 29, "Write IF, nested IF and CASE structures.", "78%", "syllabus-lesson-53.png"],
+  ["11.2–11.3", "Iteration", "29–30", "Choose count-, pre- and post-condition loops and write efficient pseudocode.", "89%", "syllabus-lesson-54.png"],
+  ["11.3", "Modules, procedures and functions", 30, "Define and use procedures and functions with clear interfaces.", "25%", "syllabus-lesson-55.png"],
+  ["11.3", "Parameters, BYVAL and BYREF", 30, "Use parameters, arguments, return values and reference/value passing.", "37%", "syllabus-lesson-56.png"],
+  ["12.1", "Program development life cycle", 30, "Explain development stages and select a suitable life-cycle model.", "59%", "syllabus-lesson-57.png"],
+  ["12.1", "Waterfall, iterative and RAD", 30, "Compare principles, benefits and drawbacks of development life cycles.", "68%", "syllabus-lesson-58.png"],
+  ["12.2", "Structure charts and interfaces", 30, "Construct structure charts and express parameters between modules.", "83%", "syllabus-lesson-59.png"],
+  ["12.2", "Structure charts, code and state diagrams", 30, "Derive pseudocode from structure charts and use state-transition diagrams.", "94%", "syllabus-lesson-60.png"],
+  ["12.3", "Errors and developer testing", 31, "Locate syntax, logic and run-time errors and choose testing methods.", "36%", "syllabus-lesson-61.png"],
+  ["12.3", "Test strategy, data and release testing", 31, "Design test plans using normal, abnormal and boundary data.", "65%", "syllabus-lesson-62.png"],
+  ["12.3", "Maintenance", 31, "Classify maintenance and amend an existing program to add functionality.", "88%", "syllabus-lesson-63.png"],
 ];
 
 const a2Lessons: BriefRow[] = [
@@ -101,13 +101,17 @@ const a2Lessons: BriefRow[] = [
   ["18.1", "Graphs and path finding", 36, "Use graph concepts with Dijkstra's and A* search.", "71%", "syllabus-a2-lesson-23.png"],
   ["18.1", "Machine learning and neural networks", 36, "Explain neural networks, learning categories, back propagation and regression.", "87%", "syllabus-a2-lesson-24.png"],
   ["19.1", "Search, sort and complexity", 37, "Implement and compare searching/sorting algorithms using Big O.", "29%", "syllabus-a2-lesson-25.png"],
-  ["19.1", "Abstract Data Types", 37, "Implement and compare stacks, queues, lists, trees, graphs and dictionaries.", "59%", "syllabus-a2-lesson-26.png"],
+  ["19.1", "Abstract Data Types", 37, "Implement ADT operations and explain when a graph is useful. Graph code is not required.", "59%", "syllabus-a2-lesson-26.png"],
   ["19.2", "Recursion", 37, "Write and trace recursion and explain stacks and unwinding.", "88%", "syllabus-a2-lesson-27.png"],
   ["20.1", "Programming paradigms", 38, "Compare low-level, procedural, object-oriented and declarative paradigms.", "43%", "syllabus-a2-lesson-28.png"],
   ["20.2", "Files and exception handling", 38, "Write robust file-processing code using exception handling.", "88%", "syllabus-a2-lesson-29.png"],
 ];
 
 export function getSyllabusBrief(stage: "AS" | "A2", lessonNumber: string): SyllabusBrief | null {
+  if (stage === "A2" && lessonNumber === "P01") return {
+    section: "20.2", title: "Paper 4 lab", page: 38, focus: "88%",
+    outcome: "Read a file, handle exceptions and record test evidence.", asset: "syllabus-a2-lesson-29.png",
+  };
   const value = Number.parseInt(lessonNumber, 10);
   if (!Number.isFinite(value)) return null;
   const match = (stage === "A2" ? a2Lessons : asLessons)[value - 1];

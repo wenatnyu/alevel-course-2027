@@ -1,113 +1,198 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { ExceptionFlow, FileAccessDiagram } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Files and records", subtitle: "Choose the organisation, access route and open mode", marks: 10,
-    questions: [
-      { id: "a2-29-1", marks: 3, lines: 6, prompt: <><b>Choose READ, WRITE or APPEND</b> for: processing an existing file without changing it; replacing a report; adding today&apos;s transactions.</>, answer: <p><b>READ</b> processes the existing file <em>[1]</em>; <b>WRITE</b> creates/replaces the report and may overwrite existing contents <em>[1]</em>; <b>APPEND</b> adds transactions at the end without replacing earlier data <em>[1]</em>.</p> },
-      { id: "a2-29-2", marks: 3, lines: 7, prompt: <><b>Distinguish serial, sequential and random file organisation.</b></>, answer: <p>A serial file stores records in arrival/chronological order <em>[1]</em>. A sequential file stores records in order of a key field <em>[1]</em>. A random file stores fixed-length records at calculated/specific addresses so a record can be accessed directly <em>[1]</em>.</p> },
-      { id: "a2-29-3", marks: 4, lines: 8, prompt: <><b>Write pseudocode to read every line from SaleFile and output only non-blank lines.</b></>, answer: <pre><code>{`DECLARE Line : STRING
-OPENFILE SaleFile FOR READ
-WHILE NOT EOF(SaleFile)
-   READFILE SaleFile, Line
-   IF Line <> "" THEN
-      OUTPUT Line
-   ENDIF
-ENDWHILE
-CLOSEFILE SaleFile`}</code></pre> },
+const spec = {
+  lessonNumber: "29",
+  chapter: "20",
+  chapterTitle: "Further Programming",
+  title: "File processing and exception handling",
+  tagline: "Choose how to find a record, how to change it and how to respond if an operation fails.",
+  syllabus: "20.2",
+  textbook: "TEXTBOOK CH.26 · pp.446–458",
+  objectives: [
+    "Open files in read, write and append mode. Read and write records and close each file.",
+    "Process serial, sequential and random files. Distinguish a record number from a byte offset.",
+    "Explain when exception handling is appropriate and write code that responds to a failure.",
+  ],
+  starter: {
+    prompt: "How can we correct one student’s score without losing the others?",
+    answer: "For a text file, copy records to a new file and change the matching line. In a random file, go to the student’s slot and replace just that record.",
+  },
+  conceptTitle: "How are the records organised?",
+  concepts: [
+    { label: "Serial", text: "Keep scores in arrival order. Append each new score to the end. A search may need to read the whole file." },
+    { label: "Sequential", text: "Keep records in key order, such as ascending student ID. During a scan, stop if the current ID exceeds the target." },
+    { label: "Random", text: "Use a key or index to find a record’s address. With fixed-size slots, we can jump to one record and update it in place." },
+    { label: "Exception", text: "An exception interrupts normal execution at run time. An uncaught exception can stop the program before the report is saved." },
+    { label: "Handle a failure", text: "Put the operation in a try block. Use except FileNotFoundError to report a missing file and except ValueError for a failed integer conversion." },
+    { label: "Validate a value", text: "The text “120” converts to an integer. A range check must still reject it as a score out of 100. Give a reason and request a correction." },
+  ],
+  model: {
+    title: "Where does the third record begin?",
+    code: "Byte offset = zero-based slot × record size = 2 × 32 = 64",
+    caption: "Four records of 32 bytes each start at offsets 0, 32, 64 and 96. Record index 2 begins at byte offset 64.",
+    note: "The first slot is 0. To reach slot 2, skip two records of 32 bytes each. A Python binary file uses seek(64). In the next example, Cambridge pseudocode uses the record index 2.",
+  },
+  worked: {
+    title: "Read, change and replace one record",
+    prompt: "Scores is a random file with slots numbered from 0. Record R at slot 2 needs its Mark changed to 81. Write the pseudocode. Assume Scores and R are declared.",
+    steps: [
+      "Open for random access. Seek to slot 2.",
+      "Read the record. Change only Mark.",
+      "Seek back to slot 2 before writing. Close the file.",
+    ],
+    answer: "OPENFILE Scores FOR RANDOM\nSEEK Scores, 2\nGETRECORD Scores, R\nR.Mark ← 81\nSEEK Scores, 2\nPUTRECORD Scores, R\nCLOSEFILE Scores",
+  },
+  practice: {
+    title: "Read a whole file safely",
+    prompt: "Write Python to print each integer in scores.txt, one per line. Report a missing file. If a line is not an integer, print “Invalid” and continue with the next line.",
+    cues: ["Use with open to close the file even if an error occurs.", "Handle a bad conversion inside the loop. Which handler belongs outside it?"],
+    answer: "try:\n    with open(\"scores.txt\", \"r\") as f:\n        for line in f:\n            try:\n                print(int(line))\n            except ValueError:\n                print(\"Invalid\")\nexcept FileNotFoundError:\n    print(\"Missing file\")",
+  },
+  papers: [
+    {
+      source: "9618/31 M/J 2025 Q12",
+      marks: "5 MARKS",
+      prompt: "A random file Stock contains strings. Read the record at the supplied valid address Pos. Output “Empty” if Item is an empty string, otherwise output Item. Include opening and closing the file. All identifiers are declared.",
+      cues: [
+        { label: "Position", text: "Which command moves the file pointer and which reads the record?" },
+        { label: "Both branches", text: "Ensure the file closes whichever message you print." },
+      ],
+      answer: "OPENFILE Stock FOR RANDOM\nSEEK Stock, Pos\nGETRECORD Stock, Item\nIF Item = \"\" THEN\n   OUTPUT \"Empty\"\nELSE\n   OUTPUT Item\nENDIF\nCLOSEFILE Stock",
+    },
+    {
+      source: "9618/41 M/J 2025 Q2(c)",
+      marks: "5 MARKS",
+      prompt: "Write a Python procedure store(scores, name) to append every integer in scores to the named text file, one per line. Handle errors when opening or writing. Assume existing lines end with a newline.",
+      cues: [
+        { label: "Mode", text: "Preserve the existing contents. Close the file after the loop." },
+        { label: "Output", text: "Convert each integer to text and include a line break." },
+      ],
+      answer: "def store(scores, name):\n    try:\n        with open(name, \"a\") as f:\n            for score in scores:\n                f.write(str(score) + \"\\n\")\n    except OSError:\n        print(\"Cannot save scores\")",
+    },
+  ],
+  pitfalls: [
+    "READ retrieves data. WRITE replaces existing contents. APPEND keeps old records and adds new ones at the end.",
+    "Check whether a position counts bytes or records. Return to the intended slot before overwriting it.",
+    "Handle only the failure you expect. A bad line need not stop processing the next valid one.",
+  ],
+  examMethod: [
+    "Paper 3 uses the question’s record layout and addressing convention. Show the open, access and close operations.",
+    "For Paper 4, test the code on copies of the files. Save the requested listings and screenshots in the evidence document.",
+  ],
+  exit: [
+    "How do we add a result to an existing log?",
+    "What is the offset of slot 3 in our binary file?",
+    "What happens to the lines 81, bad, 65 in our Python loop?",
+  ],
+  exitAnswers: [
+    "Open in append mode, write the result with a line break, then close the file.",
+    "3 × 32 = 96 bytes from the start.",
+    "It prints 81, Invalid and 65 on separate lines. The inner handler lets the loop continue.",
+  ],
+  comparison: {
+    title: "Which file mode fits the task?",
+    rows: [
+      { term: "READ", distinction: "Open existing data for input.", example: "Use “r” in Python and loop over each line until the file ends." },
+      { term: "WRITE", distinction: "Create a file or clear an existing one.", example: "Use “w” to replace last week’s report." },
+      { term: "APPEND", distinction: "Preserve existing data and write at the end.", example: "Use “a” to add today’s scores to a serial log." },
+      { term: "RANDOM", distinction: "Move to a specific record to read or update it.", example: "Use “r+b” and seek to a byte offset in an existing Python binary file." },
     ],
   },
-  {
-    code: "B", title: "Random-access processing", subtitle: "Seek, retrieve, change and write back", marks: 10,
-    questions: [
-      { id: "a2-29-4", marks: 3, lines: 6, prompt: <><b>Explain the purpose of SEEK, GETRECORD and PUTRECORD.</b></>, answer: <p><code>SEEK</code> moves the file pointer to a specified record address <em>[1]</em>. <code>GETRECORD</code> reads the record at the current address into a record variable <em>[1]</em>. <code>PUTRECORD</code> writes a record variable at the current address <em>[1]</em>.</p> },
-      { id: "a2-29-5", marks: 3, lines: 8, prompt: <><b>Write the core pseudocode to retrieve record 27 from a random file named MemberFile.</b></>, answer: <pre><code>{`OPENFILE MemberFile FOR RANDOM
-SEEK MemberFile, 27
-GETRECORD MemberFile, ThisMember
-OUTPUT ThisMember
-CLOSEFILE MemberFile`}</code></pre> },
-      { id: "a2-29-6", marks: 4, lines: 8, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p>A random file has 100 locations. <b>Outline an algorithm that stores NewItem in the first empty location, or outputs “File full”.</b></p><p>Adapted from 9618/33 M/J 2025 Q11. [4 adapted marks]</p></>, answer: <p>Open the file for random access and set <code>Location ← 0</code>, <code>Stored ← FALSE</code> <em>[1]</em>. While Location &lt; 100 and not Stored, SEEK and GETRECORD at Location <em>[1]</em>. If its key is empty, PUTRECORD NewItem and set Stored true; otherwise increment Location <em>[1]</em>. If not Stored after the loop, output “File full”, then close the file <em>[1]</em>.</p> },
+  retrieval: [
+    "What should a text-file loop do if the source file is empty?",
+    "Why might a program copy a sequential file when inserting a record?",
+    "What happens to an open file if int(line) fails inside a Python with block?",
+  ],
+  retrievalAnswers: [
+    "Test EOF before reading. The loop runs zero times. Close the file.",
+    "Insert the new record before the first larger key, or at the end. Copy the others in order.",
+    "The file closes when execution leaves the with block. A matching handler can then report the bad input.",
+  ],
+  homework: {
+    instructions: "Use Cambridge pseudocode or Python as requested. Work on copies of any test files.",
+    sections: [
+      {
+        code: "A",
+        title: "Read and organise records",
+        subtitle: "Choose how to open each file before processing it.",
+        questions: [
+          {
+            marks: 3, lines: 2,
+            prompt: "Choose an open mode for each task. Inspect an existing file, replace a report, and add a score while keeping earlier scores.",
+            answer: "READ for inspection, WRITE to replace the report and APPEND to add a score at the end.",
+          },
+          {
+            marks: 3, lines: 2,
+            prompt: "Describe how a serial file stores new records and give one suitable use.",
+            answer: "Store records in order of arrival. Append each new record at the end. A log of student arrivals is one suitable use.",
+            source: "9618/32 O/N 2024 Q2(a)–(b)",
+          },
+          {
+            marks: 4, lines: 5,
+            prompt: "Write a Python function readData(name) that reads an existing text file of any length and returns a list of its lines without newline characters. Close the file.",
+            answer: "def readData(name):\n    rows = []\n    with open(name, \"r\") as f:\n        for line in f:\n            rows.append(line.rstrip(\"\\n\"))\n    return rows",
+            source: "9618/41 M/J 2025 Q2(a)",
+          },
+        ],
+      },
+      {
+        code: "B",
+        title: "Find a record and handle failures",
+        subtitle: "Explain what happens when the expected data is unavailable.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "How does a sequential file order its records? Explain how a random file can locate and update one record directly.",
+            answer: "A sequential file orders records by a key. A random file uses the key to determine an address. Seek to the address and overwrite the selected record in place.",
+            source: "9618/31 O/N 2023 Q4(a)",
+          },
+          {
+            marks: 3,
+            prompt: "Outline how to store a name in the first empty slot of a random file with slots 0 to 99. Report when the file is full.",
+            answer: "Open for random access. For slots 0 to 99, SEEK and GETRECORD. At the first empty slot, seek back, PUTRECORD and stop searching. Report “File full” only if all 100 were occupied. Close the file.",
+            source: "9618/33 M/J 2025 Q11",
+          },
+          {
+            marks: 4,
+            prompt: "Explain how to avoid unexpected program termination when an exception occurs. Give two different causes.",
+            answer: "Put the risky operation in a try block. A matching except handler can report the problem and return control safely. A user might enter letters for a number, or a disconnected drive might interrupt a write.",
+            source: "9618/32 O/N 2025 Q10(a)–(b)",
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "Produce and check a report",
+        subtitle: "Keep the original data intact and test what the report contains.",
+        questions: [
+          {
+            marks: 3, lines: 6,
+            prompt: "Write Python to convert one line of input to an integer. Print “Invalid” for non-integers, “Out of range” for scores outside 0 to 100, and the score otherwise.",
+            answer: "try:\n    score = int(input())\n    if 0 <= score <= 100:\n        print(score)\n    else:\n        print(\"Out of range\")\nexcept ValueError:\n    print(\"Invalid\")",
+          },
+          {
+            marks: 5, lines: 8,
+            prompt: "Write a Python procedure report(rows). Each row holds three integers. Replace results.txt with one comma-separated row per line. Handle file errors.",
+            answer: "def report(rows):\n    try:\n        with open(\"results.txt\", \"w\") as f:\n            for a, b, c in rows:\n                f.write(f\"{a},{b},{c}\\n\")\n    except OSError:\n        print(\"Cannot write report\")",
+            source: "9618/42 O/N 2025 Q3(d)",
+          },
+          {
+            marks: 2, lines: 3,
+            prompt: "Run report([[2, 50, 1], [3, 75, 2]]) twice. Give the exact final contents of results.txt and explain why only two lines remain.",
+            answer: "Opening with “w” clears the previous report each time.\n2,50,1\n3,75,2",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "Write pseudocode to copy text file A to file B. In B replace each blank line with the word Missing. Both identifiers are supplied. Adapted from 9618/31 M/J 2023 Q10.",
+      answer: "DECLARE Line : STRING\nOPENFILE A FOR READ\nOPENFILE B FOR WRITE\nWHILE NOT EOF(A)\n   READFILE A, Line\n   IF Line = \"\" THEN\n      Line ← \"Missing\"\n   ENDIF\n   WRITEFILE B, Line\nENDWHILE\nCLOSEFILE A\nCLOSEFILE B",
+    },
   },
-  {
-    code: "C", title: "Exception handling", subtitle: "Protect the run-time boundary and recover deliberately", marks: 10,
-    questions: [
-      { id: "a2-29-7", marks: 3, lines: 7, prompt: <><b>Define an exception, explain why it should be handled and give one cause.</b></>, answer: <p>An exception is an unexpected run-time event that disrupts normal program flow <em>[1]</em>. Handling it prevents an uncontrolled halt and permits a message/recovery/cleanup <em>[1]</em>. One cause is a missing file, invalid conversion, division by zero, invalid array index, user error or hardware failure <em>[1]</em>.</p> },
-      { id: "a2-29-8", marks: 3, lines: 8, prompt: <><b>Write Python that converts input to an integer, handles invalid input specifically and always outputs “Finished”.</b></>, answer: <pre><code>{`try:
-    value = int(input("Integer: "))
-    print(value)
-except ValueError:
-    print("Invalid integer")
-finally:
-    print("Finished")`}</code></pre> },
-      { id: "a2-29-9", marks: 4, lines: 8, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Explain how exception handling prevents a program from terminating when an unwanted run-time event occurs, and identify two possible causes.</b></p><p>Adapted from 9618/32 O/N 2025 Q10(a)–(b). [4]</p></>, answer: <p>Place risky statements in a <code>try</code> block <em>[1]</em>; a matching <code>except</code>/<code>catch</code> routine intercepts the exception and takes a controlled action such as displaying a message, so the program need not halt <em>[1]</em>. Two causes: coding/programming error, invalid user input, hardware failure, missing file, divide by zero or invalid index <em>[1 each, max 2]</em>.</p> },
-    ],
-  },
-];
+  sourceSummary: "Syllabus 20.2 · Coursebook Chapter 26, pp.446–458 · Papers 3 and 4",
+  sourceDetail: "See Table 26.01 on p.448 for modes, Worked Example 26.03 on p.453 for direct record access and Worked Example 26.04 on p.456 for exceptions. The 2027–2029 pseudocode guide covers files on pp.25–27. The challenge adapts 9618/31 M/J 2023 Q10. Other unattributed exercises are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson29Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame reliable file processing as a complete life cycle rather than one read statement.", prompt: "What must happen even if opening or converting data fails?", source: "2027–2029 syllabus 20.2 p.38; coursebook Chapter 26 printed pp.446–458.", content: <Slide number="01" eyebrow="A2 · PAPER 3 + PAPER 4" sourceLabel="TEXTBOOK Ch26 · pp.446–458" syllabusLabel="SYLLABUS 20.2" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 29 · 2-HOUR SESSION</span><h1>Open with intent.<br /><em>Fail with control.</em></h1><p>records · modes · sequential · random · exceptions</p></div><div className="a2-at-hero" role="img" aria-label="File processing and exception handling lesson themes"><strong>FILE</strong><span>OPEN</span><span>READ</span><span>SEEK</span><span>HANDLE</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every named requirement in syllabus 20.2.", prompt: "Which verbs require code, and which require explanation?", source: "Official 2027–2029 syllabus 20.2 p.38.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.38" syllabusLabel="20.2 · REQUIRED" title="Write the file operations; understand, choose and code exception handling." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "LIFE CYCLE", title: "Open + close", body: "READ · WRITE · APPEND." }, { eyebrow: "RECORDS", title: "Read + write", body: "Structured items, not isolated fields." }, { eyebrow: "ORGANISATION", title: "Serial · sequential · random", body: "Match access to storage." }, { eyebrow: "ROBUSTNESS", title: "Exceptions", body: "Know when and write handlers." }]} /></Slide> },
-    { time: "5 min", focus: "Reconnect file organisation to the access operation it enables.", prompt: "Which organisation lets the program jump straight to a calculated address?", source: "Coursebook §26.02 pp.448–455; earlier Chapter 16 pp.317–320.", content: <Slide number="03" eyebrow="THREE FILE ORGANISATIONS" sourceLabel="TEXTBOOK pp.448–455" syllabusLabel="20.2 · SERIAL / SEQUENTIAL / RANDOM" title="Organisation determines how a record can be reached." className="a2-slide a2-at-slide"><FileAccessDiagram /></Slide> },
-    { time: "6 min", focus: "Choose an open mode from the intended change to the file.", prompt: "Which mode risks destroying previous contents?", source: "Coursebook Table 26.01 p.448; syllabus 20.2 p.38.", content: <Slide number="04" eyebrow="OPEN WITH PURPOSE" sourceLabel="TEXTBOOK TABLE 26.01 · p.448" syllabusLabel="20.2 · OPEN / CLOSE" title="The mode is a contract: inspect, replace or extend." className="a2-slide a2-at-slide"><CompareTable headers={["Mode", "Purpose", "Starting effect / position", "Risk"]} rows={[["READ", "retrieve existing data", "start of existing file", "missing file may raise exception"], ["WRITE", "create a new file", "empty file / old contents replaced", "accidental overwrite"], ["APPEND", "add new records", "end of existing file", "cannot revise earlier record in place"], ["RANDOM", "direct record access", "pointer moved using SEEK", "fixed-length address discipline"]]} /></Slide> },
-    { time: "6 min", focus: "Write a safe sequential text-file loop with EOF as the guard.", prompt: "Why is READFILE inside, not before, this loop?", source: "Coursebook sequential file processing pp.449–452; 9618/31 M/J 2023 Q10.", content: <Slide number="05" eyebrow="READ EVERY LINE" sourceLabel="9618/31 M/J 2023 · Q10" syllabusLabel="20.2 · SEQUENTIAL PROCESSING" title="Guard with EOF, read one line, process it, then close." className="a2-slide a2-at-slide"><WorkedBoard label="Sequential text-file traversal"><pre><code>{`DECLARE Line : STRING
-OPENFILE SaleFile FOR READ
-WHILE NOT EOF(SaleFile)
-   READFILE SaleFile, Line
-   IF Line <> "" THEN
-      OUTPUT Line
-   ENDIF
-ENDWHILE
-CLOSEFILE SaleFile`}</code></pre></WorkedBoard></Slide> },
-    { time: "6 min", focus: "Distinguish replacing a text file from appending new lines.", prompt: "Which mode is correct for a daily transaction log, and why?", source: "Coursebook §26.02 pp.448–452; syllabus 20.2.", content: <Slide number="06" eyebrow="WRITE OR APPEND" sourceLabel="TEXTBOOK pp.448–452" syllabusLabel="20.2 · WRITE / APPEND" title="WRITE begins a replacement; APPEND preserves earlier lines." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "SERIALISE", title: "convert the record to one text line" }, { eyebrow: "OPEN", title: "FOR WRITE or FOR APPEND" }, { eyebrow: "OUTPUT", title: "WRITEFILE file, line" }, { eyebrow: "FINISH", title: "CLOSEFILE file" }]} /></Slide> },
-    { time: "6 min", focus: "Use the three random-file operations in their required order.", prompt: "What does SEEK change: the record, or the file pointer?", source: "Coursebook Worked Example 26.03 p.453; 9618/32 M/J 2023 Q6(b).", content: <Slide number="07" eyebrow="RANDOM ACCESS" sourceLabel="TEXTBOOK WORKED EXAMPLE 26.03" syllabusLabel="20.2 · SEEK / GET / PUT" title="Calculate an address, seek to it, then retrieve or replace the record." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "ADDRESS", title: "Location ← Hash(Key)" }, { eyebrow: "POSITION", title: "SEEK File, Location" }, { eyebrow: "READ", title: "GETRECORD File, Record" }, { eyebrow: "UPDATE", title: "change Record field" }, { eyebrow: "WRITE BACK", title: "SEEK + PUTRECORD" }]} /></Slide> },
-    { time: "6 min", focus: "Write a complete in-place random record update.", prompt: "Why is the second SEEK explicit before PUTRECORD?", source: "Coursebook random-access processing pp.453–455; 9618/33 M/J 2025 Q11.", content: <Slide number="08" eyebrow="UPDATE IN PLACE" sourceLabel="TEXTBOOK pp.453–455" syllabusLabel="20.2 · RANDOM FILE CODE" title="Retrieve, change the record variable, return to the address and write back." className="a2-slide a2-at-slide"><WorkedBoard label="Update one fixed-length record"><pre><code>{`OPENFILE MemberFile FOR RANDOM
-Location ← Hash(TargetID)
-SEEK MemberFile, Location
-GETRECORD MemberFile, ThisMember
-ThisMember.Active ← TRUE
-SEEK MemberFile, Location
-PUTRECORD MemberFile, ThisMember
-CLOSEFILE MemberFile`}</code></pre></WorkedBoard></Slide> },
-    { time: "6 min", focus: "Compare sequential and direct access without confusing access method and file organisation.", prompt: "How can an index provide direct access to a sequential file?", source: "Coursebook Chapter 16 pp.317–320 and Chapter 26; 9618/32 M/J 2024 Q7.", content: <Slide number="09" eyebrow="ACCESS METHOD ≠ ORGANISATION" sourceLabel="9618/32 M/J 2024 · Q7" syllabusLabel="20.2 · COMPARE" title="Sequential access walks records; direct access uses an address route." className="a2-slide a2-at-slide"><CompareTable headers={["Route", "How record is found", "Typical file"]} rows={[["sequential access", "read one after another from the start", "serial or key-ordered sequential"], ["direct via index", "look up key → stored address", "sequential file with separate index"], ["direct via hash", "calculate expected address from key", "random file"], ["collision fallback", "probe / overflow / chain until key or empty slot", "random file"]]} /></Slide> },
-    { time: "6 min", focus: "Define exception and explain the value of controlled recovery.", prompt: "Why is a missing file a run-time problem even when the code compiled correctly?", source: "Coursebook §26.03 pp.455–456; 9618/31 O/N 2025 Q10.", content: <Slide number="10" eyebrow="WHAT IS AN EXCEPTION?" sourceLabel="9618/31 O/N 2025 · Q10" syllabusLabel="20.2 · UNDERSTAND" title="An exception is an unexpected run-time event that disrupts normal flow." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "PROGRAM", title: "Invalid operation", body: "divide by zero · bad index" }, { eyebrow: "USER", title: "Unexpected data", body: "text where an integer is required" }, { eyebrow: "RESOURCE", title: "Unavailable file/device", body: "missing file · hardware failure" }, { eyebrow: "IMPORTANCE", title: "Controlled outcome", body: "message · recover · clean up · continue" }]} /></Slide> },
-    { time: "7 min", focus: "Trace normal and exceptional paths through the handler structure.", prompt: "Which block runs whether or not an exception occurs?", source: "Coursebook §26.03 pp.455–456; syllabus 20.2.", content: <Slide number="11" eyebrow="CONTROLLED FAILURE PATH" sourceLabel="TEXTBOOK §26.03 · pp.455–456" syllabusLabel="20.2 · EXCEPTION HANDLING" title="TRY isolates risky work; EXCEPT handles a match; FINALLY guarantees cleanup." className="a2-slide a2-at-slide"><ExceptionFlow /></Slide> },
-    { time: "7 min", focus: "Write specific exception handling around a file operation.", prompt: "Why is FileNotFoundError more useful than one catch-all handler?", source: "Coursebook Worked Example 26.04 p.456; 9618/41 M/J 2025 Q2(a),(c).", content: <Slide number="12" eyebrow="WRITE THE HANDLER" sourceLabel="9618/41 M/J 2025 · Q2(a),(c)" syllabusLabel="20.2 · WRITE CODE" title="Catch the failure you can explain and recover from." className="a2-slide a2-at-slide"><WorkedBoard label="Python console-mode example"><pre><code>{`try:
-    with open("sales.txt", "r") as file:
-        for line in file:
-            amount = int(line.strip())
-except FileNotFoundError:
-    print("sales.txt was not found")
-except ValueError:
-    print("A line is not an integer")
-finally:
-    print("File task finished")`}</code></pre></WorkedBoard></Slide> },
-    { time: "7 min", focus: "Choose exception handling only where run-time failure is plausible and meaningful.", prompt: "Which problems should be prevented by ordinary validation before TRY?", source: "Syllabus 20.2 p.38; coursebook §26.03; Paper 4 mark schemes.", content: <Slide number="13" eyebrow="ROBUST FILE PIPELINE" sourceLabel="SYLLABUS + PAPER 4" syllabusLabel="20.2 · WHEN APPROPRIATE" title="Validate predictable input; handle failures that can still occur at run time." className="a2-slide a2-at-slide"><CompareTable headers={["Stage", "Normal defence", "Exception boundary"]} rows={[["input", "range/type/presence checks", "conversion may still raise ValueError"], ["open", "correct name and mode", "file may be missing or inaccessible"], ["read / parse", "check expected fields", "I/O may fail; data may be malformed"], ["write", "confirm target and format", "storage/device may fail"], ["finish", "close after success", "finally/context manager cleans up on either path"]]} /></Slide> },
-    { time: "8 min", focus: "Write the control conditions for inserting into the first empty random-file location.", prompt: "Five minutes attempt; award marks for bounds, record operations, stop condition and full-file outcome.", source: "Adapted from Cambridge 9618/33 M/J 2025 Q11 and the published mark scheme.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/33 M/J 2025 · Q11" syllabusLabel="20.2 · 5 MARKS" title="Store NewItem in the first empty location, or report that the file is full." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/33 M/J 2025 · Q11 · ADAPTED" marks={5} prompt={<p>A random file contains 100 fixed-length records. Write pseudocode that searches from location 0, writes <code>NewItem</code> into the first record whose key is empty, and reports if no location is free. [5]</p>} answer={<pre><code>{`OPENFILE ItemFile FOR RANDOM
-Location ← 0
-Stored ← FALSE
-WHILE Location < 100 AND Stored = FALSE
-   SEEK ItemFile, Location
-   GETRECORD ItemFile, ThisItem
-   IF ThisItem.Code = "" THEN
-      SEEK ItemFile, Location
-      PUTRECORD ItemFile, NewItem
-      Stored ← TRUE
-   ELSE
-      Location ← Location + 1
-   ENDIF
-ENDWHILE
-IF Stored = FALSE THEN
-   OUTPUT "File full"
-ENDIF
-CLOSEFILE ItemFile`}</code></pre>} /></Slide> },
-    { time: "5 min", focus: "Close Section 20 and the complete A2 Paper 3 syllabus sequence.", prompt: "Students state one file rule, one random operation and one exception-handling rule.", source: "Syllabus 20.2 p.38; coursebook Chapter 26 pp.446–458.", content: <Slide number="15" eyebrow="SYLLABUS CLOSE" sourceLabel="TEXTBOOK Ch26 · pp.446–458" syllabusLabel="SECTIONS 13–20 · COMPLETE" title="Open deliberately, process the right record, close reliably and recover visibly." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>MODE</span><p>READ, WRITE, APPEND or RANDOM.</p></article><article><span>ROUTE</span><p>Sequential scan or direct address.</p></article><article><span>RECORD</span><p>GET, change, SEEK, PUT.</p></article><article><span>EXCEPTION</span><p>TRY risky work; handle and clean up.</p></article></section><div className="homework-callout"><b>HOMEWORK 29</b><span>30 marks · files and exceptions</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="29" title="File processing and exception handling" syllabusLabel="SYLLABUS 20.2" sourceLabel="TEXTBOOK Ch26 · pp.446–458" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 20.2 p.38 · endorsed coursebook Chapter 26 printed pp.446–458 · verified 2023–2025 Paper 3 and Paper 4 questions and mark schemes" sourceDetail="The lesson writes complete record-processing routines for serial, sequential and random files; distinguishes READ, WRITE and APPEND; uses SEEK, GETRECORD and PUTRECORD; and explains when and how to handle run-time exceptions. It closes new A2 Paper 3 content before the mock cycle." />;
+  return <PaperThreeLesson spec={spec} />;
 }

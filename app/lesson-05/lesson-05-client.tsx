@@ -1,49 +1,127 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
+function PlayButtonDrawing() {
+  const [radius, setRadius] = useState(40);
+  const [teal, setTeal] = useState(false);
   return (
-    <div className="l5-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={`l5-reveal-${id}`}>
-        {visible ? "Hide answer" : "Reveal answer"}
-      </button>
-      <div id={`l5-reveal-${id}`} className={visible ? "l5-reveal__panel visible" : "l5-reveal__panel"} hidden={!visible}>
-        {children}
-      </div>
-    </div>
+    <figure className="media05-drawing">
+      <svg viewBox="0 0 120 120" role="img" aria-label={`White play triangle inside a ${teal ? "teal" : "blue"} circle with radius ${radius}.`}>
+        {Array.from({ length: 11 }, (_, i) => (
+          <path key={i} d={`M${10 + i * 10} 10v100M10 ${10 + i * 10}h100`} stroke="var(--hairline)" strokeWidth=".4" />
+        ))}
+        <g transform="translate(10 10)">
+          <circle cx="50" cy="50" r={radius} fill={teal ? "var(--teal)" : "var(--accent)"} />
+          <polygon points="40,30 72,50 40,70" fill="white" />
+        </g>
+      </svg>
+      <figcaption>
+        <ol aria-live="polite">
+          <li><strong>Circle</strong> with centre (50, 50), radius <strong>{radius}</strong> and a <strong className={teal ? "reading-second" : ""}>{teal ? "teal" : "blue"}</strong> fill.</li>
+          <li><strong>Triangle</strong> with corners at (40, 30), (72, 50) and (40, 70), filled white.</li>
+        </ol>
+        <div className="media05-actions">
+          <button type="button" onClick={() => setRadius(radius === 40 ? 25 : 40)}>{radius === 40 ? "Shrink" : "Enlarge"} circle</button>
+          <button type="button" onClick={() => setTeal(!teal)}>Change fill</button>
+        </div>
+      </figcaption>
+    </figure>
   );
 }
 
-function WavePlot({ samples = 0 }: { samples?: number }) {
-  const waveCentres = [50, 14.3, 50, 85.7, 50, 14.3, 50, 85.7, 50];
-  const samplePoints = Array.from({ length: samples }, (_, index) => {
-    const x = 10 + (160 * index) / Math.max(samples - 1, 1);
-    const xPercent = x / 1.8;
-    const waveSegment = xPercent / 12.5;
-    const segmentIndex = Math.min(Math.floor(waveSegment), waveCentres.length - 2);
-    const segmentProgress = waveSegment - segmentIndex;
-    const yPercent = waveCentres[segmentIndex] + (waveCentres[segmentIndex + 1] - waveCentres[segmentIndex]) * segmentProgress;
-    return { x: `${xPercent}%`, y: `${yPercent}%` };
+// Sample the same shapes at the centre of each pixel in a 16 × 16 grid.
+function EnlargedIcons() {
+  return (
+    <figure className="media05-zoom" aria-label="The same play icon enlarged from a drawing list and from a 16 by 16 bitmap.">
+      <div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="40" fill="var(--accent)" />
+          <polygon points="40,30 72,50 40,70" fill="white" />
+        </svg>
+        <strong>Vector</strong>
+      </div>
+      <div>
+        <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+          {Array.from({ length: 16 * 16 }, (_, i) => {
+            const x = ((i % 16) + 0.5) * 100 / 16;
+            const y = (Math.floor(i / 16) + 0.5) * 100 / 16;
+            const inCircle = Math.hypot(x - 50, y - 50) <= 40;
+            const inTriangle = x >= 40 && x <= 72 - Math.abs(y - 50) * 1.6;
+            return inCircle && !inTriangle
+              ? <rect key={i} x={i % 16} y={Math.floor(i / 16)} width="1" height="1" fill="var(--teal)" />
+              : null;
+          })}
+        </svg>
+        <strong className="reading-second">16 × 16 bitmap</strong>
+      </div>
+    </figure>
+  );
+}
+
+// One millisecond. Sample times include the start and exclude the next interval.
+function amplitude(t: number) {
+  return 0.5 + 0.31 * Math.sin(4 * Math.PI * t + 0.4) + 0.16 * Math.sin(6 * Math.PI * t - 0.9);
+}
+
+const wavePoints = Array.from({ length: 401 }, (_, i) =>
+  `${i},${120 - 112 * amplitude(i / 400)}`
+).join(" ");
+
+function SamplingPlot({ mode }: { mode: "rate" | "resolution" }) {
+  const [increased, setIncreased] = useState(false);
+  const measuring = mode === "rate";
+  const rate = measuring && increased ? 16 : 8;
+  const bits = increased ? 3 : 2;
+  const levels = 2 ** bits;
+  const samples = Array.from({ length: rate }, (_, i) => {
+    const value = amplitude(i / rate);
+    const level = Math.round(value * (levels - 1));
+    return { x: 400 * i / rate, y: 120 - value * 112, rounded: 120 - level * 112 / (levels - 1), code: level.toString(2).padStart(bits, "0") };
   });
 
   return (
-    <div className="l5-wave-plot" role="img" aria-label={samples ? `${samples} regular samples taken from the same continuous waveform` : "A continuous analogue waveform"}>
-      {samplePoints.map((point, index) => <i key={index} style={{ "--sample-x": point.x, "--sample-y": point.y } as CSSProperties} />)}
-    </div>
+    <figure className="media05-wave">
+      <div className="media05-key">
+        <strong>Analogue signal</strong>
+        <strong className="reading-second">{measuring ? "Measured amplitudes" : "Stored levels"}</strong>
+      </div>
+      <svg viewBox="-7 0 414 128" role="img" aria-label={measuring
+        ? `${rate} evenly spaced measurements in one millisecond. Height represents amplitude.`
+        : `Eight measurements rounded to the nearest of ${levels} levels. Vertical gaps show rounding errors.`}>
+        {Array.from({ length: measuring ? 1 : levels }, (_, index) => {
+          const y = measuring ? 64 : 120 - 112 * index / (levels - 1);
+          return <line key={index} x1="0" y1={y} x2="400" y2={y} stroke="#bdc6d6" strokeWidth=".8" />;
+        })}
+        <polyline points={wavePoints} fill="none" stroke="var(--accent)" strokeWidth="2" />
+        {samples.map(({ x, y, rounded }) => (
+          <g key={x}>
+            <line x1={x} x2={x} y1={measuring ? 120 : y} y2={measuring ? y : rounded}
+              stroke={measuring ? "var(--teal)" : "var(--warm)"} strokeWidth={measuring ? 1 : 2} strokeDasharray={measuring ? "3 2" : undefined} />
+            <circle cx={x} cy={measuring ? y : rounded} r="3.7" fill="var(--teal)" stroke="white" />
+          </g>
+        ))}
+      </svg>
+      <figcaption>
+        <p aria-live="polite">{measuring
+          ? <><strong>{rate},000 Hz</strong> · {rate} samples in 1 ms · {1000 / rate} µs apart</>
+          : <><strong>{bits} bits</strong> · {levels} levels <code>{samples.map(({ code }) => code).join(" ")}</code></>}
+        </p>
+        <button type="button" onClick={() => setIncreased(!increased)}>
+          {measuring ? `Try ${increased ? "8,000" : "16,000"} Hz` : `Try ${increased ? 2 : 3} bits`}
+        </button>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -51,7 +129,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A",
     title: "Vector graphics",
-    subtitle: "Drawing lists, objects, properties and justified choices",
+    subtitle: "Drawing objects and properties · slides 02–03",
     marks: 10,
     questions: [
       {
@@ -80,7 +158,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "B",
     title: "Bitmap file-size calculations",
-    subtitle: "Show the formula, bit-to-byte conversion and sensible units",
+    subtitle: "Raw data and units · slides 04–05 and extensions 11–12",
     marks: 10,
     questions: [
       {
@@ -109,7 +187,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "C",
     title: "Digital sound",
-    subtitle: "Sampling rate, sampling resolution, accuracy and size",
+    subtitle: "Sampling and accuracy · slides 06–09 and extension 13",
     marks: 10,
     questions: [
       {
@@ -130,14 +208,14 @@ const homeworkSections: HomeworkSection[] = [
         id: "l5-9",
         marks: 4,
         lines: 4,
-        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain why increasing sampling rate and sampling resolution improves the precision of a sound recording.</b></p><p>Adapted from 9618/13 M/J 2023 Q3(c)(ii). [4]</p></>,
+        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain why increasing sampling rate and sampling resolution improves the precision of a sound recording.</b></p><p className="question-source">Adapted from 9618/13 M/J 2023 Q3(c)(ii). [4]</p></>,
         answer: <p>A higher <strong>sampling rate</strong> records the wave more often, leaving smaller time gaps so the digital waveform follows the analogue waveform more closely. A higher <strong>sampling resolution</strong> uses more bits and therefore more amplitude levels, so each stored amplitude is closer to the original and quantisation error is reduced. <em>[max 2 for rate; max 2 for resolution]</em></p>,
       },
       {
         id: "l5-10",
         marks: 2,
         lines: 4,
-        prompt: <><Mark>DERIVED EXAM PRACTICE</Mark> <b>A 20-second mono recording is sampled at 8,000 Hz using 8 bits per sample.</b><p>Calculate its uncompressed size in bytes.</p></>,
+        prompt: <><Mark>DERIVED EXAM PRACTICE</Mark> <b>A 20-second mono recording is sampled at 8,000 Hz using 8 bits per sample.</b><p>Calculate its uncompressed size in bytes.</p><p className="question-source">Extension · Sound file size calculation</p></>,
         answer: <p>8,000 × 20 × 8 = 1,280,000 bits. Divide by 8 to obtain <strong>160,000 bytes</strong>. This formula is useful derived practice; the syllabus explicitly requires the effects of rate and resolution rather than a sound-size calculation objective. <em>[1 method; 1 answer]</em></p>,
       },
     ],
@@ -145,199 +223,258 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson05Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Frame the lesson around three ways of describing continuous-looking media with discrete data.",
-      prompt: "Ask which representation stores the instructions for a shape, every pixel colour, and regular measurements of a waveform.",
-      source: "Coursebook Sections 1.05-1.06, printed pp.17-21; syllabus 1.2.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Use a podcast page to connect the three kinds of data in this lesson.",
+      prompt: "Point to the play button, cover photograph and recording. What would a computer need to store for each?",
+      source: "Cambridge 9618 syllabus 2027–2029, section 1.2, p.15. Coursebook 1.05–1.06, pp.17–21.",
+      reference: "Textbook pp. 17–21",
       content: (
-        <Slide number="01" eyebrow="MULTIMEDIA REPRESENTATION" sourceLabel="TEXTBOOK 1.05-1.06 · pp.17-21" syllabusLabel="SYLLABUS 1.2" className="slide--l5-title">
-          <section className="l5-title-grid">
-            <div className="l5-title-copy"><span>LESSON 05 · 40-MINUTE CORE</span><h1>Vectors, File Size<br /><em>&amp; Digital Sound</em></h1><p>Describe the structure, calculate the data, then justify the representation.</p></div>
-            <div className="l5-hero-media" role="img" aria-label="Vector objects, bitmap pixels and sampled sound"><article className="l5-hero-vector"><i /><i /><i /><b>objects</b></article><article className="l5-hero-bitmap"><i /><i /><i /><i /><i /><i /><i /><i /><i /><b>pixels</b></article><article className="l5-hero-wave"><div><i /><i /><i /><i /><i /><i /><i /></div><b>samples</b></article></div>
-          </section>
-        </Slide>
+        <article className="reading-slide reading-cover">
+          <h1>Vector graphics and digital sound</h1>
+          <p>How does a podcast app store a play button, a photo and a voice?</p>
+          <SyllabusExtract lesson="05" width={1040} height={520} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Make the exact Coursebook path and syllabus outcomes visible, while preserving the boundary with Lesson 06.",
-      prompt: "Students sort the outcomes into describe, calculate and justify.",
-      source: "Syllabus p.15, Section 1.2; Coursebook printed pp.17-21.",
+      time: "5 min · cumulative 07", core: true,
+      focus: "Link each drawing object to its own properties and to the order of the drawing list.",
+      prompt: "Each grid square is 10 units. Start at the top left. Ask which coordinates will change when you shrink the circle. Then ask what would happen if you drew the circle last.",
+      source: "Coursebook 1.05, p.17. Original icon based on Task 1.05.",
+      reference: "Textbook p. 17 · Task 1.05",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK pp.17-21" syllabusLabel="SYLLABUS 1.2" title="Today completes the representation of uncompressed graphics and sound." className="slide--l5-map">
-          <section className="l5-route-grid"><article><span>VECTOR GRAPHICS</span><h3>Describe &amp; justify</h3><p>drawing object → property → drawing list → suitable use</p></article><article><span>BITMAP GRAPHICS</span><h3>Estimate &amp; interpret</h3><p>resolution × colour depth → bits → bytes → sensible unit</p></article><article><span>DIGITAL SOUND</span><h3>Explain effects</h3><p>analogue signal → sampling → binary values</p></article></section>
-          <p className="l5-boundary"><Mark>WEEK 05 / 32</Mark><span>Compression is only previewed today; its methods and calculations begin in Lesson 06.</span></p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>What draws the play button?</h2>
+          <p>A vector file stores a <strong>drawing list</strong>. Each instruction describes a <strong>drawing object</strong> and its <strong>properties</strong>, such as position, size and fill colour.</p>
+          <PlayButtonDrawing />
+          <p className="reading-note">The software draws the objects in order. What would you see if it drew the circle last?</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Retrieve the bitmap model from Lesson 04 and enforce a complete unit-conversion chain.",
-      prompt: "Give students two minutes for the calculation before revealing the exact byte and KiB values.",
-      source: "Coursebook Chapter 1 exam-style Question 2, printed p.24; Lesson 04 retrieval.",
+      time: "4 min · cumulative 11", core: true,
+      focus: "Explain the edge of each enlarged icon in terms of the stored data.",
+      prompt: "Trace the diagonal of each triangle. Ask why a camera would have difficulty describing a face with a short list of shapes.",
+      source: "Coursebook pp.17–20, Figure 1.06 and image selection. The bitmap uses nearest-neighbour enlargement.",
+      reference: "Textbook pp. 17–20",
       content: (
-        <Slide number="03" eyebrow="DO NOW · BITMAP RETRIEVAL" sourceLabel="TEXTBOOK EXAM Q2 · p.24" syllabusLabel="SYLLABUS 1.2" title="A 640 × 480 bitmap uses 16 bits per pixel. Estimate its raw size." className="slide--l5-retrieval">
-          <section className="l5-retrieval-grid"><article><span>STEP 1</span><b>count pixels</b><code>640 × 480</code></article><article><span>STEP 2</span><b>count bits</b><code>pixels × 16</code></article><article><span>STEP 3</span><b>convert units</b><code>÷ 8, then ÷ 1,024</code></article></section>
-          <Reveal id="retrieval" visible={revealed.has("retrieval")} onToggle={toggleReveal}><p>640 × 480 × 16 = 4,915,200 bits = <strong>614,400 bytes = 600 KiB</strong>, before a file header.</p></Reveal>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Which image will scale cleanly?</h2>
+          <EnlargedIcons />
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Feature</th><th scope="col">Vector graphic</th><th scope="col">Bitmap image</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Enlargement</th><td>Software redraws each shape with smooth edges at the new size.</td><td>Enlarging a fixed grid of pixels can reveal jagged edges.</td></tr>
+              <tr><th scope="row">Best use</th><td>A logo that needs to fit a phone screen and a poster.</td><td>A photograph with fine variations in texture and colour.</td></tr>
+            </tbody>
+          </table>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Teach the exact three-term vector model required by the syllabus.",
-      prompt: "Students complete the sentence: a drawing list contains ___; each is described by ___.",
-      source: "Coursebook Section 1.05, printed p.17; syllabus 1.2 vector terms.",
+      time: "4 min · cumulative 15", core: true,
+      focus: "Connect image resolution and colour depth to the number of bits stored.",
+      prompt: "Ask where the factor of 24 comes from. Double the width and height together and ask how the pixel count changes.",
+      source: "Coursebook 1.05, pp.18–20, laptop screen example and file header.",
+      reference: "Textbook pp. 18–20",
       content: (
-        <Slide number="04" eyebrow="VECTOR ENCODING" sourceLabel="TEXTBOOK 1.05 · p.17" syllabusLabel="SYLLABUS 1.2" title="A vector file stores instructions for reconstructing an image." className="slide--l5-vector-model">
-          <section className="l5-vector-hierarchy"><article><span>DRAWING LIST</span><b>ordered description of the whole graphic</b></article><i>contains</i><article><span>DRAWING OBJECTS</span><b>lines, curves, circles, polygons and text</b></article><i>defined by</i><article><span>PROPERTIES</span><b>coordinates, size, stroke, thickness and fill</b></article></section>
-          <p className="l5-takeaway">The pixels are calculated when software <b>renders</b> the instructions for a particular display or print size.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How much space does the photo need?</h2>
+          <p>For an uncompressed bitmap, multiply <strong>width × height in pixels</strong> by the <strong className="reading-second">colour depth in bits per pixel</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Pixels</dt><dd>1,366 × 768 = 1,049,088 pixels</dd></div>
+            <div><dt>Colour</dt><dd>8 bits each for red, green and blue give 24 bits per pixel.</dd></div>
+            <div><dt>Raw data</dt><dd>1,049,088 × 24 = 25,178,112 bits</dd></div>
+            <div><dt>Bytes</dt><dd>25,178,112 ÷ 8 = 3,147,264 bytes ≈ <strong className="reading-second">3 MiB</strong></dd></div>
+          </dl>
+          <p className="reading-note">The file header adds information such as image dimensions and colour depth.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Translate an original icon into a compact drawing list and separate object type from property value.",
-      prompt: "Pairs propose one more property for each object, then predict which line is redrawn last.",
-      source: "Coursebook p.17, Task 1.05 concept, adapted as an original worked example.",
+      time: "4 min · cumulative 19", core: true,
+      focus: "Practise the unit changes separately and keep the raw data distinct from the complete file.",
+      prompt: "Allow two minutes before revealing. Ask students to explain why 614.4 kB and 600 KiB describe the same data.",
+      source: "Coursebook Chapter 1 exam-style Q2, p.24. Bitmap method on pp.19–20.",
+      reference: "Textbook p. 24 · Q2",
       content: (
-        <Slide number="05" eyebrow="FROM OBJECTS TO A DRAWING LIST" sourceLabel="TEXTBOOK p.17 · ADAPTED TASK" syllabusLabel="SYLLABUS 1.2" title="One image can be reconstructed from a short list of objects and properties." className="slide--l5-drawing-list">
-          <section className="l5-drawing-worked"><div className="l5-person-icon" role="img" aria-label="Simple icon made from a circle and five lines"><i className="l5-icon-head" /><i className="l5-icon-body" /><i className="l5-icon-arm l5-icon-arm--left" /><i className="l5-icon-arm l5-icon-arm--right" /><i className="l5-icon-leg l5-icon-leg--left" /><i className="l5-icon-leg l5-icon-leg--right" /></div><ol><li><b>CIRCLE</b><code>centre (120, 54) · radius 28 · fill amber</code></li><li><b>LINE</b><code>(120, 82) → (120, 160) · width 12 · navy</code></li><li><b>LINES</b><code>arms and legs · endpoint coordinates · round caps</code></li></ol></section>
-          <p className="l5-takeaway">Coordinates and other properties stay editable: changing one value can move, recolour or resize one object.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>A smaller cover image</h2>
+          <p>A podcast app uses a 640 × 480 bitmap with a colour depth of 16 bits per pixel.</p>
+          <p className="reading-question"><b>Estimate the size</b> of the uncompressed pixel data in KiB. Show your working.</p>
+          <Reveal id="cover" visible={revealed.has("cover")} onToggle={toggleReveal} label="working">
+            <ol>
+              <li>640 × 480 × 16 = <strong>4,915,200 bits</strong></li>
+              <li>4,915,200 ÷ 8 = <strong>614,400 bytes</strong></li>
+              <li>614,400 ÷ 1,024 = <strong className="reading-second">600 KiB</strong></li>
+            </ol>
+            <p className="reading-note">For decimal kB, divide the bytes by 1,000. For MiB, divide the bytes by 1,024 twice.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Explain why mathematical object descriptions scale without exposing a fixed pixel grid.",
-      prompt: "Ask what changes in the file when the display size doubles: the object properties may stay the same while rendering uses more pixels.",
-      source: "Coursebook p.17, scalable vector explanation; syllabus 1.2.",
+      time: "4 min · cumulative 23", core: true,
+      focus: "Trace the microphone signal through an analogue-to-digital converter.",
+      prompt: "Ask students to count from 000 to 111. Which code would the converter store for a measurement closest to level 5?",
+      source: "Coursebook 1.06, pp.20–21, Figure 1.07. The example numbers the levels from 0 to 7.",
+      reference: "Textbook pp. 20–21",
       content: (
-        <Slide number="06" eyebrow="SCALING AND EDITING" sourceLabel="TEXTBOOK p.17" syllabusLabel="SYLLABUS 1.2" title="Vector objects are recalculated at the requested size." className="slide--l5-scale">
-          <section className="l5-scale-pair"><article><span>32 × 32 DISPLAY</span><div className="l5-vector-mark l5-vector-mark--small"><b>A</b><i /><i /><i /><i /></div><p>same object description</p></article><i>redraw</i><article><span>320 × 320 DISPLAY</span><div className="l5-vector-mark l5-vector-mark--large"><b>A</b><i /><i /><i /><i /></div><p>smooth mathematical edges</p></article></section>
-          <p className="l5-warning"><b>Precise wording:</b> a vector image avoids bitmap pixelation when enlarged because its objects are redrawn. A display still ultimately uses pixels.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>From a voice to binary data</h2>
+          <p>A microphone produces an <strong>analogue signal</strong>. Its amplitude varies continuously. An analogue-to-digital converter (ADC) turns the signal into <strong className="reading-second">digital data</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Sample</dt><dd>Measure the signal’s amplitude at regular time intervals.</dd></div>
+            <div><dt>Quantise</dt><dd>Round each measurement to the nearest available level.</dd></div>
+            <div><dt>Encode</dt><dd>Store the binary code for that level.</dd></div>
+          </dl>
+          <p>With 3 bits, the ADC can choose from 8 levels. It records level 5 as <strong className="reading-second">101</strong>.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Turn representation choice into a task-linked justification rather than a memorised slogan.",
-      prompt: "Use the visible summary, then make students justify two unseen scenarios: a scalable map icon and a detailed satellite photograph.",
-      source: "Coursebook pp.19-20, selection examples; syllabus 1.2 comparison objective; recent Paper 1 style.",
+      time: "4 min · cumulative 27", core: true,
+      focus: "Isolate sampling rate. The dots show amplitudes before rounding.",
+      prompt: "Follow the blue line from left to right. Double the rate and look for a peak between two of the first measurements. The graph still spans one millisecond.",
+      source: "Coursebook p.21, Figure 1.07. Original illustration of evenly spaced samples.",
+      reference: "Textbook p. 21",
       content: (
-        <Slide number="07" eyebrow="BITMAP OR VECTOR?" sourceLabel="TEXTBOOK pp.19-20" syllabusLabel="SYLLABUS 1.2" title="Choose from the task — then justify with a linked property." className="slide--l5-choice">
-          <section className="l5-choice-grid"><article className="l5-choice-vector"><span>VECTOR</span><h3>Logo · icon · technical diagram</h3><ul><li>smooth scaling across output sizes</li><li>individual objects remain editable</li><li>precise geometric shapes</li></ul></article><article className="l5-choice-bitmap"><span>BITMAP</span><h3>Photograph · scanned art · camera image</h3><ul><li>records complex pixel-by-pixel colour</li><li>natural fit for captured images</li><li>fine texture and tonal detail</li></ul></article></section>
-          <div className="l5-justify-frame"><b>Exam frame</b><span>Use ___ because its ___ means that ___ for this task.</span></div>
-        </Slide>
+        <article className="reading-slide media05-sampling">
+          <h2>How often do we measure the signal?</h2>
+          <p>The <strong>sampling rate</strong> is the number of samples taken each second, measured in hertz (Hz). Time runs from left to right. Height shows amplitude.</p>
+          <SamplingPlot key="rate" mode="rate" />
+          <p>Doubling the rate halves the time between measurements. This can capture faster changes and doubles the raw data for the same duration and bits per sample.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Make the raw bitmap formula and every unit conversion explicit.",
-      prompt: "Students annotate where the bit-to-byte conversion occurs and when to use 1,024 rather than 1,000.",
-      source: "Coursebook printed pp.19-20; syllabus 1.2 bitmap file-size estimation.",
+      time: "5 min · cumulative 32", core: true,
+      focus: "Change only the number of levels. Link greater precision to more bits per sample.",
+      prompt: "Count the horizontal levels from zero at the bottom. Read the first binary code. Switch to three bits and ask which measurements now have a smaller rounding error.",
+      source: "Coursebook p.21, Figure 1.07. Uniform quantisation of the same eight samples as on slide 7.",
+      reference: "Textbook p. 21",
       content: (
-        <Slide number="08" eyebrow="BITMAP FILE-SIZE METHOD" sourceLabel="TEXTBOOK pp.19-20" syllabusLabel="SYLLABUS 1.2" title="Count pixels, count bits per pixel, then convert once." className="slide--l5-bitmap-formula">
-          <div className="l5-formula-hero"><span>raw pixel data in bits</span><b>width × height × colour depth</b></div>
-          <section className="l5-unit-options"><article><span>DECIMAL UNITS</span><b>B ÷ 1,000 → kB ÷ 1,000 → MB</b><p>2,000,000 pixels × 16 bits ÷ 8 = <strong>4 MB</strong></p></article><article><span>BINARY UNITS</span><b>B ÷ 1,024 → KiB ÷ 1,024 → MiB</b><p>Follow the unit or definition supplied in the question.</p></article></section>
-          <p className="l5-takeaway">If the depth is 8 bits for <b>each</b> RGB component, use 8 + 8 + 8 = <b>24 bits per pixel</b>.</p>
-        </Slide>
+        <article className="reading-slide media05-sampling">
+          <h2>How accurately can we store amplitude?</h2>
+          <p><strong>Sampling resolution</strong> is the number of bits per sample. Each horizontal line marks a possible amplitude. The ADC chooses the nearest one.</p>
+          <SamplingPlot key="resolution" mode="resolution" />
+          <p>More bits give more levels, reducing the maximum rounding error. Each sample now takes more space, so the raw file grows.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Model the Coursebook screen-bitmap example with exact arithmetic and a sensible final magnitude.",
-      prompt: "Students estimate the result first; reveal the worked chain only after they have committed to an answer.",
-      source: "Coursebook p.19, worked bitmap calculation.",
+      time: "5 min · cumulative 37", core: true,
+      focus: "Develop a separate explanation for each recording setting.",
+      prompt: "Ask for two linked points about time and two about amplitude. Then ask which change makes the raw recording larger. Both do.",
+      source: "Adapted from Cambridge 9618/13 M/J 2023 Q3(c)(ii). Coursebook p.21.",
+      reference: "Adapted from 9618/13 M/J 2023 · Q3(c)(ii)",
       content: (
-        <Slide number="09" eyebrow="TEXTBOOK WORKED EXAMPLE" sourceLabel="TEXTBOOK p.19" syllabusLabel="SYLLABUS 1.2" title="1366 × 768 pixels at 24 bits per pixel." className="slide--l5-screen-calc">
-          <div className="l5-calc-prompt"><code>1366 × 768 × 24 bits</code><span>Predict the order of magnitude, then calculate.</span></div>
-          <Reveal id="screen-calc" visible={revealed.has("screen-calc")} onToggle={toggleReveal}><ol className="l5-calculation-stack"><li><span>PIXEL BITS</span><code>1366 × 768 × 24</code><b>25,178,112 bits</b></li><li><span>BYTES</span><code>25,178,112 ÷ 8</code><b>3,147,264 B</b></li><li><span>MEBIBYTES</span><code>3,147,264 ÷ 1,024²</code><b>3.001… MiB ≈ 3 MiB</b></li></ol></Reveal>
-          <p className="l5-warning"><b>Estimate:</b> this is the raw pixel data. A file header stores extra information.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Recording a clearer voice</h2>
+          <p className="reading-question"><b>Explain</b> how increasing the sampling rate and sampling resolution can improve the accuracy of a sound recording. <strong>[4]</strong></p>
+          <Reveal id="voice" visible={revealed.has("voice")} onToggle={toggleReveal}>
+            <ol>
+              <li>A higher <strong>sampling rate</strong> gives more measurements each second.</li>
+              <li>Shorter intervals capture changes that could fall between samples.</li>
+              <li>A higher <strong className="reading-second">sampling resolution</strong> gives more bits per sample and more amplitude levels.</li>
+              <li>Closer levels reduce the possible error when rounding the amplitude.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Reconstruct the Coursebook print example from physical dimensions to pixel dimensions to bytes.",
-      prompt: "Students identify the two different units and complete the calculation; reveal the textbook chain to self-mark.",
-      source: "Coursebook pp.19-20, Worked Example 1.04.",
+      time: "3 min · cumulative 40", core: true,
+      focus: "Return to the podcast and check all three representations.",
+      prompt: "Ask each student to give one explanation, one number with a unit and one prediction. Use the reveal for self-marking.",
+      source: "Original practice for syllabus 1.2. Coursebook pp.17–21.",
+      reference: "Textbook pp. 17–21",
       content: (
-        <Slide number="10" eyebrow="TEXTBOOK WORKED EXAMPLE 1.04" sourceLabel="TEXTBOOK pp.19-20" syllabusLabel="SYLLABUS 1.2" title="A 5 × 3 inch image at 72 pixels/inch and 24 bits/pixel." className="slide--l5-print-calc">
-          <div className="l5-calc-prompt"><code>5 × 3 inches · 72 pixels/inch · 24 bits/pixel</code><span>Find pixel dimensions first.</span></div>
-          <Reveal id="print-calc" visible={revealed.has("print-calc")} onToggle={toggleReveal}><section className="l5-print-flow"><article><span>PHYSICAL → PIXELS</span><p><b>5 × 72 = 360 px</b><b>3 × 72 = 216 px</b></p></article><article><span>COUNT PIXELS</span><p><b>360 × 216</b><strong>77,760 pixels</strong></p></article><article><span>COUNT BYTES</span><p><b>77,760 × 24 ÷ 8</b><strong>233,280 B</strong></p></article><article><span>CONVERT</span><p><b>233,280 ÷ 1,024</b><strong>227.8 KiB</strong></p></article></section></Reveal>
-          <p className="l5-takeaway">Keep <b>pixels per inch</b> separate from <b>bits per pixel</b>: one finds image dimensions; the other finds data per pixel.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can you explain the podcast files?</h2>
+          <ol>
+            <li>Why choose a vector graphic for a play button that appears at several sizes?</li>
+            <li>How many raw bytes does a 320 × 200 cover image need at 8 bits per pixel?</li>
+            <li>The recording changes from 8 to 16 bits per sample. What happens to accuracy and raw size if all other settings stay the same?</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <ol>
+              <li>The software redraws the shapes at each size, keeping the edges smooth.</li>
+              <li>320 × 200 × 8 ÷ 8 = <strong>64,000 bytes</strong>.</li>
+              <li>More levels allow finer amplitude measurements. The raw data doubles.</li>
+            </ol>
+          </Reveal>
+          <p className="reading-note">Homework 05 · 20 core marks · 10 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Explain why the syllabus calls the calculation an estimate and prepare the conceptual hand-off to compression.",
-      prompt: "Ask students whether the formula describes the entire file or only its raw pixel data.",
-      source: "Coursebook p.20, file-header note; syllabus 1.2 estimate wording.",
+      time: "6 min", core: false,
+      focus: "Convert both physical dimensions to pixels before using colour depth.",
+      prompt: "Ask which quantity is measured per inch and which is measured per pixel. Students should use 72 twice.",
+      source: "Coursebook Worked Example 1.04, pp.19–20.",
+      reference: "Textbook pp. 19–20 · Example 1.04",
       content: (
-        <Slide number="11" eyebrow="WHY IS IT AN ESTIMATE?" sourceLabel="TEXTBOOK p.20" syllabusLabel="SYLLABUS 1.2" title="A complete file stores more than its pixel grid." className="slide--l5-estimate">
-          <section className="l5-file-anatomy"><article><span>FILE HEADER</span><p>dimensions · colour depth · format/encoding details · palette information</p></article><article><span>PIXEL DATA</span><p>width × height colour codes</p></article></section>
-          <div className="l5-estimate-rule"><b>raw calculation + header overhead</b><span>gives an uncompressed-file estimate</span></div>
-          <p className="l5-next-note"><Mark>NEXT · LESSON 06</Mark><span>Compression can change the stored size. Its methods and ratios are deliberately deferred.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Printing a podcast poster</h2>
+          <p>A 5 × 3 inch photo uses 72 pixels per inch and 8 bits for each of red, green and blue.</p>
+          <p className="reading-question"><b>Calculate</b> the raw pixel data in KiB.</p>
+          <Reveal id="print" visible={revealed.has("print")} onToggle={toggleReveal} label="working">
+            <ol>
+              <li>Width is 5 × 72 = 360 pixels. Height is 3 × 72 = 216 pixels.</li>
+              <li>360 × 216 = <strong>77,760 pixels</strong>.</li>
+              <li>Each pixel uses 24 bits, or 3 bytes. 77,760 × 3 = 233,280 bytes.</li>
+              <li>233,280 ÷ 1,024 ≈ <strong className="reading-second">227.8 KiB</strong>.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Build the full sound-encoding pipeline from a continuous signal to discrete binary samples.",
-      prompt: "Students narrate where continuous data becomes discrete and identify the role of the ADC.",
-      source: "Coursebook Section 1.06, printed pp.20-21; syllabus 1.2 sound encoding.",
+      time: "5 min", core: false,
+      focus: "Separate image resolution from colour depth. Assume the camera can capture extra detail.",
+      prompt: "Ask students to predict both multipliers before calculating the combined change.",
+      source: "Original comparison based on Coursebook pp.18–20 and syllabus 1.2.",
+      reference: "Textbook pp. 18–20",
       content: (
-        <Slide number="12" eyebrow="ANALOGUE → DIGITAL SOUND" sourceLabel="TEXTBOOK 1.06 · pp.20-21" syllabusLabel="SYLLABUS 1.2" title="An ADC measures the waveform at regular time intervals." className="slide--l5-sound-pipeline">
-          <section className="l5-sound-flow"><article><span>01 · ANALOGUE</span><WavePlot /><p>continuous amplitude</p></article><b>sample</b><article><span>02 · MEASURE</span><WavePlot samples={7} /><p>regular time intervals</p></article><b>quantise</b><article><span>03 · DIGITAL</span><code>0110 1001 1100…</code><p>nearest defined levels stored in binary</p></article></section>
-          <p className="l5-takeaway"><b>Analogue:</b> continuous range. <b>Digital:</b> discrete binary values.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Changing two camera settings</h2>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Setting</th><th scope="col">Original</th><th scope="col">New</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Resolution</th><td>640 × 480 pixels</td><td>1,280 × 960 pixels</td></tr>
+              <tr><th scope="row">Colour depth</th><td>8 bits per pixel</td><td>24 bits per pixel</td></tr>
+            </tbody>
+          </table>
+          <p className="reading-question">How do these changes affect detail, colour and raw file size?</p>
+          <Reveal id="camera" visible={revealed.has("camera")} onToggle={toggleReveal} label="explanation">
+            <p>Doubling both dimensions gives four times as many pixels to capture fine detail. The camera can record more colours using three times as many bits per pixel. The raw data grows by a factor of <strong>4 × 3 = 12</strong>.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Isolate sampling rate as measurements per second and link it to waveform detail and file size.",
-      prompt: "Compare the two dot patterns. Students explain which follows a rapidly changing waveform more closely and why.",
-      source: "Coursebook p.21; syllabus 1.2 sampling and sampling rate.",
+      time: "5 min", core: false,
+      focus: "Derive an uncompressed audio size from the number of stored samples.",
+      prompt: "Count the samples in one channel first. Ask what changes for stereo and what a file header would add.",
+      source: "Derived practice from Coursebook p.21. Syllabus 1.2 specifies the effects of rate and resolution on accuracy and file size.",
+      reference: "Textbook p. 21 · Derived practice",
       content: (
-        <Slide number="13" eyebrow="SAMPLING RATE" sourceLabel="TEXTBOOK p.21" syllabusLabel="SYLLABUS 1.2" title="Sampling rate is the number of samples taken each second." className="slide--l5-rate">
-          <section className="l5-rate-compare"><article><span>LOWER RATE</span><WavePlot samples={4} /><p>fewer measurements per second</p><b>smaller file · less temporal accuracy</b></article><article><span>HIGHER RATE</span><WavePlot samples={10} /><p>more measurements per second</p><b>larger file · closer waveform tracking</b></article></section>
-          <div className="l5-definition-strip"><p><b>8,000 Hz</b><span>8,000 samples every second</span></p><p><b>duration ↑</b><span>more samples + larger file; accuracy unchanged</span></p></div>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Connect bits per sample to amplitude levels, then derive a transparent uncompressed sound-size relationship without presenting it as an explicit syllabus calculation objective.",
-      prompt: "Students calculate the number of levels for 4-bit and 16-bit samples, then follow the labelled derived example.",
-      source: "Coursebook p.21; syllabus 1.2 sampling resolution and file-size effects. Sound-size formula is derived exam practice.",
-      content: (
-        <Slide number="14" eyebrow="SAMPLING RESOLUTION" sourceLabel="TEXTBOOK p.21" syllabusLabel="SYLLABUS 1.2 + DERIVED EXAM PRACTICE" title="Sampling resolution is the number of bits used for each sample." className="slide--l5-resolution-sound">
-          <section className="l5-resolution-compare"><article><span>4 BITS / SAMPLE</span><div className="l5-quant-levels l5-quant-levels--low" role="img" aria-label="Schematic showing wider spacing between quantisation levels"><i /><i /><i /><i /><small>spacing shown schematically</small></div><b>2⁴ = 16 levels</b><p>larger rounding steps between allowed amplitudes</p></article><article><span>16 BITS / SAMPLE</span><div className="l5-quant-levels l5-quant-levels--high" role="img" aria-label="Schematic showing denser spacing between quantisation levels"><i /><i /><i /><i /><i /><i /><i /><i /><small>spacing shown schematically</small></div><b>2¹⁶ = 65,536 levels</b><p>smaller quantisation error; more bits stored</p></article></section>
-          <div className="l5-derived-formula"><Mark>DERIVED EXAM PRACTICE</Mark><b>samples/sec × seconds × bits/sample × channels</b><span>8,000 × 10 × 8 × 1 = 640,000 bits = 80,000 bytes</span></div>
-          <p className="l5-warning">The syllabus explicitly assesses how rate and resolution affect <b>accuracy and file size</b>; this numerical formula is a useful consequence of those ideas.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Finish with one item from each lesson strand and direct students to the inline-answer homework.",
-      prompt: "Students answer all three on mini-whiteboards, then reveal only the item that produced disagreement.",
-      source: "Adapted representative 2023-2025 Paper 1 patterns; questions are rewritten, not reproduced.",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET · 6 MARKS" sourceLabel="RECENT PAPER STYLE · 2023-25" syllabusLabel="SYLLABUS 1.2" title="Describe. Calculate. Explain." className="slide--l5-exit">
-          <section className="l5-exit-grid"><article><span>VECTOR · [2]</span><p>Why can a vector logo be enlarged cleanly?</p><Reveal id="exit-vector" visible={revealed.has("exit-vector")} onToggle={toggleReveal}><p>Its drawing objects and properties are recalculated and redrawn at the new size rather than enlarging a fixed pixel grid.</p></Reveal></article><article><span>BITMAP · [2]</span><p>320 × 200 pixels at 8 bpp: raw bytes?</p><Reveal id="exit-bitmap" visible={revealed.has("exit-bitmap")} onToggle={toggleReveal}><p>320 × 200 × 8 ÷ 8 = <strong>64,000 bytes</strong>.</p></Reveal></article><article><span>SOUND · [2]</span><p>Why does higher resolution improve accuracy but increase size?</p><Reveal id="exit-sound" visible={revealed.has("exit-sound")} onToggle={toggleReveal}><p>More amplitude levels reduce quantisation error, but each sample requires more bits.</p></Reveal></article></section>
-          <div className="l5-homework-callout"><b>HOMEWORK 05</b><span>30 marks · about 45 minutes · answers stay beside each question</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How large is a ten-second recording?</h2>
+          <p>A mono recording uses 8,000 samples per second and 8 bits per sample.</p>
+          <dl className="reading-list">
+            <div><dt>Samples</dt><dd>8,000 × 10 seconds = 80,000 samples in one channel</dd></div>
+            <div><dt>Bits</dt><dd>80,000 × 8 = 640,000 bits</dd></div>
+            <div><dt>Bytes</dt><dd>640,000 ÷ 8 = 80,000 bytes</dd></div>
+            <div><dt>Stereo</dt><dd>Two channels at these settings need 160,000 bytes.</dd></div>
+          </dl>
+          <p className="reading-note">This calculation is extra practice. The 2027 syllabus asks how sampling rate and resolution affect accuracy and file size.</p>
+        </article>
       ),
     },
   ];
@@ -363,25 +500,17 @@ export default function Lesson05Client() {
   return (
     <LessonShell
       lessonNumber="05"
+      minimal
       defaultCoreOnly
       textbookHref="../textbook/lesson-05/"
-      textbookLabel="Textbook · pp.17–21"
+      textbookLabel="Coursebook reading · pp.17–21"
       chapterNoteHref="../notes/chapters/#as-1"
       chapterNoteLabel="Chapter 1 ZNotes"
       slides={slides}
       homework={homework}
-      lessonLinks={[
-        { label: "01", href: "../" },
-        { label: "02", href: "../lesson-02/" },
-        { label: "03", href: "../lesson-03/" },
-        { label: "04", href: "../lesson-04/" },
-        { label: "05", href: "../lesson-05/", active: true },
-        { label: "06", href: "../lesson-06/" },
-        { label: "07", href: "../lesson-07/" },
-      ]}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against the 2027-2029 syllabus, Coursebook printed pp.17-21 plus exam-style Q2 on p.24, and locally archived 2023-2024 AS Paper 1 patterns."
-      sourceDetail="Syllabus p.15 Section 1.2: vector drawing objects, properties and drawing lists; bitmap/vector choice; bitmap file-size estimation; analogue and digital sound, sampling, sampling rate, sampling resolution, and their effects on accuracy and file size · Coursebook Section 1.05 printed pp.17-20 and Section 1.06 printed pp.20-21 · Verified anchors: 2023 M/J 13 Q3(c), 2023 O/N 11 Q1(a) and 2024 M/J 12 Q2(d). Sound-size calculations are labelled derived exam practice. Compression is deferred to Lesson 06."
+      courseMapHref="../#as-1"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 1.2, p.15 · Coursebook 1.05–1.06, pp.17–21 · Chapter 1 ZNotes."
+      sourceDetail="The examples draw on Task 1.05, Worked Example 1.04, Figure 1.07 and Chapter 1 exam-style Q2 on p.24. The sound question adapts 9618/13 M/J 2023 Q3(c)(ii). Related practice includes 9618/11 O/N 2023 Q1(a) and 9618/12 M/J 2024 Q2(d). Sound-size arithmetic is additional practice."
     />
   );
 }

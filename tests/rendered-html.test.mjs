@@ -17,15 +17,55 @@ async function render(pathname = "/", host = "lesson.example.test") {
   );
 }
 
-test("server-renders the complete lesson, homework and roadmap shell", async () => {
-  const response = await render("/");
+test("the AS and A2 directories expose the correct materials for every lesson", async () => {
+  for (const [route, level, first, last, total, textbooks] of [
+    ["/", "as", 1, 12, 63, 63],
+    ["/a2", "a2", 13, 20, 29, 29],
+  ]) {
+    const html = (await (await render(route)).text()).split("</main>")[0];
+    const title = (level === "a2" ? "A2 · " : "") + "A Level Computer Science · 9618";
+    assert.ok(html.includes(`<title>${title}</title>`));
+    assert.ok(html.includes(`property="og:title" content="${title}"`));
+    assert.ok(html.includes(`name="twitter:title" content="${title}"`));
+    assert.match(html, /<h1>[^]*?A Level Computer Science[^]*?Cambridge 9618<\/span><\/h1>/);
+    assert.equal((html.match(/class="directory-chapter"/g) ?? []).length, last - first + 1);
+    assert.equal((html.match(/class="directory-lesson"/g) ?? []).length, total + Number(level === "a2"));
+    assert.doesNotMatch(html, /course-progress|32-WEEK COURSE MAP|view=roadmap|aria-expanded="true"/i);
+    for (let chapter = first; chapter <= last; chapter++) {
+      const id = `${level}-${chapter}`;
+      assert.ok(html.includes(`id="${id}"`), id);
+      assert.ok(html.includes(`aria-controls="${id}-materials"`), id);
+      assert.ok(html.includes(`href="/notes/chapters/#${id}"`), id);
+    }
+    const stage = level === "a2" ? "a2/" : "";
+    for (let index = 1; index <= total; index++) {
+      const slug = stage + "lesson-" + String(index).padStart(2, "0") + "/";
+      assert.ok(html.includes(`href="/${slug}"`), slug);
+      assert.ok(html.includes(`href="/${slug}?view=homework"`), slug);
+      assert.equal(html.includes(`href="/textbook/${slug}"`), index <= textbooks, slug);
+    }
+    if (level === "as") {
+      for (const topic of ["representation", "communication", "hardware", "processor", "software", "security", "ethics", "databases", "algorithms", "structures", "programming", "development"]) {
+        assert.ok(html.includes(`href="/notes/${topic}/words/"`));
+      }
+      assert.ok(html.includes('href="/notes/hardware/"'));
+    } else {
+      assert.ok(html.includes('href="/a2/lab-01/?view=homework"'));
+      assert.ok(!html.includes("lesson-P01"));
+      assert.equal((html.match(/href="https:\/\/znotes.org\//g) ?? []).length, 2);
+    }
+  }
+});
+
+test("server-renders the standalone Lesson 01 with its homework switch", async () => {
+  const response = await render("/lesson-01");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.match(html, /<title>AS Computer Science · Lesson 01<\/title>/i);
-  assert.match(html, /Binary, Denary/);
-  assert.match(html, /SYLLABUS 1\.1/);
+  assert.match(html, /Binary, denary/i);
+  assert.match(html, /Syllabus 1\.1/i);
   assert.match(html, /cambridgeinternational\.org\/Images\/721397-2027-2029-syllabus\.pdf/);
   assert.doesNotMatch(html, /codex-preview|Building your site|react-loading-skeleton/i);
 });
@@ -173,11 +213,11 @@ test("serves the Chapter 6–8 coursebook extracts, syllabus crops and chapter n
   }
 });
 
-test("serves the Chapter 9–10 coursebook extracts, syllabus crops and chapter notes", async () => {
-  const expectedPageCounts = [2, 5, 15, 10, 2, 4, 4, 8, 2, 3, 10];
+test("serves the Chapter 9–12 coursebook extracts, syllabus crops and chapter notes", async () => {
+  const expectedPageCounts = [2, 6, 15, 10, 2, 4, 4, 8, 2, 3, 10, 11, 6, 6, 8, 10, 3, 3, 4, 5, 8, 3, 6];
   for (const [index, pageCount] of expectedPageCounts.entries()) {
     const lesson = String(index + 41).padStart(2, "0");
-    const chapter = index < 4 ? 9 : 10;
+    const chapter = index < 4 ? 9 : index < 11 ? 10 : index < 16 ? 11 : 12;
     const [lessonResponse, readerResponse] = await Promise.all([
       render(`/lesson-${lesson}`),
       render(`/textbook/lesson-${lesson}`),
@@ -198,7 +238,7 @@ test("serves the Chapter 9–10 coursebook extracts, syllabus crops and chapter 
 });
 
 test("serves the complete A2 Chapters 13–20 teaching and reading sets", async () => {
-  const pageCounts = [5, 4, 2, 4, 3, 4, 5, 3, 2, 11, 4, 3, 2, 4, 6, 23, 8, 3, 4, 8, 6, 7, 6, 6, 21, 15, 9, 57, 13];
+  const pageCounts = [5, 4, 2, 4, 3, 4, 5, 3, 2, 11, 4, 3, 2, 4, 6, 23, 8, 3, 4, 8, 6, 7, 7, 6, 8, 15, 9, 57, 13];
   for (const [index, pageCount] of pageCounts.entries()) {
     const lesson = String(index + 1).padStart(2, "0");
     const chapter = index < 6 ? 13 : index < 10 ? 14 : index < 16 ? 15 : index < 20 ? 16 : index < 22 ? 17 : index < 24 ? 18 : index < 27 ? 19 : 20;
@@ -214,6 +254,24 @@ test("serves the complete A2 Chapters 13–20 teaching and reading sets", async 
     assert.match(lessonHtml, new RegExp(`notes/chapters/#a2-${chapter}`));
     assert.match(lessonHtml, /90-minute guided deck/);
     assert.match(lessonHtml, /30-minute exam clinic/);
+    assert.match(readerHtml, /class="textbook-reader" data-compact="true"/);
+    const focus = { "10": 333, "16": 360, "17": 371, "20": 382, "22": 393, "25": 429, "26": 418, "27": 439, "28": 498, "29": 456 }[lesson];
+    if (focus) {
+      assert.ok(readerHtml.includes(`href="#page-${focus}"`));
+      assert.ok(readerHtml.includes(`id="page-${focus}"`));
+    }
+    const png = await readFile(new URL("../public/syllabus/syllabus-a2-lesson-" + lesson + (lesson === "28" ? "-methods" : "") + ".png", import.meta.url));
+    const images = [...lessonHtml.matchAll(/<img [^>]+syllabus-a2-lesson-\d+(?:-methods)?\.png[^>]*>/g)];
+    assert.equal(images.length, 1, lesson);
+    assert.ok(images[0][0].includes('width="' + png.readUInt32BE(16) + '"'));
+    assert.ok(images[0][0].includes('height="' + png.readUInt32BE(20) + '"'));
+    assert.match(lessonHtml, /60-minute core/);
+    assert.match(lessonHtml, /class="reading-header"/);
+    assert.match(lessonHtml, /Show extension/);
+    assert.match(lessonHtml, /Teacher notes/);
+    assert.match(lessonHtml, /aria-label="Next slide"/);
+    assert.ok(lessonHtml.includes('href="/a2/#a2-' + chapter + '"'));
+    assert.doesNotMatch(lessonHtml, /class="(?:slide-chrome|route-toolbar|syllabus-brief|extension-ribbon)"/);
     assert.match(readerHtml, new RegExp(`textbook/rendered/a2/lesson-${lesson}/page-${String(pageCount).padStart(2, "0")}\\.webp`));
 
     const pdf = await stat(new URL(`../public/textbook/a2/lesson-${lesson}.pdf`, import.meta.url));
@@ -224,8 +282,8 @@ test("serves the complete A2 Chapters 13–20 teaching and reading sets", async 
 });
 
 test("uses the configured static social image", async () => {
-  const html = await (await render("/", "as-cs.example.test")).text();
-  const configuredSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/").replace(/\/+$/, "");
+  const html = await (await render("/lesson-01", "as-cs.example.test")).text();
+  const configuredSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/").replace(/\/+$/, "");
   const escapedImageUrl = `${configuredSiteUrl}/og.png`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   assert.match(html, new RegExp(escapedImageUrl));
 
@@ -233,9 +291,10 @@ test("uses the configured static social image", async () => {
   assert.ok(image.size > 100_000, "social preview image should be a substantive generated asset");
 });
 
-test("keeps the generated lesson source self-contained", async () => {
+test("keeps the first lesson connected to the shared controls and print stylesheet", async () => {
+  const shell = await readFile(new URL("../app/_components/lesson-shell.tsx", import.meta.url), "utf8");
   const [page, css, layout, nextConfig, packageJson, pagesWorkflow, noJekyll] = await Promise.all([
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/lesson-01/lesson-01-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
@@ -244,19 +303,28 @@ test("keeps the generated lesson source self-contained", async () => {
     readFile(new URL("../public/.nojekyll", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /const weeklyPlan/);
+  assert.doesNotMatch(page, /const weeklyPlan/);
   assert.match(page, /Homework 01/);
-  assert.match(page, /32 teaching weeks/);
-  assert.match(page, /requestFullscreen/);
+  assert.doesNotMatch(page, /32 teaching weeks/);
+  assert.match(page, /LessonShell/);
+  assert.match(shell, /requestFullscreen/);
   assert.match(page, /Coursebook Task 1\.01/);
   assert.match(page, /10010101 00110011/);
-  assert.match(page, /Show all answers/);
-  assert.match(page, /function InlineAnswer/);
+  assert.match(page, /HomeworkSheet/);
+  assert.match(shell, /Show all answers/);
+  assert.match(shell, /function InlineAnswer/);
   assert.doesNotMatch(page, /answer-key/);
   assert.match(css, /@media print/);
   assert.match(css, /\.inline-answer\.visible/);
   assert.match(css, /\.homework-page\.all-answers-visible \.writing-lines/);
   assert.match(css, /print-color-adjust: economy/);
+  const print = css.slice(css.indexOf("@media print"));
+  for (const selector of [".student-fields", ".homework-stats", ".homework-source-badges"]) {
+    assert.match(print, new RegExp(selector.replace(".", "\\.") + "[^{]*\\{[^}]*display: none"), selector);
+  }
+  assert.match(print, /\.question-list \{[^}]*list-style: decimal/);
+  assert.match(print, /\.writing-lines > span \{[^}]*border-bottom:/);
+  assert.match(print, /li:has\(\.inline-answer\.visible\) \.writing-lines \{ display: none/);
   assert.match(css, /\.homework-hero \{[\s\S]{0,500}min-height: 0;/);
   assert.match(css, /\.homework-page,\s*\.homework-page \* \{ color: #000 !important; \}/);
   assert.match(css, /\.question-copy b \{ font-size: 16px/);
@@ -273,10 +341,20 @@ test("keeps the generated lesson source self-contained", async () => {
   assert.match(pagesWorkflow, /path: \.\/dist\/client/);
   assert.equal(noJekyll, "");
 
-  const timings = [...page.matchAll(/time: "(\d+) min"/g)].map((match) => Number(match[1]));
-  assert.equal(timings.length, 15);
-  assert.equal(timings.reduce((sum, value) => sum + value, 0), 90);
+  checkReadingTimings(page);
 });
+
+function checkReadingTimings(routeSource) {
+  const core = [...routeSource.matchAll(/\btime:\s*"([0-9]+) min · cumulative (\d+)",\s*core:\s*true/g)];
+  assert.equal(core.length, 10);
+  let elapsed = 0;
+  for (const [, minutes, cumulative] of core) {
+    elapsed += Number(minutes);
+    assert.equal(elapsed, Number(cumulative));
+  }
+  assert.equal(elapsed, 40);
+  assert.equal((routeSource.match(/\bcore:\s*false/g) ?? []).length, 3);
+}
 
 const lessonRoutes = [
   {
@@ -298,7 +376,7 @@ const lessonRoutes = [
     slug: "lesson-04",
     number: "04",
     keyContent: /character data|ASCII|Unicode|bitmap|colour depth|pixel/i,
-    syllabusPatterns: [/SYLLABUS 1\.1/i, /SYLLABUS 1\.2/i],
+    syllabusPatterns: [/SYLLABUS 1\.1[-–]1\.2/i],
   },
   {
     pathname: "/lesson-05",
@@ -658,7 +736,7 @@ for (const lesson of lessonRoutes) {
       readFile(new URL("../app/_components/lesson-shell.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/_components/paper-two-lesson.tsx", import.meta.url), "utf8"),
     ]);
-    const lessonSource = Number(lesson.number) >= 45 ? `${routeSource}\n${paperTwoLesson}` : routeSource;
+    const lessonSource = Number(lesson.number) >= 41 ? `${routeSource}\n${paperTwoLesson}` : routeSource;
 
     assert.match(lessonSource, /HomeworkSheet/);
     assert.match(routeSource, /\banswer\s*:/);
@@ -675,24 +753,23 @@ for (const lesson of lessonRoutes) {
     assert.doesNotMatch(routeSource, /answer-key/i);
     assert.doesNotMatch(sharedShell, /answer-key/i);
 
-    let timings = [];
-    if (Number(lesson.number) <= 10) {
-      assert.match(sharedShell, new RegExp(`"${lesson.number}": \\[`, "i"));
-      assert.match(sharedShell, /AS_CORE_ROUTES/);
-      assert.match(sharedShell, /AS_CORE_TIMES/);
-    } else {
-      timings = Number(lesson.number) >= 45
-        ? [...paperTwoLesson.match(/const timings = \[([^\]]+)\]/)?.[1].matchAll(/\d+/g) ?? []].map((match) => Number(match[0]))
-        : [...routeSource.matchAll(/\btime:\s*["'](\d+) min["']/g)].map((match) => Number(match[1]));
-      assert.ok(timings.length >= 10, `Lesson ${lesson.number} should expose a maintainable timing for each teaching segment`);
-      assert.equal(timings.reduce((sum, value) => sum + value, 0), 90);
-    }
-    if (Number(lesson.number) >= 36) {
-      const homeworkMarks = Number(lesson.number) >= 45
-        ? [...routeSource.matchAll(/\bmarks:\s*(\d+)\b/g)].map((match) => Number(match[1]))
-        : [...routeSource.matchAll(/\bid:\s*["']l\d+-\d+["'],\s*marks:\s*(\d+)/g)].map((match) => Number(match[1]));
-      assert.equal(timings.length, 15, `Lesson ${lesson.number} should contain exactly 15 timed slides`);
-      assert.equal(homeworkMarks.reduce((sum, value) => sum + value, 0), 30, `Lesson ${lesson.number} homework should total 30 marks`);
+    const number = Number(lesson.number);
+    checkReadingTimings(number <= 40 ? routeSource : paperTwoLesson);
+    if (number >= 29) {
+      const marks = number >= 41
+        ? [...routeSource.matchAll(/\bmarks:\s*(\d+)\b/g)]
+        : [...routeSource.matchAll(/\bid:\s*["']l\d+-\d+["'],\s*marks:\s*(\d+)/g)];
+      assert.equal(marks.reduce((sum, match) => sum + Number(match[1]), 0), 30, lesson.slug);
+      if (number >= 41) {
+        assert.match(routeSource, /satisfies PaperTwoLessonSpec/);
+        const homework = routeSource.slice(routeSource.indexOf("homework:"));
+        assert.match(homework, /source: "9618\/2[123] /, lesson.slug);
+        const sections = homework.split(/\bcode:\s*"[ABC]"/).slice(1);
+        assert.equal(sections.length, 3);
+        for (const section of sections) {
+          assert.equal([...section.matchAll(/\bmarks:\s*(\d+)/g)].reduce((sum, m) => sum + Number(m[1]), 0), 10, lesson.slug);
+        }
+      }
     }
     if (Number(lesson.number) >= 17) {
       assert.match(lessonSource, /marks=\{30\}/);
@@ -704,15 +781,65 @@ for (const lesson of lessonRoutes) {
 test("the shared navigation exposes the complete 63-lesson sequence", async () => {
   const [html, shell] = await Promise.all([
     (await render("/lesson-63")).text(),
-    readFile(new URL("../app/_components/lesson-shell.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/_data/as-lessons.ts", import.meta.url), "utf8"),
   ]);
   assert.match(shell, /const COURSE_LESSONS|export const COURSE_LESSONS/);
   assert.match(shell, /\["63", "Maintenance and complete AS review"\]/);
-  assert.match(html, /lesson-01|>01</i);
+  assert.match(html, /<option value="\.\.\/lesson-01\/">01/i);
   assert.match(html, /<option value="\.\.\/lesson-63\/" selected="">63/i);
   assert.match(html, /Maintenance and complete AS review/i);
   assert.match(shell, /\["29", "Security, privacy, integrity and threats"\]/);
 });
+
+test("AS Chapters 3–12 have lesson-filtered vocabulary linked back to their chapters", async () => {
+  for (const [topic, chapter, start, end] of [
+    ["hardware", 3, 11, 16], ["processor", 4, 17, 24], ["software", 5, 25, 28],
+    ["security", 6, 29, 32], ["ethics", 7, 33, 35], ["databases", 8, 36, 40],
+    ["algorithms", 9, 41, 44], ["structures", 10, 45, 51], ["programming", 11, 52, 56], ["development", 12, 57, 63],
+  ]) {
+    const html = await (await render(`/notes/${topic}/words`)).text();
+    assert.ok(html.includes(`href="/#as-${chapter}"`));
+    assert.ok(html.includes(`href="/notes/chapters/#as-${chapter}"`));
+    const options = html.replaceAll("<!-- -->", "").match(/<select aria-label="Vocabulary group">([\s\S]+?)<\/select>/)?.[1];
+    assert.ok(options);
+    for (let n = start; n <= end; n++) assert.ok(options.includes(`>L${n} · `), `Missing vocabulary for L${n}`);
+    assert.match(html, /aria-label="Search vocabulary"/);
+    assert.match(html, /aria-label="Next word"/);
+  }
+});
+
+for (let n = 1; n <= 63; n++) {
+  const number = String(n).padStart(2, "0");
+  const chapter = [6, 10, 16, 24, 28, 32, 35, 40, 44, 51, 56, 63].findIndex((last) => n <= last) + 1;
+  test(`Lesson ${number} uses one syllabus opener and the compact slide reader`, async () => {
+    const html = await (await render(`/lesson-${number}`)).text();
+    assert.match(html, /class="reading-header"/);
+    assert.ok(html.includes(`href="../textbook/lesson-${number}/"`));
+    assert.ok(html.includes(`href="../notes/chapters/#as-${chapter}"`));
+    assert.match(html, /aria-label="Choose lesson"/);
+    assert.match(html, />Homework<\/button>/);
+    assert.match(html, new RegExp(`href="[^"]*/syllabus/syllabus-lesson-${number}\\.png"`));
+    assert.equal((html.match(new RegExp(`<img [^>]*syllabus-lesson-${number}\\.png`, "g")) ?? []).length, 1);
+    if (n >= 11) {
+      const png = await readFile(new URL(`../public/syllabus/syllabus-lesson-${number}.png`, import.meta.url));
+      const img = html.match(new RegExp(`<img [^>]*syllabus-lesson-${number}\\.png[^>]*>`))[0];
+      // PNG IHDR stores the pixel width and height as two big-endian integers.
+      assert.ok(img.includes(`width="${png.readUInt32BE(16)}"`));
+      assert.ok(img.includes(`height="${png.readUInt32BE(20)}"`));
+      if (n === 38) assert.ok(img.includes("pages 25–26"));
+      if (n === 39) assert.ok(img.includes("pages 26–27"));
+      if (n === 43) assert.ok(img.includes("pages 27–28"));
+      if (n === 54) assert.ok(img.includes("pages 29–30"));
+      if (n === 23 || n === 24) {
+        assert.ok(html.includes(`href="/syllabus/syllabus-page-${n - 2}.png"`));
+      }
+    }
+    assert.match(html, /aria-label="Next slide"/);
+    assert.match(html, /Show extension/);
+    assert.match(html, /Sources and references/);
+    assert.doesNotMatch(html, /class="(?:slide-chrome|route-toolbar|syllabus-brief|extension-ribbon)"/);
+  });
+}
 
 test("Lesson 08 covers topologies and cloud with viewport-safe slide navigation", async () => {
   const [lesson, shell, css] = await Promise.all([
@@ -736,7 +863,7 @@ test("Lesson 08 covers topologies and cloud with viewport-safe slide navigation"
 });
 
 const a2RouteCases = [
-  { pathname: "/a2", title: /A2 Course 2027/i, content: [/32-WEEK COURSE MAP|32-week dual track/i, /PAPER 3 · SECTIONS 13–20 COMPLETE/i, /Paper 3/i, /Paper 4/i, /\.\/lesson-01\//, /\.\/lesson-29\//, /\.\/lab-01\//] },
+  { pathname: "/a2", title: /A2 · A Level Computer Science · 9618/i, content: [/Chapter 13/, /Chapter 20/, /Paper 3/i, /Paper 4/i, /\/a2\/lesson-01\//, /\/a2\/lesson-29\//, /\/a2\/lab-01\//] },
   { pathname: "/a2/lesson-01", title: /A2 Computer Science · Lesson 01/i, content: [/SYLLABUS 13\.1/i, /A2 LESSON 01 SOURCES/i, /User-defined data types/i] },
   { pathname: "/a2/lesson-02", title: /A2 Computer Science · Lesson 02/i, content: [/SYLLABUS 13\.2/i, /A2 LESSON 02 SOURCES/i, /File organisation and access/i] },
   { pathname: "/a2/lesson-03", title: /A2 Computer Science · Lesson 03/i, content: [/SYLLABUS 13\.2/i, /A2 LESSON 03 SOURCES/i, /Hashing for file access/i] },
@@ -789,8 +916,7 @@ test("A2 hub explains the official syllabus and Paper 4 exam environment", async
   assert.match(html, /OFFICIAL 2027–2029 SYLLABUS/);
   assert.match(html, /centre-owned computers/);
   assert.match(html, /Python, Java, or Visual Basic \.NET/);
-  assert.match(html, /Paper 4 practical sequence is still being expanded/);
-  assert.match(html, /href="#exam-guide"/);
+  assert.match(html, /aria-controls="guide-content"/);
   assert.match(html, /id="exam-guide"/);
   assert.match(html, /id="paper-4-environment"/);
 });
@@ -841,56 +967,88 @@ test("A2 resources remain isolated from the 63-lesson AS catalogue", async () =>
   }
 });
 
-test("every published A2 lesson and lab provides 15 slides, 90 minutes and 30 homework marks", async () => {
-  const sourceCases = [
-    ["A2 lesson 01", "../app/a2/lesson-01/a2-lesson-01-client.tsx", /\bid:\s*["']a2-01-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 02", "../app/a2/lesson-02/a2-lesson-02-client.tsx", /\bid:\s*["']a2-02-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 03", "../app/a2/lesson-03/a2-lesson-03-client.tsx", /\bid:\s*["']a2-03-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 04", "../app/a2/lesson-04/a2-lesson-04-client.tsx", /\bid:\s*["']a2-04-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 05", "../app/a2/lesson-05/a2-lesson-05-client.tsx", /\bid:\s*["']a2-05-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 06", "../app/a2/lesson-06/a2-lesson-06-client.tsx", /\bid:\s*["']a2-06-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 07", "../app/a2/lesson-07/a2-lesson-07-client.tsx", /\bid:\s*["']a2-07-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 08", "../app/a2/lesson-08/a2-lesson-08-client.tsx", /\bid:\s*["']a2-08-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 09", "../app/a2/lesson-09/a2-lesson-09-client.tsx", /\bid:\s*["']a2-09-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 10", "../app/a2/lesson-10/a2-lesson-10-client.tsx", /\bid:\s*["']a2-10-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 11", "../app/a2/lesson-11/a2-lesson-11-client.tsx", /\bid:\s*["']a2-11-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 12", "../app/a2/lesson-12/a2-lesson-12-client.tsx", /\bid:\s*["']a2-12-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 13", "../app/a2/lesson-13/a2-lesson-13-client.tsx", /\bid:\s*["']a2-13-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 14", "../app/a2/lesson-14/a2-lesson-14-client.tsx", /\bid:\s*["']a2-14-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 15", "../app/a2/lesson-15/a2-lesson-15-client.tsx", /\bid:\s*["']a2-15-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 16", "../app/a2/lesson-16/a2-lesson-16-client.tsx", /\bid:\s*["']a2-16-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 17", "../app/a2/lesson-17/a2-lesson-17-client.tsx", /\bid:\s*["']a2-17-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 18", "../app/a2/lesson-18/a2-lesson-18-client.tsx", /\bid:\s*["']a2-18-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 19", "../app/a2/lesson-19/a2-lesson-19-client.tsx", /\bid:\s*["']a2-19-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 20", "../app/a2/lesson-20/a2-lesson-20-client.tsx", /\bid:\s*["']a2-20-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 21", "../app/a2/lesson-21/a2-lesson-21-client.tsx", /\bid:\s*["']a2-21-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 22", "../app/a2/lesson-22/a2-lesson-22-client.tsx", /\bid:\s*["']a2-22-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 23", "../app/a2/lesson-23/a2-lesson-23-client.tsx", /\bid:\s*["']a2-23-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 24", "../app/a2/lesson-24/a2-lesson-24-client.tsx", /\bid:\s*["']a2-24-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 25", "../app/a2/lesson-25/a2-lesson-25-client.tsx", /\bid:\s*["']a2-25-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 26", "../app/a2/lesson-26/a2-lesson-26-client.tsx", /\bid:\s*["']a2-26-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 27", "../app/a2/lesson-27/a2-lesson-27-client.tsx", /\bid:\s*["']a2-27-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 28", "../app/a2/lesson-28/a2-lesson-28-client.tsx", /\bid:\s*["']a2-28-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lesson 29", "../app/a2/lesson-29/a2-lesson-29-client.tsx", /\bid:\s*["']a2-29-\d+["'],\s*marks:\s*(\d+)/g, /9618\/3[123]/i],
-    ["A2 lab P01", "../app/a2/lab-01/a2-lab-01-client.tsx", /\bid:\s*["']a2-p01-\d+["'],\s*marks:\s*(\d+)/g, /9618\/4[123]/i],
-  ];
-  const sharedTheorySource = await readFile(new URL("../app/_components/a2-theory-lesson.tsx", import.meta.url), "utf8");
-  assert.match(sharedTheorySource, /HomeworkSheet/);
-  assert.match(sharedTheorySource, /marks=\{30\}/);
-  assert.match(sharedTheorySource, /minutes=\{45\}/);
+test("A2 Chapters 13–20 have a 60-minute core and a complete two-hour teaching route", async () => {
+  const shared = await readFile(new URL("../app/_components/paper-three-lesson.tsx", import.meta.url), "utf8");
+  const timings = [...shared.matchAll(/\btime:\s*"(\d+) min · cumulative (\d+)",\s*core:\s*(true|false)/g)];
+  assert.equal(timings.length, 13);
+  let time = 0;
+  timings.forEach(([, duration, cumulative, core], i) => {
+    time += Number(duration);
+    assert.equal(time, Number(cumulative));
+    assert.equal(core, i < 10 ? "true" : "false");
+    if (i === 9) assert.equal(time, 60);
+    if (i === 11) assert.equal(time, 90);
+  });
+  assert.equal(time, 120);
+  assert.match(shared, /<HomeworkSheet[\s\S]*?splitCoreHomework/);
+  assert.match(shared, /<PaperTask/);
+  assert.match(shared, /Adapted from/);
+  for (let n = 1; n <= 29; n++) {
+    const number = String(n).padStart(2, "0");
+    const chapter = n <= 6 ? 13 : n <= 10 ? 14 : n <= 16 ? 15 : n <= 20 ? 16 : n <= 22 ? 17 : n <= 24 ? 18 : n <= 27 ? 19 : 20;
+    const src = await readFile(new URL("../app/a2/lesson-" + number + "/a2-lesson-" + number + "-client.tsx", import.meta.url), "utf8");
+    assert.match(src, /satisfies PaperThreeLessonSpec/);
+    assert.ok(src.includes('lessonNumber: "' + number + '"'));
+    assert.ok(src.includes('chapter: "' + chapter + '"'));
+    assert.equal((src.split("concepts:")[1].split("model:")[0].match(/\blabel:/g) ?? []).length, 6);
+    const [teaching, homework] = src.split(/\bhomework:\s*\{/);
+    const papers = [...teaching.matchAll(/source:\s*"9618\/([34])[123] /g)].map(m => m[1]);
+    assert.deepEqual(papers, n <= 24 ? ["3", "3"] : ["3", "4"], number);
+    if (n > 24) assert.match(homework, /source:\s*"9618\/4[123] /, number);
+    assert.match(homework, /source:\s*"9618\/3[123] /, number);
+    assert.match(homework, /challenge:/, number);
+    const sections = homework.split(/\bcode:\s*"[ABC]"/).slice(1);
+    assert.equal(sections.length, 3);
+    for (const section of sections) {
+      const marks = [...section.split("challenge:")[0].matchAll(/\bmarks:\s*(\d+)/g)];
+      assert.equal(marks.reduce((sum, m) => sum + Number(m[1]), 0), 10, number);
+      assert.equal(marks.length, (section.split("challenge:")[0].match(/\banswer:/g) ?? []).length, number);
+    }
+  }
+});
 
-  for (const [label, sourcePath, questionPattern, paperPattern] of sourceCases) {
-    const source = await readFile(new URL(sourcePath, import.meta.url), "utf8");
-    const timings = [...source.matchAll(/\btime:\s*["'](\d+) min["']/g)].map((match) => Number(match[1]));
-    const marks = [...source.matchAll(questionPattern)].map((match) => Number(match[1]));
-    assert.equal(timings.length, 15, `${label} should contain exactly 15 timed slides`);
-    assert.equal(timings.reduce((sum, value) => sum + value, 0), 90, `${label} should total 90 minutes`);
-    assert.equal(marks.length, 9, `${label} should contain nine homework questions`);
-    assert.equal(marks.reduce((sum, value) => sum + value, 0), 30, `${label} homework should total 30 marks`);
-    assert.match(source, /PAST PAPER PRACTICE|PAST PAPER|PUBLISHED-PAPER|AUTHENTIC BENCHMARK/i);
-    assert.match(source, paperPattern);
-    assert.match(source, /HomeworkSheet|A2TheoryLesson/);
-    assert.doesNotMatch(source, /answer-key/i);
+test("A2 vocabulary stays within the correct chapter and covers every lesson", async () => {
+  const directory = await (await render("/a2")).text();
+  for (const [topic, chapter, first, last] of [["advanced-data", 13, 1, 6], ["internet", 14, 7, 10], ["architecture", 15, 11, 16], ["operating-systems", 16, 17, 20], ["security-a2", 17, 21, 22], ["intelligence", 18, 23, 24], ["advanced-algorithms", 19, 25, 27], ["further-programming", 20, 28, 29]]) {
+    const path = "/notes/" + topic + "/words";
+    assert.ok(directory.includes('href="' + path + '/"'));
+    const html = (await (await render(path)).text()).replaceAll("<!-- -->", "");
+    assert.ok(html.includes('href="/a2/#a2-' + chapter + '"'));
+    assert.ok(html.includes('href="/notes/chapters/#a2-' + chapter + '"'));
+    const options = html.match(/<select aria-label="Vocabulary group">([\s\S]+?)<\/select>/)?.[1];
+    assert.ok(options);
+    for (let n = first; n <= last; n++) assert.ok(options.includes(">L" + String(n).padStart(2, "0") + " · "));
+    assert.match(html, /aria-label="Search vocabulary"/);
+    assert.match(html, /aria-label="Next word"/);
+  }
+});
+
+test("Paper 4 lab follows the shared deck and includes runnable classroom data", async () => {
+  const src = await readFile(new URL("../app/a2/lab-01/a2-lab-01-client.tsx", import.meta.url), "utf8");
+  assert.match(src, /satisfies PaperThreeLessonSpec/);
+  const html = await (await render("/a2/lab-01")).text();
+  assert.match(html, /syllabus-a2-lesson-29\.png/);
+  assert.match(html, /class="reading-header"/);
+  assert.match(html, /textbook\/a2\/lesson-29/);
+  assert.match(html, /60-minute core/);
+  assert.match(src, /9618\/41 O\/N 2024/);
+  assert.match(src, /9618\/42 M\/J 2024/);
+  const wordFile = await readFile(new URL("../public/notes/a2-practical/Easy.txt", import.meta.url), "utf8");
+  assert.equal(wordFile.trim().split(/\r?\n/).length, 5);
+  const sections = src.split("homework:")[1].split(/code: "[ABC]"/).slice(1);
+  assert.equal(sections.length, 3);
+  for (const section of sections) {
+    const marks = [...section.matchAll(/\bmarks:\s*(\d+)/g)].map(m => Number(m[1]));
+    assert.equal(marks.length, 3);
+    assert.equal(marks.reduce((a,b) => a + b), 10);
+  }
+  for (const [file, count] of [["Scores.txt", 5], ["Data.txt", 45]]) {
+    const path = "/notes/a2-practical/" + file;
+    assert.ok(html.includes('href="' + path + '"'));
+    const data = await readFile(new URL("../public" + path, import.meta.url), "utf8");
+    const lines = data.trim().split(/\r?\n/);
+    assert.equal(lines.length, count);
+    if (count === 5) assert.equal(lines.reduce((a,b) => a + Number(b), 0), 70);
   }
 });
 
@@ -898,15 +1056,16 @@ test("A2 Chapters 14 and 15 preserve current-syllabus model boundaries", async (
   const [networkLesson, logicLesson, diagrams] = await Promise.all([
     readFile(new URL("../app/a2/lesson-07/a2-lesson-07-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-15/a2-lesson-15-client.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/_components/a2-advanced-diagrams.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/_components/ch15-labs.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(networkLesson, /Application[\s\S]*Transport[\s\S]*Internet[\s\S]*Link/);
-  assert.match(networkLesson, /uses <strong>Internet<\/strong> where[^\n]*Network[^\n]*<strong>Link<\/strong>[^\n]*Data Link \+ Physical/);
-  assert.match(logicLesson, /Draw and label a NOR SR latch/);
-  assert.match(logicLesson, /MORE THAN TWO INPUTS/);
-  assert.match(logicLesson, /SrLatchDiagram/);
-  assert.match(diagrams, /Cross-coupled NOR SR latch/);
+  assert.match(networkLesson, /Network maps to Internet[\s\S]*Data Link \+ Physical map to Link/);
+  assert.match(logicLesson, /Draw an SR flip-flop using two NOR gates/);
+  assert.match(logicLesson, /three-input (truth table|AND)/);
+  assert.match(logicLesson, /rising-edge JK/);
+  assert.match(diagrams, /Two NOR gates\. R and Q prime feed the gate producing Q/);
+  assert.match(diagrams, /<NorPair \/>/);
 });
 
 test("A2 Chapters 16 and 17 cover every named current-syllabus boundary", async () => {
@@ -917,7 +1076,7 @@ test("A2 Chapters 16 and 17 cover every named current-syllabus boundary", async 
     readFile(new URL("../app/a2/lesson-20/a2-lesson-20-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-21/a2-lesson-21-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-22/a2-lesson-22-client.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/_components/a2-advanced-diagrams.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/_components/ch16-labs.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(processes, /CPU time[\s\S]*main memory[\s\S]*secondary storage[\s\S]*input\/output/i);
@@ -932,10 +1091,12 @@ test("A2 Chapters 16 and 17 cover every named current-syllabus boundary", async 
   assert.match(translation, /syntax diagrams[\s\S]*BACKUS[–-]NAUR FORM[\s\S]*RPN/i);
   assert.match(encryption, /recipient's public key[\s\S]*recipient's private key/i);
   assert.match(encryption, /sender's private key[\s\S]*sender's public key/i);
-  assert.match(trust, /quantum cryptography[\s\S]*SSL \/ TLS[\s\S]*digital certificate/i);
-  assert.match(trust, /Generates key pair \+ CSR[\s\S]*Verifies identity\/control[\s\S]*Signs certificate/i);
-  assert.match(diagrams, /Required process states and valid transitions/);
-  assert.match(diagrams, /Logical pages mapped through a page table to physical frames/);
+  for (const concept of [/quantum cryptography/i, /SSL\/TLS/, /digital certificate/i, /handshake protocol/i, /record protocol/i,
+    /key pair/i, /control of (?:a|the|its) domain/i, /signs the certificate/i, /public key/i]) assert.match(trust, concept);
+  assert.match(diagrams, /Dispatch sends a ready process to running/i);
+  assert.match(diagrams, /PageTable[\s\S]*frame/i);
+  assert.match(diagrams, /os16-gantt/);
+  assert.match(diagrams, /os16-stack/);
 });
 
 test("A2 Chapters 18 and 19 cover every named current-syllabus boundary", async () => {
@@ -945,7 +1106,7 @@ test("A2 Chapters 18 and 19 cover every named current-syllabus boundary", async 
     readFile(new URL("../app/a2/lesson-25/a2-lesson-25-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-26/a2-lesson-26-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-27/a2-lesson-27-client.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/_components/a2-advanced-diagrams.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/_components/ch19-labs.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(graphs, /Dijkstra[\s\S]*A\*[\s\S]*heuristic/i);
@@ -959,19 +1120,26 @@ test("A2 Chapters 18 and 19 cover every named current-syllabus boundary", async 
   assert.match(algorithms, /Auxiliary space|space complexity/i);
   assert.match(adts, /stack[\s\S]*queue[\s\S]*linked list[\s\S]*dictionary[\s\S]*binary tree[\s\S]*graph/i);
   assert.match(adts, /FIND \/ INSERT \/ DELETE|find[\s\S]*insert[\s\S]*delete/i);
-  assert.match(adts, /Two LIFO stacks can expose FIFO queue behaviour|ADT FROM ANOTHER ADT/i);
+  assert.match(adts, /queue from stacks/i);
+  assert.match(adts, /no graph code/i);
   assert.match(recursion, /base case[\s\S]*winding[\s\S]*unwinding/i);
   assert.match(recursion, /ACTIVATION RECORD|return address/i);
-  assert.match(diagrams, /Weighted graph with shortest path highlighted/);
-  assert.match(diagrams, /Artificial neural network with back propagation/);
-  assert.match(diagrams, /Recursive factorial calls winding and unwinding on a stack/);
+  const ai = await readFile(new URL("../app/_components/ch18-labs.tsx", import.meta.url), "utf8");
+  assert.match(ai, /function Graph\(/);
+  assert.match(ai, /function trace\(useEstimate/);
+  assert.match(ai, /function Neurons\(/);
+  assert.match(ai, /function Regression\(/);
+  for (const key of ai.matchAll(/"(9618\/3[123] [MO]\/[JN] \d{4} Q[^"]+)": \{/g)) {
+    assert.ok(graphs.replaceAll(" · Q", " Q").includes(key[1]), key[1] + " should have a question");
+  }
+  for (const part of [/function Sort\(/, /function Tree\(/, /function stackTrace\(/, /function Stack\(/]) assert.match(diagrams, part);
 });
 
 test("A2 Chapter 20 covers every named current-syllabus boundary", async () => {
   const [paradigms, files, diagrams] = await Promise.all([
     readFile(new URL("../app/a2/lesson-28/a2-lesson-28-client.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/a2/lesson-29/a2-lesson-29-client.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/_components/a2-advanced-diagrams.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/_components/ch20-labs.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(paradigms, /low-level[\s\S]*imperative[\s\S]*object-oriented[\s\S]*declarative/i);
@@ -983,15 +1151,14 @@ test("A2 Chapter 20 covers every named current-syllabus boundary", async () => {
   assert.match(files, /serial[\s\S]*sequential[\s\S]*random/i);
   assert.match(files, /SEEK[\s\S]*GETRECORD[\s\S]*PUTRECORD/i);
   assert.match(files, /exception[\s\S]*TRY[\s\S]*EXCEPT/i);
-  assert.match(diagrams, /Four programming paradigms compared/);
-  assert.match(diagrams, /Serial, sequential and random file organisation/);
-  assert.match(diagrams, /Normal and exceptional control flow/);
+  for (const visual of [/function Tickets\(/, /function Records\(/, /function Addressing\(/, /function scoreTrace\(/]) assert.match(diagrams, visual);
+  assert.match(paradigms, /excludes low-level and declarative programming from Paper 4/i);
 });
 
 test("the recent-paper index uses authorised access and labels unreleased material", async () => {
   const [dataSource, rootSource] = await Promise.all([
     readFile(new URL("../app/_data/exam-papers.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    (await render("/")).text(),
   ]);
   const years = [...dataSource.matchAll(/\byear:\s*(20\d{2})/g)].map((match) => Number(match[1]));
   assert.deepEqual(years, [2024, 2025, 2026]);
@@ -1000,6 +1167,6 @@ test("the recent-paper index uses authorised access and labels unreleased materi
   assert.match(dataSource, /status: "pending"/);
   assert.match(dataSource, /Not yet available/);
   assert.doesNotMatch(dataSource, /href:\s*["']#["']/);
-  assert.match(rootSource, /href="\.\/a2\/"/);
-  assert.match(rootSource, /href="\.\/exam-papers\/"/);
+  assert.match(rootSource, /href="\/a2\/"/);
+  assert.match(rootSource, /href="\/exam-papers\/"/);
 });

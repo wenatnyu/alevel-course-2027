@@ -1,30 +1,107 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
+function TransferExample() {
+  return (
+    <figure className="compression06-transfer" aria-label="At 2 MiB per second, the 24 MiB original transfers in 12 seconds and the 6 MiB copy transfers in 3 seconds.">
+      <div><strong>Original</strong><span>24 MiB</span><b>12 seconds</b></div>
+      <div><strong>Compressed</strong><span>6 MiB</span><b>3 seconds</b></div>
+      <figcaption>Both transfers use the same connection at 2 MiB per second.</figcaption>
+    </figure>
+  );
+}
+
+function findRuns(row: string) {
+  const runs: { value: string; count: number; start: number }[] = [];
+  for (let i = 0; i < row.length; i++) {
+    const last = runs[runs.length - 1];
+    if (last && row[i] === last.value) last.count++;
+    else runs.push({ value: row[i], count: 1, start: i });
+  }
+  return runs;
+}
+
+function PixelRow({ row, start = 0, length = row.length }: {
+  row: string;
+  start?: number;
+  length?: number;
 }) {
   return (
-    <div className="l6-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={`l6-reveal-${id}`}>
-        {visible ? "Hide answer" : "Reveal answer"}
-      </button>
-      <div id={`l6-reveal-${id}`} className={visible ? "l6-reveal__panel visible" : "l6-reveal__panel"} hidden={!visible}>
-        {children}
-      </div>
+    <div className="compression06-pixels" role="img" aria-label={`Pixel values in order: ${row.split("").join(" ")}`}>
+      {row.split("").map((value, i) => (
+        <span key={i} data-value={value} data-active={i >= start && i < start + length}>{value}</span>
+      ))}
     </div>
+  );
+}
+
+const pictureRow = "WWWWWWRRRBBBBBWW";
+
+function RunWalkthrough() {
+  const row = "BBBBBGGWWWBB";
+  const runs = findRuns(row);
+  const [index, setIndex] = useState(0);
+  const current = runs[index];
+  const encoded = runs.slice(0, index + 1);
+  const complete = index === runs.length - 1;
+  return (
+    <figure className="compression06-walk">
+      <PixelRow row={row} start={current.start} length={current.count} />
+      <figcaption>
+        <div aria-live="polite" aria-atomic="true">
+          <p>Run {index + 1} · {current.count} consecutive {current.value} pixels</p>
+          <div className="compression06-pairs">
+            {encoded.map(({ count, value, start }) => <code key={start}>({count}, {value})</code>)}
+          </div>
+        </div>
+        <div className="compression06-actions">
+          <button type="button" disabled={!index} onClick={() => setIndex(index - 1)}>Previous run</button>
+          <button type="button" onClick={() => setIndex(complete ? 0 : index + 1)}>{complete ? "Start again" : "Next run"}</button>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+const examples = [
+  { name: "Long runs", row: "BBBBBBWWWWWW" },
+  { name: "Pairs", row: "BBWWBBWWBBWW" },
+  { name: "Alternating", row: "BWBWBWBWBWBW" },
+];
+
+function RunCost() {
+  const [index, setIndex] = useState(0);
+  const row = examples[index].row;
+  const count = findRuns(row).length;
+  const size = count * 2;
+  const difference = row.length - size;
+  return (
+    <figure className="compression06-cost">
+      <div className="compression06-actions" role="group" aria-label="Arrange twelve pixels">
+        {examples.map(({ name }, i) =>
+          <button type="button" key={name} aria-pressed={index === i} onClick={() => setIndex(i)}>{name}</button>
+        )}
+      </div>
+      <PixelRow row={row} />
+      <figcaption aria-live="polite" aria-atomic="true" className="reading-example">
+        <p>Original · {row.length} pixels × 1 byte = {row.length} bytes</p>
+        <p>Encoded · {count} runs × 2 bytes = {size} bytes</p>
+        <p><strong>{difference === 0 ? "The size stays the same." : difference > 0
+          ? `RLE saves ${difference} bytes.`
+          : `RLE adds ${-difference} bytes.`}</strong></p>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -32,7 +109,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A",
     title: "Compression principles",
-    subtitle: "Need, definitions and justified choices",
+    subtitle: "Definitions and choices · slides 02–03 and 08",
     marks: 10,
     questions: [
       {
@@ -53,7 +130,7 @@ const homeworkSections: HomeworkSection[] = [
         id: "l6-3",
         marks: 4,
         lines: 4,
-        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) A sound file is compressed by reducing its sampling rate. State whether this is lossy or lossless and justify. [2]</b></p><p><b>(b) Explain why lossless compression is more appropriate than lossy compression for a text file. [2]</b></p><p>9618/12 O/N 2025 Q6(a) + 9618/12 O/N 2022 Q8(c)(ii)</p></>,
+        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) A sound file is compressed by reducing its sampling rate. State whether this is lossy or lossless and justify. [2]</b></p><p><b>(b) Explain why lossless compression is more appropriate than lossy compression for a text file. [2]</b></p><p className="question-source">Adapted from 9618/12 O/N 2025 Q6(a) + 9618/12 O/N 2022 Q8(c)(ii)</p></>,
         answer: <p><b>(a) Lossy:</b> samples are permanently removed, so the original cannot be reconstructed exactly. <b>(b) Lossless:</b> all characters/data are required; losing data could corrupt the text or change its meaning. <em>[2 + 2]</em></p>,
       },
     ],
@@ -61,7 +138,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "B",
     title: "Run-length encoding and file types",
-    subtitle: "Use the declared count/value rule",
+    subtitle: "Runs and file types · slides 04–07",
     marks: 10,
     questions: [
       {
@@ -97,14 +174,14 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "C",
     title: "Past paper practice",
-    subtitle: "Adapted from 9618/13 M/J 2024 Q2(b)",
+    subtitle: "Question 8 adapts 9618/13 M/J 2024 Q2(b) · slides 07 and 09",
     marks: 10,
     questions: [
       {
         id: "l6-8",
         marks: 5,
         lines: 5,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>An image is compressed before it is transferred online.</b></p><p>(a) State three benefits of using lossy rather than lossless compression. [3]</p><p>(b) Explain how RLE can compress the bitmap data. [2]</p></>,
+        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>An image is compressed before it is transferred online.</b></p><p>(a) State three benefits of using lossy rather than lossless compression. [3]</p><p>(b) Explain how RLE can compress the bitmap data. [2]</p><p className="question-source">Adapted from 9618/13 M/J 2024 · Q2(b)(i)–(ii)</p></>,
         answer: <p><b>(a)</b> Any three: <strong>less storage than lossless</strong>, <strong>faster transfer/download than lossless</strong>, <strong>less bandwidth</strong>, or <strong>less data allowance used</strong>. <b>(b)</b> Identify <strong>consecutive pixels with the same colour</strong>, then store the colour/pattern and the <strong>number of repetitions</strong> rather than every pixel separately. <em>[3 + 2]</em></p>,
       },
       {
@@ -119,195 +196,267 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson06Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Open with the central trade-off: represent the same useful information with fewer stored bits.",
-      prompt: "Ask which of the two visible strings is quicker to transmit and what rule the receiver must know.",
-      source: "Coursebook Section 1.07, printed pp.21-23; syllabus 1.3, p.15.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Introduce compression through a publishing decision. Separate the size of a file from what the recipient must recover.",
+      prompt: "Would you accept a tiny change to a preview photo? Would you accept a one-character change to an exam result?",
+      source: "Cambridge 9618 syllabus 2027–2029, section 1.3, p.15. Coursebook 1.07, pp.21–23.",
+      reference: "Textbook pp. 21–23",
       content: (
-        <Slide number="01" eyebrow="INFORMATION REPRESENTATION" sourceLabel="TEXTBOOK 1.07 · pp.21-23" syllabusLabel="SYLLABUS 1.3 · p.15" className="slide--l6-title">
-          <section className="l6-title-grid">
-            <div><span>LESSON 06 · 40-MINUTE CORE</span><h1>Compression<br /><em>Keep the meaning. Store less.</em></h1><p>Choose what may be discarded, preserve what must remain exact, and encode repeated data efficiently.</p></div>
-            <div className="l6-title-code"><article><small>ORIGINAL</small><code>A A A A A A B B B C C C C</code></article><b>declared count/value rule</b><article><small>RLE</small><code>(6,A) (3,B) (4,C)</code></article></div>
-          </section>
-        </Slide>
+        <article className="reading-slide reading-cover">
+          <h1>Compression</h1>
+          <p>What can we leave out of a file and still give the reader what they need?</p>
+          <SyllabusExtract lesson="06" width={1040} height={380} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Expose every examinable outcome and separate named syllabus content from textbook context.",
-      prompt: "Students identify which outcomes require explanation, application and justification.",
-      source: "2027-2029 syllabus p.15, Section 1.3.",
+      time: "3 min · cumulative 05", core: true,
+      focus: "Explain why a smaller file can take less time to transfer at a fixed data rate.",
+      prompt: "The example ignores transfer overheads. Ask how much storage each pupil saves, then multiply by 30 copies. The class saves 540 MiB.",
+      source: "Coursebook 1.07, p.21. Original transfer example for syllabus 1.3.",
+      reference: "Textbook p. 21",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK pp.21-23" syllabusLabel="SYLLABUS 1.3 · p.15" title="The syllabus names one algorithm — and four file types." className="slide--l6-map">
-          <section className="l6-route-grid"><article><span>WHY</span><h3>Need and uses</h3><p>storage · transmission · bandwidth · data allowance</p></article><article><span>WHICH</span><h3>Lossy or lossless</h3><p>distinguish · select · justify for the situation</p></article><article><span>HOW</span><h3>Compress file data</h3><p>text · bitmap · vector · sound · RLE</p></article></section>
-          <p className="l6-boundary"><Mark>WEEK 06 / 32</Mark><span>RLE is named syllabus content. Huffman, SVG and frequency-domain examples are textbook context.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Why compress the class photo?</h2>
+          <p>A teacher uses <strong>compression</strong> to reduce the number of bits needed to store and send a photo.</p>
+          <TransferExample />
+          <p>Each pupil saves <strong>18 MiB of storage</strong>, uses less mobile data and finishes the download <strong className="reading-second">9 seconds sooner</strong>.</p>
+          <p className="reading-note">How much storage would the class save across 30 copies?</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Retrieve Lesson 05 file-size ideas and make the need for compression concrete.",
-      prompt: "Students give two practical consequences of transferring a large uncompressed bitmap.",
-      source: "Coursebook p.21 transition into Section 1.07; syllabus 1.3 need for compression.",
+      time: "4 min · cumulative 09", core: true,
+      focus: "Define the two methods by comparing the original data with the decoded data.",
+      prompt: "Ask for the original value of a pixel that is now grey. If several shades have become the same grey, can a decoder tell which one it was?",
+      source: "Coursebook pp.21–23, lossless and lossy compression and reduced colour depth.",
+      reference: "Textbook pp. 21–23",
       content: (
-        <Slide number="03" eyebrow="DO NOW · RETRIEVAL" sourceLabel="TEXTBOOK p.21" syllabusLabel="SYLLABUS 1.3 — NEED & USE" title="A raw bitmap is about 24 MiB. Why might that be a problem?" className="slide--l6-retrieval">
-          <section className="l6-retrieval-grid"><article><span>SCENARIO 01</span><b>thirty students save a copy</b></article><article><span>SCENARIO 02</span><b>the file uploads on a slow connection</b></article><article><span>SCENARIO 03</span><b>the receiver uses a mobile data plan</b></article></section>
-          <Reveal id="retrieval" visible={revealed.has("retrieval")} onToggle={toggleReveal}><p>Compression can reduce storage use, transfer time, bandwidth demand and data usage. The suitable method depends on whether the exact original must be recovered.</p></Reveal>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can we recover the original?</h2>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Question</th><th scope="col">Lossless</th><th scope="col">Lossy</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">How?</th><td>Encode patterns more efficiently while retaining all information.</td><td>Discard some information permanently to reduce the size.</td></tr>
+              <tr><th scope="row">Example</th><td>Store a repeated pixel value once with its count.</td><td>Replace several similar shades of grey with a single shade.</td></tr>
+              <tr><th scope="row">After decoding</th><td>Every original value is restored exactly.</td><td>The decoder cannot recover the original shades.</td></tr>
+            </tbody>
+          </table>
+          <p className="reading-note">Even if two pictures look identical, their pixel values can differ.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Connect the need for compression to practical storage and communication outcomes.",
-      prompt: "For each scenario, students name the resource saved rather than saying only ‘smaller’.",
-      source: "Coursebook p.21; syllabus 1.3 need for and examples of compression.",
+      time: "5 min · cumulative 14", core: true,
+      focus: "Model a left-to-right scan. Start a new run whenever the value changes.",
+      prompt: "Predict each pair before advancing. Ask why the last two blue pixels need their own pair even though blue has already appeared.",
+      source: "Coursebook p.22, run-length encoding. Original bitmap row using count first.",
+      reference: "Textbook p. 22",
       content: (
-        <Slide number="04" eyebrow="WHY COMPRESS?" sourceLabel="TEXTBOOK p.21" syllabusLabel="SYLLABUS 1.3 — NEED & USE" title="A smaller representation changes what a system can store and send." className="slide--l6-need">
-          <section className="l6-benefit-grid"><article><span>STORAGE</span><b>fit more files</b><p>Reduced file size uses less secondary storage and backup capacity.</p></article><article><span>SPEED</span><b>transfer fewer bits</b><p>Uploads, downloads and delivery can finish sooner.</p></article><article><span>NETWORK USE</span><b>consume less</b><p>Less bandwidth and data allowance may be required.</p></article></section>
-          <div className="l6-exam-frame"><b>Precise exam wording</b><span>State the saved resource, then link it to the situation.</span></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Run-length encoding (RLE)</h2>
+          <p>A <strong>run</strong> is a sequence of consecutive identical values. Read the row from left to right. Replace each run with a <strong className="reading-second">(count, value)</strong> pair.</p>
+          <RunWalkthrough />
+          <p className="reading-note">B means blue, G means green and W means white. Always follow the pair order specified in the question.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define lossless compression through exact reversibility.",
-      prompt: "Ask why one altered character could make program code or a legal document unusable.",
-      source: "Coursebook pp.21-22; syllabus 1.3 lossless compression.",
+      time: "4 min · cumulative 18", core: true,
+      focus: "Practise both directions of RLE. Students should preserve order and check the total count.",
+      prompt: "Give a minute to mark the boundaries. Ask another student to decode the pairs. Count the white pixels at each end separately.",
+      source: "Original practice based on Coursebook p.22 and syllabus 1.3.",
+      reference: "Textbook p. 22 · Practice",
       content: (
-        <Slide number="05" eyebrow="LOSSLESS COMPRESSION" sourceLabel="TEXTBOOK pp.21-22" syllabusLabel="SYLLABUS 1.3 — LOSSLESS" title="Lossless decoding reconstructs the original file exactly." className="slide--l6-lossless">
-          <section className="l6-recovery-flow"><article><span>ORIGINAL</span><code>THE DATA</code></article><b>encode</b><article><span>COMPRESSED</span><code>shorter code</code></article><b>decode</b><article><span>RESTORED</span><code>THE DATA</code></article></section>
-          <div className="l6-equality"><strong>ORIGINAL</strong><i>=</i><strong>RESTORED</strong></div>
-          <p className="l6-takeaway">Use lossless compression when every bit of meaning must survive: text, source code, records and master data.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can you rebuild the row?</h2>
+          <p className="reading-question"><b>Encode</b> the 16 pixels below using (count, colour). Use W for white, R for red and B for blue.</p>
+          <PixelRow row={pictureRow} />
+          <Reveal id="row" visible={revealed.has("row")} onToggle={toggleReveal} label="pairs">
+            <p><strong>(6, W) (3, R) (5, B) (2, W)</strong> gives 6 + 3 + 5 + 2 = 16 pixels.</p>
+          </Reveal>
+          <p className="reading-question"><b>Decode</b> a different row from (4, B) (1, W) (3, B).</p>
+          <Reveal id="decode" visible={revealed.has("decode")} onToggle={toggleReveal} label="row">
+            <p><strong>B B B B W B B B</strong> · Repeating each colour the stated number of times restores every pixel. RLE is lossless.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define lossy compression through irreversible information removal.",
-      prompt: "Students explain why a preview image may tolerate change while source code cannot.",
-      source: "Coursebook pp.21-23; syllabus 1.3 lossy compression.",
+      time: "4 min · cumulative 22", core: true,
+      focus: "Keep the pixel counts and colours fixed while varying their order. Show why RLE can increase the size.",
+      prompt: "Predict each encoded size before selecting the arrangement. Ask why two pixels per run break even in this format. Ignore headers throughout.",
+      source: "Coursebook p.22, one byte for each count and one byte for each value. Original comparison.",
+      reference: "Textbook p. 22",
       content: (
-        <Slide number="06" eyebrow="LOSSY COMPRESSION" sourceLabel="TEXTBOOK pp.21-23" syllabusLabel="SYLLABUS 1.3 — LOSSY" title="Lossy compression discards or modifies information permanently." className="slide--l6-lossy">
-          <section className="l6-loss-flow"><article><span>ORIGINAL DETAIL</span><div className="l6-detail-bars"><i /><i /><i /><i /><i /><i /><i /><i /></div></article><b>remove less important detail</b><article><span>SMALLER FILE</span><div className="l6-detail-bars reduced"><i /><i /><i /><i /></div></article></section>
-          <div className="l6-inequality"><strong>DECODED VERSION</strong><i>≠</i><strong>EXACT ORIGINAL</strong></div>
-          <p className="l6-warning">Lossy can be suitable when a reduction in image or sound quality is acceptable for a much smaller transfer.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Does RLE always save space?</h2>
+          <p>Each pixel takes <strong>1 byte</strong>. In this format, each run takes <strong className="reading-second">2 bytes</strong>, one for the count and one for the colour. Rearrange the same twelve pixels.</p>
+          <RunCost />
+          <p className="reading-note">Long runs spread the cost of a count over many pixels. Short runs can make the file larger.</p>
+        </article>
       ),
     },
     {
-      time: "8 min",
-      focus: "Turn definitions into situation-linked justification.",
-      prompt: "Pairs choose before revealing; require ‘because’ and a consequence for the stated task.",
-      source: "Syllabus 1.3 justify a method in a given situation; Coursebook pp.21-23.",
+      time: "5 min · cumulative 27", core: true,
+      focus: "Cover all four file types in section 1.3. Link the method to the data being encoded.",
+      prompt: "Ask which examples let the decoder restore the original exactly. For sound, discuss why lowering the sampling resolution can change recorded amplitudes.",
+      source: "Coursebook pp.22–23. Syllabus 1.3 lists text, bitmap, vector and sound files.",
+      reference: "Textbook pp. 22–23",
       content: (
-        <Slide number="07" eyebrow="CHOOSE AND JUSTIFY" sourceLabel="TEXTBOOK pp.21-23" syllabusLabel="SYLLABUS 1.3 — JUSTIFY A METHOD" title="Start with what the task must preserve." className="slide--l6-choice">
-          <section className="l6-choice-grid"><article><span>SOURCE CODE BACKUP</span><p>Every character must be restored.</p><Reveal id="choice-code" visible={revealed.has("choice-code")} onToggle={toggleReveal}><p><strong>Lossless</strong>, because discarded or altered characters could change the program.</p></Reveal></article><article><span>PHOTO THUMBNAIL</span><p>Minor visual change is acceptable.</p><Reveal id="choice-photo" visible={revealed.has("choice-photo")} onToggle={toggleReveal}><p><strong>Lossy</strong>, because some detail can be removed to make online delivery faster.</p></Reveal></article><article><span>MASTER LOGO</span><p>The editable original must remain exact.</p><Reveal id="choice-logo" visible={revealed.has("choice-logo")} onToggle={toggleReveal}><p><strong>Lossless</strong>, so the original drawing data can be reconstructed.</p></Reveal></article><article><span>MUSIC PREVIEW</span><p>Small quality loss is acceptable.</p><Reveal id="choice-sound" visible={revealed.has("choice-sound")} onToggle={toggleReveal}><p><strong>Lossy</strong>, to reduce the data transferred while keeping acceptable sound.</p></Reveal></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>What can we compress in each file?</h2>
+          <dl className="reading-list">
+            <div><dt>Text</dt><dd>Give frequent characters shorter codes. A shared code table lets the decoder recover every character.</dd></div>
+            <div><dt>Bitmap</dt><dd>Use RLE for runs of identical pixels. If some detail can be lost, reduce colour depth and map pixels to the nearest remaining colours.</dd></div>
+            <div><dt>Vector</dt><dd>Replace repeated instructions in the drawing list with short codes. Store the key so each instruction can be restored.</dd></div>
+            <div><dt>Sound</dt><dd>Encode repeated sample values losslessly, or use fewer bits per sample and accept less precise amplitudes.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Map the syllabus file types to suitable compression ideas without over-teaching optional algorithms.",
-      prompt: "Students identify which examples preserve the exact original and which deliberately reduce detail.",
-      source: "Coursebook pp.22-23; syllabus 1.3 text, bitmap, vector and sound files.",
+      time: "4 min · cumulative 31", core: true,
+      focus: "Justify a compression choice from what the recipient needs to do.",
+      prompt: "Ask for the consequence of losing one character in the code and of losing a little detail in the preview. Would the same answer work for an archive copy?",
+      source: "Syllabus 1.3, choice of method. Sound and text examples adapted from 9618/12 O/N 2025 Q6(a) and 9618/12 O/N 2022 Q8(c)(ii).",
+      reference: "Textbook pp. 22–23 · Practice",
       content: (
-        <Slide number="08" eyebrow="FOUR FILE TYPES" sourceLabel="TEXTBOOK pp.22-23" syllabusLabel="SYLLABUS 1.3 — FILE-TYPE COMPRESSION" title="The useful method depends on the structure of the data." className="slide--l6-file-types">
-          <section className="l6-file-grid"><article><span>TEXT</span><b>lossless patterns</b><p>Repeated runs or shorter codes for frequent symbols.</p></article><article><span>BITMAP</span><b>pixels and detail</b><p>RLE repeated colours; or reduce resolution/depth lossily.</p></article><article><span>VECTOR</span><b>drawing data</b><p>Losslessly encode the drawing list or markup.</p></article><article><span>SOUND</span><b>sample data</b><p>Lossless coding, or reduce sampled detail lossily.</p></article></section>
-          <div className="l6-context-strip"><Mark>TEXTBOOK CONTEXT</Mark><span>Huffman coding · SVG markup · frequency-domain sound examples</span></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Which copy can lose detail?</h2>
+          <div className="reading-cases">
+            <section>
+              <h3>A backup of a computer program</h3>
+              <p>The programmer needs to restore the source code and run it again.</p>
+              <Reveal id="code" visible={revealed.has("code")} onToggle={toggleReveal} label="choice">
+                <p>Use <strong>lossless</strong> compression. Changing even one character could alter an instruction or cause a syntax error.</p>
+              </Reveal>
+            </section>
+            <section>
+              <h3>A short music preview</h3>
+              <p>Listeners want a quick download. They accept a small drop in sound quality.</p>
+              <Reveal id="sound" visible={revealed.has("sound")} onToggle={toggleReveal} label="choice">
+                <p>Use <strong className="reading-second">lossy</strong> compression. Lowering the sampling rate removes samples, so less data travels over the connection.</p>
+              </Reveal>
+            </section>
+          </div>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Teach a declared count/value RLE rule and the idea of consecutive runs.",
-      prompt: "Students locate the run boundaries before writing any count/value pairs.",
-      source: "Coursebook p.22; syllabus 1.3 includes run-length encoding.",
+      time: "6 min · cumulative 37", core: true,
+      focus: "Distinguish benefits of a smaller image from the mechanism of run-length encoding.",
+      prompt: "Allow four minutes of writing. For part one, count distinct resources saved. For part two, listen for consecutive pixels and a count with a value.",
+      source: "Adapted from 9618/13 M/J 2024 Q2(b)(i)–(ii).",
+      reference: "Adapted from 9618/13 M/J 2024 · Q2(b)",
       content: (
-        <Slide number="09" eyebrow="RUN-LENGTH ENCODING" sourceLabel="TEXTBOOK p.22" syllabusLabel="SYLLABUS 1.3 — RLE" title="Replace each consecutive run with its count and value." className="slide--l6-rle-rule">
-          <section className="l6-run-demo"><div><span>ORIGINAL</span><code><b>AAAAAA</b><i>BB</i><strong>CCCC</strong></code></div><b>group runs</b><div><span>(COUNT, VALUE)</span><code>(6,A) (2,B) (4,C)</code></div></section>
-          <ol className="l6-rle-steps"><li><span>01</span><p>Scan values in order.</p></li><li><span>02</span><p>Find consecutive identical values.</p></li><li><span>03</span><p>Store the repetition count, then the value.</p></li></ol>
-          <p className="l6-warning"><b>Rule first:</b> this lesson uses (count, value). An exam question may declare a different order.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Sending an image online</h2>
+          <p>The lossy version of a bitmap is smaller than the lossless version.</p>
+          <p className="reading-question"><b>State three benefits</b> of using the lossy version. <strong>[3]</strong></p>
+          <p className="reading-question"><b>Explain</b> how RLE could compress the original bitmap. <strong>[2]</strong></p>
+          <Reveal id="paper" visible={revealed.has("paper")} onToggle={toggleReveal}>
+            <ol>
+              <li>The smaller file needs less storage, transfers faster at the same data rate and uses less of the user’s data allowance.</li>
+              <li>Find <strong>consecutive pixels of the same colour</strong>. Store the <strong className="reading-second">count and colour</strong> once for each run.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "8 min",
-      focus: "Apply RLE to a bitmap row and use a checksum to catch counting errors.",
-      prompt: "Students encode independently, then check that their counts total 16 before revealing.",
-      source: "Coursebook p.22 RLE principle, adapted as an original bitmap-row task.",
+      time: "3 min · cumulative 40", core: true,
+      focus: "Check exact recovery, pair order and the reason for choosing a method.",
+      prompt: "Collect three short answers individually. If the first and last runs are merged, ask a partner to decode the result.",
+      source: "Original exit task based on syllabus 1.3 and Coursebook pp.21–23.",
+      reference: "Textbook pp. 21–23",
       content: (
-        <Slide number="10" eyebrow="GUIDED RLE ENCODING" sourceLabel="TEXTBOOK p.22 · ADAPTED TASK" syllabusLabel="SYLLABUS 1.3 — RLE" title="Encode this 16-pixel row using (count, colour)." className="slide--l6-rle-practice">
-          <section className="l6-pixel-run" role="img" aria-label="Six white pixels, three red pixels, five blue pixels and two white pixels">{["w","w","w","w","w","w","r","r","r","b","b","b","b","b","w","w"].map((colour, index) => <i className={`l6-pixel-${colour}`} key={index} />)}</section>
-          <div className="l6-symbol-row"><code>W W W W W W · R R R · B B B B B · W W</code></div>
-          <Reveal id="rle-row" visible={revealed.has("rle-row")} onToggle={toggleReveal}><p><strong>(6,W) (3,R) (5,B) (2,W)</strong>. Check: 6 + 3 + 5 + 2 = 16 pixels.</p></Reveal>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Saving the school logo</h2>
+          <p>A designer keeps an editable vector logo and makes a bitmap preview for the school website.</p>
+          <ol>
+            <li>Which kind of compression preserves every drawing instruction?</li>
+            <li>Encode the row <strong>B B B B W W B</strong> using (count, colour).</li>
+            <li>When might lossy compression suit the preview?</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <ol>
+              <li>Lossless compression restores the exact drawing list.</li>
+              <li><strong>(4, B) (2, W) (1, B)</strong></li>
+              <li>When a small loss of detail is acceptable and the smaller preview loads faster.</li>
+            </ol>
+          </Reveal>
+          <p className="reading-note">Homework 06 · 20 core marks · 10 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Decode RLE and explain why it is data-dependent rather than automatically smaller.",
-      prompt: "Students decode the first example, then compare the number of runs in the two rows.",
-      source: "Coursebook p.22 RLE strengths and limitations; syllabus 1.3.",
+      time: "5 min", core: false,
+      focus: "Read a binary pair with a fixed field width. Match it to the repeated byte in the Coursebook.",
+      prompt: "Ask why the first byte is interpreted as a count. Both sender and receiver use the same declared format.",
+      source: "Coursebook p.22, worked RLE byte sequence.",
+      reference: "Textbook p. 22 · RLE in binary",
       content: (
-        <Slide number="11" eyebrow="DECODE · THEN EVALUATE" sourceLabel="TEXTBOOK p.22" syllabusLabel="SYLLABUS 1.3 — RLE" title="RLE works well only when the runs are long enough." className="slide--l6-rle-limits">
-          <section className="l6-decode-task"><article><span>DECODE</span><code>(4,N) (1,O) (3,N)</code><Reveal id="decode" visible={revealed.has("decode")} onToggle={toggleReveal}><code>N N N N O N N N</code></Reveal></article><article><span>EFFECTIVE</span><code>BBBBBBBBBBBB</code><p>one long run → one pair</p></article><article><span>INEFFICIENT</span><code>BWBWBWBWBWBW</code><p>twelve runs → count overhead</p></article></section>
-          <p className="l6-takeaway">RLE is lossless: decoding restores every original value, provided the rule and counts are correct.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Reading an RLE pair in binary</h2>
+          <p>The first byte stores the count. The second stores a repeated value.</p>
+          <dl className="reading-list">
+            <div><dt>Count</dt><dd><code>00000100</code></dd></div>
+            <div><dt>Value</dt><dd><code>01100110</code></dd></div>
+          </dl>
+          <p className="reading-question"><b>Decode</b> the pair and calculate the space saved.</p>
+          <Reveal id="bytes" visible={revealed.has("bytes")} onToggle={toggleReveal} label="bytes">
+            <p>The count is 4. The original sequence was <strong>01100110 01100110 01100110 01100110</strong>.</p>
+            <p>The pair takes two bytes, saving two of the original four bytes.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Contrast exact text recovery with the two main bitmap choices.",
-      prompt: "Ask why ordinary text cannot tolerate a nearest-looking replacement character.",
-      source: "Coursebook pp.22-23; syllabus 1.3 text and bitmap compression.",
+      time: "6 min", core: false,
+      focus: "Use an example of variable-length coding to show how a decoder can recover text.",
+      prompt: "Read the bits left to right. Stop at each complete code. Students can check their answer by encoding the word again.",
+      source: "Coursebook p.22, Table 1.10. Four entries from the example Huffman code.",
+      reference: "Textbook p. 22 · Table 1.10",
       content: (
-        <Slide number="12" eyebrow="TEXT & BITMAP" sourceLabel="TEXTBOOK pp.22-23" syllabusLabel="SYLLABUS 1.3 — FILE TYPES" title="Preserve symbols exactly; decide whether image detail may change." className="slide--l6-text-bitmap">
-          <section className="l6-two-files"><article><span>TEXT · LOSSLESS</span><h3>Every character matters</h3><p>Encode repeated or frequent patterns more efficiently, then restore the exact sequence.</p><div><Mark>TEXTBOOK CONTEXT</Mark><small>Huffman: frequent characters can use shorter codes.</small></div></article><article><span>BITMAP · TWO ROUTES</span><h3>Preserve or reduce detail</h3><p><b>Lossless:</b> RLE consecutive same-colour pixels.<br /><b>Lossy:</b> reduce image resolution or colour depth.</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can shorter codes still be lossless?</h2>
+          <p>Huffman coding can assign shorter codes to more frequent characters. No complete code is the start of another code in the table.</p>
+          <p className="compression06-codes">
+            <span><strong>h</strong> = 110</span><span><strong>e</strong> = 10</span>
+            <span><strong>l</strong> = 0001</span><span><strong>o</strong> = 111</span>
+          </p>
+          <p className="reading-question"><b>Decode</b> the bit stream <code>1101000010001111</code>.</p>
+          <Reveal id="codes" visible={revealed.has("codes")} onToggle={toggleReveal} label="word">
+            <p>110 · 10 · 0001 · 0001 · 111 gives <strong className="reading-second">hello</strong>.</p>
+          </Reveal>
+          <p className="reading-note">Huffman coding is textbook context. The 2027 syllabus names RLE in section 1.3.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Complete the four-file syllabus objective while keeping advanced examples visibly contextual.",
-      prompt: "Students state what information is preserved or discarded in each route.",
-      source: "Coursebook p.23; syllabus 1.3 vector and sound compression.",
+      time: "5 min", core: false,
+      focus: "Distinguish the representation of data from the step that actually reduces its size.",
+      prompt: "Ask what the decoder must restore for the vector logo. In the sound example, ask which step loses information.",
+      source: "Coursebook p.23, SVG and frequency-domain sound examples. Both are additional context for syllabus 1.3.",
+      reference: "Textbook p. 23 · Extra context",
       content: (
-        <Slide number="13" eyebrow="VECTOR & SOUND" sourceLabel="TEXTBOOK p.23" syllabusLabel="SYLLABUS 1.3 — FILE TYPES" title="Compress structured drawing data and sampled sound according to purpose." className="slide--l6-vector-sound">
-          <section className="l6-two-files"><article><span>VECTOR · LOSSLESS MASTER</span><h3>Keep drawing objects editable</h3><p>Encode repeated or structured drawing-list data without changing objects or properties.</p><div><Mark>TEXTBOOK CONTEXT</Mark><small>SVG uses textual markup that can be losslessly compressed.</small></div></article><article><span>SOUND · CHOOSE</span><h3>Exact samples or smaller delivery</h3><p><b>Lossless:</b> preserve every sample value.<br /><b>Lossy:</b> reduce sampling rate/resolution or remove less audible detail.</p><div><Mark>TEXTBOOK CONTEXT</Mark><small>Frequency-domain methods are an example, not a named syllabus algorithm.</small></div></article></section>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Apply the exact marking points from a recent Paper 1 question without reproducing its wording at length.",
-      prompt: "Give four minutes of silent writing, then reveal and self-mark against the five points.",
-      source: "Adapted from 9618/13 M/J 2024 Q2(b)(i)-(ii).",
-      content: (
-        <Slide number="14" eyebrow="PAST PAPER PRACTICE · 5 MARKS" sourceLabel="Adapted from 9618/13 M/J 2024 Q2(b)" syllabusLabel="SYLLABUS 1.3" title="Benefits first. Then explain the RLE mechanism." className="slide--l6-past-paper">
-          <div className="l6-paper-banner"><Mark>ADAPTED FROM PAST PAPER</Mark><span>9618/13 · MAY/JUNE 2024 · Q2(b)</span></div>
-          <section className="l6-paper-grid"><article><span>01 · LOSSY · [3]</span><p>State three benefits of using lossy rather than lossless compression before online transfer.</p><Reveal id="paper-lossy" visible={revealed.has("paper-lossy")} onToggle={toggleReveal}><p>Any three: <strong>less storage than lossless</strong>, <strong>faster transfer than lossless</strong>, <strong>less bandwidth</strong>, <strong>less data allowance</strong>.</p></Reveal></article><article><span>02 · RLE · [2]</span><p>Explain how RLE can compress the bitmap data.</p><Reveal id="paper-rle" visible={revealed.has("paper-rle")} onToggle={toggleReveal}><p>Find <strong>consecutive same-colour pixels</strong>; store the colour/pattern and its <strong>count</strong>.</p></Reveal></article></section>
-        </Slide>
-      ),
-    },
-    {
-      time: "5 min",
-      focus: "Finish with one definition, one RLE application and one justified choice.",
-      prompt: "Students answer all three independently; reveal only after every student has committed.",
-      source: "Syllabus 1.3 exit check; Coursebook printed pp.21-23.",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET · 5 MARKS" sourceLabel="TEXTBOOK pp.21-23" syllabusLabel="SYLLABUS 1.3" title="Recover. Encode. Justify." className="slide--l6-exit">
-          <section className="l6-exit-grid"><article><span>DEFINE · [2]</span><p>Give one difference between lossy and lossless compression.</p><Reveal id="exit-define" visible={revealed.has("exit-define")} onToggle={toggleReveal}><p>Lossless can restore the exact original; lossy permanently discards or changes information.</p></Reveal></article><article><span>ENCODE · [2]</span><p>Use (count,value): K K K K M M</p><Reveal id="exit-rle" visible={revealed.has("exit-rle")} onToggle={toggleReveal}><p><strong>(4,K) (2,M)</strong></p></Reveal></article><article><span>JUSTIFY · [1]</span><p>Lossy or lossless for a text file?</p><Reveal id="exit-choice" visible={revealed.has("exit-choice")} onToggle={toggleReveal}><p><strong>Lossless</strong>, because every character must be recovered exactly.</p></Reveal></article></section>
-          <div className="l6-homework-callout"><b>HOMEWORK 06</b><span>30 marks · about 45 minutes · answers remain beside each question</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How can a publisher shrink two files?</h2>
+          <div className="reading-cases">
+            <section><h3>An editable logo</h3>
+              <p>Scalable Vector Graphics (SVG) describes shapes in text. A lossless compressor can replace repeated text with shorter references and restore the original instructions when needed.</p>
+            </section>
+            <section><h3>A music preview</h3>
+              <p>An encoder can separate sound into frequency components. It can save space by storing less audible components with reduced precision. This step loses detail permanently.</p>
+            </section>
+          </div>
+          <p className="reading-note">These textbook examples go beyond the named methods in the 2027 syllabus.</p>
+        </article>
       ),
     },
   ];
@@ -320,7 +469,7 @@ export default function Lesson06Client() {
       minutes={45}
       syllabusLabel="SYLLABUS 1.3"
       sourceLabel="TEXTBOOK 1.07 · pp.21-23"
-      instructions="Use the declared count/value order for every RLE question. For compression choices, name the category and link it to what the task must preserve. The adapted past-paper question is in Section C. Answers remain inline for teaching and printing."
+      instructions="Use the declared count/value order for every RLE question. For compression choices, name the category and link it to what the task must preserve. Questions 3 and 8 adapt past papers. Answers remain inline for teaching and printing."
       sections={homeworkSections}
       challenge={{
         id: "l6-challenge",
@@ -333,25 +482,17 @@ export default function Lesson06Client() {
   return (
     <LessonShell
       lessonNumber="06"
+      minimal
       defaultCoreOnly
       textbookHref="../textbook/lesson-06/"
-      textbookLabel="Textbook · pp.21–23"
+      textbookLabel="Coursebook reading · pp.21–23"
       chapterNoteHref="../notes/chapters/#as-1"
       chapterNoteLabel="Chapter 1 ZNotes"
       slides={slides}
       homework={homework}
-      lessonLinks={[
-        { label: "01", href: "../" },
-        { label: "02", href: "../lesson-02/" },
-        { label: "03", href: "../lesson-03/" },
-        { label: "04", href: "../lesson-04/" },
-        { label: "05", href: "../lesson-05/" },
-        { label: "06", href: "../lesson-06/", active: true },
-        { label: "07", href: "../lesson-07/" },
-      ]}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against syllabus 1.3 on p.15, Coursebook Section 1.07 printed pp.21-23, and an adapted 2024 AS Paper 1 question."
-      sourceDetail="Syllabus p.15 Section 1.3: the need for compression; lossy and lossless compression; justified method choice; compression of text, bitmap, vector and sound files; and run-length encoding · Coursebook Section 1.07 printed pp.21-23. Huffman coding, SVG markup and frequency-domain sound methods are explicitly labelled as textbook context · Past-paper practice is adapted from 9618/13 M/J 2024 Q2(b)(i)-(ii), with short rewritten prompts and mark-scheme concepts rather than reproduced paper text."
+      courseMapHref="../#as-1"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 1.3, p.15 · Coursebook 1.07, pp.21–23 · Chapter 1 ZNotes."
+      sourceDetail="The questions adapt 9618/13 M/J 2024 Q2(b)(i)–(ii), 9618/12 O/N 2025 Q6(a) and 9618/12 O/N 2022 Q8(c)(ii). RLE is named in the syllabus. Huffman coding, SVG and frequency-domain examples provide extra textbook context."
     />
   );
 }

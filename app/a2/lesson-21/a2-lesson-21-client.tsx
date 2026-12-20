@@ -1,54 +1,114 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip } from "../../_components/a2-theory-lesson";
-import { KeyJourney } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Encryption foundations", subtitle: "Use plaintext, ciphertext and key correctly", marks: 10,
-    questions: [
-      { id: "a2-21-1", marks: 3, lines: 5, prompt: <><b>Define plaintext, ciphertext and encryption.</b></>, answer: <p>Plaintext is the original/readable data <em>[1]</em>. Ciphertext is the unreadable/encrypted form <em>[1]</em>. Encryption applies an algorithm and key to transform plaintext into ciphertext <em>[1]</em>.</p> },
-      { id: "a2-21-2", marks: 3, lines: 6, prompt: <><b>Explain symmetric-key encryption.</b></>, answer: <p>The same shared secret key is used to encrypt and decrypt <em>[1]</em>. It is normally fast/suitable for large amounts of data <em>[1]</em>, but the key must be distributed securely and each communicating pair needs a shared secret <em>[1]</em>.</p> },
-      { id: "a2-21-3", marks: 4, lines: 7, prompt: <><b>Compare symmetric and asymmetric cryptography.</b></>, answer: <p>Symmetric uses one shared secret key; asymmetric uses a mathematically related public/private pair <em>[1+1]</em>. Symmetric is generally faster for bulk data <em>[1]</em>; asymmetric simplifies public key distribution but uses more computation/is generally slower <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "21",
+  chapter: "17",
+  chapterTitle: "Security",
+  title: "Symmetric and asymmetric cryptography",
+  syllabus: "17.1",
+  textbook: "TEXTBOOK CH.21 · pp.387–392",
+  tagline: "Ava sends one student a result and publishes a timetable for everyone.",
+  objectives: [
+    "Distinguish plaintext from ciphertext and explain how keys are used.",
+    "Identify the key owner and operation for a private message or a verified notice.",
+    "Compare symmetric and asymmetric methods and justify each choice.",
+  ],
+  starter: {
+    prompt: "Ava sends Ben a private result. She also posts a public notice. What must each message protect?",
+    answer: "Only Ben should read the result. Anyone can read the notice, but readers need evidence that Ava issued it and the text has stayed the same.",
+  },
+  conceptTitle: "What changes when we encrypt a message?",
+  concepts: [
+    { label: "Encryption", text: "An algorithm uses a key to turn readable plaintext into ciphertext. Decryption with the correct key recovers the plaintext." },
+    { label: "Symmetric", text: "Both parties hold the same secret key for encryption and decryption. They need a safe way to share it." },
+    { label: "Asymmetric", text: "A matched pair has a public key that others may obtain and a private key that only the owner should hold." },
+    { label: "Authenticity", text: "Ben wants evidence of who issued the notice. He needs a reliable link between Ava and her public key." },
+    { label: "Integrity", text: "Even changing “Room 5” to “Room 6” must be detectable. A hash function produces a short digest of the message." },
+    { label: "Digital signature", text: "Ava signs the digest with her private key. Ben verifies the signature against the received message using Ava’s public key." },
+  ],
+  model: {
+    title: "A message that only Ben can read",
+    code: "Ava → ciphertext → Ben",
+    caption: "Ava encrypts Room 5 using Ben’s public key. Ben uses his own private key to recover Room 5.",
+    note: "Ben makes his public key available first. Ava checks that it belongs to Ben. The message can then travel across a public network. Ben keeps his private key to himself.",
+  },
+  worked: {
+    title: "Now Ben sends a private reply",
+    prompt: "Ben replies with his candidate number. He already has his own key pair. Can he just reuse the two keys in the last diagram?",
+    steps: [
+      "Identify the person who must read the reply.",
+      "Choose that person’s public key for Ben.",
+      "Name the matching key used at the other end.",
+    ],
+    answer: "Ava must read the reply. Ben encrypts with Ava’s public key. Only Ava should have the matching private key, so she can decrypt it.",
+  },
+  comparison: {
+    title: "Which problem does each method solve?",
+    rows: [
+      { term: "Shared key", distinction: "One secret must reach both endpoints securely.", example: "Encrypt a large results file efficiently." },
+      { term: "Public-key encryption", distinction: "The recipient can publish the encryption key.", example: "Anyone can send a private submission to the office." },
+      { term: "Signature", distinction: "The sender keeps the signing key private.", example: "Everyone can check the published timetable." },
+      { term: "Both goals", distinction: "Choose a signature and encryption for separate reasons.", example: "Send a confidential, signed report to a parent." },
     ],
   },
-  {
-    code: "B", title: "Confidential delivery", subtitle: "Recipient public key in; recipient private key out", marks: 10,
-    questions: [
-      { id: "a2-21-4", marks: 3, lines: 6, prompt: <><b>Explain how a member of the public sends a private message to an organisation</b> using asymmetric cryptography.</>, answer: <p>The organisation generates a key pair and publishes its public key <em>[1]</em>. The sender encrypts using the organisation&apos;s public key <em>[1]</em>. Only the organisation&apos;s matching private key can decrypt the ciphertext <em>[1]</em>.</p> },
-      { id: "a2-21-5", marks: 3, lines: 5, prompt: <><b>Explain why the public key can be published</b> without revealing the private key.</>, answer: <p>The keys are mathematically related but designed so deriving the private key from the public key is computationally infeasible <em>[1]</em>. The public key is intended for distribution <em>[1]</em>; the private key remains secret with its owner <em>[1]</em>.</p> },
-      { id: "a2-21-6", marks: 4, lines: 7, prompt: <><b>Explain why encrypting confidential data with the sender&apos;s private key would not keep it secret.</b></>, answer: <p>The sender&apos;s public key is available to everyone <em>[1]</em>; data transformed using the matching private key could therefore be checked/recovered by anyone with the public key <em>[1]</em>. This direction supports origin verification/signing <em>[1]</em>, not confidentiality; confidentiality needs the recipient&apos;s public key <em>[1]</em>.</p> },
-    ],
+  practice: {
+    title: "A valid signature on a public notice",
+    prompt: "Ava signs “Exam at 9”. Ben receives “Exam at 10” with the original signature. How does Ben check it? Could a reader see the time without a key?",
+    cues: ["Which person made the signature?", "Which version of the message can Ben hash?", "Was the notice encrypted?"],
+    answer: "Ben hashes the received notice and checks the signature using Ava’s trusted public key. The changed text fails verification. Anyone can read the notice because signing alone leaves the text visible.",
   },
-  {
-    code: "C", title: "Verified public messages", subtitle: "Sender private key signs; sender public key verifies", marks: 10,
-    questions: [
-      { id: "a2-21-7", marks: 3, lines: 6, prompt: <><b>Explain how asymmetric keys support a verified message to the public.</b></>, answer: <p>The sender creates a digital signature using the sender&apos;s private key <em>[1]</em>. A recipient uses the sender&apos;s public key to verify it <em>[1]</em>, supporting authenticity/integrity and showing control of the private key <em>[1]</em>.</p> },
-      { id: "a2-21-8", marks: 3, lines: 6, prompt: <><b>Explain why many secure systems use both asymmetric and symmetric cryptography.</b></>, answer: <p>Asymmetric cryptography authenticates endpoints or protects agreement of a session secret <em>[1]</em>. A symmetric session key is then used for bulk data <em>[1]</em> because symmetric encryption is normally faster/less computationally expensive <em>[1]</em>.</p> },
-      { id: "a2-21-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Fred must send Sheila a confidential document. Explain the asymmetric-key steps.</b></p><p>Adapted from 9618/32 M/J 2024 Q4. [4 adapted marks]</p></>, answer: <p>Sheila generates a public/private key pair <em>[1]</em> and makes her public key available to Fred <em>[1]</em>. Fred encrypts the document with Sheila&apos;s public key <em>[1]</em>. Sheila decrypts it using her private key, which only she should possess <em>[1]</em>.</p> },
+  pitfalls: [
+    "For confidentiality, name the recipient's public key for encryption and the recipient's private key for decryption.",
+    "For verification, name the sender's private key for signing and the sender's public key for checking.",
+    "Say how the reader knows whose public key it is. A trusted certificate can supply this link.",
+  ],
+  examMethod: [
+    "Write the names of both people and underline the intended reader or the claimed author.",
+    "Give an operation, a key owner and a key type for each step. Finish with the property achieved.",
+  ],
+  papers: [
+    {
+      source: "9618/32 M/J 2024 Q4", marks: "4 MARKS",
+      prompt: "A customer, Fred, sends a confidential form to Sheila. Explain the steps that let Fred send it using asymmetric encryption.",
+      cues: [{ label: "Before sending", text: "Who creates the pair? Which key can Fred obtain?" }, { label: "At each end", text: "Name the data and the key used in each operation." }],
+      answer: "Sheila generates a key pair and keeps her private key. Fred obtains Sheila’s public key, uses it to encrypt the form and sends the ciphertext. Sheila decrypts it with her private key.",
+    },
+    {
+      source: "9618/32 M/J 2023 Q5(b)", marks: "3 MARKS",
+      prompt: "Compare symmetric and asymmetric cryptography. Address the keys, what the parties must share and the speed of processing a large file.",
+      cues: [{ label: "Compare directly", text: "Use one comparison for each point." }, { label: "Cost", text: "Which operation is usually more efficient for bulk data?" }],
+      answer: "Symmetric encryption uses one secret key for both operations. Asymmetric encryption uses a pair. The shared secret must reach both parties safely, while only the public key is distributed in the paired method. Symmetric encryption is usually faster for bulk data.",
+    },
+  ],
+  exit: ["Who decrypts a private message to Ava, and with what?", "What does a verified signature tell Ben?", "Why might a shared key be awkward for two strangers?"],
+  exitAnswers: ["Ava uses her private key.", "The matching signing key was used and the message has stayed intact, assuming a trusted public key.", "They first need to establish a secret without disclosing it to others."],
+  retrieval: ["Can Ben infer the sender from a message encrypted with his public key?", "Why is a digest alone insufficient to prove authorship?", "Ava signs and encrypts a report for Ben. Name the two keys Ben uses."],
+  retrievalAnswers: ["No. Many senders can obtain Ben’s public key.", "Anyone can compute a digest. A signature ties it to the holder of a private key.", "Ben decrypts with his private key and verifies with Ava’s public key."],
+  homework: {
+    instructions: "For each key, give its owner, its type and the operation. Assume that public keys have been checked.",
+    sections: [
+      { code: "A", title: "Keys and data", subtitle: "Use the exact terms", questions: [
+        { prompt: "A school encrypts a note. Define plaintext, ciphertext and decryption.", marks: 3, answer: "Plaintext is the original readable data. Ciphertext is its encrypted form. Decryption uses the correct key and algorithm to recover the plaintext." },
+        { prompt: "In a public-key system, what is a private key?", source: "9618/31 O/N 2022 Q6(a)", marks: 2, answer: "The owner keeps it secret. It belongs to a matched pair with a public key. For confidentiality it decrypts data encrypted with that public key." },
+        { prompt: "Name one other type of cryptography besides asymmetric encryption. Explain how an organisation uses its key pair to receive a confidential message.", source: "9618/32 O/N 2025 Q7(a)–(b)", marks: 5, answer: "Symmetric cryptography. The organisation keeps its private key secret and makes its public key available. The sender obtains that key and encrypts the plaintext with it. The organisation decrypts the received ciphertext with its private key." },
+      ] },
+      { code: "B", title: "Protect a message", subtitle: "Separate the goals", questions: [
+        { prompt: "Compare symmetric and asymmetric encryption in terms of key count and which keys can be shared.", source: "9618/32 O/N 2022 Q6(a)", marks: 2, answer: "One secret key is shared securely by both parties in symmetric encryption. An asymmetric pair has two keys, of which only the public one is distributed." },
+        { prompt: "Explain how Ava produces a digital signature for her notice before sending it.", source: "9618/32 M/J 2022 Q7(b)(i)", marks: 3, answer: "Ava applies the agreed hash function to the notice to obtain a message digest. She signs this digest using her private key." },
+        { prompt: "Ben receives a signed notice. Describe how he checks it and explain why the same signature does not keep the notice private.", marks: 5, answer: "Obtain Ava’s authenticated public key. Hash the received notice. Use the public key to verify the signature against that digest. A successful check indicates the signed content is intact. The notice is still readable because only a signature was added." },
+      ] },
+      { code: "C", title: "Apply the ideas", subtitle: "Optional practice", questions: [
+        { prompt: "Give two purposes of using cryptography to protect a message.", source: "9618/31 M/J 2022 Q8(a)(i)", marks: 2, answer: "Confidentiality limits who can read it. Authenticity provides evidence of the sender’s identity. Integrity is also valid." },
+        { prompt: "Explain why a school may use symmetric encryption for a large archive. Include a key-management problem.", marks: 3, answer: "Symmetric encryption processes large volumes efficiently. The same secret key decrypts the archive. The school must distribute that key securely to authorised readers." },
+        { prompt: "A headteacher signs a letter, then encrypts the letter and signature together for Maya. Give the four key operations and explain why signing is useful even when the letter is private.", marks: 5, answer: "The headteacher signs with the headteacher’s private key and encrypts for Maya with her public key. Maya decrypts with her private key and verifies with the headteacher’s public key. Anyone can encrypt for Maya, so confidentiality alone does not identify the sender." },
+      ] },
     ],
+    challenge: { prompt: "Ava shares a secret key with Ben. Can Ben prove to a third party that only Ava could have encrypted a particular message? Explain.", answer: "No. Ben also has the secret key and can encrypt a message with it. A personal signing key kept by Ava can provide evidence specific to Ava." },
   },
-];
+  sourceSummary: "Syllabus 17.1 · Coursebook Chapter 21, pp. 387–392 · Paper 3",
+  sourceDetail: "Figures 21.01–21.03 show the message and digest flows. The coursebook models signing as encrypting a digest. Here sign and verify describe the two operations across signature schemes. Algorithm internals on pp. 391–392 are extra reading. Numbered references identify adapted Paper 3 questions. Other tasks are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson21Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame cryptography through two separate goals.", prompt: "Do confidentiality and verified origin require the same key direction?", source: "2027–2029 syllabus 17.1; coursebook Chapter 21 printed pp.387–392.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch21" syllabusLabel="SYLLABUS 17.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 21 · 2-HOUR SESSION</span><h1>Keep it private.<br /><em>Prove who sent it.</em></h1><p>plaintext · ciphertext · symmetric · public/private key directions</p></div><div className="a2-at-hero" role="img" aria-label="Cryptographic keys provide privacy and verification"><strong>CRYPTOGRAPHY</strong><span>PLAINTEXT</span><span>CIPHERTEXT</span><span>PRIVATE</span><span>VERIFIED</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every encryption requirement in syllabus 17.1.", prompt: "Which scenario starts with a public recipient key, and which ends with public verification?", source: "Official 2027–2029 syllabus p.36.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.36" syllabusLabel="17.1 · REQUIRED" title="Know the vocabulary, compare methods and choose the key direction." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "TRANSFORM", title: "Plain ↔ cipher", body: "Algorithm plus key." }, { eyebrow: "SHARED", title: "Symmetric", body: "One secret key." }, { eyebrow: "PAIR", title: "Asymmetric", body: "Public and private keys." }, { eyebrow: "PURPOSE", title: "Private or verified", body: "Different owners and directions." }]} /></Slide> },
-    { time: "5 min", focus: "Use the core encryption vocabulary in one reversible model.", prompt: "What must change for the same plaintext to be protected differently?", source: "Coursebook §21.01 pp.387–388.", content: <Slide number="03" eyebrow="CORE MODEL" sourceLabel="TEXTBOOK pp.387–388" syllabusLabel="17.1 · HOW ENCRYPTION WORKS" title="A key controls the transformation between readable and protected data." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "INPUT", title: "Plaintext", body: "Readable original data." }, { eyebrow: "ENCRYPT", title: "Algorithm + key" }, { eyebrow: "TRANSMIT", title: "Ciphertext", body: "Unintelligible without the correct key." }, { eyebrow: "DECRYPT", title: "Recover plaintext" }]} /></Slide> },
-    { time: "6 min", focus: "Separate confidentiality from integrity and authenticity.", prompt: "If ciphertext changes in transit, which security property is threatened?", source: "Coursebook Chapter 21 security purposes; verified Paper 3 mark schemes.", content: <Slide number="04" eyebrow="SECURITY GOALS" sourceLabel="TEXTBOOK Ch21" syllabusLabel="17.1 · PURPOSE" title="Encryption protects confidentiality; signatures add origin and change checks." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "CONFIDENTIALITY", title: "Who can read?", body: "Only authorised holders of the decryption key." }, { eyebrow: "INTEGRITY", title: "Was it changed?", body: "A verified digest detects modification." }, { eyebrow: "AUTHENTICITY", title: "Who sent it?", body: "Signature links message to private-key control." }, { eyebrow: "NON-REPUDIATION", title: "Can origin be denied?", body: "A valid signature supplies evidence of origin." }]} /></Slide> },
-    { time: "6 min", focus: "Explain symmetric encryption and its key-distribution problem.", prompt: "How can two parties share the key before they have a secure channel?", source: "Coursebook §21.01 pp.387–389.", content: <Slide number="05" eyebrow="SYMMETRIC CRYPTOGRAPHY" sourceLabel="TEXTBOOK pp.387–389" syllabusLabel="17.1 · SYMMETRIC KEY" title="One shared secret performs both encryption and decryption." className="a2-slide a2-at-slide"><KeyJourney purpose="CONFIDENTIALITY WITH ONE SHARED SECRET" steps={[{ actor: "ALICE", action: "Encrypts plaintext", keyLabel: "KEY K" }, { actor: "NETWORK", action: "Carries ciphertext" }, { actor: "BOB", action: "Decrypts ciphertext", keyLabel: "SAME KEY K" }]} /></Slide> },
-    { time: "6 min", focus: "Evaluate the benefits and limitations of a shared key.", prompt: "Why is symmetric cryptography preferred for bulk data?", source: "Coursebook pp.387–389.", content: <Slide number="06" eyebrow="SYMMETRIC TRADE-OFF" sourceLabel="TEXTBOOK pp.387–389" syllabusLabel="17.1 · SYMMETRIC KEY" title="Fast data protection creates a difficult secret-sharing problem." className="a2-slide a2-at-slide"><CompareTable headers={["Benefits", "Drawbacks"]} rows={[["fast; low computational cost", "key must reach both parties securely"], ["efficient for large data streams", "compromise exposes both encryption and decryption"], ["mature algorithms and hardware support", "many communicating pairs require many shared secrets"]]} /></Slide> },
-    { time: "6 min", focus: "Define a public/private key pair without implying the private key is transmitted.", prompt: "Which key may be copied widely?", source: "Coursebook asymmetric methods pp.391–392.", content: <Slide number="07" eyebrow="ASYMMETRIC CRYPTOGRAPHY" sourceLabel="TEXTBOOK pp.391–392" syllabusLabel="17.1 · PUBLIC / PRIVATE" title="The public key is distributed; its matching private key stays with the owner." className="a2-slide a2-at-slide"><CompareTable headers={["Public key", "Private key"]} rows={[["published/shared", "kept secret by owner"], ["used by others to encrypt for owner", "decrypts confidential data sent to owner"], ["verifies owner's digital signature", "creates owner's digital signature"], ["cannot feasibly reveal private key", "loss/compromise breaks trust"]]} /></Slide> },
-    { time: "6 min", focus: "Trace private delivery from the public to one recipient.", prompt: "Whose public key is used—the sender's or the recipient's?", source: "Syllabus p.36; 9618/32 M/J 2024 Q4.", content: <Slide number="08" eyebrow="SEND A PRIVATE MESSAGE" sourceLabel="9618/32 M/J 2024 · Q4" syllabusLabel="17.1 · PUBLIC → INDIVIDUAL" title="Encrypt for the recipient using the recipient's public key." className="a2-slide a2-at-slide"><KeyJourney purpose="CONFIDENTIAL MESSAGE TO SHEILA" steps={[{ actor: "SHEILA", action: "Creates pair; publishes public key", keyLabel: "SHEILA PUBLIC" }, { actor: "FRED", action: "Encrypts the document", keyLabel: "SHEILA PUBLIC" }, { actor: "SHEILA", action: "Decrypts the ciphertext", keyLabel: "SHEILA PRIVATE" }]} /></Slide> },
-    { time: "6 min", focus: "Trace a verified public message in the reverse ownership direction.", prompt: "Why can everyone verify but only the sender create the signature?", source: "Syllabus p.36; coursebook digital signatures pp.389–391.", content: <Slide number="09" eyebrow="SEND A VERIFIED MESSAGE" sourceLabel="TEXTBOOK pp.389–391" syllabusLabel="17.1 · VERIFIED → PUBLIC" title="The sender's private key signs; the sender's public key verifies." className="a2-slide a2-at-slide"><KeyJourney purpose="VERIFIED ANNOUNCEMENT FROM SHEILA" steps={[{ actor: "SHEILA", action: "Creates signature for message", keyLabel: "SHEILA PRIVATE" }, { actor: "PUBLIC", action: "Receives message + signature" }, { actor: "READER", action: "Verifies sender and integrity", keyLabel: "SHEILA PUBLIC" }]} /></Slide> },
-    { time: "6 min", focus: "Contrast the two asymmetric scenarios in one table.", prompt: "Who is the key owner in each row?", source: "Official syllabus 17.1 key-use scenarios.", content: <Slide number="10" eyebrow="KEY-DIRECTION CHECK" sourceLabel="SYLLABUS p.36" syllabusLabel="17.1 · PRIVATE VS VERIFIED" title="Key ownership—not the word public alone—determines the answer." className="a2-slide a2-at-slide"><CompareTable headers={["Goal", "First operation", "Matching operation", "Result"]} rows={[["confidential to Bob", "encrypt with Bob public key", "Bob decrypts with Bob private key", "only Bob reads"], ["verified from Alice", "Alice signs with Alice private key", "public verifies with Alice public key", "origin/integrity checked"]]} /></Slide> },
-    { time: "7 min", focus: "Explain what asymmetric encryption does and does not guarantee.", prompt: "Does encrypting with Bob's public key prove Alice was the sender?", source: "Coursebook pp.389–392; syllabus key directions.", content: <Slide number="11" eyebrow="PURPOSE BEFORE KEY" sourceLabel="TEXTBOOK pp.389–392" syllabusLabel="17.1 · APPLY" title="Confidentiality and verified origin are separate claims." className="a2-slide a2-at-slide"><CompareTable headers={["Action", "What it supports", "What it does not prove alone"]} rows={[["encrypt with recipient public key", "only recipient private key can decrypt", "which member of the public sent it"], ["verify sender signature", "private-key control and message integrity", "that the message was secret in transit"]]} /></Slide> },
-    { time: "7 min", focus: "Introduce the efficient hybrid used by real secure channels.", prompt: "Which method handles the long data stream?", source: "Coursebook pp.392–393; supports later SSL/TLS lesson.", content: <Slide number="12" eyebrow="HYBRID PATTERN" sourceLabel="TEXTBOOK Ch21" syllabusLabel="17.1 · ENCRYPT / DECRYPT" title="Asymmetric trust can establish a fast symmetric session." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "AUTHENTICATE", title: "Check public-key identity" }, { eyebrow: "ESTABLISH", title: "Agree session secret" }, { eyebrow: "ENCRYPT", title: "Use symmetric session key" }, { eyebrow: "RENEW", title: "Discard after session" }]} /></Slide> },
-    { time: "7 min", focus: "Reject unsafe shorthand about key use.", prompt: "Students repair each sentence before seeing the answer.", source: "Syllabus 17.1 and verified 2021–2024 mark schemes.", content: <Slide number="13" eyebrow="EXAM LANGUAGE CLINIC" sourceLabel="SYLLABUS 17.1" syllabusLabel="17.1 · PRECISION" title="Always name the owner, operation, key and security purpose." className="a2-slide a2-at-slide"><CompareTable headers={["Unsafe", "Exam-safe"]} rows={[["Use the public key.", "Encrypt with the recipient's public key for confidentiality."], ["The private key is sent back.", "The recipient's private key never leaves the owner."], ["Private-key encryption is secret.", "A sender private key creates a signature for public verification."], ["Encryption proves the sender.", "Confidential encryption alone does not authenticate a public sender."]]} /></Slide> },
-    { time: "8 min", focus: "Apply the recipient-key pattern to a published-paper scenario.", prompt: "Write one mark point per step and repeat the key owner each time.", source: "Adapted from Cambridge 9618/32 M/J 2024 Q4.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/32 M/J 2024 · Q4" syllabusLabel="17.1 · 4 MARKS" title="For confidential delivery, the recipient owns both keys." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/32 M/J 2024 · Q4 · ADAPTED" marks={4} prompt={<p>Fred must send Sheila a confidential document over an untrusted network. Explain the asymmetric-key sequence. [4]</p>} answer={<ul><li>Sheila generates a matching public/private key pair. [1]</li><li>She publishes/sends her public key to Fred. [1]</li><li>Fred encrypts the document with Sheila&apos;s public key. [1]</li><li>Only Sheila decrypts with Sheila&apos;s private key. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve both cryptographic methods and both key directions.", prompt: "Students complete two arrows: confidential to X; verified from Y.", source: "Syllabus 17.1 synthesis; coursebook Chapter 21 pp.387–392.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch21 · SYLLABUS p.36" syllabusLabel="17.1 · CHECKPOINT" title="Recipient keys protect privacy; sender keys establish verification." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>PLAIN</span><p>Readable input.</p></article><article><span>CIPHER</span><p>Encrypted output.</p></article><article><span>PRIVATE TO X</span><p>X public → X private.</p></article><article><span>VERIFIED FROM Y</span><p>Y private → Y public.</p></article></section><div className="homework-callout"><b>HOMEWORK 21</b><span>30 marks · symmetric/asymmetric key use</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="21" title="Symmetric and asymmetric cryptography" syllabusLabel="SYLLABUS 17.1" sourceLabel="TEXTBOOK Ch21 · pp.387–392" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 17.1 p.36 · endorsed coursebook Chapter 21 printed pp.387–392 · verified 2022–2024 Paper 3 questions and mark schemes" sourceDetail="The lesson makes key ownership explicit in both required scenarios: recipient public-to-private for confidential delivery, and sender private-to-public for a verified message. Symmetric and asymmetric methods are compared before a supporting hybrid pattern." />;
+  return <PaperThreeLesson spec={spec} />;
 }

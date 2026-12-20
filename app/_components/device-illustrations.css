@@ -1,0 +1,49 @@
+.device-choices, .device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .24em 1.15em;
+  font-size: .91em;
+}
+.device-choices button, .device-actions button {
+  cursor: pointer;
+  color: var(--subtle);
+  padding-block: .23em;
+  min-height: 40px;
+  border-bottom: 2px solid transparent;
+}
+.device-choices button[aria-pressed=true] { color: var(--accent); border-color: currentColor; font-weight: 600; }
+.device-actions button { color: var(--accent); text-decoration: underline; text-underline-offset: .24em; }
+.device-actions button:disabled { color: var(--subtle); opacity: .68; cursor: default; text-decoration: none; }
+.device-choices button:hover, .device-actions button:enabled:hover { color: var(--teal); }
+.device-path { display: flex; gap: 3em; padding-block: .6em; }
+.device-path > div { flex: 1; position: relative; display: grid; align-content: start; gap: .3em; text-align: center; }
+.device-path strong { color: var(--accent); }
+.device-path > div:last-child strong { color: var(--teal); }
+.device-path span { color: var(--subtle); font-size: .91em; }
+.device-path > div + div::before {
+  content: "→";
+  position: absolute;
+  left: -2em;
+  width: 2em;
+  color: var(--subtle);
+  font-size: 1.5em;
+}
+.device-figure { display: grid; grid-template-columns: 45% 1fr; align-items: center; gap: 5%; }
+.device-figure[data-subject=printer] { grid-template-columns: 39% 1fr; }
+.device-figure[data-subject=ear] { grid-template-columns: 35% 1fr; }
+.device-figure svg { width: 100%; display: block; overflow: hidden; }
+.device-figure figcaption { display: grid; gap: .75em; }
+.device-figure figcaption p { line-height: 1.4; }
+.device-figure .device-choices { font-size: .85em; gap: .18em .85em; }
+.device-figure .device-choices button { min-height: 36px; }
+.device-figure figcaption strong { color: var(--accent); }
+.device-figure[data-subject=printer] figcaption p[aria-live] { min-height: 6em; }
+@media (max-width: 720px) {
+  .device-figure[data-subject] { grid-template-columns: 1fr; gap: 1em; }
+  .device-figure svg { max-width: 410px; justify-self: center; }
+  .device-figure[data-subject=printer] figcaption p[aria-live] { min-height: auto; }
+  .device-path { flex-direction: column; gap: 1.6em; }
+  .device-path > div { text-align: left; grid-template-columns: 40% 1fr; gap: .6em; }
+  .device-path > div + div::before { content: "↓"; left: 0; top: -1.38em; font-size: 1.16em; }
+}

@@ -1,0 +1,44 @@
+.prog20-tickets { display: block; width: 100%; max-height: 51dvh; margin-inline: auto; }
+.prog20-tickets :is(path, rect) { stroke: #8795a9; fill: none; stroke-width: 1.75; }
+.prog20-tickets text { fill: var(--heading); font: 500 21px Inter, sans-serif; text-anchor: middle; }
+.prog20-tickets .prog20-name { font-weight: 650; fill: var(--accent); }
+.prog20-tickets .prog20-link { stroke: var(--teal); stroke-width: 2.5; }
+.prog20-tickets .prog20-label { fill: var(--teal); }
+.prog20-pair { display: grid; grid-template-columns: minmax(0, 37%) minmax(0, 56%); gap: 7%; align-items: center; }
+.prog20-pair h3 { color: var(--heading); }
+.prog20-pair h3 + p { margin-top: .62em; }
+.prog20-pair .prog20-operation { min-height: 9.5em; }
+.prog20-operation button {
+  text-decoration: underline;
+  text-underline-offset: .21em;
+  min-height: 42px;
+  margin-block: .5em;
+  color: var(--accent);
+  cursor: pointer;
+}
+.prog20-operation [aria-live] { color: var(--teal); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(.prog20-records, .prog20-pair) table { width: 100%; margin-block: .65em; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:is(.prog20-records, .prog20-pair) :is(td, th) { padding: .32em .12em; border-bottom: 1px solid var(--hairline); text-align: center; }
+:is(.prog20-records, .prog20-pair) th { color: var(--heading); }
+.prog20-records [data-target=true], .prog20-pair [data-target=true] > * { color: var(--teal); background: #ebf8f5; font-weight: 600; }
+.prog20-pair [data-pointer=true] > * { color: var(--accent); background: #eef3ff; font-weight: 600; }
+.prog20-records table { table-layout: fixed; }
+.prog20-pair table { margin-bottom: 0; }
+.prog20-score { grid-template-columns: minmax(0, 53%) minmax(0, 44%); gap: 3%; }
+.prog20-score .sw-listing { font-size: .89em; line-height: 1.42; }
+.prog20-score .sw-listing > div { grid-template-columns: 1.5em 1fr; gap: .65em; padding-block: .04em; }
+.prog20-score .asm-steps { margin-top: .7em; gap: .25em 1em; }
+.prog20-score p { min-height: 5.9em; }
+@media (min-width: 901px) and (max-height: 720px) {
+  .prog20-score .sw-listing { line-height: 1.31; font-size: .85em; }
+}
+@media (max-width: 900px) {
+  .prog20-tickets { max-height: none; max-width: 500px; }
+  .prog20-pair { grid-template-columns: minmax(0,1fr); gap: .88em; }
+  .prog20-score .sw-listing { font-size: clamp(13px, 4vw, 17px); }
+  .prog20-score :is(.sw-listing, .sw-listing code) { letter-spacing: -.025em; }
+  .prog20-score p { min-height: 4.5em; }
+}
+@media (max-width: 520px) {
+  .prog20-records table { font-size: min(4.1vw, 18px); }
+}

@@ -1,324 +1,432 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import {
-  HomeworkSheet,
-  LessonShell,
-  Mark,
-  Slide,
-  type HomeworkSection,
-  type SlideData,
-} from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
-  const panelId = `l10-reveal-${id}`;
+function InterfaceExample() {
+  const [school, setSchool] = useState(true);
   return (
-    <div className="l10-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>
-        {visible ? "Hide mark scheme" : "Reveal mark scheme"}
-      </button>
-      <div id={panelId} className={visible ? "l10-reveal-panel l10-visible" : "l10-reveal-panel"} hidden={!visible}>
-        {children}
+    <>
+      <div className="ip-choices" role="group" aria-label="Select the laptop’s network">
+        <button type="button" aria-pressed={school} onClick={() => setSchool(true)}>School Wi-Fi</button>
+        <button type="button" aria-pressed={!school} onClick={() => setSchool(false)}>Home Wi-Fi</button>
       </div>
+      <figure className="reading-exchange ip-interface" aria-live="polite">
+        <div className="reading-device">
+          <svg aria-hidden="true" viewBox="0 0 60 46"><rect x="7" y="3" width="46" height="33" rx="3" /><path d="M7 36H3l3 6h48l3-6h-4m-28 0h10" /></svg>
+          <strong>Laptop</strong><span>Wi-Fi interface</span>
+        </div>
+        <div className="ip-lease">
+          <span>Assigned IPv4 address</span>
+          <code>{school ? "192.168.12.44" : "192.168.1.27"}</code>
+        </div>
+        <div className="reading-device reading-second">
+          <svg aria-hidden="true" viewBox="0 0 60 46"><path d="M10 12q20-18 40 0M16 19q14-13 28 0M22 26q8-7 16 0" /><circle cx="30" cy="34" r="2" /></svg>
+          <strong>{school ? "School" : "Home"}</strong><span>Local network</span>
+        </div>
+      </figure>
+    </>
+  );
+}
+
+function IPv6Example() {
+  const [short, setShort] = useState(false);
+  return (
+    <div className="ip-version">
+      <code aria-live="polite">
+        {short ? <>2001:db8<strong>::</strong>24</> : <>2001:0db8:<strong>0000:0000:<wbr />0000:0000:0000</strong>:0024</>}
+      </code>
+      <button type="button" onClick={() => setShort(!short)}>{short ? "Expand all eight groups" : "Shorten the address"}</button>
     </div>
+  );
+}
+
+function SubnetRoute() {
+  const [staff, setStaff] = useState(false);
+  return (
+    <>
+      <div className="ip-choices" role="group" aria-label="Choose the destination">
+        <span>Send to</span>
+        <button type="button" aria-pressed={!staff} onClick={() => setStaff(false)}>Lab printer</button>
+        <button type="button" aria-pressed={staff} onClick={() => setStaff(true)}>Staff server</button>
+      </div>
+      <figure className="ip-route" aria-live="polite" aria-atomic="true">
+        <div><b>Lab laptop</b><code><strong>192.168.12.</strong>44</code></div>
+        <div className="ip-route-link"><span>{staff ? "Via router" : "Local link"}</span><i aria-hidden="true" /></div>
+        <div><b>{staff ? "Staff server" : "Lab printer"}</b><code><strong>{staff ? "192.168.20." : "192.168.12."}</strong>{staff ? "10" : "8"}</code></div>
+      </figure>
+      <p aria-live="polite">{staff
+        ? <>The network IDs differ. The laptop sends the packet to a <strong>router</strong>, which can forward it to the staff subnet if access is allowed.</>
+        : <>Both devices share the same network ID. The laptop can send the job through the local switch without using a <strong>router</strong>.</>}</p>
+    </>
+  );
+}
+
+const messages = [
+  ["Browser", "DNS resolver", "Which IP address matches learn.example.org?", "The browser uses the host name from the URL. The path stays in the browser."],
+  ["DNS resolver", "Browser", "192.0.2.24", "DNS returns an IP address for the host. This address is an example for the lesson."],
+  ["Browser", "Web server", "GET /course/unit1", "The browser connects to the server at that IP address. It requests the path from the URL."],
+  ["Web server", "Browser", "Page data", "The server returns the resource. The browser renders the page."],
+] as const;
+
+function DnsTrace() {
+  const [step, setStep] = useState(0);
+  const [from, to, data, explanation] = messages[step];
+  const reply = step % 2 === 1;
+  return (
+    <>
+      <div className="ip-choices" role="group" aria-label="Stages of loading a page">
+        {["1 · Ask DNS", "2 · Get IP", "3 · Request page", "4 · Receive page"].map((name, i) =>
+          <button key={name} type="button" aria-pressed={step === i} onClick={() => setStep(i)}>{name}</button>)}
+      </div>
+      <figure className="ip-route ip-dns" aria-label={`${from} sends to ${to}`} aria-live="polite">
+        <b>Browser</b>
+        <div className="ip-route-link" data-reply={reply}><span>{data}</span><i aria-hidden="true" /></div>
+        <b>{reply ? from : to}</b>
+      </figure>
+      <p aria-live="polite">{explanation}</p>
+    </>
+  );
+}
+
+function IpTable({ solved = false }: { solved?: boolean }) {
+  return (
+    <table className="ip-fill">
+      <thead><tr><th scope="col">Type of IP address</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        <tr><td>{solved ? <strong>Public</strong> : "(a) ______"}</td><td>Allows direct addressing over the internet.</td></tr>
+        <tr><td>Static</td><td>{solved ? <strong>Stays fixed when the device rejoins the network.</strong> : "(b) ____________________"}</td></tr>
+        <tr><td>{solved ? <strong>Private</strong> : "(c) ______"}</td><td>Used for internal communication on a LAN.</td></tr>
+        <tr><td>Dynamic</td><td>{solved ? <strong>May change when the device rejoins the network.</strong> : "(d) ____________________"}</td></tr>
+      </tbody>
+    </table>
   );
 }
 
 const homeworkSections: HomeworkSection[] = [
   {
-    code: "A",
-    title: "IP formats and association",
-    subtitle: "Recognise the notation, then explain what the address identifies",
-    marks: 10,
+    code: "A", title: "IP formats and internet access",
+    subtitle: "Use the number of groups, the size of each group and the notation.", marks: 10,
     questions: [
       {
-        id: "l10-1",
-        marks: 3,
-        lines: 4,
-        prompt: <><b>For each address, state IPv4, IPv6 or invalid and give one reason.</b><p>(a) 192.168.4.27 &nbsp; (b) 2001:db8::27 &nbsp; (c) 10.4.300.8</p></>,
-        answer: <p><b>(a) IPv4:</b> four denary groups separated by full stops, each within 0–255. <b>(b) IPv6:</b> hexadecimal groups separated by colons; <code>::</code> compresses consecutive zero groups. <b>(c) Invalid IPv4:</b> 300 cannot fit in one 8-bit group. <em>[1 each]</em></p>,
+        id: "l10-1", marks: 5, lines: 4,
+        prompt: <><b>Complete the five facts about IP addresses.</b>
+          <p>IPv4 has ____ groups of ____ bits, separated by full stops.</p>
+          <p>Full IPv6 has ____ groups of ____ bits. Consecutive all-zero groups can be replaced by ____.</p>
+          <p className="question-source">Adapted from 9618/11 M/J 2023 · Q4(d)(i)</p></>,
+        answer: <p>IPv4 has <strong>4</strong> groups of <strong>8</strong> bits. IPv6 has <strong>8</strong> groups of <strong>16</strong> bits. Use <code>::</code> for the zero run. <em>[1 per blank]</em></p>,
       },
       {
-        id: "l10-2",
-        marks: 3,
-        lines: 4,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) State why a router uses a public IP address. [1]</b></p><p><b>(b) Give two IPv4/IPv6 differences other than the separator. [2]</b></p><p>Adapted from 9618/11 M/J 2024 Q8(b)(i)-(ii).</p></>,
-        answer: <p><b>(a)</b> It makes the router visible/accessible to other devices on the internet. <b>(b)</b> Any two: IPv4 has 4 groups versus 8; IPv4 uses denary versus hexadecimal; group ranges are 0–255 versus 0–FFFF; total length is 32 versus 128 bits. <em>[1 + 2]</em></p>,
+        id: "l10-2", marks: 3, lines: 5,
+        prompt: <><p>The LAN will connect to the internet through a router. The router has a public IPv6 address.</p>
+          <p><b>(i)</b> State why the router has a public IP address. [1]</p>
+          <p><b>(ii)</b> Identify two differences between IPv4 and IPv6 addresses other than the separators. [2]</p>
+          <p className="question-source">Adapted from 9618/11 M/J 2024 · Q8(b)(i)–(ii)</p></>,
+        answer: <p><b>(i)</b> Other devices on the internet can address the router. <em>[1]</em> <b>(ii)</b> IPv4 has 32 bits and IPv6 has 128 bits. IPv4 usually uses denary and IPv6 usually uses hexadecimal. Also accept four groups versus eight in full form. <em>[1 per paired comparison, max 2]</em></p>,
       },
       {
-        id: "l10-3",
-        marks: 4,
-        lines: 4,
-        prompt: <><b>Explain how IP addresses are associated with a laptop that changes from home Wi-Fi to mobile data.</b></>,
-        answer: <p>An IP address is assigned to a <strong>network interface</strong> on the current network. The home router/provider assigns an address for Wi-Fi; after changing network, the mobile provider assigns another. A dynamic address may change when the interface reconnects. The laptop can also have different addresses on two active interfaces. <em>[4]</em></p>,
+        id: "l10-3", marks: 2, lines: 3,
+        prompt: <><p>The server has the IP address <code>192.168.3.2</code></p><b>Explain why this is not an IPv6 address.</b>
+          <p className="question-source">9618/12 O/N 2023 · Q7(a)</p></>,
+        answer: <p>It uses full stops in place of colons <em>[1]</em> and consists of four 8-bit groups, giving 32 bits instead of 128 <em>[1]</em>.</p>,
       },
     ],
   },
   {
-    code: "B",
-    title: "Subnetting",
-    subtitle: "Split the address, contain traffic and explain the benefit",
-    marks: 10,
+    code: "B", title: "Subnets and address types",
+    subtitle: "Explain what each part identifies and why it matters.", marks: 10,
     questions: [
       {
-        id: "l10-4",
-        marks: 3,
-        lines: 4,
-        prompt: <><b>An address in a subnet has a network ID and a host ID.</b><p>Identify the role of each part.</p></>,
-        answer: <p>The <strong>network ID</strong> identifies the network/subnet and is shared by interfaces in it. The <strong>host ID</strong> uniquely identifies an interface within that subnet. Routers first use the network portion to direct traffic to the correct network. <em>[1 identification; 2 roles]</em></p>,
+        id: "l10-4", marks: 3, lines: 4,
+        prompt: <><p>One site has split the network into several subnetworks. An IP address in a subnetwork is divided into two parts.</p>
+          <b>Identify and describe the two parts of an IP address in a subnetwork.</b>
+          <p className="question-source">9618/13 M/J 2023 · Q2(e)</p></>,
+        answer: <p>Name the <strong>network ID</strong> and <strong>host ID</strong> <em>[1]</em>. Interfaces in the same subnet share a network ID <em>[1]</em>. A host ID identifies a particular interface within that subnet <em>[1]</em>.</p>,
       },
       {
-        id: "l10-5",
-        marks: 4,
-        lines: 5,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>Describe two benefits of subnetting a network.</b></p><p>Adapted from 9618/11 M/J 2023 Q4(d)(ii). [4]</p></>,
-        answer: <p>Any two developed benefits: <strong>less traffic/better performance</strong> because local traffic stays within its subnet; <strong>greater security</strong> because access between segments can be restricted; <strong>easier maintenance</strong> because one subnet can be changed or taken down while others continue. <em>[1 benefit + 1 linked explanation each]</em></p>,
+        id: "l10-5", marks: 4, lines: 6,
+        prompt: <><p>The network makes use of subnetting.</p><b>Describe two benefits of subnetting a network.</b>
+          <p className="question-source">9618/11 M/J 2023 · Q4(d)(ii)</p></>,
+        answer: <p>Local traffic can stay inside one subnet, reducing congestion elsewhere. Administrators can restrict traffic between subnets, so student devices cannot access staff records. Also accept easier maintenance if a change affects just one subnet. <em>[1 benefit + 1 explanation each, max 4]</em></p>,
       },
       {
-        id: "l10-6",
-        marks: 3,
-        lines: 4,
-        prompt: <><b>In 192.168.12.44/24, explain what /24 means and identify the network and host portions.</b></>,
-        answer: <p><code>/24</code> means the first <strong>24 bits</strong> are the network prefix. Therefore <code>192.168.12</code> is the network portion and the final 8-bit value <code>44</code> is the host portion for this interface. <em>[1 prefix length; 1 network; 1 host]</em></p>,
+        id: "l10-6", marks: 2, lines: 3,
+        prompt: <><p>A router has a public IP address and a private IP address.</p><b>State the purpose of a public IP address and a private IP address.</b>
+          <p className="question-source">9618/13 O/N 2024 · Q9(d)(i)</p></>,
+        answer: <p>The public address identifies the router to other devices on the internet <em>[1]</em>. The private address identifies the router to devices on the LAN <em>[1]</em>.</p>,
+      },
+      {
+        id: "l10-7", marks: 1, lines: 2,
+        prompt: <><b>State what is meant by a static private IP address.</b>
+          <p className="question-source">9618/13 M/J 2024 · Q5(d)</p></>,
+        answer: <p>The address stays fixed for this device and is used only within the private network. <em>[1 for both ideas]</em></p>,
       },
     ],
   },
   {
-    code: "C",
-    title: "Address types, URL and DNS",
-    subtitle: "Use the right identifier at the right stage",
-    marks: 10,
+    code: "C", title: "Address types, URL and DNS",
+    subtitle: "One past-paper table and two original applications.", marks: 10,
     questions: [
       {
-        id: "l10-7",
-        marks: 4,
-        lines: 4,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>Complete the four address-type descriptions: public, private, static and dynamic.</b></p><p>Adapted from 9618/12 O/N 2023 Q7(d). [4]</p></>,
-        answer: <p><strong>Public:</strong> assigned for direct visibility/access on the internet. <strong>Private:</strong> used within an internal LAN and not routed directly on the public internet. <strong>Static:</strong> fixed/does not change when the device rejoins. <strong>Dynamic:</strong> may be refreshed or changed when the device reconnects. <em>[1 each]</em></p>,
+        id: "l10-8", marks: 4, lines: 4,
+        prompt: <><b>Complete the missing names and descriptions.</b><IpTable />
+          <p className="question-source">Adapted from 9618/12 O/N 2023 · Q7(d)</p></>,
+        answer: <p>(a) Public. (b) Fixed when the device rejoins the network. (c) Private. (d) May change when the device rejoins the network. <em>[1 each]</em></p>,
       },
       {
-        id: "l10-8",
-        marks: 2,
-        lines: 3,
-        prompt: <><b>Identify the host name and path in this URL:</b><p><code>https://learn.example.org/course/unit1</code></p></>,
-        answer: <p>The <strong>host name</strong> is <code>learn.example.org</code>. The <strong>path</strong> is <code>/course/unit1</code>. DNS uses the host name; the web server uses the path to select the resource. <em>[1 each]</em></p>,
+        id: "l10-9", marks: 2, lines: 3,
+        prompt: <><b>Identify the host name and path in this URL.</b><p><code>https://learn.example.org/course/unit1</code></p><p className="question-source">Original practice · Syllabus 2.1</p></>,
+        answer: <p>The host name is <code>learn.example.org</code> <em>[1]</em>. The path is <code>/course/unit1</code> <em>[1]</em>.</p>,
       },
       {
-        id: "l10-9",
-        marks: 4,
-        lines: 5,
-        prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>Explain how a browser uses a URL and DNS to access a resource on a web server.</b></p><p>Written from syllabus 2.1; no past-paper wording claimed. [4]</p></>,
-        answer: <p>Any four linked points: the browser checks its cache; parses the URL/extracts the domain; sends the domain to a DNS resolver; DNS returns the matching IP address; the browser connects to that IP/web server; requests the resource identified by the path; receives and renders it; caches the IP record. <em>[4]</em></p>,
+        id: "l10-10", marks: 4, lines: 5,
+        prompt: <><b>Explain how a browser uses a URL and DNS to access a resource on a web server.</b><p className="question-source">Original practice · Syllabus 2.1</p></>,
+        answer: <p>The browser extracts the host name <em>[1]</em>. It requests an IP address for that host from DNS <em>[1]</em>. It uses that address to connect to the server <em>[1]</em> and requests the resource at the specified path <em>[1]</em>.</p>,
       },
     ],
   },
 ];
 
 export default function Lesson10Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      core: true,
-      focus: "Frame naming and addressing as two different jobs: humans name resources; networks route to interfaces.",
-      prompt: "Ask why a browser needs both a readable name and a numeric network address.",
-      source: "Coursebook Sections 2.08-2.09 printed pp.41-47; syllabus 2.1 p.17.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Ask students what a person types and what a router reads.",
+      prompt: "Write learn.example.org on the board. Who needs an IP address before the web page can open?",
+      source: "Cambridge 9618 syllabus 2027–2029, section 2.1, p.17. Coursebook 2.08–2.09, pp.41–47.",
+      reference: "Textbook pp. 41–47",
       content: (
-        <Slide number="01" eyebrow="CHAPTER 2 · COMMUNICATION" sourceLabel="TEXTBOOK 2.08-2.09" syllabusLabel="SYLLABUS 2.1 · p.17" className="l10-slide l10-title">
-          <section className="l10-title-grid"><div><span>LESSON 10 · 40-MINUTE CORE</span><h1>Name it.<br /><em>Address it. Route it.</em></h1><p>Move from a human-readable URL to the IP information a network can use.</p></div><div className="l10-address-hero"><article><span>NAME</span><b>learn.example.org</b></article><i>DNS</i><article><span>ADDRESS</span><b>203.0.113.24</b></article></div></section>
-        </Slide>
+        <article className="reading-slide reading-cover">
+          <h1>IP addresses, URLs and DNS</h1>
+          <p>How does your laptop find the right server when you enter a web address?</p>
+          <SyllabusExtract lesson="10" width={1040} height={500} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Expose every remaining Chapter 2 outcome and show that this lesson closes the chapter.",
-      prompt: "Students group the outcomes into format, organisation, address type and lookup.",
-      source: "2027-2029 syllabus Section 2.1 p.17.",
+      time: "4 min · cumulative 06", core: true,
+      focus: "Associate the address with a network interface on a particular network.",
+      prompt: "Switch between the two networks. What changed? A laptop may also have different addresses on Wi-Fi and Ethernet at the same time.",
+      source: "Coursebook 2.08, p.42. The two addresses are examples.",
+      reference: "Textbook p. 42",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK pp.41-47" syllabusLabel="SYLLABUS 2.1 · p.17" title="The final Chapter 2 route: format → subnet → address type → lookup." className="l10-slide l10-map">
-          <section className="l10-route"><article><span>01</span><b>FORMAT</b><p>IPv4 · IPv6</p></article><article><span>02</span><b>ORGANISE</b><p>subnetting · network/host</p></article><article><span>03</span><b>ASSIGN</b><p>public/private · static/dynamic</p></article><article><span>04</span><b>LOCATE</b><p>URL · DNS</p></article></section>
-          <p className="l10-boundary"><Mark>CHAPTER 2 CLOSE</Mark><span>Classful A/B/C addressing is historical context, not a named 2027–2029 outcome.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>One laptop, two networks</h2>
+          <p>An administrator or network service assigns an <strong>Internet Protocol (IP) address</strong> to a device’s network interface. The same laptop may get a different address when it moves.</p>
+          <InterfaceExample />
+          <p>A packet carries a <strong className="reading-second">destination IP address</strong>. Routers use it to decide where to send the packet next.</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      core: true,
-      focus: "Diagnose IP notation before teaching definitions.",
-      prompt: "Students vote valid IPv4, valid IPv6 or invalid, then justify with one format rule.",
-      source: "Coursebook 2.08 printed pp.41-46; syllabus IPv4 and IPv6 formats.",
+      time: "4 min · cumulative 10", core: true,
+      focus: "Reconnect the four octets with the place values in Lesson 01.",
+      prompt: "Cover the bottom row. Ask students to recover 192 as 128 + 64 and 44 as 32 + 8 + 4.",
+      source: "Coursebook p.42, dotted decimal notation. The address is the school laptop from the previous slide.",
+      reference: "Textbook pp. 41–42",
       content: (
-        <Slide number="03" eyebrow="DO NOW · ADDRESS DETECTIVE" sourceLabel="TEXTBOOK pp.41-46" syllabusLabel="SYLLABUS 2.1 — IP FORMAT" title="Which two could be valid IP addresses?" className="l10-slide l10-detective">
-          <section className="l10-address-cards"><article><b>192.168.7.31</b><span>IPv4 · IPv6 · invalid?</span></article><article><b>2001:db8::31</b><span>IPv4 · IPv6 · invalid?</span></article><article><b>10.2.400.7</b><span>IPv4 · IPv6 · invalid?</span></article></section>
-          <Reveal id="address-detective" visible={revealed.has("address-detective")} onToggle={toggleReveal}><p><strong>192.168.7.31</strong> is valid IPv4. <strong>2001:db8::31</strong> is valid compressed IPv6. <strong>10.2.400.7</strong> is invalid because one IPv4 8-bit group cannot exceed 255.</p></Reveal>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How to read an IPv4 address</h2>
+          <p>IPv4 uses <strong>32 bits</strong>. Each of its four 8-bit groups represents a denary number between <strong>0 and 255</strong>.</p>
+          <figure className="ip-bytes" aria-label="Binary groups and their denary values for 192.168.12.44">
+            {[192, 168, 12, 44].map(value => (
+              <div key={value}><code>{value.toString(2).padStart(8, "0")}</code><b>{value}</b></div>
+            ))}
+          </figure>
+          <p>In dotted decimal, this is <strong className="reading-second">192.168.12.44</strong>. Could <code>10.4.300.8</code> also be valid?</p>
+          <Reveal id="ipv4" label="explanation" visible={revealed.has("ipv4")} onToggle={toggleReveal}>
+            <p>In <code>10.4.300.8</code>, the value <strong>300</strong> needs more than eight bits. The address is invalid.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Correct the idea that an IP address permanently names a person or physical computer.",
-      prompt: "Ask how one laptop can hold Wi-Fi and Ethernet addresses at the same time.",
-      source: "Syllabus 2.1: how an IP address is associated with a device on a network; Coursebook p.42.",
+      time: "4 min · cumulative 14", core: true,
+      focus: "Compare the bit widths, number bases and separators. A shorter spelling represents the same 128 bits.",
+      prompt: "Ask which five groups the double colon replaces. Then ask why the double colon is used at most once.",
+      source: "Coursebook 2.08, p.46. Format practice based on 9618/11 M/J 2023 Q4(d)(i).",
+      reference: "Textbook p. 46",
       content: (
-        <Slide number="04" eyebrow="WHAT DOES AN IP ADDRESS IDENTIFY?" sourceLabel="TEXTBOOK p.42" syllabusLabel="SYLLABUS 2.1 — ASSOCIATION" title="An IP address is assigned to a network interface in a network context." className="l10-slide l10-interface">
-          <section className="l10-interface-model"><div className="l10-laptop"><b>LAPTOP</b><span>one physical device</span></div><article><span>WI-FI INTERFACE</span><b>192.168.1.24</b><p>assigned on home LAN</p></article><article><span>MOBILE INTERFACE</span><b>10.64.8.19</b><p>assigned by mobile network</p></article></section>
-          <p className="l10-takeaway">Change the network or interface and the address may change. A router has multiple interfaces and therefore multiple IP addresses.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How to shorten an IPv6 address</h2>
+          <p>IPv6 uses <strong>128 bits</strong>. In full form, eight groups of 16 bits are written in hexadecimal and separated by colons.</p>
+          <IPv6Example />
+          <dl className="reading-list">
+            <div><dt>Leading zeros</dt><dd>Within a group, <code>0db8</code> becomes <code>db8</code> and <code>0024</code> becomes <code>24</code>.</dd></div>
+            <div><dt>Zero groups</dt><dd>Use <strong className="reading-second">::</strong> once to replace a run of all-zero groups. Here it stands for five groups.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Teach IPv4 as 32 bits represented in four bounded denary groups.",
-      prompt: "Students convert the first byte 11000000 to denary and validate the address.",
-      source: "Coursebook 2.08 printed pp.41-42; syllabus IPv4 format.",
+      time: "5 min · cumulative 19", core: true,
+      focus: "Teach subnet membership using a declared boundary, then change only the destination.",
+      prompt: "Select the staff server. Which part changes? The split depends on the network configuration. It is not always after three groups.",
+      source: "Coursebook pp.42–45. Network and host ID are assessed in 9618/13 M/J 2023 Q2(e).",
+      reference: "Textbook pp. 42–45",
       content: (
-        <Slide number="05" eyebrow="IPv4 FORMAT" sourceLabel="TEXTBOOK pp.41-42" syllabusLabel="SYLLABUS 2.1 — IPv4" title="32 bits become four 8-bit groups in dotted decimal notation." className="l10-slide l10-ipv4">
-          <section className="l10-ipv4-model"><div><span>8 bits</span><b>11000000</b><strong>192</strong></div><i>.</i><div><span>8 bits</span><b>10101000</b><strong>168</strong></div><i>.</i><div><span>8 bits</span><b>00000001</b><strong>1</strong></div><i>.</i><div><span>8 bits</span><b>00011000</b><strong>24</strong></div></section>
-          <section className="l10-rule-strip"><p><b>4 groups</b></p><p><b>0–255</b> per group</p><p><b>full stops</b></p><p><b>32 bits total</b></p></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Does the packet need a router?</h2>
+          <p><strong>Subnetting</strong> divides a network into smaller networks. Here, the first three groups give the <strong>network ID</strong>. The last gives the <strong className="reading-second">host ID</strong> within that subnet.</p>
+          <SubnetRoute />
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Teach full and compressed IPv6 notation without relying on migration predictions from the older textbook.",
-      prompt: "Students expand the double colon and count the eight 16-bit groups.",
-      source: "Coursebook printed p.46; syllabus IPv6 format.",
+      time: "4 min · cumulative 23", core: true,
+      focus: "Build each two-mark answer from a benefit and a reason.",
+      prompt: "Allow two minutes for writing. Ask which packets remain in the lab and which rules protect staff records.",
+      source: "Past paper practice from 9618/11 M/J 2023 Q4(d)(ii), question paper p.11 and mark scheme p.8.",
+      reference: "9618/11 M/J 2023 · Q4(d)(ii)",
       content: (
-        <Slide number="06" eyebrow="IPv6 FORMAT" sourceLabel="TEXTBOOK p.46" syllabusLabel="SYLLABUS 2.1 — IPv6" title="128 bits are written as eight hexadecimal groups separated by colons." className="l10-slide l10-ipv6">
-          <section className="l10-ipv6-model"><span>FULL</span><code>2001:0db8:0000:0000:0000:0000:0000:0024</code><i>remove leading zeros · compress one consecutive zero run</i><span>SHORT</span><code>2001:db8::24</code></section>
-          <section className="l10-rule-strip"><p><b>8 groups</b></p><p><b>16 bits</b> per group</p><p><b>hexadecimal</b></p><p><b>128 bits total</b></p></section>
-          <p className="l10-warning"><code>::</code> may replace consecutive all-zero groups only once in an address, or expansion would be ambiguous.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Why split the school network?</h2>
+          <p className="reading-question"><b>Describe two benefits</b> of subnetting a network. <strong>[4]</strong></p>
+          <p className="reading-note">For each benefit, explain how it helps the users of this network.</p>
+          <Reveal id="benefits" visible={revealed.has("benefits")} onToggle={toggleReveal}>
+            <ol>
+              <li><strong>Less congestion.</strong> Local traffic such as print jobs stays in the lab subnet, reducing traffic elsewhere.</li>
+              <li><strong>Better access control.</strong> The school can restrict communication between subnets so students cannot reach staff records.</li>
+            </ol>
+            <p className="reading-note">Also valid: a technician can take one subnet offline for maintenance while others keep working.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "8 min",
-      core: true,
-      focus: "Use an authentic format question and make each blank correspond to one retrievable fact.",
-      prompt: "Students complete all five facts from memory, then self-mark.",
-      source: "Adapted from 9618/11 May/June 2023 Question 4(d)(i), verified against the published mark scheme.",
+      time: "4 min · cumulative 27", core: true,
+      focus: "Separate the scope of an address from its method of assignment. Explain the security implication without claiming that privacy guarantees protection.",
+      prompt: "Ask for an example of a static private address. Discuss why a public address does not automatically grant access to a service.",
+      source: "Coursebook pp.45–46. See 9618/13 M/J 2024 Q5(d) and 9618/13 O/N 2024 Q9(d)(i).",
+      reference: "Textbook pp. 45–46",
       content: (
-        <Slide number="07" eyebrow="PAST PAPER PRACTICE · 5 MARKS" sourceLabel="9618/11 M/J 2023 · Q4(d)(i)" syllabusLabel="SYLLABUS 2.1 — IP FORMAT" title="Complete the five missing IPv4 and IPv6 format facts." className="l10-slide l10-paper">
-          <section className="l10-fill-question"><p>IPv4 contains <b>___</b> groups; each group uses <b>___</b> bits.</p><p>IPv6 contains <b>___</b> groups; each group uses <b>___</b> bits.</p><p>Consecutive all-zero IPv6 groups may be replaced by <b>___</b>.</p></section>
-          <Reveal id="format-paper" visible={revealed.has("format-paper")} onToggle={toggleReveal}><p><strong>4 groups · 8 bits · 8 groups · 16 bits · <code>::</code> (double colon)</strong>. The IPv4 groups are separated by full stops; IPv6 groups use colons.</p></Reveal>
-          <p className="l10-citation">Concise adaptation of 9618/11 M/J 2023 Q4(d)(i), retaining all five original marks.</p>
-        </Slide>
+        <article className="reading-slide ip-types">
+          <h2>Two questions about an IP address</h2>
+          <table className="reading-comparison" aria-label="Two independent ways of classifying an IP address">
+            <tbody>
+              <tr><th scope="row">Where is it used?</th><td><strong>Public</strong> addresses can be routed over the internet.</td><td><strong>Private</strong> addresses are for internal use. Internet routers do not route them directly.</td></tr>
+              <tr><th scope="row">Can it change?</th><td><strong>Static</strong> addresses stay fixed when a device reconnects.</td><td><strong>Dynamic</strong> addresses may change when a device reconnects.</td></tr>
+            </tbody>
+          </table>
+          <p>A school printer can have a <strong>static private</strong> address so local users can always find it.</p>
+          <p className="reading-note">A public address can expose services to outside traffic. Access controls still matter on both networks.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Explain subnetting as a logical division of one network, not merely cutting a cable.",
-      prompt: "Students assign admin, students and guests to three logical segments.",
-      source: "Coursebook 2.08 printed pp.43-45; syllabus use of subnetting.",
+      time: "4 min · cumulative 31", core: true,
+      focus: "Read the scheme, host name and path from one complete URL.",
+      prompt: "Change unit1 to unit2 on the board. Ask what part changes and whether the browser needs a different host.",
+      source: "Syllabus 2.1, p.17. Coursebook 2.09, pp.46–47. Use the syllabus expansion Uniform Resource Locator.",
+      reference: "Textbook pp. 46–47",
       content: (
-        <Slide number="08" eyebrow="WHY SUBNET?" sourceLabel="TEXTBOOK pp.43-45" syllabusLabel="SYLLABUS 2.1 — SUBNETTING" title="Subnetting divides a network into smaller logical networks." className="l10-slide l10-subnet-purpose">
-          <section className="l10-subnet-campus" role="img" aria-label="One school network divided into admin, students and guest subnets"><strong>SCHOOL NETWORK</strong><i /><article><span>SUBNET A</span><b>ADMIN</b></article><article><span>SUBNET B</span><b>STUDENTS</b></article><article><span>SUBNET C</span><b>GUESTS</b></article></section>
-          <p className="l10-takeaway">Routers or layer-3 controls move traffic between subnets and can apply different access rules.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>What does a URL tell the browser?</h2>
+          <p>A <strong>Uniform Resource Locator (URL)</strong> identifies a resource and how to access it.</p>
+          <div className="ip-url"><code><span>https://</span><strong>learn.example.org</strong><em>/course/unit1</em></code></div>
+          <dl className="reading-list ip-parts">
+            <div><dt>Scheme</dt><dd><code>https</code> tells the browser which protocol to use.</dd></div>
+            <div><dt>Host name</dt><dd><code>learn.example.org</code> names the server the browser needs to contact.</dd></div>
+            <div><dt>Path</dt><dd><code>/course/unit1</code> identifies the resource to request on that server.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      core: true,
-      focus: "Make the network/host split visible using prefix notation and a subnet mask.",
-      prompt: "Students underline the shared network portion in three /24 addresses.",
-      source: "Coursebook pp.42-44; syllabus subnetting and device association.",
+      time: "5 min · cumulative 36", core: true,
+      focus: "Trace a lookup and a separate web request. The URL path goes to the web server.",
+      prompt: "Before each new step, ask who sends the next message and what it contains. This example assumes no cached answer.",
+      source: "Syllabus 2.1 role of the Domain Name Service, p.17. Coursebook 2.09 p.47. Addresses and messages are illustrative.",
+      reference: "Textbook p. 47",
       content: (
-        <Slide number="09" eyebrow="NETWORK ID + HOST ID" sourceLabel="TEXTBOOK pp.42-44" syllabusLabel="TEXTBOOK EXTENSION · CIDR /24 NOT NAMED" title="The prefix identifies the subnet; the remaining bits identify an interface within it." className="l10-slide l10-prefix">
-          <section className="l10-prefix-address"><span>192 . 168 . 12</span><b>.</b><strong>44</strong><i>/24</i></section>
-          <section className="l10-prefix-grid"><article><span>NETWORK PREFIX · FIRST 24 BITS</span><b>shared by this subnet</b></article><article><span>HOST PORTION · LAST 8 BITS</span><b>unique within this subnet</b></article></section>
-          <p className="l10-warning"><code>/24</code> is a decimal prefix length, not an extra 8-bit field added to the IPv4 address.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How does the browser find the server?</h2>
+          <p>The <strong>Domain Name Service (DNS)</strong> looks up an IP address for a host name. The <strong className="reading-second">web server</strong> supplies the page.</p>
+          <DnsTrace />
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Turn three memorised benefits into linked cause-and-effect explanations.",
-      prompt: "For each benefit, students must finish the sentence with because/so that.",
-      source: "Coursebook pp.43-45; syllabus use of subnetting; 9618/11 M/J 2023 Q4(d)(ii).",
+      time: "4 min · cumulative 40", core: true,
+      focus: "Check how the address is used and assigned, then review the DNS lookup.",
+      prompt: "Ask for four answers before revealing them. Finish by asking which part of a URL goes to DNS and which part names the page.",
+      source: "Table adapted from 9618/12 O/N 2023 Q7(d), paper p.12 and mark scheme p.9. Original follow-up prompt.",
+      reference: "Adapted from 9618/12 O/N 2023 · Q7(d)",
       content: (
-        <Slide number="10" eyebrow="SUBNETTING BENEFITS" sourceLabel="TEXTBOOK pp.43-45" syllabusLabel="SYLLABUS 2.1 — SUBNETTING" title="Contain traffic, restrict access and isolate maintenance." className="l10-slide l10-subnet-benefits">
-          <section className="l10-benefit-grid"><article><span>PERFORMANCE</span><b>less unnecessary traffic</b><p>local transmissions remain in their subnet</p></article><article><span>SECURITY</span><b>separate access zones</b><p>rules can limit traffic between groups</p></article><article><span>MANAGEMENT</span><b>isolate faults/change</b><p>one subnet can be maintained while others operate</p></article></section>
-          <div className="l10-answer-frame"><b>Two-mark pattern</b><span>name the benefit + explain the network consequence.</span></div>
-        </Slide>
+        <article className="reading-slide ip-exit">
+          <h2>Can you complete the table?</h2>
+          <p className="reading-question">Supply two address types and two descriptions. <strong>[4]</strong></p>
+          <IpTable solved={revealed.has("types")} />
+          <button type="button" className="ip-action" aria-pressed={revealed.has("types")} onClick={() => toggleReveal("types")}>
+            {revealed.has("types") ? "Hide answers" : "Reveal answers"}
+          </button>
+          <p className="reading-note">Homework 10 · 20 core marks · 10 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Distinguish routability from permanence and link public exposure to security implications.",
-      prompt: "Place public/private on one axis and static/dynamic on another.",
-      source: "Coursebook pp.45-46; syllabus public/private and security implications.",
+      time: "4 min", core: false,
+      focus: "Reconstruct the format from the bit lengths.",
+      prompt: "Ask students to fill all five gaps from memory, then check the products for 32 and 128.",
+      source: "Adapted from 9618/11 M/J 2023 Q4(d)(i).",
+      reference: "Adapted from 9618/11 M/J 2023 · Q4(d)(i)",
       content: (
-        <Slide number="11" eyebrow="PUBLIC OR PRIVATE?" sourceLabel="TEXTBOOK pp.45-46" syllabusLabel="SYLLABUS 2.1 — PUBLIC / PRIVATE" title="Public describes internet routability; private describes internal scope." className="l10-slide l10-public-private">
-          <section className="l10-compare"><article><span>PUBLIC IP</span><h3>globally routable</h3><ul><li>visible/reachable across the internet when services permit</li><li>must be unique in public routing</li><li>larger exposure requires strong security controls</li></ul></article><article><span>PRIVATE IP</span><h3>used inside a private network</h3><ul><li>not routed directly on the public internet</li><li>same ranges may be reused by many LANs</li><li>usually translated at the router for internet access</li></ul></article></section>
-          <p className="l10-warning">Private addressing and NAT do not replace a firewall, authentication, patching or encryption.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can you reconstruct both formats?</h2>
+          <p className="reading-question">Fill in the five gaps. <strong>[5]</strong></p>
+          <dl className="reading-list">
+            <div><dt>IPv4</dt><dd>There are ____ groups of ____ bits, separated by full stops.</dd></div>
+            <div><dt>IPv6</dt><dd>In full form there are ____ groups of ____ bits. A run of all-zero groups can be replaced by ____.</dd></div>
+          </dl>
+          <Reveal id="formats" visible={revealed.has("formats")} onToggle={toggleReveal}>
+            <p><strong>IPv4</strong> uses 4 × 8 = 32 bits. <strong className="reading-second">IPv6</strong> uses 8 × 16 = 128 bits. A double colon (<code>::</code>) can stand for a run of zero groups.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Separate the address's scope from whether its assignment changes.",
-      prompt: "Students label four combinations: public-static, public-dynamic, private-static, private-dynamic.",
-      source: "Coursebook pp.45-46; syllabus static/dynamic IP addresses.",
+      time: "5 min", core: false,
+      focus: "Read a prefix length as a number of bits. No arbitrary subnet calculations are required here.",
+      prompt: "Point out the three highlighted octets. Ask whether changing the last octet can change the subnet in this example.",
+      source: "Textbook extension to the network and host split on pp.43–45. The /24 notation is additional context.",
+      reference: "Textbook extension · pp. 43–45",
       content: (
-        <Slide number="12" eyebrow="STATIC OR DYNAMIC?" sourceLabel="TEXTBOOK pp.45-46" syllabusLabel="SYLLABUS 2.1 — STATIC / DYNAMIC" title="Static/dynamic is a second, independent classification." className="l10-slide l10-static-dynamic">
-          <section className="l10-axis"><div><span>STATIC</span><b>assignment stays fixed</b><p>useful when other devices must find a server reliably</p></div><i>ADDRESS CHANGE</i><div><span>DYNAMIC</span><b>assigned from a pool</b><p>can change on reconnect; efficient for many client devices</p></div></section>
-          <section className="l10-four-types"><p>public + static</p><p>public + dynamic</p><p>private + static</p><p>private + dynamic</p></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>What does /24 mean?</h2>
+          <p className="reading-note">Textbook extension · Section 2.1 covers subnetting. It does not specify prefix notation.</p>
+          <p>In <code>192.168.12.44/24</code>, the first <strong>24 bits</strong> identify the network. That leaves <strong className="reading-second">8 bits</strong> for the host.</p>
+          <figure className="ip-bytes ip-prefix" aria-label="Three octets for the network and one for the host">
+            {[192, 168, 12, 44].map(value => (
+              <div key={value}><code>{value.toString(2).padStart(8, "0")}</code><b>{value}</b></div>
+            ))}
+            <span>Network · 24 bits</span><span>Host · 8 bits</span>
+          </figure>
+          <p>Changing <strong className="reading-second">44</strong> to <strong className="reading-second">8</strong> gives the printer’s address. Both are on network <code>192.168.12.0/24</code>.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      core: true,
-      focus: "Decompose a URL and make clear which part DNS uses.",
-      prompt: "Students colour-code scheme, host, path, query and fragment in the example.",
-      source: "Coursebook 2.09 printed pp.46-47; syllabus URL use.",
+      time: "4 min", core: false,
+      focus: "Extend the role of DNS with an example of a resolver following referrals.",
+      prompt: "Ask which of these steps the resolver can skip if it already has a valid cached address.",
+      source: "Background for the DNS example on p.47. Server hierarchy and caching are enrichment.",
+      reference: "Extension · DNS lookup",
       content: (
-        <Slide number="13" eyebrow="URL ANATOMY" sourceLabel="TEXTBOOK 2.09 · pp.46-47" syllabusLabel="SYLLABUS 2.1 — URL" title="A Uniform Resource Locator tells software how and where to request a resource." className="l10-slide l10-url">
-          <div className="l10-url-line"><span>https</span><b>://</b><strong>learn.example.org</strong><em>/course/unit1</em><i>?week=2#quiz</i></div>
-          <section className="l10-url-key"><p><span>SCHEME</span>how to communicate</p><p><span>HOST / DOMAIN</span>which server name</p><p><span>PATH</span>which resource</p><p><span>QUERY / FRAGMENT</span>options or in-page target</p></section>
-          <p className="l10-warning">URL means <b>Uniform</b> Resource Locator. DNS resolves the host name, not the path or query.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "6 min",
-      core: true,
-      focus: "Trace a realistic DNS resolution path with caching and hierarchy.",
-      prompt: "Students number the resolver, root, TLD and authoritative stages.",
-      source: "Coursebook printed p.47; syllabus role of DNS.",
-      content: (
-        <Slide number="14" eyebrow="EXAM-STYLE ORIGINAL · 4 MARKS" sourceLabel="TEXTBOOK p.47 · DNS" syllabusLabel="CORE DNS ROLE + TEXTBOOK EXTENSION: HIERARCHY" title="Explain how a browser uses a URL and DNS to access a web resource." className="l10-slide l10-dns">
-          <section className="l10-dns-flow"><article><span>1</span><b>BROWSER</b><p>asks resolver</p></article><i>→</i><article><span>2</span><b>RESOLVER</b><p>checks cache</p></article><i>→</i><article><span>3</span><b>ROOT / TLD</b><p>directs query</p></article><i>→</i><article><span>4</span><b>AUTHORITATIVE</b><p>returns record</p></article></section>
-          <div className="l10-dns-result"><b>203.0.113.24</b><span>The browser can now contact the server and request the URL path.</span></div>
-          <Reveal id="dns-check" visible={revealed.has("dns-check")} onToggle={toggleReveal}><p>Parse the URL/extract its domain; check browser/resolver cache; query DNS; receive the IP; connect to the server; request the named resource; receive/render it. Any four linked points score. DNS does not send the web page or choose its packet route.</p></Reveal>
-          <p className="l10-citation">Original practice question. DNS hierarchy and caching are useful textbook detail beyond the syllabus wording “role of DNS”.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "5 min",
-      core: true,
-      focus: "Close Chapter 2 with an authentic four-way address classification.",
-      prompt: "Students write one exact description for each type before revealing.",
-      source: "Adapted from 9618/12 October/November 2023 Question 7(d), verified against the published mark scheme.",
-      content: (
-        <Slide number="15" eyebrow="PAST PAPER EXIT · 4 MARKS" sourceLabel="9618/12 O/N 2023 · Q7(d)" syllabusLabel="SYLLABUS 2.1 — IP TYPES" title="Define public, private, static and dynamic IP addresses." className="l10-slide l10-exit">
-          <section className="l10-exit-grid"><article><b>PUBLIC</b><span>?</span></article><article><b>PRIVATE</b><span>?</span></article><article><b>STATIC</b><span>?</span></article><article><b>DYNAMIC</b><span>?</span></article></section>
-          <Reveal id="types-exit" visible={revealed.has("types-exit")} onToggle={toggleReveal}><p><strong>Public:</strong> direct internet visibility/routing. <strong>Private:</strong> internal LAN use. <strong>Static:</strong> fixed assignment. <strong>Dynamic:</strong> may be refreshed/changed when reconnecting.</p></Reveal>
-          <div className="l10-homework"><b>HOMEWORK 10</b><span>30 marks · Chapter 2 complete</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Where does a DNS resolver look?</h2>
+          <p className="reading-note">Optional detail beyond section 2.1 · DNS hierarchy and caching</p>
+          <p>Suppose the resolver has no cached records for <strong>learn.example.org</strong>. It can follow a chain of referrals.</p>
+          <ol>
+            <li>A <strong>root server</strong> directs it to a name server for <code>.org</code>.</li>
+            <li>The <strong>.org server</strong> directs it to the name servers for <code>example.org</code>.</li>
+            <li>An <strong>authoritative server</strong> for the domain gives it the address for <code>learn.example.org</code> in our example.</li>
+          </ol>
+          <p>The resolver <strong className="reading-second">caches</strong> the answer. Until that entry expires, it can answer the same query without repeating the lookup.</p>
+        </article>
       ),
     },
   ];
@@ -326,17 +434,17 @@ export default function Lesson10Client() {
   const homework = (
     <HomeworkSheet
       lessonNumber="10"
-      title="IP Addressing, Subnetting, URLs & DNS"
+      title="IP addresses, subnetting, URLs and DNS"
       marks={30}
       minutes={45}
       syllabusLabel="SYLLABUS 2.1 · p.17"
-      sourceLabel="TEXTBOOK CH.2 · pp.41-47 + PAPER 1"
-      instructions="Treat format, scope and assignment as separate ideas. Show subnet prefix reasoning clearly. Past-paper prompts are concise adaptations with their original references and marks."
+      sourceLabel="PAPER 1 · 2023–2024 + ORIGINAL PRACTICE"
+      instructions="For comparisons, give paired points. For each benefit, explain its effect. Sections A and B use Paper 1 questions and adaptations. Section C includes two original applications."
       sections={homeworkSections}
       challenge={{
         id: "l10-challenge",
-        prompt: <p><Mark>CHALLENGE</Mark> A browser requests <code>https://media.school.example/live</code>. Trace the host name from URL through DNS, then explain how public/private addressing can appear at the school gateway.</p>,
-        answer: <p>The browser extracts <code>media.school.example</code> and asks its DNS resolver. Cached or hierarchical DNS queries return the server&apos;s public IP address; the browser then requests <code>/live</code>. Inside the school, the client may use a private IP. The gateway/router has a public-facing address and translates/forwards traffic between the private network and the internet, with security controls still required.</p>,
+        prompt: <p><strong>Textbook extension</strong> · What does /24 mean in <code>192.168.12.44/24</code>? Explain whether <code>192.168.20.10/24</code> belongs to the same subnet.</p>,
+        answer: <p>The first 24 bits identify the network. The last 8 identify the host. The network addresses are <code>192.168.12.0</code> and <code>192.168.20.0</code>, so the devices are on different subnets.</p>,
       }}
     />
   );
@@ -344,16 +452,18 @@ export default function Lesson10Client() {
   return (
     <LessonShell
       lessonNumber="10"
+      minimal
       defaultCoreOnly
-      slides={slides}
-      homework={homework}
-      courseMapHref="../?view=roadmap"
       textbookHref="../textbook/lesson-10/"
       textbookLabel="Textbook pp.41–47"
       chapterNoteHref="../notes/chapters/#as-2"
       chapterNoteLabel="Chapter 2 ZNotes"
-      sourceSummary="Checked against syllabus 2.1 p.17, Coursebook Chapter 2 printed pp.41-47, and locally archived 2023-2024 AS Paper 1 questions and mark schemes."
-      sourceDetail="Core boundary: IPv4/IPv6 formats; subnetting and network/host portions; how IP addresses are associated with network interfaces; public/private addressing and security implications; static/dynamic assignment; URL components and the role of DNS. Verified anchors: 9618/11 M/J 2023 Q4(d), 9618/11 M/J 2024 Q8(b), and 9618/12 O/N 2023 Q7(d). CIDR /24 notation and detailed DNS hierarchy/caching are explicitly marked textbook extension. This lesson completes syllabus Chapter 2."
+      slides={slides}
+      homework={homework}
+      courseMapHref="../#as-2"
+      additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]}
+      sourceSummary="Official 2027–2029 syllabus 2.1 p.17 · Coursebook Chapter 2 pp.41–47 · Chapter 2 ZNotes · Paper 1 questions and mark schemes."
+      sourceDetail="Past paper practice includes 9618/11 M/J 2023 Q4(d), 9618/13 M/J 2023 Q2(e), 9618/12 O/N 2023 Q7(a) and (d), 9618/11 M/J 2024 Q8(b), 9618/13 M/J 2024 Q5(d) and 9618/13 O/N 2024 Q9(d)(i). The URL and DNS exercises are original. Prefix notation and the resolver hierarchy are optional."
     />
   );
 }

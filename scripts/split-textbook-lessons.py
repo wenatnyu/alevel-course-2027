@@ -1,4 +1,4 @@
-"""Create authorised classroom coursebook extracts for AS Chapters 1–10.
+"""Create authorised classroom coursebook extracts for AS Chapters 1–12.
 
 The source PDF is image based and printed page numbers are seven behind the
 PDF page numbers. Some lessons intentionally draw on non-contiguous pages;
@@ -60,7 +60,7 @@ LESSONS = {
     "39": {"pages": range(170, 173), "title": "SQL DDL and core DML"},
     "40": {"pages": range(171, 177), "title": "SQL aggregation, joins and maintenance"},
     "41": {"pages": range(179, 181), "title": "Abstraction and decomposition"},
-    "42": {"pages": range(180, 185), "title": "Algorithm design, identifiers and IPO"},
+    "42": {"pages": [*range(180, 185), 187], "title": "Algorithm design, identifiers and IPO"},
     "43": {"pages": range(184, 199), "title": "Logic, control and representations"},
     "44": {"pages": range(199, 209), "title": "Stepwise refinement and chapter review"},
     "45": {"pages": range(210, 212), "title": "Data types and records"},
@@ -70,6 +70,18 @@ LESSONS = {
     "49": {"pages": range(226, 228), "title": "Sequential text files"},
     "50": {"pages": range(227, 230), "title": "Stacks and queues"},
     "51": {"pages": range(229, 239), "title": "Linked lists and chapter review"},
+    "52": {"pages": [*range(243, 251), *range(260, 263)], "title": "Programming essentials and library routines"},
+    "53": {"pages": range(250, 256), "title": "IF, nested IF and CASE selection"},
+    "54": {"pages": range(255, 261), "title": "Iteration and efficient loops"},
+    "55": {"pages": range(262, 270), "title": "Modules, procedures and functions"},
+    "56": {"pages": range(267, 277), "title": "Parameters, BYVAL and BYREF"},
+    "57": {"pages": range(285, 288), "title": "Program development life cycle"},
+    "58": {"pages": range(287, 290), "title": "Waterfall, iterative and RAD models"},
+    "59": {"pages": range(289, 293), "title": "Structure charts and interfaces"},
+    "60": {"pages": range(292, 297), "title": "Structure charts, code and state diagrams"},
+    "61": {"pages": range(296, 304), "title": "Faults, errors and developer testing"},
+    "62": {"pages": range(304, 307), "title": "Test strategy, test data and release testing"},
+    "63": {"pages": range(306, 312), "title": "Maintenance and review"},
 }
 
 

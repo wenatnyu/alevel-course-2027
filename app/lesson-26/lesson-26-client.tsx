@@ -1,18 +1,54 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, Sequence } from "../_components/software-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l26-reveal-${id}`;
-  return <div className="ss-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className={visible ? "ss-reveal__panel visible" : "ss-reveal__panel"} hidden={!visible}>{children}</div></div>;
+function DiskBlocks() {
+  const [packed, setPacked] = useState(0);
+  const blocks = packed ? "AAAABBCC--" : "AABBA-CA-C";
+  const runs = [...blocks].filter((b, i) => b === "A" && blocks[i - 1] !== "A").length;
+  return (
+    <>
+      <Choices label="HDD layout" options={["Before", "After defragmentation"]} selected={packed} onChange={setPacked} />
+      <div className="disk26-track" aria-label="Ten adjacent blocks on a magnetic disk">
+        {[...blocks].map((file, i) => (
+          <span key={i} data-file={file}>{file === "-" ? "–" : file}<small>{i + 1}</small></span>
+        ))}
+      </div>
+      <p aria-live="polite">File A occupies <b>four blocks</b> in <strong>{runs === 1 ? "one continuous run" : "three separate runs"}</strong>. Two blocks are still free (–).</p>
+    </>
+  );
+}
+
+const problems = [
+  ["New disk", "The school buys an empty drive. It has no file system.", "Disk formatter", "Creates a file system so files can be stored. Formatting a used drive can destroy access to existing data."],
+  ["Corrupt index", "The drive lists some files incorrectly. The file system may be damaged.", "Disk analysis and repair", "Checks the file system for inconsistencies and fixes recoverable errors. It can also identify bad sectors."],
+  ["Suspicious file", "A file from a USB stick might contain a virus.", "Virus checker", "Scans for signs of malware and can quarantine infected files. Updates supply signatures for newly identified threats."],
+];
+function ChooseUtility() {
+  const [which, setWhich] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [, problem, tool, reason] = problems[which];
+  return (
+    <>
+      <Choices label="Disk problem" options={problems.map(([name]) => name)} selected={which} onChange={i => { setWhich(i); setShown(false); }} />
+      <p>{problem}</p>
+      <button className="disk26-show" type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? "Hide utility" : "Show utility"}</button>
+      {shown && <p><strong>{tool}.</strong> {reason}</p>}
+    </>
+  );
 }
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Choose the utility", subtitle: "Match each maintenance problem to a precise utility", marks: 10,
     questions: [
-      { id: "l26-1", marks: 2, lines: 2, prompt: <><b>Define utility software.</b></>, answer: <p>A utility is system software that performs a maintenance, protection or optimisation task. It can be supplied with the OS or installed separately and is run when needed rather than forming part of normal OS operation. <em>[any 2]</em></p> },
+      { id: "l26-1", marks: 2, lines: 2, prompt: <><b>Define utility software.</b></>, answer: <p>A utility is system software that performs a maintenance, protection or optimisation task. It may come with the OS or be installed separately. It can run on demand or on a schedule. <em>[any 2]</em></p> },
       { id: "l26-2", marks: 6, lines: 5, prompt: <><b>Name the most appropriate utility for each need:</b><p>(i) prepare a reused disk; (ii) detect malware; (iii) place split magnetic-disk file blocks together; (iv) find bad sectors; (v) reduce an email attachment; (vi) create a restorable second copy.</p></>, answer: <p>(i) <strong>disk formatter</strong>; (ii) <strong>virus checker</strong>; (iii) <strong>defragmentation software</strong>; (iv) <strong>disk contents analysis/disk repair software</strong>; (v) <strong>file compression software</strong>; (vi) <strong>backup software</strong>. <em>[1 each]</em></p> },
       { id: "l26-3", marks: 2, lines: 3, prompt: <><b>Explain why a virus checker needs regular updates.</b></>, answer: <p>New malware appears after the utility is released, so the checker needs new signatures/patterns or detection rules to recognise it. <em>[1 new malware; 1 updated detection information]</em></p> },
     ],
@@ -26,37 +62,276 @@ const homeworkSections: HomeworkSection[] = [
     ],
   },
   {
-    code: "C", title: "Authentic Paper 1 practice", subtitle: "Utility and program-library forms from 2025", marks: 10,
+    code: "C", title: "Paper 1 practice", subtitle: "Utility and program-library forms from 2025", marks: 10,
     questions: [
-      { id: "l26-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Image files on a restaurant touchscreen have become corrupted.</b><p>Identify two utilities that could recover the images. Adapted from 9618/12 O/N 2025 Q8(b)(ii). [2]</p></>, answer: <p><strong>Disk repair/disk contents analysis software</strong> and <strong>backup software</strong>. <em>[1 each]</em></p> },
-      { id: "l26-8", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how program libraries benefit a programmer during development.</b><p>Adapted from 9618/13 O/N 2025 Q8(b). [3]</p></>, answer: <p>Any three: save programming time through pre-written code; save testing time because routines are tested/documented; improve reliability; provide complex procedures; routines may be updated or improved. <em>[3]</em></p> },
-      { id: "l26-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit and one drawback of library routines.</b><p>Develop each point. Adapted from 9618/11 O/N 2025 Q5(b). [4]</p></>, answer: <p><strong>Benefit:</strong> for example, less code is written because the routine is pre-written, reducing development time. <strong>Drawback:</strong> for example, compatibility or quality is not guaranteed, so the routine may cause unexpected errors or require editing and retesting. <em>[1 point + 1 development each]</em></p> },
+      { id: "l26-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Image files on a restaurant touchscreen have become corrupted.</b><p>Identify two utilities that could recover the images.</p><p className="question-source">Adapted from 9618/12 O/N 2025 Q8(b)(ii)</p></>, answer: <p><strong>Disk repair/disk contents analysis software</strong> and <strong>backup software</strong>. <em>[1 each]</em></p> },
+      { id: "l26-8", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how program libraries benefit a programmer during development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(b)</p></>, answer: <p>Any three: save programming time through pre-written code; save testing time because routines are tested/documented; improve reliability; provide complex procedures; routines may be updated or improved. <em>[3]</em></p> },
+      { id: "l26-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit and one drawback of library routines.</b><p>Develop each point.</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(b)</p></>, answer: <p><strong>Benefit:</strong> for example, less code is written because the routine is pre-written, reducing development time. <strong>Drawback:</strong> for example, compatibility or quality is not guaranteed, so the routine may cause unexpected errors or require editing and retesting. <em>[1 point + 1 development each]</em></p> },
       { id: "l26-10", marks: 1, lines: 2, prompt: <><b>A large log file must be transmitted but remain bit-for-bit exact.</b><p>Name the relevant utility action.</p></>, answer: <p>Use <strong>lossless file compression</strong>, then decompress at the destination. <em>[1]</em></p> },
     ],
   },
 ];
 
 export default function Lesson26Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame utilities as specialist tools and libraries as reusable program components.", prompt: "Ask which tool repairs the system and which tool helps build new software.", source: "Syllabus 5.1; Coursebook Chapter 8 printed pp.124-127.", content: <Slide number="01" eyebrow="CHAPTER 5 · SYSTEM SOFTWARE" sourceLabel="TEXTBOOK CH.8 · pp.124-127" syllabusLabel="SYLLABUS 5.1" className="slide--ss-title"><section className="ss-title-grid"><div className="ss-title-copy"><span>LESSON 26 · 40-MINUTE CORE</span><h1>Maintain.<br /><em>Reuse.</em></h1><p>Choose the right utility for the job, then explain how program libraries and DLLs reuse trusted code.</p></div><div className="ss-title-visual"><div><b>1</b><span>FORMAT · CHECK</span></div><div><b>2</b><span>SCAN · REPAIR</span></div><div><b>3</b><span>COMPRESS · BACK UP</span></div><div><b>4</b><span>LINK · SHARE</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Define utility software without incorrectly equating it with the whole OS.", prompt: "Is a backup utility always running as part of the OS? Why might it still run automatically?", source: "Coursebook 8.03 printed p.124; syllabus 5.1 utility software.", content: <Slide number="02" eyebrow="WHAT IS A UTILITY?" sourceLabel="TEXTBOOK p.124" syllabusLabel="SYLLABUS 5.1" title="A focused system-maintenance program."><section className="ss-flow"><article><b>PROBLEM</b><p>storage, malware, damage or transfer need</p></article><i>→</i><article><b>UTILITY RUNS</b><p>started by a user, the OS or a schedule</p></article><i>→</i><article><b>SYSTEM IMPROVES</b><p>prepared, protected, repaired or recoverable</p></article></section><p className="ss-note">A utility may be supplied with the OS or installed separately. It is invoked when needed; it is not the whole operating system.</p></Slide> },
-    { time: "5 min", focus: "Make the complete six-item syllabus list visible and memorable.", prompt: "Students pair each noun with its action verb before details are shown.", source: "Syllabus 5.1 six utility types; Coursebook pp.124-126.", content: <Slide number="03" eyebrow="THE SIX REQUIRED UTILITIES" sourceLabel="TEXTBOOK pp.124-126" syllabusLabel="SYLLABUS 5.1" title="Name the tool from the symptom."><section className="ss-utility-ring"><article><b>Disk formatter</b><p>prepare and organise a disk</p></article><article><b>Virus checker</b><p>detect and respond to malware</p></article><article><b>Defragmenter</b><p>rejoin scattered file blocks</p></article><article><b>Disk analysis / repair</b><p>find errors and bad sectors</p></article><article><b>File compression</b><p>reduce stored or transmitted size</p></article><article><b>Backup software</b><p>create copies for restoration</p></article></section></Slide> },
-    { time: "6 min", focus: "Explain formatting as creation of a usable disk structure, not merely deletion.", prompt: "Why is 'deletes everything' an incomplete two-mark answer?", source: "Coursebook pp.124-125 hard disk formatter and checker.", content: <Slide number="04" eyebrow="DISK FORMATTER" sourceLabel="TEXTBOOK pp.124-125" syllabusLabel="SYLLABUS 5.1" title="Prepare storage before files can be organised."><section className="ss-card-grid three"><article><span>01 · CLEAR</span><b>Remove existing data</b><p>when a previously used disk is reformatted</p></article><article><span>02 · STRUCTURE</span><b>Create the file system</b><p>set up records that map files to physical storage</p></article><article><span>03 · DIVIDE</span><b>Create partitions</b><p>split one physical disk into logical drives if required</p></article></section><p className="ss-warning"><strong>Formatting is destructive.</strong> A file system and partitions are the important technical purpose.</p></Slide> },
-    { time: "6 min", focus: "Model scanning, detection information and response as separate virus-checker steps.", prompt: "Why can a newly released virus initially escape an old checker?", source: "Coursebook p.126 virus checker; syllabus 5.1.", content: <Slide number="05" eyebrow="VIRUS CHECKER" sourceLabel="TEXTBOOK p.126" syllabusLabel="SYLLABUS 5.1" title="Scan, recognise, isolate—then update."><section className="ss-scan-line"><code>file_01 ........ <strong>CLEAN</strong></code><code>attachment.exe . <em>SUSPICIOUS PATTERN</em></code><code>macro.docm ..... <strong>QUARANTINED</strong></code><code>definitions .... <strong>UPDATED TODAY</strong></code></section><p className="ss-note">The utility scans files, compares content with known signatures/rules, reports a match and may quarantine or delete it. Updates add knowledge of new malware.</p></Slide> },
-    { time: "6 min", focus: "Use a visual before/after model to explain fragmentation and reorganisation.", prompt: "Which physical delay is reduced when magnetic-disk blocks become contiguous?", source: "Coursebook p.125 Figure 8.01 and defragmenter explanation.", content: <Slide number="06" eyebrow="DISK DEFRAGMENTER" sourceLabel="TEXTBOOK p.125" syllabusLabel="SYLLABUS 5.1" title="Put each magnetic-disk file back into contiguous blocks."><section className="ss-disk-before-after"><div className="ss-disk-row"><b>BEFORE</b><span className="a">A</span><span className="c">C</span><span className="a">A</span><span /><span className="b">B</span><span className="c">C</span><span /><span className="a">A</span><span className="b">B</span><span /></div><div className="ss-disk-row"><b>AFTER</b><span className="a">A</span><span className="a">A</span><span className="a">A</span><span className="b">B</span><span className="b">B</span><span className="c">C</span><span className="c">C</span><span /><span /><span /></div></section><p className="ss-note">Fewer head movements can reduce access time on a magnetic disk. Defragmentation needs free working space and is not a repair for damaged sectors.</p></Slide> },
-    { time: "6 min", focus: "Distinguish logical/file-system checks from physical bad-sector handling.", prompt: "What can a repair utility do if data in a bad sector cannot be recovered?", source: "Coursebook pp.124-125 disk contents analysis and repair.", content: <Slide number="07" eyebrow="DISK ANALYSIS + REPAIR" sourceLabel="TEXTBOOK pp.124-125" syllabusLabel="SYLLABUS 5.1" title="Find damage; stop the file system using it again."><section className="ss-flow"><article><b>ANALYSE</b><p>check file-system records and sectors for errors</p></article><i>→</i><article><b>REPAIR</b><p>recover usable data and correct logical damage</p></article><i>→</i><article><b>ISOLATE</b><p>mark bad sectors so they are no longer allocated</p></article></section><p className="ss-warning">A utility may have to delete an unrecoverable damaged file. Recovery is not guaranteed.</p></Slide> },
-    { time: "6 min", focus: "Connect compression to both storage and transmission while preserving the lossless requirement for exact files.", prompt: "Why is compressing an email attachment useful even if the disk has plenty of space?", source: "Coursebook p.126 file compression; prior syllabus 1.3 knowledge.", content: <Slide number="08" eyebrow="FILE COMPRESSION" sourceLabel="TEXTBOOK p.126" syllabusLabel="SYLLABUS 5.1" title="Store or transmit fewer bits."><section className="ss-split"><article><span className="ss-kicker">COMPRESS</span><h3>Original → smaller encoded file</h3><p>Uses less storage and takes less time/bandwidth to transmit.</p></article><article><span className="ss-kicker">DECOMPRESS</span><h3>Encoded file → usable original</h3><p>For programs, documents and archives, lossless compression preserves every bit.</p></article></section><p className="ss-note">“Zip” describes a common archive action; the exam answer should explain the reduction and later restoration.</p></Slide> },
-    { time: "6 min", focus: "Treat backup as a planned recovery system rather than a casual copy.", prompt: "Which choices must be made before a failure occurs?", source: "Coursebook p.126 backup software; syllabus 5.1.", content: <Slide number="09" eyebrow="BACKUP SOFTWARE" sourceLabel="TEXTBOOK p.126" syllabusLabel="SYLLABUS 5.1" title="A backup matters only if it can be restored."><section className="ss-backup-cycle"><span>SELECT<br />DATA</span><i>→</i><span>SCHEDULE<br />COPIES</span><i>→</i><span>STORE<br />SEPARATELY</span><i>→</i><span>RESTORE<br />AFTER LOSS</span></section><p className="ss-note">Software can schedule backups and copy only files changed since an earlier backup. A backup is a separate recovery copy—not the live file itself.</p></Slide> },
-    { time: "5 min", focus: "Build decision-making speed by matching symptoms to exact syllabus labels.", prompt: "Students answer before the utility names are revealed.", source: "Syllabus 5.1 application practice; Coursebook pp.124-126.", content: <Slide number="10" eyebrow="UTILITY TRIAGE" sourceLabel="TEXTBOOK pp.124-126" syllabusLabel="SYLLABUS 5.1" title="Diagnose first. Then name the tool."><section className="ss-card-grid four"><article><span>SYMPTOM 1</span><b>Missing file after failure</b><p>restore from backup</p></article><article><span>SYMPTOM 2</span><b>Known malicious signature</b><p>virus checker</p></article><article><span>SYMPTOM 3</span><b>Scattered magnetic blocks</b><p>defragmenter</p></article><article><span>SYMPTOM 4</span><b>Bad sector warning</b><p>disk analysis/repair</p></article></section></Slide> },
-    { time: "6 min", focus: "Introduce libraries as collections of callable, reusable routines.", prompt: "What development work is avoided when a tested sort routine is reused?", source: "Coursebook 8.04 printed pp.126-127; syllabus 5.1 program libraries.", content: <Slide number="11" eyebrow="PROGRAM LIBRARIES + DLLs" sourceLabel="TEXTBOOK pp.126-127" syllabusLabel="SYLLABUS 5.1" title="Reuse a routine; do not rewrite the solution."><section className="ss-library-link"><article><b>YOUR SOURCE CODE</b><p>calls Sort(records)</p></article><i>→</i><article><b>LIBRARY ROUTINE</b><p>pre-written, documented and tested procedure</p></article><i>→</i><article><b>LINKED PROGRAM</b><p>uses the routine when it runs</p></article></section><p className="ss-note"><strong>DLL:</strong> a separately stored dynamic-link library can be shared by several processes, reducing duplicated executable code and memory use.</p></Slide> },
-    { time: "9 min", focus: "Practise the 2025 utility recovery item and require exact utility names.", prompt: "Students answer in 60 seconds, then explain why each tool is relevant.", source: "Adapted from 9618/12 O/N 2025 Q8(b)(ii), checked against the published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 2 MARKS" sourceLabel="9618/12 O/N 2025 · Q8(b)(ii)" syllabusLabel="SYLLABUS 5.1 — EXAM PRACTICE" title="Touchscreen image files are corrupted. Name two recovery utilities." className="slide--ss-paper"><section className="ss-paper-grid"><article><span>CLUE 1</span><p>One utility may analyse and repair disk contents.</p></article><article><span>CLUE 2</span><p>Another may restore an earlier clean copy.</p></article></section><Reveal id="paper-utilities" visible={revealed.has("paper-utilities")} onToggle={toggleReveal}><p><strong>Disk repair/disk contents analysis software</strong> and <strong>backup software</strong>. The published mark scheme awards one mark for each.</p></Reveal><small>Adapted from 9618/12 O/N 2025 Q8(b)(ii).</small></Slide> },
-    { time: "9 min", focus: "Use recent questions to balance benefits with library dependency risks.", prompt: "Pairs write one developed benefit and one developed drawback before revealing.", source: "Adapted from 9618/13 O/N 2025 Q8(b) and 9618/11 O/N 2025 Q5(b), checked against mark schemes.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/11 + /13 O/N 2025" syllabusLabel="SYLLABUS 5.1 — EXAM PRACTICE" title="Describe one benefit and one drawback of library routines." className="slide--ss-paper"><section className="ss-paper-grid"><article><span>BENEFIT · 2</span><p>Name it, then connect it to saved development/testing time or added capability.</p></article><article><span>DRAWBACK · 2</span><p>Name it, then connect it to compatibility, quality or later-change risk.</p></article></section><Reveal id="paper-library" visible={revealed.has("paper-library")} onToggle={toggleReveal}><p>Example: pre-written, tested code reduces coding and testing time. However, a routine may be incompatible or insufficiently tested, causing errors and requiring editing/retesting. Other published alternatives are valid.</p></Reveal><small>Adapted from 9618/11 O/N 2025 Q5(b); benefit points also align with 9618/13 O/N 2025 Q8(b).</small></Slide> },
-    { time: "8 min", focus: "Synthesize utility choice and dynamic linking in one applied system-design prompt.", prompt: "Teams give one sentence per decision; every sentence must include because.", source: "Syllabus-style consolidation from 5.1 and Coursebook pp.124-127.", content: <Slide number="14" eyebrow="SYSTEM-SOFTWARE DESIGN SPRINT" sourceLabel="SYLLABUS-STYLE ORIGINAL" syllabusLabel="SYLLABUS 5.1" title="A school deploys one media editor to 200 computers."><section className="ss-paper-grid three"><article><span>RECOVERY</span><p>Which utility protects student projects after storage failure?</p></article><article><span>TRANSFER</span><p>Which utility reduces the size of exported project archives?</p></article><article><span>SHARED CODE</span><p>Why might common media routines be supplied in a DLL?</p></article></section><Reveal id="design" visible={revealed.has("design")} onToggle={toggleReveal}><p><strong>Backup software</strong> creates restorable copies; <strong>lossless compression</strong> reduces archive size while preserving content; a <strong>DLL</strong> lets programs share one loaded routine and allows a common update, reducing duplicated storage/memory.</p></Reveal></Slide> },
-    { time: "3 min", focus: "Close with the complete specification list and the library/DLL distinction.", prompt: "Students name all six utilities without looking, then explain DLL in one sentence.", source: "Syllabus 5.1 completion check; Coursebook pp.124-127.", content: <Slide number="15" eyebrow="LESSON 26 · EXIT" sourceLabel="TEXTBOOK pp.124-127" syllabusLabel="SYLLABUS 5.1" title="Choose. Maintain. Reuse." className="slide--ss-exit"><section className="ss-exit-grid"><article><b>NAME SIX UTILITIES</b><p>Formatter, virus checker, defragmenter, disk repair, compression and backup.</p></article><article><b>EXPLAIN THE ACTION</b><p>Link the system symptom to what the chosen utility changes.</p></article><article><b>EXPLAIN A DLL</b><p>A separately stored shared library loaded or linked when a program needs it.</p></article></section><div className="ss-homework-callout"><b>HOMEWORK 26</b><span>30 marks · verified 2025 utility and library practice · inline answers</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Separate maintaining a system from writing a program.",
+      prompt: "Ask whether making an image smaller helps if the image has already been lost.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 5.1, p.23. Coursebook pp.124–127.",
+      reference: "Textbook pp. 124–127",
+      content: (
+        <article className="reading-slide reading-cover">
+          <h1>Utilities and program libraries</h1>
+          <p>A restaurant loses its menu photos. Which tools could bring them back?</p>
+          <SyllabusExtract lesson="26" width={1467} height={498} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Associate utility software with a particular maintenance task.",
+      prompt: "Try all three cases. Ask for the name and the action before showing it. Draw attention to the risk of formatting.",
+      source: "Coursebook Chapter 8, pp. 124–125.",
+      reference: "Textbook pp. 124–125",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What does a utility do?</h2>
+          <p>A <b>utility</b> is system software that performs a specific task to maintain, protect or improve a computer system.</p>
+          <ChooseUtility />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Read the block layout and predict what will change.",
+      prompt: "Ask the class to count the separate runs of A and the free blocks before switching. The diagram models a magnetic HDD.",
+      source: "Coursebook Chapter 8, p. 125 · Fig. 8.01.",
+      reference: "Textbook p. 125 · Fig. 8.01",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why can reading one file take longer?</h2>
+          <p>On a magnetic disk, the head may have to move between scattered parts of a file. This is <b>fragmentation</b>.</p>
+          <DiskBlocks />
+          <p>A <strong>defragmenter</strong> moves file blocks together so the head usually travels less. It does not compress the file.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 15", core: true,
+      focus: "Distinguish reducing size from keeping a recovery copy.",
+      prompt: "A backup can itself be compressed. Ask where the copy should be stored if the original drive fails.",
+      source: "Coursebook Chapter 8, p. 126.",
+      reference: "Textbook p. 126",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Small enough to send, safe enough to restore?</h2>
+          <dl className="reading-list sw-notes">
+            <div><dt>Compression</dt><dd>Encodes a file using fewer bits when possible. Choose lossless compression if the exact original must be recovered.</dd></div>
+            <div><dt>Backup</dt><dd>Saves a separate copy of data, often on a schedule. A working copy from before the damage can be restored.</dd></div>
+          </dl>
+          <p className="reading-question">All the files, including a ZIP archive, were on one failed drive. Can the archive help?</p>
+          <Reveal id="zip" visible={revealed.has("zip")} onToggle={toggleReveal} label="answer">
+            <p>No. Both copies are on the failed drive. Keep a backup on separate storage.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 19", core: true,
+      focus: "Select tools for recovery from file corruption.",
+      prompt: "Require two names. A formatter is a poor choice here. Recovery is not guaranteed.",
+      source: "Adapted from 9618/12 O/N 2025 · Q8(b)(ii). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 O/N 2025 · Q8(b)(ii)",
+      content: (
+        <article className="reading-slide">
+          <h2>Which two tools might recover the photos?</h2>
+          <p className="reading-question">Image files on a restaurant touchscreen are corrupt. Name two utilities that could help recover them. <strong>[2]</strong></p>
+          <Reveal id="photos" visible={revealed.has("photos")} onToggle={toggleReveal} label="mark scheme">
+            <dl className="reading-list sw-notes">
+              <div><dt>Disk repair [1]</dt><dd>A disk analysis and repair utility may correct file system errors.</dd></div>
+              <div><dt>Backup [1]</dt><dd>A backup utility can restore a previous, undamaged copy.</dd></div>
+            </dl>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Introduce a program library through a concrete call.",
+      prompt: "Ask which part the app developer writes and which part has already been implemented.",
+      source: "Coursebook Chapter 8, p. 126 · §8.04.",
+      reference: "Textbook p. 126 · §8.04",
+      content: (
+        <article className="reading-slide">
+          <h2>How does the menu app resize a photo?</h2>
+          <p>A <b>program library</b> is a collection of pre-written routines that other programs can call.</p>
+          <Sequence items={[["Menu app", "Supplies a photo and a width"], ["Library routine", <code key="resize">Resize(photo, 240)</code>], ["Menu app result", "Displays the smaller image"]]} />
+          <p>The developer uses the documented inputs and result without having to implement the resizing algorithm.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 27", core: true,
+      focus: "Describe dynamic linking, sharing and version dependency.",
+      prompt: "Ask what would happen if the library file were missing. The example DLL name is illustrative.",
+      source: "Coursebook Chapter 8, pp. 126–127.",
+      reference: "Textbook pp. 126–127",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can two programs share one routine?</h2>
+          <p>A <b>dynamic link library (DLL)</b> stores compiled routines in a separate file. A program links to the routines when it loads or runs.</p>
+          <dl className="reading-list sw-notes">
+            <div><dt>Menu app</dt><dd>Calls <code>Resize</code> from <b>Images.dll</b> to display a dish.</dd></div>
+            <div><dt>Booking app</dt><dd>Calls the same routine from <b>Images.dll</b> to display a room.</dd></div>
+            <div><dt>Shared code</dt><dd>Both apps can use one installed copy. The operating system can also share the code in memory.</dd></div>
+          </dl>
+          <p className="reading-note">A missing or incompatible DLL can prevent either app from working.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 32", core: true,
+      focus: "Develop three distinct benefits for the programmer.",
+      prompt: "Ask for one answer about time, one about expertise and one about reliability. Testing the final program is still necessary.",
+      source: "Adapted from 9618/13 O/N 2025 · Q8(b). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/13 O/N 2025 · Q8(b)",
+      content: (
+        <article className="reading-slide">
+          <h2>How does a library help its programmer?</h2>
+          <p className="reading-question">Explain three benefits of using program libraries during development. <strong>[3]</strong></p>
+          <Reveal id="reuse" visible={revealed.has("reuse")} onToggle={toggleReveal} label="three possible points">
+            <ol>
+              <li>A pre-written routine saves time that would be spent coding it.</li>
+              <li>The programmer can use a complex algorithm without knowing how to implement it.</li>
+              <li>A widely tested routine is less likely to introduce faults than a new implementation.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 36", core: true,
+      focus: "Explain one benefit and one drawback with a consequence for each.",
+      prompt: "Give two minutes to write. Award the second mark for developing each point.",
+      source: "Adapted from 9618/11 O/N 2025 · Q5(b)(i)–(ii). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2025 · Q5(b)(i)–(ii)",
+      content: (
+        <article className="reading-slide">
+          <h2>What could go wrong after an update?</h2>
+          <p className="reading-question">A programmer uses library routines. Describe one benefit and one drawback. Explain the effect of each. <strong>[4]</strong></p>
+          <Reveal id="trade" visible={revealed.has("trade")} onToggle={toggleReveal} label="sample response">
+            <dl className="reading-list sw-notes">
+              <div><dt>Benefit [2]</dt><dd>The routines have already been tested. This reduces the time needed to test the individual routines.</dd></div>
+              <div><dt>Drawback [2]</dt><dd>A new version may be incompatible. Existing calls may fail, so the programmer must change the application.</dd></div>
+            </dl>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Retrieve the distinction between utilities and reusable code.",
+      prompt: "Require the specific utility rather than the category system software.",
+      source: "Coursebook Chapter 8, pp. 124–127 · Original practice.",
+      reference: "Textbook pp. 124–127 · Original practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which tool belongs to each task?</h2>
+          <ol>
+            <li>Prepare a blank drive for storing files.</li>
+            <li>Rearrange scattered blocks on a magnetic disk.</li>
+            <li>Keep yesterday’s menu in case the current copy is damaged.</li>
+            <li>Let two Windows apps call the same compiled routine at run time.</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> Disk formatter. <b>2</b> Defragmenter. <b>3</b> Backup utility. <b>4</b> Dynamic link library.</p>
+          </Reveal>
+          <p className="reading-note">Homework 26 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Revisit the virus checker.",
+      prompt: "Ask for what an update adds and why it matters.",
+      source: "Cambridge 9618 syllabus 5.1 · Extra practice.",
+      reference: "Extra practice",
+      content: (
+        <article className="reading-slide">
+          <h2>Why does the scanner need updates?</h2>
+          <p>Yesterday the scanner successfully checked a set of files. Today it downloads a new signature database.</p>
+          <p className="reading-question">Why is a recent scan insufficient evidence that the files are safe?</p>
+          <Reveal id="scan" visible={revealed.has("scan")} onToggle={toggleReveal} label="answer">
+            <p>The old database may not recognise recently identified malware. An update adds new detection patterns, so a new scan may identify a previously missed threat.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Apply dynamic linking to a simplified storage calculation.",
+      prompt: "Assume the library size is fixed. Ignore linking information, file system overhead and unused routines.",
+      source: "Coursebook Chapter 8, p. 127 · Beyond the syllabus.",
+      beyondSyllabus: true,
+      reference: "Textbook p. 127 · Storage example",
+      content: (
+        <article className="reading-slide">
+          <h2>How much space can sharing save?</h2>
+          <p>Three apps each include a complete 2 MiB copy of the same routine. The developer replaces those copies with one shared 2 MiB DLL.</p>
+          <p className="reading-question">Ignoring overhead, how much disk space is saved?</p>
+          <Reveal id="space" visible={revealed.has("space")} onToggle={toggleReveal} label="answer">
+            <p>Three copies take 6 MiB. One copy takes 2 MiB. The saving is <strong>4 MiB</strong>.</p>
+          </Reveal>
+          <p className="reading-note">Illustrative calculation. Real executables and libraries include other data.</p>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Reason about backup timing.",
+      prompt: "Ask which file version exists on separate storage before revealing.",
+      source: "Cambridge 9618 syllabus 5.1 · Original practice.",
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide">
+          <h2>Was last night’s backup enough?</h2>
+          <Sequence items={[["18:00", "A backup of the menu completes."], ["19:00", "A new dish is added."], ["20:00", "The original file is lost."]]} />
+          <p className="reading-question">What will be missing when the backup is restored?</p>
+          <Reveal id="version" visible={revealed.has("version")} onToggle={toggleReveal} label="answer">
+            <p>The restored file is the 18:00 version. The new dish was added later. Back up again after important changes.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="26" slides={slides} homework={<HomeworkSheet lessonNumber="26" title="Utility Software, Libraries and DLLs" marks={30} minutes={45} syllabusLabel="SYLLABUS 5.1" sourceLabel="TEXTBOOK CH.8 · pp.124-127 + PAPER 1" instructions="Name utilities precisely and develop library benefits or drawbacks with a consequence. Past-paper prompts are concise adaptations checked against the published 2025 mark schemes." sections={homeworkSections} challenge={{ id: "l26-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why replacing many copied library routines with one DLL can reduce storage and memory use, yet make the programs less independent.</p>, answer: <p>Copied routines are included in every executable and may be loaded separately for every process. With a DLL, executables hold a small link and processes can use one shared loaded copy. This saves storage and memory, but every dependent program relies on that separate DLL remaining present, compatible and correct.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 5.1, Coursebook Chapter 8 printed pp.124-127, and published 2025 Paper 1 questions and mark schemes." sourceDetail="Core: describe disk formatter, virus checker, defragmentation, disk analysis/repair, compression and backup utilities; explain program libraries including DLLs. Authentic anchors: 9618/12 O/N 2025 Q8(b)(ii), 9618/11 O/N 2025 Q5(b), and 9618/13 O/N 2025 Q8(b). Detailed backup rotation schemes and platform-specific DLL implementation are outside this lesson." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="26"
+      title="Utility Software, Libraries and DLLs"
+      marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 5.1"
+      sourceLabel="TEXTBOOK CH.8 · pp.124-127 + PAPER 1"
+      instructions="Name utilities precisely and develop library benefits or drawbacks with a consequence. Past-paper prompts are concise adaptations checked against the published 2025 mark schemes."
+      sections={homeworkSections}
+      challenge={{
+        id: "l26-challenge",
+        prompt: <p><Mark>CHALLENGE</Mark> Explain why replacing many copied library routines with one DLL can reduce storage and memory use, yet make the programs less independent.</p>,
+        answer: <p>Copied routines are included in every executable and may be loaded separately for every process. With a DLL, executables hold a small link and processes can use one shared loaded copy. This saves storage and memory, but every dependent program relies on that separate DLL remaining present, compatible and correct.</p>,
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="26" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-5"
+      textbookHref="../textbook/lesson-26/" textbookLabel="Textbook pp.124–127"
+      chapterNoteHref="../notes/chapters/#as-5" chapterNoteLabel="Chapter 5 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 5.1 p.23 · Coursebook Chapter 8 pp.124–127 · Chapter 5 ZNotes · 2025 Paper 1 and published mark schemes."
+      sourceDetail="Practice adapts 9618/12 O/N 2025 Q8(b)(ii), 9618/13 O/N 2025 Q8(b) and 9618/11 O/N 2025 Q5(b). The disk blocks and software examples are classroom models."
+    />
+  );
 }

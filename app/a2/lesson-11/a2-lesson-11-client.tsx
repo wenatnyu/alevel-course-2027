@@ -1,54 +1,226 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip } from "../../_components/a2-theory-lesson";
-import { PipelineGrid } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "RISC and CISC", subtitle: "Use paired, exam-safe differences", marks: 10,
-    questions: [
-      { id: "a2-11-1", marks: 3, lines: 5, prompt: <><b>State three typical features of a RISC processor.</b></>, answer: <p>Any three: small/simple instruction set; fixed-length instructions; few addressing modes; load/store architecture; many general-purpose registers; mainly single-cycle execution; hard-wired control; well suited to pipelining <em>[3]</em>.</p> },
-      { id: "a2-11-2", marks: 3, lines: 5, prompt: <><b>State three typical features of a CISC processor.</b></>, answer: <p>Any three: large/complex instruction set; variable-length instructions; many addressing modes; instructions can access memory directly; often multi-cycle; microprogrammed control; fewer general-purpose registers; more complex decoding <em>[3]</em>.</p> },
-      { id: "a2-11-3", marks: 4, lines: 7, prompt: <><b>Explain two paired differences</b> between RISC and CISC processors.</>, answer: <p>RISC uses fewer, simpler and normally fixed-length instructions, whereas CISC provides more complex, often variable-length instructions <em>[2]</em>. RISC normally uses load/store instructions and many registers, whereas CISC instructions may access memory directly and use more addressing modes <em>[2]</em>.</p> },
+const spec = {
+  lessonNumber: "11",
+  chapter: "15",
+  chapterTitle: "Hardware and Virtual Machines",
+  title: "RISC, CISC and pipelining",
+  tagline: "Compare processor designs and follow six instructions through the pipeline.",
+  syllabus: "15.1",
+  textbook: "TEXTBOOK CH.18 · pp.340–343",
+  objectives: [
+    "Compare classic RISC and CISC processors.",
+    "Explain how registers support pipelining.",
+    "Trace interrupt handling with and without a pipeline.",
+  ],
+  starter: {
+    prompt: "A processor finishes one instruction every cycle. Did each instruction take just one cycle?",
+    answer: "No. In a full five-stage pipeline, each instruction may take five cycles while a different one finishes every cycle.",
+  },
+  conceptTitle: "How does a processor organise its work?",
+  concepts: [
+    {
+      label: "RISC",
+      text: "A Reduced Instruction Set Computer uses a small set of relatively simple instructions. Regular formats make decoding easier.",
+    },
+    {
+      label: "CISC",
+      text: "A Complex Instruction Set Computer offers many operations. One instruction may combine a memory access and arithmetic.",
+    },
+    {
+      label: "Register",
+      text: "A small, fast storage location inside the processor. Keeping operands in registers avoids repeated main memory accesses.",
+    },
+    {
+      label: "Pipelining",
+      text: "Different instructions occupy different stages at the same time. Stage registers keep each instruction’s intermediate data separate.",
+    },
+    {
+      label: "Throughput",
+      text: "The number of instructions completed per unit of time. A full pipeline can increase this even if the time per instruction stays the same.",
+    },
+    {
+      label: "Interrupt",
+      text: "A request for the processor’s attention. An interrupt service routine (ISR) handles the event before the saved program resumes.",
+    },
+  ],
+  model: {
+    title: "Add one to a value in memory",
+    code: "RISC loads X into a register, adds one and stores it back. A CISC instruction can increment X in memory.",
+    note: "These are illustrative instructions. In the RISC example only LOAD and STORE access memory. The CISC example hides several operations behind one instruction.",
+    caption: "RISC loads X into a register, adds one and stores it back. A CISC instruction can increment X in memory.",
+  },
+  worked: {
+    title: "What happens in cycle 6?",
+    prompt: "Six instructions use five one-cycle stages. IF fetches, ID decodes, OF fetches operands, IE executes and WB writes back. Assume no stalls.",
+    steps: [
+      "I1 starts in cycle 1 and writes back in cycle 5.",
+      "I2 follows one cycle later. It finishes in cycle 6.",
+      "Work backwards from write-back to fetch for the other instructions.",
+    ],
+    answer: "I2 writes back, I3 executes, I4 fetches operands, I5 decodes and I6 is fetched. I6 finishes in cycle 10.",
+  },
+  comparison: {
+    title: "Compare the classic designs",
+    rows: [
+      {
+        term: "Format",
+        distinction: "RISC typically has fewer, fixed-length formats. CISC may use several lengths.",
+        example: "A decoder can locate the next fixed-length instruction easily.",
+      },
+      {
+        term: "Operands",
+        distinction: "RISC arithmetic usually uses registers. CISC offers more addressing modes.",
+        example: "A CISC operation can use a memory operand directly.",
+      },
+      {
+        term: "Control",
+        distinction: "Classic RISC often uses hardwired control. CISC can use microcode.",
+        example: "Several internal steps may implement one CISC instruction. Both designs can pipeline.",
+      },
     ],
   },
-  {
-    code: "B", title: "Pipeline and registers", subtitle: "Distinguish latency from throughput", marks: 10,
-    questions: [
-      { id: "a2-11-4", marks: 3, lines: 5, prompt: <><b>Name three stages</b> in the five-stage instruction pipeline and state what each does.</>, answer: <p>Any three paired stages: IF fetches the instruction; ID decodes the opcode; OF fetches operands; IE executes the operation; WB writes the result back <em>[3]</em>.</p> },
-      { id: "a2-11-5", marks: 3, lines: 5, prompt: <><b>Explain why registers are important</b> in a RISC pipeline.</>, answer: <p>Many fast registers reduce slower memory access <em>[1]</em>. Pipeline registers hold intermediate data/control information between stages <em>[1]</em>, allowing different stages to process different instructions concurrently <em>[1]</em>.</p> },
-      { id: "a2-11-6", marks: 4, lines: 7, prompt: <><b>Five instructions enter a five-stage pipeline.</b> State the ideal cycle count and explain the performance effect.</>, answer: <p>The ideal count is <strong>5 + 5 − 1 = 9 cycles</strong> <em>[1]</em>, compared with 25 sequential stage-cycles <em>[1]</em>. Overlap increases throughput and, once full, one instruction can complete per cycle <em>[1]</em>; it does not make the latency of one instruction shorter <em>[1]</em>.</p> },
+  practice: {
+    title: "Pause the program safely",
+    prompt: "A sequential CISC processor accepts a keyboard interrupt just after instruction 20. What must it save and how does it resume?",
+    cues: [
+      "Which instruction should run on return?",
+      "Which registers might the handler change?",
     ],
+    answer: "Save the return PC for instruction 21, status flags and working registers, for example on the stack. Run the keyboard ISR. Restore the saved context and resume at instruction 21.",
   },
-  {
-    code: "C", title: "Interrupt clinic", subtitle: "Protect the program state", marks: 10,
-    questions: [
-      { id: "a2-11-7", marks: 3, lines: 5, prompt: <><b>Outline interrupt handling on a typical sequential CISC processor.</b></>, answer: <p>The current instruction completes and the interrupt is accepted at an instruction boundary <em>[1]</em>; the PC/register state is saved and the ISR runs <em>[1]</em>; saved state is restored and the interrupted program resumes <em>[1]</em>.</p> },
-      { id: "a2-11-8", marks: 3, lines: 5, prompt: <><b>Explain why a pipelined RISC processor makes interrupt handling more complex.</b></>, answer: <p>Several instructions can be partly complete at once <em>[1]</em>. A completed/write-back instruction is retained while other in-flight instructions are flushed/discarded <em>[1]</em>, so execution can restart at the correct next instruction after the ISR <em>[1]</em>.</p> },
-      { id: "a2-11-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Explain how an interrupt is handled in a pipelined RISC processor.</b></p><p>Adapted from 9618/31 M/J 2024 Q11(b)–(c). [4 adapted marks]</p></>, answer: <p>The interrupt is detected at an appropriate instruction boundary <em>[1]</em>; current register contents/status, including the PC or return point, are stored on the stack <em>[1]</em>; the completed/write-back instruction is retained and other in-flight instructions are flushed/discarded <em>[1]</em>; the ISR runs, state is restored and execution resumes at the next valid instruction <em>[1]</em>.</p> },
+  pitfalls: [
+    "In a timing diagram, move to the next stage and next cycle together.",
+    "A single stage cannot serve two instructions in one cycle in this model.",
+    "Flushing unfinished work does not undo a completed write-back.",
+  ],
+  examMethod: [
+    "Name a feature, then explain its effect.",
+    "For interrupts, give a safe stopping point and a restart point.",
+    "State which instructions complete and which must be fetched again.",
+  ],
+  papers: [
+    {
+      source: "9618/31 M/J 2024 · Q11(b–c)",
+      marks: "6 MARKS",
+      prompt: "Outline interrupt handling on either processor. Explain the extra work when a RISC pipeline contains unfinished instructions.",
+      cues: [
+        { label: "Context", text: "What will the ISR change?" },
+        { label: "Pipeline", text: "Which instructions have not yet finished?" },
+      ],
+      answer: "Accept the interrupt at an instruction boundary, save registers, run the ISR and restore the context. Several instructions may be active. In the flush model, finish write-back and discard younger work. Restart at the first discarded instruction.",
+    },
+    {
+      source: "9618/32 M/J 2023 · Q8(a–b)",
+      marks: "6 MARKS",
+      prompt: "Explain the benefit of pipelining. Draw a timing table for six instructions using IF, ID, OF, IE and WB. Each stage takes one cycle.",
+      cues: [
+        { label: "Start", text: "Put I1 in IF at cycle 1." },
+        { label: "Continue", text: "Start I2 one cycle later." },
+      ],
+      answer: "Overlapping stages increases throughput. Each row below lists the stages’ cycle numbers.\n     IF ID OF IE WB\nI1    1  2  3  4  5\nI2    2  3  4  5  6\nI3    3  4  5  6  7\nI4    4  5  6  7  8\nI5    5  6  7  8  9\nI6    6  7  8  9 10",
+    },
+  ],
+  exit: [
+    "What does a stage register hold?",
+    "How many cycles for four instructions in this model?",
+    "Why save the PC?",
+  ],
+  exitAnswers: [
+    "Intermediate data needed by the next stage.",
+    "Eight. The first finishes in cycle 5 and the last in cycle 8.",
+    "It identifies where execution should resume after the ISR.",
+  ],
+  retrieval: [
+    "Why do many registers help a load/store design?",
+    "Could CISC use pipelining?",
+    "What if I3 writes back as an interrupt is accepted?",
+  ],
+  retrievalAnswers: [
+    "The ALU can reuse operands and results without loading them again.",
+    "Yes. Simpler uniform instructions make it easier to organise the stages, but both designs can overlap them.",
+    "In this model I3 completes. Discard unfinished instructions and resume at I4 after the ISR.",
+  ],
+  homework: {
+    instructions: "Use the classic processor models. Show working for the timing questions.",
+    sections: [
+      {
+        code: "A",
+        title: "Processor design",
+        subtitle: "Compare features and their consequences.",
+        questions: [
+          {
+            marks: 4,
+            prompt: "Identify four typical features of a CISC processor.",
+            answer: "A large instruction set, many addressing modes, variable-length instructions and complex instructions that can take several cycles.",
+            source: "9618/32 O/N 2024 Q8",
+          },
+          {
+            marks: 2,
+            prompt: "State two typical RISC processor features.",
+            answer: "For example, fixed-length instructions and many general-purpose registers.",
+            source: "9618/31 M/J 2024 Q11(a)",
+          },
+          {
+            marks: 4,
+            prompt: "Explain how a RISC processor uses registers for arithmetic and for pipelining.",
+            answer: "Loads put operands in registers. Arithmetic can reuse these values without another memory access. Stage registers preserve intermediate results, allowing different instructions to progress at once.",
+          },
+        ],
+      },
+      {
+        code: "B",
+        title: "Timing and interrupts",
+        subtitle: "Use a five-stage pipeline with one cycle per stage and no stalls.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "Six instructions each use IF, ID, OF, IE and WB. Each stage takes one cycle with no stalls. Compare total cycles with and without pipelining.",
+            answer: "Sequentially 6 × 5 = 30 cycles. Pipelined, the first takes 5 cycles and five more finish in the next 5 cycles, giving 10.",
+          },
+          { marks: 3, prompt: "At cycle 5, which instructions occupy WB, IE and IF respectively?", answer: "I1 in WB, I2 in IE and I5 in IF." },
+          {
+            marks: 4,
+            prompt: "An interrupt is accepted as I1 finishes write-back in cycle 5. Describe a flush strategy and identify where execution resumes.",
+            answer: "Let I1 finish. Discard younger instructions I2 to I5. Save the context, run the ISR and restore the context. Fetch I2 again.",
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "Paper 3 review",
+        subtitle: "Give each step in execution order.",
+        questions: [
+          {
+            marks: 4,
+            prompt: "Describe a RISC and a CISC design using two features of each.",
+            answer: "RISC uses relatively few simple operations, usually with fixed-length instructions. CISC supports more complex operations and can use multiple instruction lengths.",
+            source: "9618/31 M/J 2022 Q4(a)",
+          },
+          {
+            marks: 3,
+            prompt: "Outline how a processor services an interrupt once it is accepted.",
+            answer: "Save the PC and register contents. Run the relevant ISR. Restore the saved state to continue the interrupted program.",
+            source: "9618/31 M/J 2024 Q11(b)",
+          },
+          {
+            marks: 3,
+            prompt: "Explain how pipelining complicates the return from an interrupt.",
+            answer: "Several instructions may be partially complete. Keep the result at write-back and flush younger instructions. Restart at the earliest discarded instruction after service.",
+            source: "9618/31 M/J 2024 Q11(c)",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "A four-stage pipeline runs seven instructions. Two idle cycles delay the remaining work. How long does it take?",
+      answer: "4 + 6 + 2 = 12 cycles. Four cycles fill the pipeline and finish I1, six complete the others and two account for the delay.",
+    },
   },
-];
+  sourceSummary: "Syllabus 15.1 · Coursebook Chapter 18, pp.340–343 · Paper 3",
+  sourceDetail: "See Chapter 18, Table 18.01 and Figure 18.01. The timing exercise follows 9618/32 M/J 2023 Q8. The interrupt example uses the flush strategy accepted in 9618/31 M/J 2024 Q11. Unattributed exercises are original classroom tasks.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson11Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Compare two processor design philosophies through one task.", prompt: "Would one complex instruction or several simple instructions be easier to pipeline?", source: "2027–2029 syllabus 15.1; coursebook Chapter 18 printed pp.340–343.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch18" syllabusLabel="SYLLABUS 15.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 11 · 2-HOUR SESSION</span><h1>Simple instructions.<br /><em>Continuous flow.</em></h1><p>RISC · CISC · registers · pipeline · interrupts</p></div><div className="a2-at-hero" role="img" aria-label="Instruction stages moving through a processor"><strong>PROCESSOR</strong><span>FETCH</span><span>DECODE</span><span>EXECUTE</span><span>WRITE BACK</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every lesson outcome to syllabus 15.1.", prompt: "Students turn each objective into a sentence they must be able to explain.", source: "Syllabus p.34; coursebook Chapter 18 pp.340–343.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.34" syllabusLabel="15.1 · PROCESSORS" title="Architecture features matter because they change execution." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "COMPARE", title: "RISC / CISC", body: "Use paired features." }, { eyebrow: "EXPLAIN", title: "Registers", body: "Keep operands and stage state close." }, { eyebrow: "EXPLAIN", title: "Pipelining", body: "Overlap stages to raise throughput." }, { eyebrow: "TRACE", title: "Interrupt", body: "Save, service, restore, resume." }]} /></Slide> },
-    { time: "5 min", focus: "Define an instruction-set architecture without overloading terminology.", prompt: "Which choices are visible to the machine-code programmer?", source: "Coursebook §18.02 pp.341–342.", content: <Slide number="03" eyebrow="FOUNDATION" sourceLabel="TEXTBOOK pp.341–342" syllabusLabel="15.1 · ISA" title="An instruction set defines the operations a processor can execute." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "OPERATION", title: "Opcode", body: "What the instruction does." }, { eyebrow: "FORMAT", title: "Instruction fields", body: "How opcode and operands are encoded." }, { eyebrow: "ACCESS", title: "Registers + addressing", body: "Where operands are found." }]} /></Slide> },
-    { time: "6 min", focus: "Build a precise RISC feature set.", prompt: "Which features make instruction timing predictable?", source: "Coursebook pp.341–343; 9618/33 O/N 2024 Q2.", content: <Slide number="04" eyebrow="RISC" sourceLabel="O/N 2024 · PAPER 33" syllabusLabel="15.1 · UNDERSTAND" title="RISC favours a small set of simple, regular instructions." className="a2-slide a2-at-slide"><CompareTable headers={["Design choice", "Typical RISC feature", "Effect"]} rows={[["format", "fixed length", "simpler decode"], ["memory", "load/store only", "operations use registers"], ["timing", "often one cycle", "predictable stages"], ["control", "hard-wired", "fast control signals"]]} /></Slide> },
-    { time: "6 min", focus: "Build a precise CISC feature set.", prompt: "Why can a single CISC instruction perform more work?", source: "Coursebook pp.341–342; 9618/32 O/N 2024 Q8.", content: <Slide number="05" eyebrow="CISC" sourceLabel="O/N 2024 · PAPER 32" syllabusLabel="15.1 · UNDERSTAND" title="CISC favours a rich set of specialised instructions." className="a2-slide a2-at-slide"><CompareTable headers={["Design choice", "Typical CISC feature", "Effect"]} rows={[["format", "variable length", "more complex decode"], ["memory", "instructions may access it", "fewer explicit loads/stores"], ["timing", "often several cycles", "less regular flow"], ["control", "microprogrammed", "complex operations are easier to define"]]} /></Slide> },
-    { time: "6 min", focus: "Compare processor styles using paired statements.", prompt: "Rewrite each row using whereas, not two disconnected lists.", source: "Syllabus 15.1; coursebook comparison table p.342.", content: <Slide number="06" eyebrow="PAIR THE DIFFERENCE" sourceLabel="TEXTBOOK p.342" syllabusLabel="15.1 · EXPLAIN" title="Cambridge comparison marks come from explicit contrasts." className="a2-slide a2-at-slide"><CompareTable headers={["RISC", "whereas", "CISC"]} rows={[["fewer simple instructions", "↔", "more complex instructions"], ["fixed-length format", "↔", "variable-length formats"], ["few addressing modes", "↔", "many addressing modes"], ["many general registers", "↔", "typically fewer registers"]]} /></Slide> },
-    { time: "6 min", focus: "Explain why RISC relies on registers and compiler work.", prompt: "Convert one memory calculation into load, operate and store steps.", source: "Coursebook pp.342–343.", content: <Slide number="07" eyebrow="LOAD / STORE" sourceLabel="TEXTBOOK pp.342–343" syllabusLabel="15.1 · REGISTERS" title="RISC moves data to registers before arithmetic." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "LOAD", title: "Memory → R1" }, { eyebrow: "LOAD", title: "Memory → R2" }, { eyebrow: "ADD", title: "R1 + R2 → R3" }, { eyebrow: "STORE", title: "R3 → memory" }]} /></Slide> },
-    { time: "6 min", focus: "Name and order the five pipeline stages.", prompt: "What must be held between one stage and the next?", source: "Coursebook §18.02 pp.342–343.", content: <Slide number="08" eyebrow="FIVE-STAGE PIPELINE" sourceLabel="TEXTBOOK pp.342–343" syllabusLabel="15.1 · PIPELINING" title="Different hardware stages can work on different instructions at once." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "IF", title: "Instruction fetch" }, { eyebrow: "ID", title: "Instruction decode" }, { eyebrow: "OF", title: "Operand fetch" }, { eyebrow: "IE", title: "Instruction execute" }, { eyebrow: "WB", title: "Write back" }]} /></Slide> },
-    { time: "6 min", focus: "Read a complete timing diagram.", prompt: "Locate instruction 4 during cycle 6.", source: "Coursebook p.343; 9618/32 M/J 2023 Q8.", content: <Slide number="09" eyebrow="OVERLAP" sourceLabel="9618/32 M/J 2023 · Q8" syllabusLabel="15.1 · PIPELINING" title="Five instructions finish in nine ideal cycles, not twenty-five." className="a2-slide a2-at-slide"><PipelineGrid /></Slide> },
-    { time: "6 min", focus: "Distinguish instruction latency from processor throughput.", prompt: "Challenge the claim: the pipeline makes one instruction take one cycle.", source: "Coursebook p.343; current syllabus wording.", content: <Slide number="10" eyebrow="PERFORMANCE" sourceLabel="TEXTBOOK p.343" syllabusLabel="15.1 · EXPLAIN" title="Pipelining raises throughput; one instruction still crosses every stage." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "LATENCY", title: "Five stages", body: "One instruction still travels IF → WB." }, { eyebrow: "THROUGHPUT", title: "One per cycle", body: "Possible after the pipeline fills." }, { eyebrow: "COST", title: "Hazards + flushes", body: "Dependencies and interrupts disturb the flow." }]} /></Slide> },
-    { time: "7 min", focus: "Explain the register role between pipeline stages.", prompt: "What would be overwritten if adjacent stages shared one temporary value?", source: "Syllabus 15.1; coursebook p.343.", content: <Slide number="11" eyebrow="PIPELINE REGISTERS" sourceLabel="TEXTBOOK p.343" syllabusLabel="15.1 · REGISTERS" title="Registers preserve each instruction's intermediate state." className="a2-slide a2-at-slide"><CompareTable headers={["Register purpose", "Why it matters"]} rows={[["hold instruction/control bits", "next stage receives the correct operation"], ["hold operands/intermediate results", "stages do not overwrite one another"], ["provide fast local storage", "less waiting for main memory"], ["separate pipeline stages", "stages operate concurrently"]]} /></Slide> },
-    { time: "7 min", focus: "Sequence interrupt handling on a typical sequential CISC processor.", prompt: "Why must the program counter and registers be saved at the instruction boundary?", source: "Coursebook p.343; 9618/31 M/J 2024 Q11.", content: <Slide number="12" eyebrow="CISC · INTERRUPT SEQUENCE" sourceLabel="9618/31 M/J 2024 · Q11" syllabusLabel="15.1 · CISC INTERRUPTS" title="Finish the current instruction, save state, service, then resume." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "BOUNDARY", title: "Complete instruction" }, { eyebrow: "SAVE", title: "Store PC + state" }, { eyebrow: "SERVICE", title: "Run ISR" }, { eyebrow: "RESTORE", title: "Reload state" }, { eyebrow: "RETURN", title: "Resume program" }]} /></Slide> },
-    { time: "7 min", focus: "Compare pipelined RISC handling with the sequential CISC case.", prompt: "Mark completed, in-flight and not-yet-fetched instructions.", source: "Coursebook p.343; M/J 2024 Paper 31 mark scheme.", content: <Slide number="13" eyebrow="RISC · PIPELINE INTERRUPT" sourceLabel="M/J 2024 · PAPER 31" syllabusLabel="15.1 · RISC INTERRUPTS" title="RISC must also resolve several in-flight instructions." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "CISC BASELINE", title: "Instruction boundary", body: "A sequential instruction is completed before state is saved." }, { eyebrow: "RISC PIPELINE", title: "Flush incomplete work", body: "Retain the completed/write-back instruction; discard other in-flight instructions." }, { eyebrow: "RETURN", title: "Restart correctly", body: "Restore architectural state and continue at the next instruction." }]} /></Slide> },
-    { time: "8 min", focus: "Apply processor, pipeline and interrupt mark points.", prompt: "Answer in four linked sentences, then reveal the marking route.", source: "Adapted from Cambridge 9618/31 M/J 2024 Q11(a)–(c).", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 M/J 2024 · Q11(a)–(c)" syllabusLabel="15.1 · 6 ADAPTED MARKS" title="Why is RISC easy to pipeline, and what happens on an interrupt?" className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/31 M/J 2024 · Q11(a)–(c) · ADAPTED" marks={6} prompt={<p>Explain two RISC features that support pipelining and outline interrupt handling in a pipeline. [6 adapted marks]</p>} answer={<ul><li>Fixed-length/simple, often single-cycle instructions make decode and stage timing predictable. [2]</li><li>Many registers and load/store operation keep operands readily available. [1]</li><li>Store current registers/status, including PC or return point, then run the ISR. [2]</li><li>Retain the completed/write-back instruction, discard other in-flight instructions, restore state and resume correctly. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve the whole lesson through one causal chain.", prompt: "Complete: regular instructions → predictable stages → overlap → higher …", source: "Syllabus 15.1 synthesis; coursebook Chapter 18.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch18 · SYLLABUS p.34" syllabusLabel="15.1 · CHECKPOINT" title="Regular instructions enable flow; precise state enables recovery." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>RISC</span><p>Simple · fixed · load/store · registers.</p></article><article><span>CISC</span><p>Rich · variable · complex decode.</p></article><article><span>PIPELINE</span><p>Overlap raises throughput.</p></article><article><span>INTERRUPT</span><p>Save · service · restore · resume.</p></article></section><div className="homework-callout"><b>HOMEWORK 11</b><span>30 marks · processors, pipeline and interrupts</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="11" title="RISC, CISC, pipelining and interrupts" syllabusLabel="SYLLABUS 15.1" sourceLabel="TEXTBOOK Ch18 · pp.340–343" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 15.1 p.34 · endorsed coursebook Chapter 18 printed pp.340–343 · verified 2023–2024 Paper 3 questions and mark schemes" sourceDetail="The lesson uses current syllabus terminology, keeps RISC/CISC features paired, and distinguishes pipeline throughput from instruction latency." />;
+  return <PaperThreeLesson spec={spec} />;
 }

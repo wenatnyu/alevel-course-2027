@@ -1,0 +1,55 @@
+.greenhouse-loop {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  position: relative;
+  align-items: center;
+  text-align: center;
+  row-gap: 2.4em;
+  margin-block: .25em;
+  line-height: 1.4;
+}
+.greenhouse-loop > div { display: grid; align-content: center; gap: .15em; width: 100%; }
+.greenhouse-loop b { color: var(--heading); font-weight: 600; }
+.greenhouse-loop span { color: var(--accent); font-size: .95em; font-variant-numeric: tabular-nums; }
+.greenhouse-loop > div:nth-child(2) { position: relative; }
+.greenhouse-loop > div:nth-child(2)::before, .greenhouse-loop > div:nth-child(2)::after {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  font-size: 1.5em;
+  content: "→";
+}
+.greenhouse-loop > div:nth-child(2)::before { left: 0; }
+.greenhouse-loop > div:nth-child(2)::after { left: 100%; }
+.greenhouse-loop .greenhouse-sensor { grid-column: 1 / -1; position: relative; width: 100%; }
+.greenhouse-loop .greenhouse-sensor :is(b,span) { color: var(--teal); }
+.greenhouse-sensor::before, .greenhouse-sensor::after {
+  content: "";
+  position: absolute;
+  top: -1.9em;
+  bottom: 50%;
+  width: 16.66%;
+  border-bottom: 2px solid var(--teal);
+}
+.greenhouse-sensor::before { left: 16.66%; border-left: 2px solid var(--teal); }
+.greenhouse-sensor::after { right: 16.66%; border-right: 2px solid var(--teal); }
+.greenhouse-sensor b::before, .greenhouse-sensor b::after {
+  content: "";
+  position: absolute;
+  width: .52em;
+  height: .52em;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.greenhouse-sensor b::before { top: -1.9em; left: calc(16.66% + 1px); transform: translateX(-50%) rotate(45deg); }
+.greenhouse-sensor b::after { top: calc(50% - 1px); left: 66.68%; transform: translateY(-50%) rotate(-45deg); }
+@media (max-width: 720px) {
+  .greenhouse-loop { font-size: clamp(14px, 3.8vw, 18px); }
+  .greenhouse-loop .greenhouse-sensor :is(b,span) { max-width: 44%; justify-self: center; }
+  .greenhouse-sensor::before, .greenhouse-sensor::after { width: 9%; }
+  .greenhouse-sensor b::after { left: 74.34%; }
+  .greenhouse-loop > div:nth-child(2)::before, .greenhouse-loop > div:nth-child(2)::after { font-size: 1.1em; }
+  .greenhouse-loop > div:nth-child(2)::before { left: 6%; }
+}

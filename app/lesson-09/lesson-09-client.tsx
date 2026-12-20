@@ -5,27 +5,134 @@ import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
-  const panelId = `l9-reveal-${id}`;
+const cablePage = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/textbook/rendered/lesson-09/page-02.webp`;
+
+const devices = {
+  laptop: <><rect x="6" y="6" width="44" height="33" rx="3" /><path d="M6 39H2l3 6h46l3-6h-4M23 39h10" /></>,
+  pc: <><rect x="5" y="5" width="46" height="32" rx="3" /><path d="M28 37v9m-11 0h22" /></>,
+  accessPoint: <><rect x="6" y="34" width="44" height="12" rx="3" /><path d="M12 40h1m5 0h1m8-14h2M19 19q9-8 18 0M12 12q16-14 32 0" /></>,
+  switch: <><rect x="2" y="14" width="52" height="24" rx="3" /><path d="M8 21h1m5 0h1m5 0h1M8 30h5v-4H8zm11 0h5v-4h-5zm11 0h5v-4h-5zm11 0h5v-4h-5z" /></>,
+  server: <><rect x="5" y="5" width="46" height="18" rx="3" /><rect x="5" y="29" width="46" height="18" rx="3" /><path d="M11 14h1m6 0h1m13 0h12M11 38h1m6 0h1m13 0h12" /></>,
+  router: <><circle cx="28" cy="26" r="22" /><path d="M12 26h32m-5-5 5 5-5 5m-22 0-5-5 5-5M28 10v32m-5-5 5 5 5-5m0-22-5-5-5 5" /></>,
+  networks: <><circle cx="28" cy="26" r="22" /><ellipse cx="28" cy="26" rx="10" ry="22" /><path d="M9 16h38M6 26h44M9 36h38" /></>,
+};
+
+function Device({ icon, children }: { icon: keyof typeof devices; children: ReactNode }) {
   return (
-    <div className="l9-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>
-        {visible ? "Hide mark scheme" : "Reveal mark scheme"}
-      </button>
-      <div id={panelId} className={visible ? "l9-reveal-panel l9-visible" : "l9-reveal-panel"} hidden={!visible}>
-        {children}
+    <span className="reading-device">
+      <svg aria-hidden="true" viewBox="0 0 56 52">{devices[icon]}</svg>
+      <strong>{children}</strong>
+    </span>
+  );
+}
+
+function LanRoute() {
+  const [wireless, setWireless] = useState(true);
+  return (
+    <>
+      <div className="l9-choices" role="group" aria-label="Laptop connection">
+        <button type="button" aria-pressed={wireless} onClick={() => setWireless(true)}>Wi-Fi</button>
+        <button type="button" aria-pressed={!wireless} onClick={() => setWireless(false)}>Ethernet</button>
       </div>
+      <figure className="l9-network-path" aria-label={wireless
+        ? "The laptop uses Wi-Fi to reach a wireless access point. Cables link the access point, switch and file server."
+        : "The laptop connects by cable to the switch, which connects to the file server."}>
+        <Device icon="laptop">Laptop</Device>
+        {wireless && <>
+          <span className="l9-wire l9-radio"><small>Wi-Fi</small></span>
+          <Device icon="accessPoint">WAP</Device>
+        </>}
+        <span className="l9-wire"><small>Cable</small></span>
+        <Device icon="switch">Switch</Device>
+        <span className="l9-wire"><small>Cable</small></span>
+        <Device icon="server">Server</Device>
+      </figure>
+      <p aria-live="polite">{wireless
+        ? <>The laptop’s <strong>wireless network interface card (WNIC)</strong> sends a radio signal to a <strong>wireless access point (WAP)</strong> on the wired LAN.</>
+        : <>The laptop’s <strong>network interface card (NIC)</strong> sends the request along an Ethernet cable directly to the switch.</>}</p>
+    </>
+  );
+}
+
+function EthernetLinks() {
+  return (
+    <div className="l9-ethernet-links">
+      <section>
+        <h3>Shared cable</h3>
+        <figure className="l9-network-path" aria-label="Two computers send at the same time on a shared cable. Their signals collide.">
+          <Device icon="pc">PC A</Device>
+          <span className="l9-wire l9-forward" />
+          <span className="l9-collision">Collision</span>
+          <span className="l9-wire l9-backward" />
+          <Device icon="pc">PC B</Device>
+        </figure>
+        <p>If two devices send at once, their signals overlap. This <strong>collision</strong> corrupts the frames.</p>
+      </section>
+      <section>
+        <h3>Switched Ethernet</h3>
+        <figure className="l9-network-path" aria-label="Each computer has its own link to the switch. Both directions can carry data at once.">
+          <Device icon="pc">PC A</Device>
+          <span className="l9-wire l9-duplex" />
+          <Device icon="switch">Switch</Device>
+          <span className="l9-wire l9-duplex" />
+          <Device icon="pc">PC B</Device>
+        </figure>
+        <p>Each device has its own <strong className="reading-second">full-duplex link</strong>. Both ends can send at once without collisions.</p>
+      </section>
     </div>
+  );
+}
+
+function BufferDemo() {
+  const [rate, setRate] = useState(4);
+  const [seconds, setSeconds] = useState(0);
+  // Six seconds takes the slowest and fastest cases exactly to empty and full.
+  const playback = 6;
+  const level = 12 + (rate - playback) * seconds;
+  return (
+    <>
+      <div className="l9-choices" role="group" aria-label="Broadband delivery rate">
+        <span>Delivery rate</span>
+        {[4, 6, 8].map((speed) => (
+          <button key={speed} type="button" aria-pressed={rate === speed} onClick={() => setRate(speed)}>
+            {speed} Mbit/s
+          </button>
+        ))}
+      </div>
+      <figure className="l9-flow" aria-label="Incoming data fills the buffer while the video player takes data out.">
+        <div><strong>Network</strong><span>{rate} Mbit/s</span></div>
+        <span className="l9-wire l9-forward" />
+        <div className="l9-storage">
+          <strong>Buffer</strong>
+          <div className="l9-meter" role="meter" aria-label="Data in buffer" aria-valuetext={`${level} of 24 Mbit`} aria-valuemin={0} aria-valuemax={24} aria-valuenow={level}>
+            <div style={{ width: `${level / 24 * 100}%` }} />
+          </div>
+          <span>{level} / 24 Mbit</span>
+        </div>
+        <span className="l9-wire l9-forward" />
+        <div><strong>Player</strong><span>{playback} Mbit/s</span></div>
+      </figure>
+      <div className="l9-choices">
+        <span>Time {seconds} s</span>
+        <button type="button" disabled={seconds === 6} onClick={() => setSeconds(seconds + 1)}>Next second</button>
+        <button type="button" onClick={() => setSeconds(0)}>Reset time</button>
+      </div>
+      <p aria-live="polite" aria-atomic="true">
+        <strong>After {seconds} s, the buffer holds {level} Mbit.</strong>{" "}
+        {level === 0 ? "Playback stalls. A lower video bit rate or faster broadband can prevent this."
+          : level === 24 ? "The buffer is full. The player can now slow the download."
+          : rate < playback ? "The player uses 2 Mbit more than it receives each second. When will it stall?"
+          : rate > playback ? "The extra 2 Mbit each second builds up a reserve for short delays."
+          : "Data arrives as fast as the player uses it. The level stays constant."}
+      </p>
+    </>
   );
 }
 
@@ -47,14 +154,14 @@ const homeworkSections: HomeworkSection[] = [
         id: "l9-2",
         marks: 3,
         lines: 4,
-        prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>Describe how Ethernet deals with collisions using CSMA/CD.</b></p><p>Written from syllabus 2.1; no past-paper wording claimed. [3]</p></>,
+        prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>Describe how Ethernet deals with collisions using CSMA/CD.</b></p><p className="question-source">Original practice · Syllabus 2.1</p></>,
         answer: <p>Any three: listen to/sense the medium; transmit only when idle; detect a collision and abort/send a jamming signal; wait a random back-off time; retry; increase the wait after repeated collisions. <em>[3]</em></p>,
       },
       {
         id: "l9-3",
         marks: 4,
         lines: 5,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) Describe how CSMA/CD manages a detected collision. [2]</b></p><p><b>(b) Identify two drawbacks of CSMA/CD. [2]</b></p><p>Adapted from 9618/13 M/J 2024 Q5(c)(i)-(ii).</p></>,
+        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) Describe how CSMA/CD manages a detected collision. [2]</b></p><p><b>(b) Identify two drawbacks of CSMA/CD. [2]</b></p><p className="question-source">Adapted from 9618/13 M/J 2024 Q5(c)(i)-(ii).</p></>,
         answer: <p><b>(a)</b> Abort transmission/send a jamming signal, wait for a random back-off time, then retry; increase the wait after repeated collisions. <b>(b)</b> Valid drawbacks include unpredictable or very long waits, no node priority, poor scalability as nodes increase, or high power consumption. <em>[2 + 2]</em></p>,
       },
     ],
@@ -76,7 +183,7 @@ const homeworkSections: HomeworkSection[] = [
         id: "l9-5",
         marks: 2,
         lines: 3,
-        prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>State one role for each item:</b></p><p>(a) modem [1] &nbsp; (b) dedicated line [1]</p><p>Written from syllabus 2.1; no past-paper wording claimed. [2]</p></>,
+        prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>State one role for each item:</b></p><p>(a) modem [1] &nbsp; (b) dedicated line [1]</p><p className="question-source">Original practice · Syllabus 2.1</p></>,
         answer: <p><b>Modem:</b> converts digital data to/from analogue signals for transmission over a telephone line. <b>Dedicated line:</b> provides a direct/private connection, allowing faster transmission. <em>[1 each]</em></p>,
       },
       {
@@ -90,7 +197,7 @@ const homeworkSections: HomeworkSection[] = [
         id: "l9-6",
         marks: 4,
         lines: 5,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>Describe the roles of (a) routers [2] and (b) the PSTN [2] in internet transmission.</b></p><p>Adapted from 9618/12 M/J 2024 Q3(c)(i)-(ii).</p></>,
+        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>Describe the roles of (a) routers [2] and (b) the PSTN [2] in internet transmission.</b></p><p className="question-source">Adapted from 9618/12 M/J 2024 Q3(c)(i)-(ii).</p></>,
         answer: <p><b>Router:</b> receives a packet, examines its destination IP address/routing table and forwards it towards the destination. <b>PSTN:</b> provides communication lines and switching centres; signals may be converted into a form suitable for the particular line and may travel in both directions. <em>[2 + 2]</em></p>,
       },
     ],
@@ -105,7 +212,7 @@ const homeworkSections: HomeworkSection[] = [
         id: "l9-7",
         marks: 3,
         lines: 4,
-        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) State what is meant by bit streaming. [1]</b></p><p><b>(b) Give two differences between real-time and on-demand streaming. [2]</b></p><p>Adapted from 9618/11 M/J 2024 Q2(e)(i)-(ii).</p></>,
+        prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) State what is meant by bit streaming. [1]</b></p><p><b>(b) Give two differences between real-time and on-demand streaming. [2]</b></p><p className="question-source">Adapted from 9618/11 M/J 2024 Q2(e)(i)-(ii).</p></>,
         answer: <p><b>(a)</b> A continuous, ordered flow of bits over a communication path. <b>(b)</b> Real-time content is delivered as it is produced, whereas on-demand content is pre-recorded and requested at a chosen time. On-demand can normally be paused/replayed; a basic live stream normally follows the source continuously. <em>[1 + 2]</em></p>,
       },
       {
@@ -127,189 +234,287 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson09Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Connect a local Ethernet frame to the much larger internet journey and final media experience.",
-      prompt: "Ask what can go wrong at the shared cable, across the internet and inside the player.",
-      source: "Coursebook Chapter 2 printed pp.32-41; syllabus 2.1 p.16.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Trace one example from a physical link to a service on the internet.",
+      prompt: "Ask how a phone receives a live match. Which part of the journey is wireless? What could make playback stop?",
+      source: "Official Cambridge 9618 syllabus 2027–2029, section 2.1, p.16. Coursebook Chapter 2, pp.32–41.",
+      reference: "Textbook pp. 32–41",
       content: (
-        <Slide number="01" eyebrow="CHAPTER 2 · COMMUNICATION" sourceLabel="TEXTBOOK pp.32-41" syllabusLabel="SYLLABUS 2.1 · p.16" className="l9-slide l9-title">
-          <section className="l9-title-grid"><div><span>LESSON 09 · 40-MINUTE CORE</span><h1>Connect it.<br /><em>Carry it. Stream it.</em></h1><p>Choose the medium and hardware, move data through the internet, then keep media playing.</p></div><div className="l9-route-hero" role="img" aria-label="Local device passes data through a network into a playback buffer"><b>LAN</b><i>→</i><strong>INTERNET</strong><i>→</i><b>BUFFER</b><span>connect · route · play</span></div></section>
-        </Slide>
+        <article className="reading-slide reading-cover l9-cover">
+          <h1>Networks and streaming</h1>
+          <p>How does a live match reach your phone, and why might the picture freeze?</p>
+          <SyllabusExtract lesson="09" width={1015} height={680} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Expose the four remaining non-addressing outcomes for this lesson.",
-      prompt: "Students identify which part is infrastructure and which part is an application.",
-      source: "2027-2029 syllabus Section 2.1 p.16.",
+      time: "5 min · cumulative 07", core: true,
+      focus: "Connect the signal in each medium to a benefit and a limitation. Attenuation means the signal weakens with distance.",
+      prompt: "Compare a fixed link between buildings with a link for a moving tablet. Ask why a high satellite orbit adds delay.",
+      source: "Coursebook 2.03, pp.32–35, including Table 2.01 and Figures 2.05, 2.06b and 2.08.",
+      reference: "Textbook pp. 32–35",
       content: (
-        <Slide number="02" eyebrow="EXACT SYLLABUS SLICE" sourceLabel="TEXTBOOK pp.32-41" syllabusLabel="SYLLABUS 2.1 · p.16" title="Media, hardware and services complete the network journey." className="l9-slide l9-map">
-          <section className="l9-route"><article><span>01</span><b>MEDIA</b><p>wired · wireless · copper · fibre · radio</p></article><article><span>02</span><b>LAN HARDWARE</b><p>switch · server · NIC · WNIC · WAP · bridge · repeater · router</p></article><article><span>03</span><b>ETHERNET + INTERNET</b><p>CSMA/CD · access infrastructure · WWW</p></article><article><span>04</span><b>STREAMING</b><p>real-time · on-demand · bit rate</p></article></section>
-          <p className="l9-boundary"><Mark>LESSON 10</Mark><span>IPv4 · IPv6 · subnetting · public/private · static/dynamic · URL · DNS</span></p>
-        </Slide>
+        <IllustratedSlide
+          title="Choosing a transmission medium"
+          className="l9-media"
+          showLabel="Cable examples"
+          backLabel="Back to table"
+          illustration={
+            <>
+              <div className="l9-cables">
+                <figure>
+                  <svg viewBox="31 182 526 294" role="img" aria-label="Four colour-coded pairs of copper wires twisted inside one sheath.">
+                    <image href={cablePage} width="1061" height="1446" />
+                  </svg>
+                  <figcaption><strong>Twisted-pair copper</strong>Four pairs of wires carry electrical signals. Twisting the wires helps reduce interference.</figcaption>
+                </figure>
+                <figure>
+                  <svg viewBox="388 777 526 294" role="img" aria-label="Cutaway of a fibre-optic cable with several bundles of thin fibres.">
+                    <clipPath id="l9-fibre"><rect x="391" y="818" width="520" height="214" /></clipPath>
+                    <image href={cablePage} width="1061" height="1446" clipPath="url(#l9-fibre)" />
+                  </svg>
+                  <figcaption><strong>Fibre-optic cable</strong>Thin fibres carry light pulses. Electrical interference from nearby machinery does not affect the light.</figcaption>
+                </figure>
+              </div>
+              <p className="reading-note">Coursebook p. 33 · Fig. 2.05 (photograph) and Fig. 2.06b (cutaway)</p>
+            </>
+          }
+        >
+          <p><strong>Wired</strong> links use cables. <strong className="reading-second">Wireless</strong> links send waves through space.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Medium</th><th scope="col">How it works</th><th scope="col">What affects the choice?</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Copper cable</th><td>Electrical signals travel along wires.</td><td>Low cost, but prone to interference and signal loss.</td></tr>
+              <tr><th scope="row">Fibre-optic cable</th><td>Light pulses travel through thin fibres.</td><td>High bandwidth and low signal loss over long distances.</td></tr>
+              <tr><th scope="row">Radio (Wi-Fi)</th><td>A device exchanges radio waves with an access point.</td><td>Users can move around, but walls can weaken the signal.</td></tr>
+              <tr><th scope="row">Microwave</th><td>Antennas direct a beam between two sites.</td><td>A clear line of sight lets sites connect without laying cable.</td></tr>
+              <tr><th scope="row">Satellite</th><td>A satellite relays signals between ground stations.</td><td>Reaches remote areas. A longer signal path adds delay.</td></tr>
+            </tbody>
+          </table>
+        </IllustratedSlide>
       ),
     },
     {
-      time: "5 min",
-      focus: "Separate wired and wireless networks, then name the physical medium that carries each signal.",
-      prompt: "Students classify copper, fibre, radio, microwave and satellite before comparing them.",
-      source: "Coursebook 2.03, printed pp.32-35; syllabus 2.1 wired/wireless implications.",
+      time: "5 min · cumulative 12", core: true,
+      focus: "Distinguish an interface inside the laptop from the access point and switch on the LAN.",
+      prompt: "Trace a file request over Wi-Fi. Switch to Ethernet and ask which device disappears. Would a repeater need to read an address?",
+      source: "Coursebook 2.04, pp.35–36. The LAN diagram shows a separate wireless access point and switch.",
+      reference: "Textbook pp. 35–36",
       content: (
-        <Slide number="03" eyebrow="FOUNDATION · WIRED OR WIRELESS" sourceLabel="TEXTBOOK pp.32-35" syllabusLabel="SYLLABUS 2.1 — MEDIA" title="Name the signal and medium before comparing performance." className="l7-readable">
-          <section className="l7-two-column"><article><span>WIRED</span><h3>Guided through a cable</h3><ul><li>copper: changing electrical signals</li><li>fibre-optic: pulses of light</li><li>stable fixed links; installation limits movement</li></ul></article><article><span>WIRELESS</span><h3>Electromagnetic waves through space</h3><ul><li>radio waves including Wi-Fi</li><li>microwave and satellite links</li><li>mobility and easier deployment; interference/security concerns</li></ul></article></section>
-        </Slide>
+        <article className="reading-slide l9-lan">
+          <h2>How a laptop reaches a file server</h2>
+          <LanRoute />
+          <p>The <strong>switch</strong> uses the destination MAC address to forward the frame to the <strong className="reading-second">server</strong>. The server sends back the file.</p>
+          <dl className="reading-list">
+            <div><dt>Bridge</dt><dd>Uses addresses to filter traffic between two LAN segments.</dd></div>
+            <div><dt>Repeater</dt><dd>Regenerates a weak signal so it can travel further.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define Ethernet at the correct syllabus depth and distinguish legacy shared from modern switched links.",
-      prompt: "Ask whether Ethernet names a cable, a topology or a family of standards.",
-      source: "Coursebook Section 2.05 printed pp.36-37; syllabus 2.1 Ethernet.",
+      time: "3 min · cumulative 15", core: true,
+      focus: "Compare a legacy half-duplex bus with dedicated full-duplex links in a modern switched LAN.",
+      prompt: "Ask both PCs to send at the same time. Which diagram has two signals competing for the same medium?",
+      source: "Coursebook 2.05, pp.36–37. Full-duplex links provide context for the syllabus treatment of collisions.",
+      reference: "Textbook pp. 36–37",
       content: (
-        <Slide number="04" eyebrow="WHAT IS ETHERNET?" sourceLabel="TEXTBOOK 2.05 · pp.36-37" syllabusLabel="SYLLABUS 2.1 — ETHERNET" title="Ethernet is a family of wired LAN standards for exchanging data." className="l9-slide l9-ethernet">
-          <section className="l9-ethernet-grid"><article><span>STANDARD</span><b>IEEE 802.3</b><p>defines local wired communication</p></article><article><span>LEGACY</span><b>shared medium</b><p>devices compete; collisions are possible</p></article><article><span>MODERN</span><b>switched links</b><p>dedicated full-duplex links avoid collision domains</p></article></section>
-          <p className="l9-warning">CSMA/CD remains examinable even though modern switched Ethernet normally does not need it.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Ethernet and collisions</h2>
+          <p><strong>Ethernet</strong> is a family of wired LAN standards (IEEE 802.3). It defines how devices send data in units called <strong>frames</strong>.</p>
+          <EthernetLinks />
+          <p className="reading-note">Shared, half-duplex Ethernet uses CSMA/CD to manage collisions.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Name the LAN devices in the syllabus and assign one precise role to each.",
-      prompt: "Read a role; students point to the device. Contrast switch, bridge, repeater and router.",
-      source: "Coursebook printed pp.34-36; syllabus 2.1 LAN hardware.",
+      time: "4 min · cumulative 19", core: true,
+      focus: "Separate listening before transmission from the actions a sender takes after it detects a collision.",
+      prompt: "Two distant devices can both sense an idle cable before either signal reaches the other. Why might an identical fixed wait cause another collision?",
+      source: "Coursebook 2.05, p.37. See also 9618/13 M/J 2024 Q5(c)(i).",
+      reference: "Textbook p. 37",
       content: (
-        <Slide number="05" eyebrow="LAN HARDWARE" sourceLabel="TEXTBOOK pp.34-36" syllabusLabel="SYLLABUS 2.1 — NAMED DEVICES" title="Choose a device by the job it performs, not by appearance." className="l9-slide l9-hardware">
-          <section className="l9-hardware-grid"><article><span>CONNECT A DEVICE</span><b>NIC / WNIC · WAP</b><p>interface joins one device; WAP links wireless devices to the LAN</p></article><article><span>FORWARD INSIDE A LAN</span><b>switch · bridge</b><p>switch forwards to a device; bridge filters between LAN segments</p></article><article><span>CARRY OR EXTEND</span><b>cable · repeater</b><p>cable carries the signal; repeater regenerates it over distance</p></article><article><span>PROVIDE OR ROUTE</span><b>server · router</b><p>server responds to clients; router forwards packets between networks</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How CSMA/CD handles a collision</h2>
+          <p><strong>Carrier Sense Multiple Access with Collision Detection</strong> lets several devices share a medium.</p>
+          <ol>
+            <li><strong>Listen.</strong> If the cable is busy, wait and check again.</li>
+            <li><strong>Transmit.</strong> When the cable is idle, send the frame and listen for a collision.</li>
+            <li><strong className="reading-second">Signal the collision.</strong> Stop sending the frame and send a jamming signal to alert the other devices.</li>
+            <li><strong className="reading-second">Back off.</strong> Wait a random time, then listen again before retrying. Repeated collisions increase the range of possible waits.</li>
+          </ol>
+          <p className="reading-note">Random waits reduce the chance that both devices retry at the same instant.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Teach CSMA/CD as a complete ordered cycle with distinct avoidance and recovery phases.",
-      prompt: "Class chants the sequence, then closes the slide and reconstructs it.",
-      source: "Coursebook p.37; syllabus CSMA/CD.",
+      time: "4 min · cumulative 23", core: true,
+      focus: "Explain how a site or mobile device reaches an internet service provider. A modem adapts signals to a particular link.",
+      prompt: "Ask which device converts signals, which system switches a telephone connection, and which service reserves capacity for a school.",
+      source: "Coursebook 2.06, pp.37–38. The analogue example describes a traditional dial-up connection.",
+      reference: "Textbook pp. 37–38",
       content: (
-        <Slide number="06" eyebrow="CSMA/CD · THE CYCLE" sourceLabel="TEXTBOOK p.37" syllabusLabel="SYLLABUS 2.1 — CSMA/CD" title="Listen first. Detect overlap. Back off randomly. Retry." className="l9-slide l9-cycle">
-          <section className="l9-cycle-row"><article><span>1</span><b>SENSE</b><p>listen to carrier</p></article><i>→</i><article><span>2</span><b>TRANSMIT</b><p>only if idle</p></article><i>→</i><article><span>3</span><b>DETECT</b><p>monitor collision</p></article><i>→</i><article><span>4</span><b>ABORT</b><p>jam / stop</p></article><i>→</i><article><span>5</span><b>BACK OFF</b><p>random wait, retry</p></article></section>
-          <div className="l9-answer-frame"><b>Avoidance</b><span>sense + wait</span><b>Recovery</b><span>detect + abort + random back-off + retransmit</span></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Connecting to the internet</h2>
+          <p>An <strong>internet service provider (ISP)</strong> connects you to other networks.</p>
+          <dl className="reading-list">
+            <div><dt>Modem</dt><dd>On a dial-up link, it converts digital data into analogue signals for a telephone line and converts received signals back into data.</dd></div>
+            <div><dt>PSTN</dt><dd>The Public Switched Telephone Network carries signals through telephone lines and switching centres.</dd></div>
+            <div><dt>Dedicated line</dt><dd>A school leases a permanent link with reserved capacity.</dd></div>
+            <div><dt>Cell phone network</dt><dd>A phone uses radio to reach a cell tower. The mobile provider carries the data onwards.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Use a verified authentic item to expose recovery marks and limitations.",
-      prompt: "Students answer in four distinct bullets before revealing.",
-      source: "Adapted from 9618/13 May/June 2024 Question 5(c)(i)-(ii), verified against the published mark scheme.",
+      time: "4 min · cumulative 27", core: true,
+      focus: "Distinguish the global network infrastructure from the services that use it. Routers choose the next hop for packets.",
+      prompt: "Trace a web request from the browser to its server. Ask whether a mail app could still send email if this web server failed.",
+      source: "Coursebook 2.06–2.07, pp.37–39. Router functions are also assessed in 9618/12 M/J 2024 Q3(c)(i).",
+      reference: "Textbook pp. 37–39",
       content: (
-        <Slide number="07" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/13 M/J 2024 · Q5(c)" syllabusLabel="SYLLABUS 2.1 — CSMA/CD" title="A collision has been detected. Manage it, then identify two drawbacks." className="l9-slide l9-paper">
-          <section className="l9-paper-question"><p><b>(a)</b> Describe how CSMA/CD manages the collision. <strong>[2]</strong></p><p><b>(b)</b> Identify two drawbacks of CSMA/CD. <strong>[2]</strong></p></section>
-          <Reveal id="csma-paper" visible={revealed.has("csma-paper")} onToggle={toggleReveal}><p><b>(a)</b> Send a jamming signal/abort; wait a random period, then retry; increase wait after repeated collisions. <b>(b)</b> Any two: unpredictable long wait, no priority, high power consumption, limited distance, or poor scalability as nodes increase.</p></Reveal>
-          <p className="l9-citation">Concise adaptation of 9618/13 M/J 2024 Q5(c)(i)-(ii), retaining the original 2 + 2 marks.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>The internet and the World Wide Web</h2>
+          <p>The <strong>internet</strong> is a worldwide network of interconnected networks. The <strong className="reading-second">World Wide Web (WWW)</strong> is a collection of linked pages and resources that browsers access over the internet.</p>
+          <figure className="l9-network-path" aria-label="A browser sends a page request through the local router and the provider’s network to a web server.">
+            <Device icon="laptop">Browser</Device>
+            <span className="l9-wire l9-forward"><small>Request</small></span>
+            <Device icon="router">Router</Device>
+            <span className="l9-wire l9-forward" />
+            <Device icon="networks">ISP</Device>
+            <span className="l9-wire l9-forward" />
+            <Device icon="server">Web server</Device>
+          </figure>
+          <p>Each <strong>router</strong> reads a packet’s destination IP address and consults its routing table to choose where to forward the packet next.</p>
+          <p className="reading-note">Email and voice calls can use the internet without using the web.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Compare the five named media using bandwidth, distance, interference, mobility and cost.",
-      prompt: "For each scenario, require a named medium and one linked reason.",
-      source: "Coursebook pp.32-35; syllabus 2.1 characteristics of named media.",
+      time: "4 min · cumulative 31", core: true,
+      focus: "Define bit streaming and compare a live source with a stored recording.",
+      prompt: "The same match is available live and as a recording. Ask students to compare when the footage is produced and who controls playback. Discuss how many simultaneous viewers can put pressure on a live service.",
+      source: "Coursebook 2.07, p.40. The live example assumes no recording or rewind feature.",
+      reference: "Textbook p. 40",
       content: (
-        <Slide number="08" eyebrow="CHOOSE A TRANSMISSION MEDIUM" sourceLabel="TEXTBOOK pp.32-35" syllabusLabel="SYLLABUS 2.1 — CHARACTERISTICS" title="A correct choice links one physical property to the situation." className="l7-readable">
-          <section className="l8-topology-grid"><article><b>COPPER</b><p>low cost; easy installation; interference and attenuation</p></article><article><b>FIBRE</b><p>high bandwidth; low attenuation; immune to electromagnetic interference</p></article><article><b>RADIO / MICROWAVE</b><p>mobility or line-of-sight links; interference and range constraints</p></article><article><b>SATELLITE</b><p>very wide coverage; high latency and weather/cost constraints</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Watching a match live or later</h2>
+          <p><strong>Bit streaming</strong> sends a continuous, ordered flow of bits over a communication path. Playback can begin before the whole video arrives.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Feature</th><th scope="col">Real-time streaming</th><th scope="col">On-demand streaming</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Source</th><td>The camera sends the action as it happens.</td><td>A server holds a recording of the match.</td></tr>
+              <tr><th scope="row">Start time</th><td>You join the match at the current point in play.</td><td>You choose when to start the recording.</td></tr>
+              <tr><th scope="row">Control</th><td>A basic live feed follows the action continuously.</td><td>You can pause, skip ahead or replay a goal.</td></tr>
+            </tbody>
+          </table>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Correct the common misconception that the WWW and internet are synonyms.",
-      prompt: "Classify email, web pages, physical fibre and routers as internet infrastructure or services.",
-      source: "Coursebook Section 2.07 printed pp.38-39; syllabus WWW versus internet.",
+      time: "5 min · cumulative 36", core: true,
+      focus: "Connect broadband throughput to playback bit rate. A buffer absorbs short delays but cannot sustain a permanent shortfall.",
+      prompt: "Start with 12 Mbit stored. Predict the first stall at 4 Mbit/s and step through six seconds. Change the rate to compare all three cases at that same time. Reset time to repeat.",
+      source: "Coursebook 2.07, pp.40–41, Figure 2.09. Original constant-rate model. Buffering also links to syllabus 3.1.",
+      reference: "Textbook pp. 40–41",
       content: (
-        <Slide number="09" eyebrow="WWW ≠ INTERNET" sourceLabel="TEXTBOOK 2.07 · pp.38-39" syllabusLabel="SYLLABUS 2.1 — WWW / INTERNET" title="The web uses the internet; it is not the internet itself." className="l9-slide l9-web">
-          <section className="l9-layer-stack"><article><span>APPLICATION</span><b>WORLD WIDE WEB</b><p>linked pages/resources on web servers, accessed with browsers</p></article><article><span>INFRASTRUCTURE</span><b>INTERNET</b><p>interconnected networks, routers and links that carry many services</p></article></section>
-          <p className="l9-warning">Email, voice calls and online games can use the internet without being part of the WWW.</p>
-        </Slide>
+        <article className="reading-slide l9-demo">
+          <h2>Why does the picture freeze?</h2>
+          <p>The video’s <strong>bit rate</strong> is 6 Mbit/s. The player takes 6 Mbit each second from a <strong className="reading-second">buffer</strong>, a temporary store that starts with 12 Mbit. Compare delivery rates at the same point in time.</p>
+          <BufferDemo />
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Show internet access as a path through multiple networks rather than one device.",
-      prompt: "Students trace a packet from a home device to a remote web server.",
-      source: "Coursebook Section 2.06 printed pp.37-38; syllabus internet-support hardware.",
+      time: "4 min · cumulative 40", core: true,
+      focus: "Use one definition and two paired comparisons to answer a three-mark Paper 1 question.",
+      prompt: "Give students two minutes to write an answer, then reveal the marking points. Homework sections A and B are the 20-mark core. Section C adds 10 optional marks.",
+      source: "9618/11 M/J 2024 Q2(e)(i)–(ii), question paper p.5 and mark scheme p.4.",
+      reference: "9618/11 M/J 2024 · Q2(e)",
       content: (
-        <Slide number="10" eyebrow="INTERNET INFRASTRUCTURE" sourceLabel="TEXTBOOK 2.06 · pp.37-38" syllabusLabel="SYLLABUS 2.1 — INTERNET HARDWARE" title="Internet access is a chain of links, conversions and routing decisions." className="l9-slide l9-infrastructure">
-          <section className="l9-internet-path" role="img" aria-label="Device connects via modem and provider network through routers to a server"><article><b>DEVICE</b><span>data</span></article><i>→</i><article><b>MODEM / ACCESS</b><span>signal fit</span></article><i>→</i><article><b>ISP + ROUTERS</b><span>forward</span></article><i>→</i><article><b>SERVER</b><span>service</span></article></section>
-          <p className="l9-takeaway">A router chooses the next network path. A modem adapts signals for the access link.</p>
-        </Slide>
+        <article className="reading-slide l9-practice">
+          <h2>A video doorbell</h2>
+          <p>The video doorbell allows both real-time and on-demand bit streaming.</p>
+          <p className="reading-question">(i) <b>State</b> what is meant by bit streaming. <strong>[1]</strong></p>
+          <p className="reading-question">(ii) <b>Give two differences</b> between real-time and on-demand bit streaming. <strong>[2]</strong></p>
+          <Reveal id="streaming" visible={revealed.has("streaming")} onToggle={toggleReveal}>
+            <ol>
+              <li>Bit streaming is a continuous, ordered flow of bits over a communication path.</li>
+              <li>A <strong>real-time</strong> feed comes directly from the camera. An <strong className="reading-second">on-demand</strong> feed uses a recording.</li>
+              <li>A basic live feed plays continuously. The user can pause or replay a recording.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Assign a precise role to each named syllabus item without treating a line as a box.",
-      prompt: "Read each role aloud; students name the matching infrastructure item.",
-      source: "Coursebook printed p.38; syllabus modems, PSTN, dedicated lines and cell phone network.",
+      time: "5 min", core: false,
+      focus: "Justify a transmission medium in context. Accept alternatives if students explain the physical properties and trade-offs.",
+      prompt: "Have each pair choose a link for one scenario. Ask them to defend it against a plausible alternative.",
+      source: "Original scenarios based on Coursebook 2.03, pp.32–35, and syllabus 2.1.",
+      reference: "Original practice · pp. 32–35",
       content: (
-        <Slide number="11" eyebrow="FOUR SUPPORTING ROUTES" sourceLabel="TEXTBOOK p.38" syllabusLabel="SYLLABUS 2.1 — INTERNET HARDWARE" title="Different access networks carry data in different signal forms." className="l9-slide l9-hardware">
-          <section className="l9-hardware-grid"><article><span>MODEM</span><b>modulates / demodulates</b><p>converts data to and from signals suitable for the communication link</p></article><article><span>PSTN</span><b>switches connections</b><p>telephone infrastructure can carry internet traffic through provider systems</p></article><article><span>DEDICATED LINE</span><b>permanent capacity</b><p>reserved connection between an organisation and provider/site</p></article><article><span>CELL NETWORK</span><b>mobile access</b><p>radio link to a cell tower, then onward through the provider</p></article></section>
-          <p className="l9-warning">A modem is not always simply “digital to analogue”; it converts data into the signal form required by its line.</p>
-        </Slide>
+        <article className="reading-slide l9-practice">
+          <h2>Which links would you choose?</h2>
+          <p>Choose a transmission medium for each situation. Explain how one property helps the user.</p>
+          <ol>
+            <li>A school needs a fast link between buildings near electrical machinery.</li>
+            <li>A coach carries a tablet around a gym while reviewing match footage.</li>
+            <li>A remote field station has no landline or mobile coverage.</li>
+          </ol>
+          <Reveal id="media" label="sample answers" visible={revealed.has("media")} onToggle={toggleReveal}>
+            <ol>
+              <li><strong>Fibre-optic cable</strong> carries light, so electrical interference from the machinery does not affect the signal.</li>
+              <li><strong>Wi-Fi</strong> lets the coach move within range of an access point.</li>
+              <li><strong>Satellite</strong> can reach the station without a local cable or cell tower.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Define streaming by delivery behaviour, not by a file merely containing bits.",
-      prompt: "Ask how playback can start before the complete media file arrives.",
-      source: "Coursebook bit streaming printed pp.40-41; syllabus bit streaming.",
+      time: "5 min", core: false,
+      focus: "Recognise that the question starts after detection. Listening to an idle medium alone earns no recovery mark.",
+      prompt: "Ask for two actions taken by the sender and two distinct drawbacks. A limited network distance and poor scalability are also acceptable drawbacks.",
+      source: "9618/13 M/J 2024 Q5(c)(i)–(ii), question paper p.11 and mark scheme pp.6–7.",
+      reference: "9618/13 M/J 2024 · Q5(c)",
       content: (
-        <Slide number="12" eyebrow="WHAT IS BIT STREAMING?" sourceLabel="TEXTBOOK pp.40-41" syllabusLabel="SYLLABUS 2.1 — STREAMING" title="An ordered flow of bits arrives continuously while media is consumed." className="l9-slide l9-stream">
-          <section className="l9-stream-flow"><article><span>MEDIA SERVER</span><b>encoded media</b></article><div className="l9-bit-train"><i>1</i><i>0</i><i>1</i><i>1</i><i>0</i><i>0</i><i>1</i></div><article><span>PLAYER</span><b>decode + play</b></article></section>
-          <p className="l9-takeaway">The complete file need not arrive first. All network data uses bits; “streaming” describes continuous ordered delivery and consumption.</p>
-        </Slide>
+        <article className="reading-slide l9-practice">
+          <h2>A collision on an Ethernet LAN</h2>
+          <p className="reading-question">(i) A collision is detected. <b>Describe</b> how the collision is managed using Carrier Sense Multiple Access/Collision Detection (CSMA/CD). <strong>[2]</strong></p>
+          <p className="reading-question">(ii) <b>Identify two drawbacks</b> of using CSMA/CD. <strong>[2]</strong></p>
+          <Reveal id="collision" visible={revealed.has("collision")} onToggle={toggleReveal}>
+            <div className="reading-example">
+              <p><strong>(i) Recovery.</strong> The sender aborts transmission and sends a jamming signal. It waits a random time before retrying. Any two actions earn the marks.</p>
+              <p><strong className="reading-second">(ii) Drawbacks.</strong> Repeated collisions can cause long, unpredictable waits. The protocol cannot give priority to a particular device.</p>
+            </div>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Separate when content is produced from when a user requests it.",
-      prompt: "Classify a live lesson, catch-up programme and music track, then justify.",
-      source: "Coursebook p.40; syllabus real-time and on-demand methods.",
+      time: "5 min", core: false,
+      focus: "Distinguish the decision made by a router from the way a telephone network carries signals.",
+      prompt: "Ask students to underline the address used by a router and explain why different communication lines may need different signal forms.",
+      source: "9618/12 M/J 2024 Q3(c)(i)–(ii), question paper and mark scheme p.6.",
+      reference: "9618/12 M/J 2024 · Q3(c)",
       content: (
-        <Slide number="13" eyebrow="REAL-TIME OR ON-DEMAND?" sourceLabel="TEXTBOOK p.40" syllabusLabel="SYLLABUS 2.1 — STREAMING METHODS" title="The source timeline determines the streaming method." className="l9-slide l9-stream-types">
-          <section className="l9-compare"><article><span>REAL-TIME</span><h3>produced and delivered now</h3><ul><li>live event or call</li><li>little control over source timing</li><li>many simultaneous users may load servers</li></ul></article><article><span>ON-DEMAND</span><h3>stored before the request</h3><ul><li>user chooses when to start</li><li>normally pause, seek and replay</li><li>server sends the selected stored content</li></ul></article></section>
-        </Slide>
-      ),
-    },
-    {
-      time: "6 min",
-      focus: "Relate sustained incoming throughput, playback bit rate and buffer fill level.",
-      prompt: "Predict the buffer when input is 8 Mbit/s and playback is 6 Mbit/s, then reverse the rates.",
-      source: "Coursebook pp.40-41; syllabus importance of bit rates and broadband speed.",
-      content: (
-        <Slide number="14" eyebrow="BUFFER + BIT RATE" sourceLabel="TEXTBOOK pp.40-41" syllabusLabel="CORE BIT RATE · BUFFER IS CROSS-SYLLABUS 3.1" title="Smooth playback needs data to arrive at least as fast as it is consumed." className="l9-slide l9-buffer">
-          <section className="l9-rate-model"><article><span>NETWORK</span><b>8 Mbit/s</b><p>incoming</p></article><i>→</i><div><span>BUFFER</span><b>temporary store</b><em /></div><i>→</i><article><span>PLAYER</span><b>6 Mbit/s</b><p>consumed</p></article></section>
-          <section className="l9-buffer-rules"><p><b>input &gt; playback:</b> buffer fills</p><p><b>input = playback:</b> level is stable</p><p><b>input &lt; playback:</b> buffer drains → stall</p></section>
-        </Slide>
-      ),
-    },
-    {
-      time: "6 min",
-      focus: "Close with a verified authentic definition-and-comparison item.",
-      prompt: "Students answer in exactly three scoring statements before revealing.",
-      source: "Adapted from 9618/11 May/June 2024 Question 2(e)(i)-(ii), verified against the published mark scheme.",
-      content: (
-        <Slide number="15" eyebrow="PAST PAPER EXIT · 3 MARKS" sourceLabel="9618/11 M/J 2024 · Q2(e)" syllabusLabel="SYLLABUS 2.1 — STREAMING" title="Define bit streaming, then give two real-time/on-demand differences." className="l9-slide l9-exit">
-          <section className="l9-exit-prompt"><p><b>1 mark</b><span>one exact definition</span></p><p><b>2 marks</b><span>two paired differences</span></p></section>
-          <Reveal id="stream-exit" visible={revealed.has("stream-exit")} onToggle={toggleReveal}><p>A <strong>continuous ordered flow of bits</strong> over a communication path. Real-time is direct from a live source; on-demand is pre-recorded and requested later. On-demand normally permits pause/replay; a basic real-time stream follows the live source.</p></Reveal>
-          <div className="l9-homework"><b>HOMEWORK 09</b><span>30 marks · 45 minutes · inline answers</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide l9-practice">
+          <h2>Routers and telephone networks</h2>
+          <p>Data transmitted on the internet passes through multiple different systems.</p>
+          <p className="reading-question">(i) <b>Describe</b> the role of routers in the transmission of data through the internet. <strong>[2]</strong></p>
+          <p className="reading-question">(ii) <b>Describe</b> the role of the PSTN (Public Switched Telephone Network) in the transmission of data through the internet. <strong>[2]</strong></p>
+          <Reveal id="pstn" visible={revealed.has("pstn")} onToggle={toggleReveal}>
+            <div className="reading-example">
+              <p><strong>(i) Routers</strong> examine each packet’s destination IP address and use a routing table to forward it towards its destination.</p>
+              <p><strong className="reading-second">(ii) The PSTN</strong> carries data through switching centres over different types of line. Some lines require conversion to analogue signals.</p>
+            </div>
+          </Reveal>
+        </article>
       ),
     },
   ];
@@ -335,6 +540,7 @@ export default function Lesson09Client() {
   return (
     <LessonShell
       lessonNumber="09"
+      minimal
       defaultCoreOnly
       textbookHref="../textbook/lesson-09/"
       textbookLabel="Textbook · pp.32–41"
@@ -342,9 +548,10 @@ export default function Lesson09Client() {
       chapterNoteLabel="Chapter 2 ZNotes"
       slides={slides}
       homework={homework}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against syllabus 2.1 p.16, Coursebook Chapter 2 printed pp.32-41, and locally archived 2024 AS Paper 1 questions and mark schemes."
-      sourceDetail="Core boundary: wired/wireless transmission media and their characteristics; LAN hardware; Ethernet and CSMA/CD; internet versus WWW; internet-access infrastructure; real-time/on-demand bit streaming, bit rate and broadband speed. Verified anchors: 9618/13 M/J 2024 Q5(c), 9618/12 M/J 2024 Q3(c), and 9618/11 M/J 2024 Q2(e). Modern full-duplex switched Ethernet is optional context; buffer detail is a cross-syllabus link to section 3.1. Other practice is labelled exam-style original rather than presented as an unverified past-paper extract."
+      courseMapHref="../#as-2"
+      additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]}
+      sourceSummary="Official 2027–2029 syllabus 2.1 p.16 · Coursebook Chapter 2 printed pp.32–41 · Chapter 2 ZNotes · May/June 2024 Paper 1 questions and published mark schemes."
+      sourceDetail="The slides use 9618/11 M/J 2024 Q2(e), 9618/13 M/J 2024 Q5(c) and 9618/12 M/J 2024 Q3(c). The homework includes adaptations of these questions. The buffer example uses original figures and also connects to syllabus 3.1."
     />
   );
 }

@@ -1,4 +1,3 @@
-import "../paper-two-lessons.css";
 import { lessonMetadata } from "../_components/lesson-metadata";
 import { PaperTwoLesson, type PaperTwoLessonSpec } from "../_components/paper-two-lesson";
 
@@ -6,55 +5,61 @@ export const dynamic = "force-static";
 export const metadata = lessonMetadata("62", "Cambridge 9618 test strategy, test plans, test data and release testing with Paper 2 practice.");
 
 const spec = {
-  lessonNumber: "62", chapter: "12", chapterTitle: "Software Development", title: "Test Strategy, Test Data & Release", tagline: "Plan what will be tested, why and by whom; record data with expected and actual results; then widen from integrated modules to alpha, beta and acceptance evidence.", syllabus: "12.3", textbook: "TEXTBOOK CH.15 · pp.304–306",
+  lessonNumber: "62",
+  chapter: "12",
+  chapterTitle: "Software Development",
+  title: "Test strategy, test data and release",
+  tagline: "Choose inputs that expose faults at the edges of a valid range.",
+  syllabus: "12.3",
+  textbook: "TEXTBOOK CH.15 · pp.304–306",
   objectives: ["Explain the purpose and contents of a test strategy and detailed test plan.", "Select normal, abnormal, extreme and boundary data with expected results.", "Distinguish integration, alpha, beta and acceptance testing.", "Interpret actual results and record pass/fail plus corrective action."],
-  starter: { prompt: "For valid ages 18–65 inclusive, classify 40, 17, 18, 65 and 66.", answer: "40 normal; 17 and 66 abnormal and just outside boundaries; 18 and 65 are valid extreme/boundary values. Classification wording should state the rule and expected outcome." },
+  starter: { prompt: "A program must accept ages 18 to 65 inclusive. If 40 passes, what have we still not tested?", answer: "We have no evidence about the endpoints or invalid ages. Test 17, 18, 65 and 66 as well." },
+  conceptTitle: "Plan tests for the whole range",
   concepts: [
-    { label: "TEST STRATEGY", text: "High-level scope, risks, methods, resources, responsibilities, schedule and completion criteria." },
-    { label: "TEST PLAN", text: "Detailed cases: ID, purpose, data, expected result, actual result and pass/fail/action." },
-    { label: "NORMAL / ABNORMAL", text: "Typical valid data versus invalid data the program should reject or handle." },
-    { label: "EXTREME / BOUNDARY", text: "Largest/smallest valid values and values at or immediately around a limit." },
-    { label: "ALPHA / BETA", text: "Internal developer/organisation testing, then limited external users in real contexts." },
-    { label: "ACCEPTANCE", text: "Customer/end-user evidence and sign-off that agreed requirements are met." },
+    { label: "Test strategy", text: "Decide the scope, methods, resources, people and timing of testing." },
+    { label: "Test plan", text: "Turn the strategy into repeatable cases. Record the purpose, inputs, expected and actual results and outcome." },
+    { label: "Test data", text: "Use typical valid values, invalid values and values at and around each limit. Predict results before running the tests." },
+    { label: "Alpha", text: "Internal testers try a pre-release product in the developer’s organisation." },
+    { label: "Beta", text: "Selected users try a pre-release version in their own environment and report problems." },
+    { label: "Acceptance", text: "The customer checks the system against agreed requirements before signing it off." },
   ],
-  model: { title: "A test-plan row is a prediction plus evidence.", code: "ID: AGE-04\nPurpose: upper valid boundary\nInput data: Age = 65\nExpected result: accepted; Adult category stored\nActual result: __________________\nPass/fail: ______________________\nAction / retest: _______________\n\nCompanion cases: 64, 66, typical 40, wrong type \"old\"", note: "An expected result must be specific enough to compare with actual output. 'Works' is not an expected result." },
-  worked: { title: "Build boundary cases for 24–37 inclusive.", prompt: "Choose four values and exact expected results.", steps: ["23: just below, reject.", "24: lower valid boundary, accept.", "37: upper valid boundary, accept.", "38: just above, reject."], answer: "These four cases expose < versus <= and > versus >= faults at both limits. Add a typical normal value and wrong-type abnormal value for wider coverage." },
-  comparison: { title: "Release tests differ by tester and purpose.", rows: [
-    { term: "alpha", distinction: "internal pre-release testing by developer/organisation", example: "in-house QA" },
-    { term: "beta", distinction: "limited selected external users before general release", example: "real devices/environments" },
-    { term: "acceptance", distinction: "customer/end user verifies agreed requirements", example: "formal sign-off" },
-  ] },
-  practice: { title: "Plan tests for a mark 0–100.", prompt: "Give normal, extreme/boundary and abnormal cases with expected results.", cues: ["Use 0 and 100 as valid extremes.", "Use −1 and 101 just outside.", "Include one typical value and wrong type if input interface permits."], answer: "50 accepted as normal; 0 and 100 accepted as valid extreme/boundary; −1 and 101 rejected; non-numeric text rejected/handled. State exact messages or stored outcomes." },
-  pitfalls: ["Extreme valid values are not automatically abnormal; validity depends on the specification.", "Boundary testing needs values at and immediately either side of a limit, not only the endpoints.", "Beta testing is limited external use before general release; acceptance is customer/end-user confirmation against requirements."],
-  examMethod: ["Copy the valid domain and derive lower−1, lower, lower+1, upper−1, upper, upper+1.", "For every case, write a precise expected result before the program is run.", "When comparing release tests, name who tests, when, where and what decision the evidence supports."],
+  model: { title: "What makes a test repeatable?", code: "Rule       Accept integer ages 18 to 65 inclusive\nTest ID    AGE-04\nPurpose    Check the upper valid limit\nInput      65\nExpected   TRUE\nActual     FALSE\nOutcome    Fail", note: "Write the expected result from the rule before running the program. After a fix, repeat this case and relevant neighbouring tests." },
+  worked: { title: "How close to the limit should we go?", prompt: "A quantity must be an integer from 1 to 99 inclusive. Choose four tests to catch a one-unit error at either end.", steps: ["Find the smallest and largest valid inputs.", "Choose the nearest invalid input at each end."], answer: "0 → reject, 1 → accept, 99 → accept, 100 → reject. A typical valid case such as 50 would add evidence away from the limits." },
+  comparison: { title: "Does the input belong to the range?", rows: [{ term: "Normal", distinction: "A typical valid value", example: "50 is accepted in 1–99." }, { term: "Abnormal", distinction: "A value the rule excludes", example: "−6 must be rejected." }, { term: "Boundary", distinction: "At or immediately around a limit", example: "99 passes. 100 fails and is also abnormal." }] },
+  practice: { title: "Which test comes next?", prompt: "A working age check is joined to a registration form. The form stores a rejected age. Both modules passed their separate tests.", cues: ["What changed between the tests?", "Which result should the form receive?"], answer: "Use integration testing. Enter 17 and check that the age function returns FALSE, the form receives it and no record is saved." },
+  pitfalls: ["A boundary value can be valid or invalid. State the expected result for every input.", "A test plan names specific cases. A strategy describes the overall approach and resources.", "Beta users report real-world issues. The customer decides whether to accept a commissioned system."],
+  examMethod: ["State the exact range and type.", "Pair each input with a predicted outcome.", "Record actual results and compare."],
   papers: [
-    { source: "9618/21 O/N 2024 · Q5(b)", marks: "5 MARKS", prompt: "Complete test-plan rows for values 24–37 and identify integration testing.", cues: [{ label: "LOWER", text: "23 reject; 24 accept" }, { label: "UPPER", text: "37 accept; 38 reject" }, { label: "METHOD", text: "joined modules → integration" }], answer: "The four rows test immediately below/at both limits with expected accept/reject outcomes. Testing combined modules and their interfaces is integration testing." },
-    { source: "9618/21 M/J 2023 · Q5(b)", marks: "3 MARKS", prompt: "Describe the stage and purpose of beta testing.", cues: [{ label: "WHEN", text: "after internal testing, before general release" }, { label: "WHO", text: "selected external users" }, { label: "WHY", text: "real use feedback and undiscovered faults" }], answer: "A limited group of selected external users tests a pre-release version in realistic environments, reports faults/usability issues and supplies feedback before wider release." },
+    { source: "9618/21 O/N 2024 · Q5(b)", marks: "5 MARKS", prompt: "A function returns TRUE for integers 24–37 inclusive. A normal case of 30 is supplied. Add four rows with type, value and expected result to test both limits. Name the testing used when the function is joined to other modules.", cues: [{ label: "Coverage", text: "Check both sides of each endpoint." }], answer: "23 abnormal → FALSE. 24 lower limit → TRUE. 37 upper limit → TRUE. 38 abnormal → FALSE. Testing the joined modules is integration testing." },
+    { source: "9618/21 M/J 2023 · Q5(b)", marks: "3 MARKS", prompt: "A console website is ready for a small group of potential customers to try before general release. Name the testing stage and describe two things these users do.", cues: [{ label: "Evidence", text: "Who tests it, in what setting and to what end?" }], answer: "Beta testing. The group uses the website in real conditions and sends defects or improvement suggestions to the developers." },
   ],
-  retrieval: ["Which earlier method tests joined module interfaces?", "Why must expected results precede actual results?", "How does acceptance link back to analysis requirements?"],
-  exit: ["Write four boundary cases for 10–20.", "Distinguish alpha and beta.", "Name six test-plan fields."],
+  retrieval: ["What does integration testing check?", "Why write expected results first?", "Who signs off acceptance?"],
+  exit: ["Choose four tests for integers 10–20 inclusive.", "Who performs alpha and beta tests?", "Name three test-plan fields."],
   homework: {
-    instructions: "State the valid domain first. Every test row needs purpose, data and a precise expected result; distinguish testers and timing for release methods.",
+    instructions: "For each test, specify the input and what should happen.",
     sections: [
-      { code: "A", title: "Plan testing", subtitle: "Strategy and plan", questions: [
-        { prompt: "Distinguish test strategy from test plan and give one purpose of each.", answer: "Strategy sets high-level scope/risk/resources/methods; plan lists executable cases and expected/actual evidence. Both support systematic coverage.", marks: 3 },
-        { prompt: "Name six useful fields in a test-plan row.", answer: "Test ID, purpose/requirement, input data, expected result, actual result, pass/fail, action/retest. Any six.", marks: 3 },
-        { prompt: "Explain four reasons expected results are written before execution.", answer: "Objective comparison, exposes unclear requirements, prevents adjusting expectation to output, supports repeatability/automation and clear pass/fail. Any four.", marks: 4 },
+      { code: "A", title: "Testing documents", subtitle: "From plans to evidence", questions: [
+        { prompt: "Give the purpose of a test strategy and name two decisions it contains.", answer: "It coordinates testing so important areas are covered. Choose the testing methods and who will carry them out.", marks: 3 },
+        { prompt: "Name three fields in a test case besides its ID, actual result and pass/fail status.", answer: "Test purpose, input data and expected result.", marks: 3 },
+        { prompt: "Seats 1–40 are valid. A test with input 40 returns FALSE. Give the expected result, outcome, possible cause and next action.", answer: "Expect TRUE. The test fails. The code may use < 40 instead of <= 40. Inspect the condition, correct it and retest.", marks: 4 },
       ] },
-      { code: "B", title: "Select test data", subtitle: "Normal, abnormal and boundaries", questions: [
-        { prompt: "Classify data for valid quantity 1–99: 50, 1 and 0.", answer: "50 normal valid; 1 valid extreme/lower boundary; 0 abnormal just below boundary.", marks: 3 },
-        { prompt: "Give three more cases needed around the upper boundary and expected results.", answer: "98 accepted, 99 accepted as upper boundary/extreme, 100 rejected as just above.", marks: 3 },
-        { prompt: "Create four complete rows testing password length 8–20 inclusive.", answer: "7 reject; 8 accept; 20 accept; 21 reject, each with a precise expected validation message/state.", marks: 4 },
+      { code: "B", title: "Test data", subtitle: "Check the boundaries", questions: [
+        { prompt: "Classify 50, 1 and 0 for integer quantities 1–99 inclusive.", answer: "50 is normal. 1 is the lower valid boundary. 0 is abnormal and just below the boundary.", marks: 3 },
+        { prompt: "Give the expected results for 98, 99 and 100 under the same rule.", answer: "98 accepted, 99 accepted and 100 rejected.", marks: 3 },
+        { prompt: "Give four password lengths and expected results to test both limits of the valid range 8–20 inclusive.", answer: "7 rejected, 8 accepted, 20 accepted and 21 rejected.", marks: 4 },
       ] },
-      { code: "C", title: "Published-paper application", subtitle: "Release evidence", questions: [
-        { prompt: "Adapted from 9618/21 O/N 2024 Q5(b): give four boundary cases for 24–37 inclusive.", answer: "23 reject, 24 accept, 37 accept, 38 reject.", marks: 3 },
-        { prompt: "Adapted from 9618/21 M/J 2023 Q5(b): describe beta testing in three points.", answer: "Selected external users; realistic use of pre-release version; feedback/fault reports before general release.", marks: 3 },
-        { prompt: "Distinguish integration, alpha, beta and acceptance testing.", answer: "Integration joins modules/interfaces; alpha is internal organisational pre-release; beta is limited external real use; acceptance is customer/end-user confirmation/sign-off against agreed requirements.", marks: 4 },
+      { code: "C", title: "Paper 2", subtitle: "Limits and release testing", questions: [
+        { prompt: "A function accepts integers 24–37 inclusive. Add four rows around the limits to the given normal case 30 → TRUE. Give type, value and Boolean result. Name testing after modules are combined.", answer: "Abnormal 23 → FALSE. Lower boundary 24 → TRUE. Upper boundary 37 → TRUE. Abnormal 38 → FALSE. Integration testing.", marks: 5, source: "9618/21 O/N 2024 Q5(b)" },
+        { prompt: "A few customers try a website at home before general release. Identify the stage and describe two activities.", answer: "Beta testing. Use the website under real conditions and report problems or suggestions to developers.", marks: 3, source: "9618/21 M/J 2023 Q5(b)" },
+        { prompt: "Who carries out alpha testing and who carries out acceptance testing?", answer: "Alpha uses internal testers. The customer or representatives conduct acceptance testing.", marks: 2 },
       ] },
-    ], challenge: { prompt: "Explain why a passing boundary suite still cannot prove correctness.", answer: "It samples high-risk limits but cannot cover every internal path, data combination, state, interface or environment. Testing increases evidence and exposes faults; it does not prove none remain." },
+    ],
+    challenge: { prompt: "A check accepts 24 and 37. Could it still be wrong? Give a fault and a test that would detect it.", answer: "A condition accepting only the two endpoints would reject a valid middle value. Test 30 and expect TRUE." },
   },
-  sourceSummary: "Checked against syllabus 12.3, Coursebook Chapter 15 printed pp.304–306 and published Paper 2 questions/mark schemes.",
-  sourceDetail: "Core: test strategy/plan content; normal, abnormal, extreme and boundary data; expected/actual evidence; integration, alpha, beta and acceptance testing. Authentic anchors: 9618/21 O/N 2024 Q5(b) [5] and 9618/21 M/J 2023 Q5(b) [3]. Alpha is described conservatively as internal organisational testing before wider release.",
+  sourceSummary: "Syllabus 12.3 · Coursebook Chapter 15, pp.304–306 · Paper 2",
+  sourceDetail: "Practice adapts 9618/21 O/N 2024 Q5(b) and 9618/21 M/J 2023 Q5(b). Age and seat examples are original. The classroom demonstration uses the published range of 24 to 37.",
+  retrievalAnswers: ["Interaction between joined modules.", "The specification must guide the judgement.", "The customer or authorised user."],
+  exitAnswers: ["9 fails, 10 passes, 20 passes, 21 fails.", "Internal testers, then selected external users.", "Input, expected result and actual result."],
 } satisfies PaperTwoLessonSpec;
 
 export default function Lesson62Page() { return <PaperTwoLesson spec={spec} />; }

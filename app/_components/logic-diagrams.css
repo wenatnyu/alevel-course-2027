@@ -1,0 +1,50 @@
+.lg-drawing {
+  width: 100%;
+  display: block;
+  fill: none;
+  stroke: var(--heading);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lg-drawing text { stroke: none; fill: var(--type); font-size: 22px; font-weight: 600; }
+.lg-drawing path[data-bit="0"] { stroke: #7b8494; }
+.lg-drawing path[data-bit="1"] { stroke: var(--teal); stroke-width: 4; }
+.lg-drawing text[data-bit="1"] { fill: var(--teal); }
+.lg-symbols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2em; }
+.lg-symbols[data-quiz="true"] { grid-template-columns: repeat(4, 1fr); }
+.lg-symbols figure { display: grid; gap: .3em; justify-items: center; font-weight: 600; color: var(--accent); }
+.lg-symbols svg { max-width: 7.7em; }
+.lg-lab, .lg-circuit[data-table="true"] {
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+  align-items: center;
+  gap: 5%;
+}
+.lg-inputs, .lg-example, .lg-inputs button { display: flex; gap: .9em; justify-content: center; align-items: center; }
+.lg-inputs { font-size: .9em; color: var(--subtle); margin-bottom: .5em; flex-wrap: wrap; row-gap: .2em; }
+.lg-inputs button { min-height: 44px; gap: .35em; color: var(--heading); font-weight: 600; cursor: pointer; }
+.lg-inputs button span { display: grid; place-content: center; border-radius: 50%; width: 1.84em; height: 1.84em; border: 1.5px solid currentColor; }
+.lg-inputs button[aria-pressed="true"] span { background: var(--teal); color: white; }
+.lg-inputs button:hover span { box-shadow: 0 0 0 3px #dae2f8; }
+.lg-example { gap: .5em; font-variant-numeric: tabular-nums; line-height: 1.6; }
+.lg-example + .lg-example { margin-top: .6em; }
+.lg-example span { color: var(--accent); font-weight: 600; width: 3.6em; }
+.lg-example svg { width: min(7.2em, 45%); }
+.lg-example strong, .lg-readout strong { color: var(--teal); }
+.lg-values { border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; width: 100%; }
+.lg-values tr { border-bottom: 1px solid var(--hairline); }
+.lg-values :is(td,th) { padding: .28em .2em; text-align: center; }
+.lg-values th { color: var(--heading); }
+.lg-values tr[aria-current="true"] { background: #eaf7f4; color: var(--teal); font-weight: 600; }
+.lg-circuit .lg-values { font-size: .9em; }
+.lg-circuit .lg-values :is(th, td) { padding-block: .17em; }
+.lg-circuit svg { max-width: min(27em, 75dvh); margin-inline: auto; }
+.lg-readout { text-align: center; color: var(--accent); font-weight: 500; }
+@media (max-width: 720px) {
+  .lg-lab, .lg-circuit[data-table="true"] { grid-template-columns: 1fr; gap: 1em; }
+  .lg-symbols, .lg-symbols[data-quiz="true"] { grid-template-columns: repeat(2, 1fr); }
+  .lg-inputs { column-gap: .68em; }
+  .lg-circuit .lg-drawing text { font-size: 26px; }
+  .lg-circuit .lg-drawing { overflow: visible; }
+}

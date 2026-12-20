@@ -1,0 +1,3 @@
+.reading-slide .watch28 > div { grid-template-columns: 1fr auto; padding: .35em .5em; font-family: ui-monospace, Menlo, monospace; }
+.watch28 dd { font-variant-numeric: tabular-nums; color: var(--teal); font-weight: 600; }
+@media (max-width: 720px) { .reading-slide .watch28 > div { display: grid; } }

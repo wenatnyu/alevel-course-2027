@@ -1,0 +1,39 @@
+.data13-grid { display: grid; grid-template-columns: 43% 53%; gap: 4%; align-items: center; }
+.data13-grid .reading-comparison th:first-child { width: 24%; }
+.reading-slide .data13-code { padding-left: 0; list-style: none; font: .95em/1.7 ui-monospace, Menlo, monospace; }
+.reading-slide .data13-code li { padding: 0 .5em; margin: 0; }
+.reading-slide .data13-code li[aria-current] { color: var(--accent); background: #eef3ff; font-weight: 600; }
+.data13-controls { display: flex; flex-wrap: wrap; gap: .4em 2em; justify-content: space-between; }
+.data13-positions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25em; text-align: center; }
+.data13-positions div { display: grid; gap: .22em; border-block: 1px solid var(--hairline); padding-block: .35em; font-size: max(.88em, 14px); }
+.data13-positions div[data-checked=true] { background: #eef3ff; color: var(--accent); }
+.data13-positions b { font: 600 1.4em/1.3 ui-monospace, Menlo, monospace; }
+.data13-register { display: grid; grid-template-columns: 64% 32%; gap: 4%; }
+.data13-register p { color: var(--subtle); font-size: .9em; }
+.data13-bits { margin-top: .45em; display: flex; text-align: center; gap: .12em; }
+.data13-bits button { cursor: pointer; min-width: 0; width: 100%; padding: .45em 0; border-block: 1px solid var(--hairline); color: var(--subtle); }
+.data13-bits button:hover { border-color: var(--accent); }
+.data13-bits button[aria-pressed=true] { background: #eef3ff; color: var(--accent); }
+.data13-bits b { display: block; font: 600 1.35em/1.4 ui-monospace, Menlo, monospace; }
+.data13-bits small { font-size: .78em; }
+.reading-slide .data13-shifts :is(td,th) { padding: .35em 0; }
+.reading-slide .data13-shifts th:first-child { width: 29%; }
+.reading-slide .data13-shifts th:nth-child(2) { width: 20%; }
+.data13-result p + p { margin-top: .75em; }
+.data13-result span { margin-inline-start: 1.25em; }
+@media (max-width: 900px) {
+  /* Keep numeric cells under their own headings, including on small screens. */
+  .data13-grid .reading-comparison tr, .reading-slide .data13-shifts tr { display: table-row; }
+  .data13-grid .reading-comparison thead th:first-child,
+  .reading-slide .data13-shifts thead th:first-child { display: table-cell; font-size: 1em; }
+  .data13-grid .reading-comparison :is(th,td) { padding: .45em 0; }
+}
+@media (max-width: 760px) {
+  .data13-grid, .data13-register { grid-template-columns: 100%; gap: .9em; }
+  .data13-register > div:last-child { width: 56%; }
+  .data13-result :is(code, span) { display: block; margin: .35em 0 0; }
+  .data13-positions { font-size: 15px; }
+  .data13-positions div { font-size: clamp(12px, 3.7vw, 16px); }
+  .data13-bits small { font-size: clamp(11px, 3.5vw, 15px); letter-spacing: -.025em; }
+  .reading-slide .data13-shifts { font-size: clamp(14px, 3.84vw, 16px); }
+}

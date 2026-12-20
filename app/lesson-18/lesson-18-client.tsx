@@ -1,16 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
-
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l18-reveal-${id}`;
-  return <div className="pc-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className={visible ? "pc-reveal__panel visible" : "pc-reveal__panel"} hidden={!visible}>{children}</div></div>;
-}
-
-function BusDiagram() {
-  return <div className="pc-bus-diagram" role="img" aria-label="CPU, memory and input output connected by address, data and control buses"><div className="pc-bus-nodes"><b>CPU</b><b>MEMORY</b><b>INPUT / OUTPUT</b></div><div className="pc-bus-line address"><span>ADDRESS BUS</span><i>→</i></div><div className="pc-bus-line data"><span>DATA BUS</span><i>↔</i></div><div className="pc-bus-line control"><span>CONTROL BUS</span><i>↔</i></div></div>;
-}
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { BusDiagram, PortExamples, WidthExample } from "../_components/cpu-diagrams";
+import "../_components/reading.css";
+import "../_components/cpu-diagrams.css";
 
 const homeworkSections: HomeworkSection[] = [
   {
@@ -29,37 +23,257 @@ const homeworkSections: HomeworkSection[] = [
     ],
   },
   {
-    code: "C", title: "Authentic Paper 1 practice", subtitle: "Four recent mark-scheme patterns", marks: 10,
+    code: "C", title: "Paper 1 practice", subtitle: "Four recent mark-scheme patterns", marks: 10,
     questions: [
-      { id: "l18-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how the CU and system clock work together.</b><p>Adapted from 9618/13 M/J 2025 Q2(a)(i). [2]</p></>, answer: <p>The clock produces timing signals; the CU uses each timing signal to synchronise processor activity by sending commands/signals along the control bus. <em>[2]</em></p> },
-      { id: "l18-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit of cache memory.</b><p>Adapted from 9618/13 M/J 2025 Q2(b). [2]</p></>, answer: <p>Cache is fast memory close to the CPU that stores frequently used data/instructions, so they can be accessed faster than from RAM. <em>[2 linked points]</em></p> },
-      { id: "l18-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how HDMI connects a peripheral.</b><p>Adapted from 9618/13 M/J 2025 Q2(c). [2]</p></>, answer: <p>HDMI can transmit digital audio and video through one cable and has high bandwidth; the data is sent as a stream of uncompressed digital signals. <em>[Any two]</em></p> },
-      { id: "l18-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain why a higher clock speed and a larger cache can improve performance.</b><p>Adapted from 9618/12 O/N 2025 Q3(c). [4]</p></>, answer: <p>Higher clock speed means more F-E cycles per second, allowing more instructions/data to be processed. Larger cache stores more frequently used instructions/data, reducing access to slower RAM. <em>[2 + 2]</em></p> },
+      { id: "l18-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how the CU and system clock work together.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(i)</p></>, answer: <p>The clock produces timing signals; the CU uses each timing signal to synchronise processor activity by sending commands/signals along the control bus. <em>[2]</em></p> },
+      { id: "l18-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit of cache memory.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(b)</p></>, answer: <p>Cache is fast memory close to the CPU that stores frequently used data/instructions, so they can be accessed faster than from RAM. <em>[2 linked points]</em></p> },
+      { id: "l18-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how HDMI connects a peripheral.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(c)</p></>, answer: <p>HDMI can transmit digital audio and video through one cable and has high bandwidth; the data is sent as a stream of uncompressed digital signals. <em>[Any two]</em></p> },
+      { id: "l18-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain why a higher clock speed and a larger cache can improve performance.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q3(c)</p></>, answer: <p>Higher clock speed means more F-E cycles per second, allowing more instructions/data to be processed. Larger cache stores more frequently used instructions/data, reducing access to slower RAM. <em>[2 + 2]</em></p> },
     ],
   },
 ];
 
 export default function Lesson18Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "3 min", focus: "Frame the lesson around movement and speed: how components communicate and why some systems finish sooner.", prompt: "Ask: a fast CPU is waiting—what might it be waiting for?", source: "Syllabus 4.1 p.19; Coursebook 5.03-5.05, printed pp.83-86 / PDF pp.90-93.", content: <Slide number="01" eyebrow="CHAPTER 4 · PROCESSOR FUNDAMENTALS" sourceLabel="TEXTBOOK CH.5 · pp.83-86" syllabusLabel="SYLLABUS 4.1 · p.19" className="slide--pc-title"><section className="pc-title-grid"><div><span>LESSON 18 · 40-MINUTE CORE</span><h1>Move the bits.<br /><em>Find the bottleneck.</em></h1><p>Follow addresses, data and control signals—then judge performance factors and ports.</p></div><BusDiagram /></section></Slide> },
-    { time: "4 min", focus: "Make the three lesson strands explicit.", prompt: "Students predict which strand explains capacity, throughput and connectivity.", source: "Syllabus 4.1 p.19.", content: <Slide number="02" eyebrow="TODAY'S SYLLABUS ROUTE" sourceLabel="OFFICIAL SYLLABUS · p.19" syllabusLabel="SYLLABUS 4.1" title="Connect → transfer → perform." className="slide--pc-route"><section className="pc-route-grid"><article><b>1</b><span>BUSES</span><p>address · data · control</p></article><article><b>2</b><span>PERFORMANCE</span><p>cores · width · clock · cache</p></article><article><b>3</b><span>PORTS</span><p>USB · HDMI · VGA</p></article></section><p className="pc-note">Exam answers must link each feature to what changes inside the system.</p></Slide> },
-    { time: "6 min", focus: "Show the three buses as a coordinated system rather than three disconnected definitions.", prompt: "Which bus identifies where, which carries what, and which says what action to take?", source: "Coursebook 5.03, printed pp.83-84 / PDF pp.90-91.", content: <Slide number="03" eyebrow="THE SYSTEM BUS" sourceLabel="TEXTBOOK 5.03 · pp.83-84" syllabusLabel="SYLLABUS 4.1" title="Three shared pathways connect CPU, memory and I/O." className="slide--pc-buses"><BusDiagram /><section className="pc-bus-words"><b>WHERE</b><b>WHAT</b><b>WHEN / HOW</b></section></Slide> },
-    { time: "6 min", focus: "Teach address-bus purpose and the simplified exam direction.", prompt: "Why can memory not send an address back on this bus in the syllabus model?", source: "Coursebook 5.03, printed p.84 / PDF p.91.", content: <Slide number="04" eyebrow="ADDRESS BUS" sourceLabel="TEXTBOOK 5.03 · p.84" syllabusLabel="SYLLABUS 4.1" title="The CPU selects one memory or I/O location." className="slide--pc-bus-focus"><section className="pc-one-bus address"><b>CPU / MAR</b><i>ADDRESS 0101 1010 →</i><b>MEMORY OR I/O</b></section><div className="pc-equation"><strong>n address lines</strong><span>→</span><strong>2ⁿ addressable locations</strong></div><p className="pc-note">Exam model: the address bus is unidirectional from the CPU.</p></Slide> },
-    { time: "6 min", focus: "Teach data-bus content, direction and the inclusion of fetched instructions.", prompt: "Can an instruction travel on the data bus? Explain.", source: "Coursebook 5.03, printed p.84 / PDF p.91.", content: <Slide number="05" eyebrow="DATA BUS" sourceLabel="TEXTBOOK 5.03 · p.84" syllabusLabel="SYLLABUS 4.1" title="Data—including an instruction—can travel both ways." className="slide--pc-bus-focus"><section className="pc-one-bus data"><b>CPU / MDR</b><i>← DATA OR INSTRUCTION →</i><b>MEMORY OR I/O</b></section><section className="pc-two-examples"><p><b>READ</b> memory → CPU</p><p><b>WRITE</b> CPU → memory</p></section><p className="pc-note">The MDR buffers what crosses the CPU–memory boundary.</p></Slide> },
-    { time: "6 min", focus: "Separate control signals from addresses and payload data.", prompt: "Classify read, write, interrupt and clock as control signals.", source: "Coursebook 5.03, printed p.84 / PDF p.91.", content: <Slide number="06" eyebrow="CONTROL BUS" sourceLabel="TEXTBOOK 5.03 · p.84" syllabusLabel="SYLLABUS 4.1" title="Signals coordinate the transfer." className="slide--pc-bus-focus"><section className="pc-one-bus control"><b>CONTROL UNIT</b><i>← READ · WRITE · CLOCK · INTERRUPT →</i><b>MEMORY OR I/O</b></section><p className="pc-takeaway">The control bus is <b>bidirectional overall</b>: different signal lines can travel in different directions.</p></Slide> },
-    { time: "7 min", focus: "Distinguish address width from data width using powers of two and transfer size.", prompt: "What changes when 16 address lines become 32? What changes when a data bus doubles?", source: "Coursebook 5.04, printed p.85 / PDF p.92.", content: <Slide number="07" eyebrow="BUS WIDTH CHANGES DIFFERENT THINGS" sourceLabel="TEXTBOOK 5.04 · p.85" syllabusLabel="SYLLABUS 4.1" title="Address width changes reach; data width changes each transfer." className="slide--pc-width"><section className="pc-width-compare"><article><b>ADDRESS BUS</b><strong>2ⁿ locations</strong><p>16 lines → 65,536 locations</p></article><article><b>DATA BUS</b><strong>n bits per transfer</strong><p>wider bus → fewer transfers for a word</p></article></section><div className="pc-caution"><b>DO NOT CONFUSE</b><p>Bus width is not one single quantity: always name the bus.</p></div></Slide> },
-    { time: "7 min", focus: "Explain clock speed through cycles, not vague claims about speed.", prompt: "Turn 3.2 GHz into a sentence without claiming one instruction per cycle.", source: "Coursebook 5.04, printed p.85 / PDF p.92; Syllabus 4.1 p.19.", content: <Slide number="08" eyebrow="PERFORMANCE · CLOCK SPEED" sourceLabel="TEXTBOOK 5.04 · p.85" syllabusLabel="SYLLABUS 4.1" title="A faster clock offers more timing cycles each second." className="slide--pc-performance"><section className="pc-meter"><span>1.8 GHz</span><i><b /></i><span>3.2 GHz</span></section><p className="pc-big-statement">More cycles per second <b>can</b> allow more instructions or data to be processed.</p><p className="pc-note">Do not write “3.2 billion instructions per second”: instructions may require different numbers of cycles.</p></Slide> },
-    { time: "6 min", focus: "Explain cache as a latency bridge between CPU and RAM.", prompt: "Why does frequently used matter more than simply saying cache is fast?", source: "Coursebook 5.04, printed p.85 / PDF p.92; 9618/13 M/J 2025 Q2(b) mark scheme.", content: <Slide number="09" eyebrow="PERFORMANCE · CACHE" sourceLabel="TEXTBOOK 5.04 · p.85" syllabusLabel="SYLLABUS 4.1" title="Cache avoids some journeys to slower RAM." className="slide--pc-cache"><section className="pc-cache-path"><b>CPU</b><i>very fast</i><strong>CACHE<br /><small>frequently used</small></strong><i>slower</i><b>RAM</b></section><p className="pc-takeaway">More useful data/instructions in cache → fewer slower RAM accesses → lower average access time.</p></Slide> },
-    { time: "7 min", focus: "Treat processor type and number of cores as contextual factors, not automatic multipliers.", prompt: "Name one workload that splits well and one that remains mostly sequential.", source: "Coursebook 5.04, printed p.85 / PDF p.92; Syllabus 4.1 p.19.", content: <Slide number="10" eyebrow="PERFORMANCE · PROCESSOR AND CORES" sourceLabel="TEXTBOOK 5.04 · p.85" syllabusLabel="SYLLABUS 4.1" title="More cores help only when work can run in parallel." className="slide--pc-cores"><section className="pc-core-grid"><div><b>CORE 1</b><span>TASK A</span></div><div><b>CORE 2</b><span>TASK B</span></div><div><b>CORE 3</b><span>WAITING</span></div><div><b>CORE 4</b><span>WAITING</span></div></section><p className="pc-note">Architecture/instruction set, cache, software design, heat and shared resources all affect the result.</p></Slide> },
-    { time: "7 min", focus: "Differentiate the three named ports by signal and use case.", prompt: "Students choose a port for a keyboard, modern projector and older analogue display.", source: "Coursebook 5.05, printed p.86 / PDF p.93; Syllabus 4.1 p.19.", content: <Slide number="11" eyebrow="PORTS CONNECT PERIPHERALS" sourceLabel="TEXTBOOK 5.05 · p.86" syllabusLabel="SYLLABUS 4.1" title="USB is general-purpose; HDMI and VGA specialise in display." className="slide--pc-ports"><section className="pc-port-grid"><article><span className="pc-port-icon usb" /><b>USB</b><p>serial data; many peripherals; may supply power</p></article><article><span className="pc-port-icon hdmi" /><b>HDMI</b><p>digital video + audio; high bandwidth</p></article><article><span className="pc-port-icon vga" /><b>VGA</b><p>analogue video; no audio</p></article></section><p className="pc-note">A USB drive is a storage device connected to a USB port; the bus itself is not storage.</p></Slide> },
-    { time: "8 min", focus: "Apply recent Cambridge mark-scheme language to cache and HDMI.", prompt: "Four minutes individual, then reveal and underline each cause-effect link.", source: "Adapted from 9618/13 M/J 2025 Q2(b)-(c), checked against published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/13 M/J 2025 · Q2(b-c)" syllabusLabel="SYLLABUS 4.1 — EXAM PRACTICE" title="Explain one cache benefit and how HDMI connects a monitor." className="slide--pc-paper"><section className="pc-paper-split"><p><b>2 marks</b>Describe one benefit of cache memory.</p><p><b>2 marks</b>Explain how HDMI provides the connection.</p></section><Reveal id="paper-cache" visible={revealed.has("paper-cache")} onToggle={toggleReveal}><p>Cache stores frequently used data/instructions in fast memory close to the CPU, so access is faster than RAM. HDMI carries digital audio and video in one high-bandwidth cable; data is a stream of uncompressed digital signals. <em>[Any two HDMI points]</em></p></Reveal><small>Concise adaptation of 9618/13 M/J 2025 Q2(b)-(c).</small></Slide> },
-    { time: "7 min", focus: "Compare two specifications using linked explanations.", prompt: "Ban the phrase 'it is faster' unless the next clause says why.", source: "Adapted from 9618/12 O/N 2025 Q3(c), checked against published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/12 O/N 2025 · Q3(c)" syllabusLabel="SYLLABUS 4.1 — EXAM PRACTICE" title="Why do clock speed and cache size matter?" className="slide--pc-paper"><section className="pc-spec-compare"><article><b>OLD</b><strong>1.8 GHz</strong><span>16 MB cache</span></article><i>→</i><article><b>NEW</b><strong>2.3 GHz</strong><span>32 MB cache</span></article></section><Reveal id="paper-performance" visible={revealed.has("paper-performance")} onToggle={toggleReveal}><p>Higher clock speed → more F-E cycles each second → potentially more instructions/data processed. Larger cache → more frequently used instructions/data held close to CPU → fewer accesses to slower RAM.</p></Reveal><small>Adapted from 9618/12 O/N 2025 Q3(c).</small></Slide> },
-    { time: "6 min", focus: "Expose common misconceptions before the exit check.", prompt: "Pairs select every false statement and repair it aloud.", source: "Syllabus-style diagnostic based on 4.1.", content: <Slide number="14" eyebrow="MISCONCEPTION CHECK" sourceLabel="SYLLABUS-STYLE ORIGINAL" syllabusLabel="SYLLABUS 4.1" title="Which claims fail the exam model?" className="slide--pc-check"><section className="pc-claim-grid"><p>Address bus is bidirectional.</p><p>Data bus carries instructions.</p><p>More cores always doubles speed.</p><p>HDMI carries digital audio and video.</p><p>VGA carries digital sound.</p><p>USB is a storage device.</p></section><Reveal id="claims" visible={revealed.has("claims")} onToggle={toggleReveal}><p><b>False:</b> address bus is one-way from CPU; core gains depend on parallel work; VGA is analogue video only; USB is an interface/bus. <b>True:</b> instructions can cross the data bus; HDMI carries digital audio and video.</p></Reveal></Slide> },
-    { time: "4 min", focus: "Close with the three-bus mnemonic and transfer students into the 45-minute homework.", prompt: "Class answers together: where, what, when/how?", source: "Lesson 18 synthesis; Syllabus 4.1 p.19.", content: <Slide number="15" eyebrow="EXIT · THREE QUESTIONS" sourceLabel="LESSON 18 SYNTHESIS" syllabusLabel="SYLLABUS 4.1" title="Where? What? When and how?" className="slide--pc-exit"><section className="pc-exit-copy"><b>ADDRESS</b><i>→</i><b>DATA</b><i>→</i><b>CONTROL</b></section><div className="pc-homework-callout"><b>HOMEWORK 18</b><span>30 marks · 45 minutes · inline mark schemes</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect the route data takes to the time needed for a task.",
+      prompt: "Ask students to identify a part of the system that can slow down a transfer even with a fast CPU.",
+      source: "2027–2029 syllabus 4.1, p.19. Coursebook 5.03–5.05, printed pp.83–86.",
+      reference: "Textbook pp. 83–86",
+      content: (
+        <article className="reading-slide reading-cover reading-compact">
+          <h1>System buses, performance and ports</h1>
+          <p>Why might a faster CPU still have to wait for data?</p>
+          <SyllabusExtract lesson="18" width={1467} height={645} />
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 05", core: true,
+      focus: "Match each bus to its contents, direction and CPU connection.",
+      prompt: "Ask students to draw one arrow for the address bus and two-way arrows for data and control.",
+      source: "Coursebook, printed pp. 83–84.",
+      reference: "Textbook pp. 83–84",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Three parts of the system bus</h2>
+          <p>A <strong>bus</strong> is a set of signal lines. The system bus connects the CPU, memory and input/output (I/O) controllers.</p>
+          <dl className="reading-list">
+            <div><dt>Address bus</dt><dd>The MAR supplies a memory or I/O address. In this model, addresses travel <strong>out from the CPU</strong>.</dd></div>
+            <div><dt>Data bus</dt><dd>Instructions and data can travel <strong className="reading-second">in either direction</strong> between the MDR and memory or I/O.</dd></div>
+            <div><dt>Control bus</dt><dd>Commands, timing and status signals travel <strong className="reading-second">in either direction</strong>. The CU can send a read command or receive a request.</dd></div>
+          </dl>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 10", core: true,
+      focus: "Distinguish the direction of a single transfer from the possible directions of each bus.",
+      prompt: "Select Write. The address stays at 80 while data direction reverses. Then show the incoming interrupt request on the control bus.",
+      source: "Coursebook Figure 5.02 and bus descriptions on p.84. Interrupt request from syllabus 4.1.",
+      reference: "Textbook p. 84",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which way does the signal travel?</h2>
+          <p>Compare a memory read, a memory write and a keyboard interrupt. Each example starts independently.</p>
+          <BusDiagram />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Distinguish the number of possible addresses from the number of bits per transfer.",
+      prompt: "Hold the data bus at 16 bits and vary the address width. Then change only the data width. Assume full-width aligned transfers.",
+      source: "Coursebook 5.04, p.85. Original 64-bit transfer example.",
+      reference: "Textbook p. 85",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Address width and data width</h2>
+          <p>A wider <strong>address bus</strong> selects more locations. A wider <strong className="reading-second">data bus</strong> carries more bits per transfer. Each shaded block is one transfer.</p>
+          <WidthExample />
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 19", core: true,
+      focus: "Explain why a clock cycle and a completed instruction are different units.",
+      prompt: "Compare two processors at the same frequency. Ask whether they must finish the same program together.",
+      source: "Cambridge syllabus 4.1, processor type and clock speed. Coursebook 5.04, p.85.",
+      reference: "Textbook p. 85",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Clock speed and processor type</h2>
+          <p>A 3 GHz clock produces <strong>three billion cycles per second</strong>. One instruction may take several clock cycles.</p>
+          <dl className="reading-list">
+            <div><dt>Clock speed</dt><dd>On the same processor, a faster clock can complete more cycles per second. A task needing the same number of cycles may finish sooner.</dd></div>
+            <div><dt>Processor type</dt><dd>Different designs can complete different amounts of work per cycle. Clock speed alone cannot rank two designs.</dd></div>
+          </dl>
+          <p className="reading-note">A CPU waiting for memory may gain little from a higher clock speed.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Connect parallelism to the structure of the task.",
+      prompt: "Ask why doubling the cores may leave run time almost unchanged for a sequential program.",
+      source: "Coursebook 5.04, p.85 and syllabus 4.1. Original task comparison.",
+      reference: "Textbook p. 85",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>When do more cores help?</h2>
+          <p>A <strong>core</strong> can execute its own instruction stream. Multiple cores can run independent tasks in parallel.</p>
+          <div className="reading-cases">
+            <section><h3>Resize four separate photos</h3><p>Four cores can each process a different photo. The work can finish sooner if the software divides it among them.</p></section>
+            <section><h3>Calculate a running balance</h3><p>Each update uses the previous result. These dependent steps run in order, so extra cores may sit idle.</p></section>
+          </div>
+          <p className="reading-note">Cores may also have to share the same memory bus.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 28", core: true,
+      focus: "Link fast local storage to fewer slow memory accesses.",
+      prompt: "Ask what happens if the program never needs the same data again. A larger cache helps when useful copies remain available.",
+      source: "Coursebook 5.04, p.85. Application of 9618/13 M/J 2025 Q2(b).",
+      reference: "Textbook p. 85",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How does cache reduce waiting?</h2>
+          <p><strong>Cache</strong> is small, fast memory close to the CPU. It holds copies of frequently or recently used instructions and data.</p>
+          <div className="reading-cases">
+            <section><h3>First read of address 80</h3><p>If the word is missing from cache, the CPU waits for slower main memory. The system can keep a copy in cache.</p></section>
+            <section><h3>Next read of address 80</h3><p>If the copy is still present, the CPU reads it from cache. This saves a trip to main memory.</p></section>
+          </div>
+          <p className="reading-note">A larger cache can keep more useful copies and reduce the average access time.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 32", core: true,
+      focus: "Identify USB, HDMI and VGA by their applications and signals.",
+      prompt: "Visit all three connectors. Ask which one carries both digital video and sound to the television. Connector shapes are illustrations, not a separate recall task.",
+      source: "Coursebook 5.05, p.86 and Cambridge syllabus 4.1. Socket drawings are illustrative.",
+      reference: "Textbook p. 86",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which port fits the device?</h2>
+          <p>A <strong>port</strong> connects a peripheral to the computer through an I/O controller. Select a connector to see what it carries.</p>
+          <PortExamples />
+          <p className="reading-note">Choose a port for a keyboard, a TV with speakers and an older analogue monitor. The USB example shows a Type-A socket.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 37", core: true,
+      focus: "Build two separate cause-and-effect explanations.",
+      prompt: "Award one mark for each change and one for its consequence. Challenge claims that a higher frequency guarantees proportional gains.",
+      source: "Adapted from 9618/12 O/N 2025 · Q3(c).",
+      reference: "Adapted from 9618/12 O/N 2025 · Q3(c)",
+      content: (
+        <article className="reading-slide">
+          <h2>Would this upgrade help?</h2>
+          <p className="reading-question"><b>Explain</b> why a higher clock speed and a larger cache could improve performance. <strong>[4]</strong></p>
+          <p className="reading-note">Give a change and its effect for each factor.</p>
+          <Reveal id="upgrade" visible={revealed.has("upgrade")} onToggle={toggleReveal}>
+            <ol>
+              <li>A higher clock speed gives more cycles per second. With the same work per cycle, more instructions can finish in the same time.</li>
+              <li>A larger cache can hold more frequently used instructions and data. This reduces the need to wait for slower main memory.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 40", core: true,
+      focus: "Retrieve each bus role and connect performance to a practical choice.",
+      prompt: "Expect address, control, memory to CPU, four transfers, a faster cached copy and HDMI.",
+      source: "Coursebook, printed pp. 83–86.",
+      reference: "Textbook pp. 83–86",
+      content: (
+        <article className="reading-slide">
+          <h2>Can you explain the whole transfer?</h2>
+          <p>A computer reads a 64-bit word from memory over a 16-bit data bus and sends a film to a TV with speakers.</p>
+          <ol>
+            <li>Which bus selects the location? Which carries the read command?</li>
+            <li>Which way does the word travel? How many transfers does it need?</li>
+            <li>How might cache help on the next read?</li>
+            <li>Which port carries the picture and sound together?</li>
+          </ol>
+          <p className="reading-note">Homework 18 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Explain synchronisation using a concrete memory access.",
+      prompt: "Ask which component supplies timing and which sends the command.",
+      source: "Adapted from 9618/13 M/J 2025 · Q2(a)(i).",
+      reference: "Adapted from 9618/13 M/J 2025 · Q2(a)(i)",
+      content: (
+        <article className="reading-slide">
+          <h2>How does the CU use the clock?</h2>
+          <p className="reading-question"><b>Explain</b> how the control unit and system clock work together. <strong>[2]</strong></p>
+          <Reveal id="clock" visible={revealed.has("clock")} onToggle={toggleReveal}>
+            <ol>
+              <li>The system clock produces regular timing signals.</li>
+              <li>The CU uses these signals to time commands on the control bus so that components act together.</li>
+            </ol>
+            <p className="reading-note">For example, the memory must have a valid address when it receives the read command.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Use one fact and one consequence for each explanation.",
+      prompt: "Ask for the specific signals HDMI carries. Avoid relying on the connector name alone.",
+      source: "Adapted from 9618/13 M/J 2025 · Q2(b)–(c).",
+      reference: "Adapted from 9618/13 M/J 2025 · Q2(b)–(c)",
+      content: (
+        <article className="reading-slide">
+          <h2>Two short explanations</h2>
+          <p className="reading-question">Describe one benefit of cache memory. <strong>[2]</strong></p>
+          <p className="reading-question">Explain how HDMI provides a connection to a peripheral. <strong>[2]</strong></p>
+          <Reveal id="connections" visible={revealed.has("connections")} onToggle={toggleReveal}>
+            <p><strong>Cache</strong> stores frequently used instructions and data close to the CPU. Reading a cached copy is faster than reading from main memory.</p>
+            <p><strong>HDMI</strong> carries digital video and audio through a single high-bandwidth cable, for example to a television.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Check powers of two for addressing and division for data transfers.",
+      prompt: "Discuss why an address count only gives a byte capacity if the size of each location is known.",
+      source: "Original application of Coursebook 5.04, p.85.",
+      reference: "Textbook p. 85",
+      content: (
+        <article className="reading-slide">
+          <h2>What can a 24-bit address select?</h2>
+          <p>A processor has a 24-bit address bus and an 8-bit data bus.</p>
+          <ol>
+            <li>How many distinct memory locations can it select?</li>
+            <li>How many transfers are needed for a 32-bit word?</li>
+            <li>Which answer changes if the data bus doubles in width?</li>
+          </ol>
+          <Reveal id="width" visible={revealed.has("width")} onToggle={toggleReveal} label="working">
+            <p>The CPU can select <strong>2²⁴ = 16,777,216 locations</strong>. Each transfer carries 8 bits, so 32 ÷ 8 = 4 transfers. With a 16-bit data bus the word needs 2 transfers. The address range stays the same.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="18" slides={slides} homework={<HomeworkSheet lessonNumber="18" title="Buses, Performance and Ports" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.83-86 / PDF pp.90-93 + PAPER 1" instructions="For every performance factor, write a cause-and-effect chain. For buses, always state both what is carried and the direction used in the Cambridge model. Past-paper prompts are concise adaptations with original references." sections={homeworkSections} challenge={{ id: "l18-challenge", prompt: <p><Mark>CHALLENGE</Mark> A processor has a 24-bit address bus. How many distinct locations can it address, and why does this not state the amount of data transferred per operation?</p>, answer: <p><strong>2²⁴ = 16,777,216 locations.</strong> Address width selects locations; data transferred per operation depends on the separate data-bus width.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 4.1 p.19, Coursebook Chapter 5 printed pp.83-86 (PDF pp.90-93), and published 2025 Paper 1 questions and mark schemes." sourceDetail="Core: address, data and control buses; processor type/cores, bus width, clock speed and cache; USB, HDMI and VGA. Authentic anchors: 9618/13 M/J 2025 Q2(a)(i),(b),(c) and 9618/12 O/N 2025 Q3(c). The outdated textbook claim that USB 3.2 is the latest version is deliberately excluded; no vendor-specific speed tables are required by syllabus 4.1." />;
+  const homework = <HomeworkSheet lessonNumber="18" title="Buses, Performance and Ports" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.83-86 / PDF pp.90-93 + PAPER 1" instructions="For every performance factor, write a cause-and-effect chain. For buses, always state both what is carried and the direction used in the Cambridge model. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
+    challenge={{ id: "l18-challenge", prompt: <p><Mark>CHALLENGE</Mark> A processor has a 24-bit address bus. How many distinct locations can it address, and why does this not state the amount of data transferred per operation?</p>, answer: <p><strong>2²⁴ = 16,777,216 locations.</strong> Address width selects locations; data transferred per operation depends on the separate data-bus width.</p> }}
+  />;
+
+  return <LessonShell lessonNumber="18" minimal defaultCoreOnly
+    textbookHref="../textbook/lesson-18/" textbookLabel="Coursebook reading · pp.83–86"
+    chapterNoteHref="../notes/chapters/#as-4" chapterNoteLabel="Chapter 4 ZNotes"
+    courseMapHref="../#as-4" slides={slides} homework={homework}
+    sourceSummary="Official 2027–2029 syllabus 4.1 p.19 · Coursebook Chapter 5, printed pp.83–86 (PDF pp.90–93) · Chapter 4 ZNotes · 2025 Paper 1 questions and mark schemes."
+    sourceDetail="Practice adapts 9618/13 M/J 2025 Q2(a)(i), (b) and (c), and 9618/12 O/N 2025 Q3(c). The drawings illustrate typical USB, HDMI and VGA connectors. Version numbers and speed tables are outside the scope of section 4.1." />;
 }

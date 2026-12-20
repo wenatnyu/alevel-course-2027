@@ -10,9 +10,9 @@ from pypdf import PdfReader, PdfWriter
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "Textbook" / "Computer Science for Cambridge lnternational AS & A Level.pdf"
 LESSONS = {
-    "23": range(397, 403),
+    "23": range(397, 404),
     "24": range(403, 409),
-    "25": range(411, 432),
+    "25": [*range(411, 416), *range(429, 432)],
     "26": range(415, 430),
     "27": range(434, 443),
     "28": [*range(443, 446), *range(459, 513)],

@@ -1,4 +1,3 @@
-import "../paper-two-lessons.css";
 import { lessonMetadata } from "../_components/lesson-metadata";
 import { PaperTwoLesson, type PaperTwoLessonSpec } from "../_components/paper-two-lesson";
 
@@ -6,55 +5,62 @@ export const dynamic = "force-static";
 export const metadata = lessonMetadata("57", "Cambridge 9618 program development life cycle purpose and five stages with authentic Paper 2 practice.");
 
 const spec = {
-  lessonNumber: "57", chapter: "12", chapterTitle: "Software Development", title: "The Program Development Life Cycle", tagline: "Move from an evidenced problem to a maintained solution through analysis, design, coding, testing and maintenance—while recognising feedback between stages.", syllabus: "12.1", textbook: "TEXTBOOK CH.15 · pp.285–287",
+  lessonNumber: "57",
+  chapter: "12",
+  chapterTitle: "Software Development",
+  title: "The program development life cycle",
+  tagline: "A library keeps reserving the last copy twice. Follow the fix from interview to release.",
+  syllabus: "12.1",
+  textbook: "TEXTBOOK CH.15 · pp.285–287",
   objectives: ["Explain the purpose of a program development life cycle.", "Distinguish analysis, design, coding, testing and maintenance.", "Map realistic activities and deliverables to the correct stage.", "Explain why stages communicate and may be revisited."],
-  starter: { prompt: "Where belongs 'interview users of the current system': analysis, design, coding, testing or maintenance?", answer: "Analysis. It investigates the current problem, users, inputs/outputs and requirements before a solution is designed." },
+  starter: { prompt: "Why interview the librarian before writing any code?", answer: "Analysis identifies the real problem. The librarian can explain when and how duplicate reservations occur." },
+  conceptTitle: "From a user’s problem to working code",
   concepts: [
-    { label: "ANALYSIS", text: "Investigate current system and problem; establish requirements and success criteria." },
-    { label: "DESIGN", text: "Plan algorithms, modules, data structures, interfaces, validation and tests." },
-    { label: "CODING", text: "Implement the approved design in program code." },
-    { label: "TESTING", text: "Expose faults by comparing actual behaviour with specified expected results." },
-    { label: "MAINTENANCE", text: "Correct, adapt or improve software after or during operational use." },
-    { label: "LIFE CYCLE", text: "A managed set of connected development stages and feedback, not five isolated labels." },
+    { label: "Analysis", text: "Investigate the current system. Agree what the new system must do." },
+    { label: "Design", text: "Plan the data, algorithms, interfaces and tests that meet the requirements." },
+    { label: "Coding", text: "Translate the design into a program in a suitable language." },
+    { label: "Testing", text: "Compare actual results with the expected results and report discrepancies." },
+    { label: "Maintenance", text: "Fix faults, respond to change or improve software already in use." },
+    { label: "Life cycle", text: "Each stage produces evidence the next stage needs. A failed test can send the team back to design." },
   ],
-  model: { title: "Each stage consumes evidence and produces a deliverable.", code: "ANALYSIS     requirements specification\n      ↓\nDESIGN       algorithms, modules, data, test plan\n      ↓\nCODING       implemented program\n      ↓\nTESTING      actual results, defect reports, acceptance evidence\n      ↓\nMAINTENANCE  corrected/adapted/improved releases\n      ↺       new requirements begin another cycle", note: "The syllabus names five stages. Documentation, review and communication support them but are not extra required stage labels." },
-  worked: { title: "Classify a school-booking project.", prompt: "Place four activities and justify each from its purpose.", steps: ["Observe reception workflow → analysis.", "Choose records, modules and screen layout → design.", "Implement procedures → coding.", "Run boundary bookings and fix discovered defects → testing then coding/maintenance."], answer: "Use the activity's purpose, not just its timing. A fault found during formal testing returns to coding; a fault reported after release is corrective maintenance." },
-  comparison: { title: "Adjacent stages ask different questions.", rows: [
-    { term: "analysis", distinction: "what problem and requirements?", example: "interview users" },
-    { term: "design", distinction: "how should the solution work?", example: "choose data structures" },
-    { term: "testing", distinction: "does implementation meet specification?", example: "expected vs actual" },
-  ] },
-  practice: { title: "Sort eight activities into five stages.", prompt: "Interview users; define records; write procedures; create expected results; run tests; install new-hardware support; fix wrong total; improve speed.", cues: ["Separate planned test data from executing tests.", "Use release timing for maintenance contexts.", "Explain ambiguous items using purpose."], answer: "Analysis: interview. Design: records and planned expected results. Coding: write procedures. Testing: run tests. Maintenance: new-hardware support, post-release fault fix and speed improvement." },
-  pitfalls: ["Do not treat 'write a test plan' as executing testing; planning normally occurs during design.", "Do not call every change maintenance without checking whether the program is already in use/released.", "The life cycle manages evidence and feedback; it does not guarantee error-free software."],
-  examMethod: ["Underline the action verb and the artefact produced by each activity.", "Match requirements to analysis, solution decisions to design and observed behaviour to testing.", "When two stages interact, state both and the direction of feedback rather than guessing one label."],
+  model: { title: "One rule connects all five stages", code: "Analysis     A copy can have one reservation.\nDesign       Check availability before saving.\nCoding       Implement the check.\nTesting      Try to book the same copy twice.\nMaintenance  Support a second library.", note: "Named outputs make progress measurable. Test results show whether a requirement has been met." },
+  worked: { title: "Is a test plan part of testing?", prompt: "One developer writes expected results. Another runs the program and records what happens.", steps: ["First identify which activity can happen before code exists.", "Then identify the activity that produces an observed result."], answer: "Planning expected results belongs to design. Running the program and comparing results belongs to testing." },
+  comparison: { title: "Follow the evidence", rows: [{ term: "Analysis", distinction: "What must happen?", example: "A reservation rule agreed with staff" }, { term: "Design", distinction: "How will it happen?", example: "Pseudocode for checking the copy ID" }, { term: "Testing", distinction: "Did it happen?", example: "Two requests produce one booking" }] },
+  practice: { title: "Where should work resume?", prompt: "A test fails because two branches share a copy ID. The specification assumes one branch.", cues: ["Was the original rule complete?", "Which data must change?"], answer: "Return to analysis to agree how branches identify copies. Redesign the key to include branch and copy IDs, update the code and rerun tests." },
+  pitfalls: ["Interviewing a user about the current problem belongs to analysis. Selecting data structures belongs to design.", "Implementing an algorithm means coding it. Writing pseudocode belongs to design.", "A program can compile and still produce a wrong answer. Test its behaviour against the requirements."],
+  examMethod: ["Underline the action in each activity.", "Identify what the activity produces.", "Choose the stage responsible for that output."],
   papers: [
-    { source: "9618/21 O/N 2024 · Q5(a)", marks: "5 MARKS", prompt: "Match five activities to PDLC stages.", cues: [{ label: "WALKTHROUGH", text: "Testing" }, { label: "IMPLEMENT", text: "Coding" }, { label: "INTERVIEW", text: "Analysis" }, { label: "HARDWARE CHANGE", text: "Maintenance" }], answer: "Published matches include walkthrough→Testing, implement algorithm→Coding, interview current-system users→Analysis, change for new hardware→Maintenance and define records/files→Design." },
-    { source: "9618/22 O/N 2025 · Q5(a)", marks: "4 MARKS", prompt: "Identify stages from development activities.", cues: [{ label: "REQUIRE", text: "analyse needs" }, { label: "PLAN", text: "design solution" }, { label: "BUILD", text: "code" }, { label: "CHECK / CHANGE", text: "test or maintain" }], answer: "Award the stage whose purpose matches each stated activity: investigate/requirements, plan, implement, compare with expected behaviour, or amend operational software." },
+    { source: "9618/21 O/N 2024 · Q5(a)", marks: "5 MARKS", prompt: "Name the stage for each activity in order. A team walks through code, implements an algorithm, interviews a client, modifies a released program for new hardware and defines record structures.", cues: [{ label: "Purpose", text: "Which steps discover, plan, build, check or change?" }], answer: "1 Testing · 2 Coding · 3 Analysis · 4 Maintenance · 5 Design. Each correct match earns one mark." },
+    { source: "9618/22 O/N 2025 · Q5(a)", marks: "4 MARKS", prompt: "Identify the stages for drawing a structure chart, updating a program for new hardware, identifying customer requirements and using IDE auto-completion to write code.", cues: [{ label: "Clue", text: "What does the developer produce in each case?" }], answer: "Design, maintenance, analysis and coding, respectively." },
   ],
-  retrieval: ["How does Chapter 9 algorithm design fit inside the design stage?", "Where are test expected results first decided?", "Why can maintenance return to analysis?"],
-  exit: ["Name all five stages in order.", "Classify one ambiguous activity with a reason.", "State one deliverable from design."],
+  retrieval: ["When do we decompose the solution into modules?", "When are expected results first written?", "Why return to analysis?"],
+  exit: ["Name the five stages in order.", "Who defines the record fields?", "A new release must support a new OS. Which stage?"],
   homework: {
-    instructions: "For each activity, name the stage and justify it from the purpose or deliverable. Do not rely only on chronological order.",
+    instructions: "Name the stage and explain the evidence for your choice.",
     sections: [
-      { code: "A", title: "Purpose and stages", subtitle: "The whole cycle", questions: [
-        { prompt: "Explain three purposes of using a development life cycle.", answer: "Structures/manage work, clarifies stage outputs/responsibility, supports review/quality, links requirements to tests and manages change/risk. Any three.", marks: 3 },
-        { prompt: "Name the five required stages and place them in a sensible sequence.", answer: "Analysis, design, coding, testing, maintenance. Feedback/repetition may occur.", marks: 3 },
-        { prompt: "Give one clear deliverable or activity for each of four stages.", answer: "Examples: analysis requirements; design algorithm/test plan; coding program; testing result/defect report; maintenance release change. Any four matched pairs.", marks: 4 },
+      { code: "A", title: "The life cycle", subtitle: "Purpose and outputs", questions: [
+        { prompt: "Give two reasons to use a development life cycle.", answer: "It divides the work into manageable stages and provides deliverables against which progress can be checked.", marks: 2 },
+        { prompt: "Name the five stages in their usual order.", answer: "Analysis, design, coding, testing and maintenance. One mark per correct position.", marks: 5 },
+        { prompt: "Give one output each for analysis, design and testing.", answer: "A requirements specification, an algorithm or data design, and a record of test results.", marks: 3 },
       ] },
-      { code: "B", title: "Distinguish stages", subtitle: "Evidence and feedback", questions: [
-        { prompt: "Distinguish analysis from design using a library system.", answer: "Analysis discovers current problems/user requirements; design decides data structures, algorithms, modules and interface meeting them.", marks: 3 },
-        { prompt: "Distinguish coding from testing and explain one feedback link.", answer: "Coding implements the design; testing compares actual with expected. A failed test identifies a fault and sends work back for code correction.", marks: 3 },
-        { prompt: "Classify: interview users, define record fields, implement search, compare outputs, support new OS.", answer: "Analysis, design, coding, testing, maintenance respectively.", marks: 4 },
+      { code: "B", title: "The library", subtitle: "A copy cannot be reserved twice", questions: [
+        { prompt: "Give two questions to ask the librarian and name the stage.", answer: "During analysis ask how a copy is identified and when a reservation ends.", marks: 3 },
+        { prompt: "Name one design decision and one coding task for preventing duplicate reservations.", answer: "Design the record fields. Implement a check for an existing reservation before saving.", marks: 2 },
+        { prompt: "Give two consecutive requests and their expected results for an available copy.", answer: "Reserve copy 42 for Lee and expect success. Reserve the same copy for Jo and expect rejection.", marks: 4 },
+        { prompt: "The system is amended after a library merger. Name the stage.", answer: "Maintenance.", marks: 1 },
       ] },
-      { code: "C", title: "Published-paper application", subtitle: "Activity matching", questions: [
-        { prompt: "Adapted from 9618/21 O/N 2024 Q5(a): match interview, record definition and algorithm implementation.", answer: "Interview→Analysis; define records→Design; implement algorithm→Coding.", marks: 3 },
-        { prompt: "From the same item, explain why a walkthrough is Testing and new-hardware change is Maintenance.", answer: "Walkthrough exposes faults by checking execution; new hardware requires changing an existing operational program.", marks: 3 },
-        { prompt: "Create four new activity-to-stage pairs and justify each.", answer: "Award one precise matched pair each; justification must connect the activity's purpose/deliverable to analysis, design, coding, testing or maintenance.", marks: 4 },
+      { code: "C", title: "Paper 2", subtitle: "Match activities to stages", questions: [
+        { prompt: "Name the stage for a walkthrough, implementing an algorithm, interviewing a client, supporting new hardware after release and defining file structures.", answer: "In order, testing, coding, analysis, maintenance and design.", marks: 5, source: "9618/21 O/N 2024 Q5(a)" },
+        { prompt: "Match each activity to a stage. Draw a structure chart, update for new hardware, identify requirements and use IDE auto-completion to write code.", answer: "Design, maintenance, analysis and coding respectively.", marks: 4, source: "9618/22 O/N 2025 Q5(a)" },
+        { prompt: "A new requirement invalidates the old specification. Which stage must be revisited first?", answer: "Analysis.", marks: 1 },
       ] },
-    ], challenge: { prompt: "Explain why 'fix a fault' could be coding or maintenance.", answer: "If formal pre-release testing exposes it, developers return to coding; if users report it after release, the change is corrective maintenance. Context determines the label." },
+    ],
+    challenge: { prompt: "A test fails even though the code follows its design. Give two possible causes.", answer: "The design may misinterpret a requirement. The test plan may also contain the wrong expected result." },
   },
-  sourceSummary: "Checked against syllabus 12.1, Coursebook Chapter 15 printed pp.285–287 and published Paper 2 questions/mark schemes.",
-  sourceDetail: "Core: lifecycle purpose and the five required stages—analysis, design, coding, testing and maintenance—with activities, deliverables and feedback. Authentic anchors: 9618/21 O/N 2024 Q5(a) [5] and 9618/22 O/N 2025 Q5(a) [4]. Model selection follows in Lesson 58.",
+  sourceSummary: "Syllabus 12.1 · Coursebook Chapter 15, pp.285–287 · Paper 2",
+  sourceDetail: "Practice adapts 9618/21 O/N 2024 Q5(a) and 9618/22 O/N 2025 Q5(a). The library reservation scenario is a classroom example.",
+  retrievalAnswers: ["During design.", "During test planning, usually in design.", "A change in user needs may alter the requirements."],
+  exitAnswers: ["Analysis, design, coding, testing, maintenance.", "The designer, during design.", "Maintenance."],
 } satisfies PaperTwoLessonSpec;
 
 export default function Lesson57Page() { return <PaperTwoLesson spec={spec} />; }

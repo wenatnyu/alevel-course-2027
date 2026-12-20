@@ -1,11 +1,53 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, Listing, Sequence, StepControls } from "../_components/software-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l27-reveal-${id}`;
-  return <div className="ss-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className={visible ? "ss-reveal__panel visible" : "ss-reveal__panel"} hidden={!visible}>{children}</div></div>;
+function RunTranslation() {
+  const [mode, setMode] = useState(0);
+  const [fixed, setFixed] = useState(0);
+  const [step, setStep] = useState(0);
+  const lines = ['OUTPUT "Ready"', "x ← 3", fixed ? "OUTPUT x" : "OUTPUT )"];
+  const passes = mode ? 2 : 3;
+  const done = step === passes;
+  const error = !fixed && (mode ? step >= 1 : done);
+  const output = mode ? (done ? "Ready, 3" : "—") : (!step ? "—" : done && fixed ? "Ready, 3" : "Ready");
+  const status = error ? "Syntax error on line 3. Execution stops." :
+    mode ? ["Check the complete program first.", "Translation succeeded. The executable is ready.", "The executable has run."][step] :
+    ["Start with line 1.", "Line 1 ran. Now assign x.", "x is 3. Check line 3 next.", "All three statements ran."][step];
+  return (
+    <>
+      <div className="tr27-choices">
+        <Choices label="Translation model" options={["Interpreter", "Compiler"]} selected={mode} onChange={i => { setMode(i); setStep(0); }} />
+        <Choices label="Program version" options={["With error", "Fixed"]} selected={fixed} onChange={i => { setFixed(i); setStep(0); }} />
+      </div>
+      <div className="sw-grid">
+        <Listing lines={lines} active={error ? 2 : mode || done ? undefined : step} />
+        <div aria-live="polite">
+          <p>Output <strong>{output}</strong></p>
+          <p>{error && mode ? "Syntax error on line 3. No executable is produced." : status}</p>
+        </div>
+      </div>
+      <StepControls label={mode ? step ? "Run" : "Compile" : "Step"} steps={mode && !fixed ? 2 : passes + 1} current={step} setCurrent={setStep} />
+    </>
+  );
+}
+
+function JavaPlatforms() {
+  const [platform, setPlatform] = useState(0);
+  const targets = ["Windows", "Linux", "macOS"];
+  return (
+    <>
+      <Choices label="Run the program on" options={targets} selected={platform} onChange={setPlatform} />
+      <Sequence items={[["Java source", <code key="java">Menu.java</code>], ["Compiled bytecode", <code key="class">Menu.class</code>], ["Execution", "JVM for " + targets[platform]]]} />
+      <p aria-live="polite">The <b>same bytecode</b> runs on {targets[platform]} because its <strong>Java Virtual Machine (JVM)</strong> can interpret the instructions for that platform.</p>
+    </>
+  );
 }
 
 const homeworkSections: HomeworkSection[] = [
@@ -13,7 +55,7 @@ const homeworkSections: HomeworkSection[] = [
     code: "A", title: "Three translators", subtitle: "Describe the input, process and output of each translator", marks: 10,
     questions: [
       { id: "l27-1", marks: 3, lines: 3, prompt: <><b>Describe the purpose of an assembler.</b></>, answer: <p>An assembler translates a program written in assembly language into machine/object code. Mnemonic opcodes are replaced by binary opcodes and symbolic labels/addresses are resolved. There is generally a one-to-one relationship between assembly instructions and machine instructions. <em>[any 3]</em></p> },
-      { id: "l27-2", marks: 4, lines: 4, prompt: <><b>Describe how a compiler translates a high-level-language program.</b></>, answer: <p>It analyses/translates the complete source program. Errors are collected/reported; if errors remain, no executable/object code is produced. If translation succeeds, object code is produced and can be linked with required library code to form an executable. <em>[4]</em></p> },
+      { id: "l27-2", marks: 4, lines: 4, prompt: <><b>Describe how a compiler translates a high-level-language program.</b></>, answer: <p>It analyses/translates the complete source program. It reports translation errors. A fatal syntax error prevents a successful build. If translation succeeds, object code is produced and can be linked with required library code to form an executable. <em>[4]</em></p> },
       { id: "l27-3", marks: 3, lines: 3, prompt: <><b>Describe how an interpreter processes a program containing an error.</b></>, answer: <p>It translates and executes one statement at a time. At the erroneous statement it stops and reports the error. The programmer can correct it immediately and continue/restart; no standalone executable is produced. <em>[any 3]</em></p> },
     ],
   },
@@ -21,41 +63,267 @@ const homeworkSections: HomeworkSection[] = [
     code: "B", title: "Choose and combine", subtitle: "Use development, distribution and Java clues", marks: 10,
     questions: [
       { id: "l27-4", marks: 4, lines: 4, prompt: <><b>Justify using an interpreter while an unfinished program is being developed.</b></>, answer: <p>An interpreter can run a partially completed section; reports an error when its statement is reached; allows immediate/real-time correction; can continue from that point; avoids waiting for the whole source program to compile after every small change. <em>[any 4]</em></p> },
-      { id: "l27-5", marks: 3, lines: 3, prompt: <><b>Give three reasons to compile a completed, tested program before distribution.</b></>, answer: <p>The executable runs faster; users do not need the source code; users do not need the compiler at runtime; the programmer&apos;s source is less exposed; repeated runs do not translate the source again. <em>[any 3]</em></p> },
+      { id: "l27-5", marks: 3, lines: 3, prompt: <><b>Give three reasons to compile a completed, tested program before distribution.</b></>, answer: <p>A native executable typically runs faster than repeated interpretation of the same source; users do not need the source code; users do not need the compiler at runtime; the programmer&apos;s source is less exposed; repeated runs do not translate the source again. <em>[any 3]</em></p> },
       { id: "l27-6", marks: 3, lines: 3, prompt: <><b>Explain how Java uses both compilation and a virtual machine.</b></>, answer: <p>Java source is compiled into platform-independent Java bytecode. A Java Virtual Machine designed for the host platform loads and executes/translates that bytecode. Therefore the same bytecode can run on different systems that have a compatible JVM. <em>[3]</em></p> },
     ],
   },
   {
-    code: "C", title: "Authentic Paper 1 practice", subtitle: "Recent compiler/interpreter forms and mark-scheme language", marks: 10,
+    code: "C", title: "Paper 1 practice", subtitle: "Recent compiler/interpreter forms and mark-scheme language", marks: 10,
     questions: [
-      { id: "l27-7", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the description.</b><p>A successful compiler produces ______ that runs without the ______. An interpreter reaches an erroneous line, then ______; the programmer can correct it ______. Adapted from 9618/13 M/J 2025 Q3(a). [4]</p></>, answer: <p><strong>an executable file/object code; source/program code; stops; immediately/in real time.</strong> <em>[1 each]</em></p> },
-      { id: "l27-8", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a programmer can first use an interpreter and then a compiler during development.</b><p>Adapted from 9618/12 O/N 2025 Q10(a). [4]</p></>, answer: <p><strong>Interpreter:</strong> use while writing to test/debug incomplete code because errors are identified one at a time and can be corrected immediately. <strong>Compiler:</strong> use after completion to create an executable for repeated use/distribution, without exposing the source. <em>[max 2 per translator]</em></p> },
-      { id: "l27-9", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two disadvantages of a compiler compared with an interpreter during program development.</b><p>Adapted from 9618/13 O/N 2025 Q8(a). [2]</p></>, answer: <p>Any two: a large program takes time to compile; it must be recompiled after changes; it cannot run while errors remain; errors cannot be corrected in real time; one error may trigger misleading further errors; partial code is harder to test. <em>[2]</em></p> },
+      { id: "l27-7", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the description.</b><p>A successful native build produces ______ that runs without the ______. An interpreter reaches an erroneous line, then ______; the programmer can correct it ______.</p><p className="question-source">Adapted from 9618/13 M/J 2025 Q3(a)</p></>, answer: <p><strong>an executable file, source code, stops, immediately.</strong> <em>[1 each]</em></p> },
+      { id: "l27-8", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a programmer can first use an interpreter and then a compiler during development.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q10(a)</p></>, answer: <p><strong>Interpreter:</strong> use while writing to test/debug incomplete code because errors are identified one at a time and can be corrected immediately. <strong>Compiler:</strong> use after completion to create an executable for repeated use/distribution, without exposing the source. <em>[max 2 per translator]</em></p> },
+      { id: "l27-9", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two disadvantages of a compiler compared with an interpreter during program development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(a)</p></>, answer: <p>Any two: a large program takes time to compile; it must be recompiled after changes; it cannot run while errors remain; errors cannot be corrected in real time; one error may trigger misleading further errors; partial code is harder to test. <em>[2]</em></p> },
     ],
   },
 ];
 
 export default function Lesson27Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame translation as the route from human-readable source to processor-executable instructions.", prompt: "Ask which of today's three translators accepts assembly language rather than a high-level language.", source: "Syllabus 5.2; Coursebook Chapter 8 printed pp.127-129.", content: <Slide number="01" eyebrow="CHAPTER 5 · SYSTEM SOFTWARE" sourceLabel="TEXTBOOK CH.8 · pp.127-129" syllabusLabel="SYLLABUS 5.2" className="slide--ss-title"><section className="ss-title-grid"><div className="ss-title-copy"><span>LESSON 27 · 40-MINUTE CORE</span><h1>Write once.<br /><em>Translate well.</em></h1><p>Assemblers, compilers and interpreters solve different translation problems—and Java deliberately combines stages.</p></div><div className="ss-title-visual"><div><b>A</b><span>ASSEMBLER</span></div><div><b>C</b><span>COMPILER</span></div><div><b>I</b><span>INTERPRETER</span></div><div><b>J</b><span>BYTECODE + JVM</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Separate source code, translator and executable output.", prompt: "Why can the processor not directly execute a Python or assembly mnemonic?", source: "Syllabus 5.2 translator purpose; Coursebook 8.05 printed p.127.", content: <Slide number="02" eyebrow="WHY TRANSLATE?" sourceLabel="TEXTBOOK p.127" syllabusLabel="SYLLABUS 5.2" title="The processor executes machine code—not source notation."><section className="ss-translation-pipeline"><article><b>SOURCE CODE</b><p>assembly or high-level language written for people</p></article><i>→</i><article><b>TRANSLATOR</b><p>checks and converts the representation</p></article><i>→</i><article><b>LOW-LEVEL RESULT</b><p>machine/object code or an immediately executed instruction</p></article></section><p className="ss-note">The correct translator depends first on the <strong>source language</strong>, then on how the program will be developed and used.</p></Slide> },
-    { time: "6 min", focus: "Compare the three translators by source input and translation unit.", prompt: "Students complete the input column before the output/process column appears.", source: "Syllabus 5.2; Coursebook p.127 and Chapter 6 cross-reference.", content: <Slide number="03" eyebrow="THREE TRANSLATORS" sourceLabel="TEXTBOOK p.127 + CH.6" syllabusLabel="SYLLABUS 5.2" title="Input identifies the translator."><section className="ss-card-grid three"><article><span>ASSEMBLER</span><b>Assembly language</b><p>mnemonic instructions → machine/object code</p></article><article><span>COMPILER</span><b>Whole high-level program</b><p>source → object/executable code after checks</p></article><article><span>INTERPRETER</span><b>High-level statements</b><p>translate and execute one statement at a time</p></article></section><p className="ss-warning">An assembler does not translate a high-level language. A compiler and interpreter do.</p></Slide> },
-    { time: "6 min", focus: "Reinforce the assembler's close relationship with machine code and its two-pass label resolution.", prompt: "Why can a forward label be used before its address is known?", source: "Syllabus 5.2 assembler role; Coursebook p.127 cross-reference to Chapter 6.", content: <Slide number="04" eyebrow="ASSEMBLER" sourceLabel="TEXTBOOK p.127 · CH.6" syllabusLabel="SYLLABUS 5.2" title="Replace mnemonics and resolve symbolic addresses."><section className="ss-split"><article><span className="ss-kicker">CLOSE TO THE PROCESSOR</span><h3>Assembly instruction</h3><p><code>LDM #12</code><br /><code>STO Total</code></p><p>Usually one assembly instruction maps to one machine instruction.</p></article><article><span className="ss-kicker">TWO PASSES</span><ul><li><strong>Pass 1:</strong> build the symbol table and record addresses.</li><li><strong>Pass 2:</strong> replace opcodes/labels and generate object or machine code.</li></ul></article></section></Slide> },
-    { time: "6 min", focus: "Model whole-program compilation and the all-errors-before-object-code rule.", prompt: "At what point is an executable possible, and what blocks it?", source: "Coursebook pp.127-128 compiler sequence; syllabus 5.2.", content: <Slide number="05" eyebrow="COMPILER" sourceLabel="TEXTBOOK pp.127-128" syllabusLabel="SYLLABUS 5.2" title="Analyse the whole source program, then build a runnable result."><section className="ss-compiler-pass"><article><span>1</span><b>Read + analyse</b><p>process every source statement</p></article><article><span>2</span><b>Record errors</b><p>continue and create an error list</p></article><article><span>3</span><b>Generate object code</b><p>only when translation succeeds</p></article><article><span>4</span><b>Link + execute</b><p>combine required routines into a runnable program</p></article></section><p className="ss-note">If compilation finds errors, it reports them and <strong>does not produce the runnable result</strong>.</p></Slide> },
-    { time: "5 min", focus: "Model line-at-a-time interpretation and immediate error feedback.", prompt: "What happens to later lines if line 3 contains a syntax error?", source: "Coursebook p.127 interpreter sequence; syllabus 5.2.", content: <Slide number="06" eyebrow="INTERPRETER" sourceLabel="TEXTBOOK p.127" syllabusLabel="SYLLABUS 5.2" title="Translate, execute, move on—until an error stops the run."><section className="ss-interpreter-tape"><div><b>READ 1</b><p>analyse</p></div><div><b>TRANSLATE 1</b><p>intermediate form</p></div><div><b>EXECUTE 1</b><p>perform action</p></div><div><b>READ 2</b><p>repeat</p></div><div><b>ERROR</b><p>stop + report</p></div><div><b>CORRECT</b><p>edit immediately</p></div></section><p className="ss-note">No separate executable is produced; the interpreter and source are needed whenever the program runs.</p></Slide> },
-    { time: "6 min", focus: "Create an exam-ready comparison across development and runtime.", prompt: "Cover one cell and ask students to infer the opposite translator's characteristic.", source: "Coursebook p.128 advantages/disadvantages; syllabus 5.2.", content: <Slide number="07" eyebrow="COMPILER ↔ INTERPRETER" sourceLabel="TEXTBOOK p.128" syllabusLabel="SYLLABUS 5.2" title="Compare the same criterion—not unrelated facts."><section className="ss-compare-table"><div><strong>CRITERION</strong><strong>COMPILER</strong><strong>INTERPRETER</strong></div><div><b>Translation unit</b><span>whole program</span><span>one statement at a time</span></div><div><b>Error reporting</b><span>list after analysis</span><span>stop at first reached error</span></div><div><b>Development</b><span>recompile after changes</span><span>immediate correction; partial tests</span></div><div><b>Runtime</b><span>faster executable</span><span>retranslation makes execution slower</span></div><div><b>Distribution</b><span>executable; source can remain private</span><span>source + interpreter required</span></div></section></Slide> },
-    { time: "6 min", focus: "Justify the interpreter during iterative development using causal chains.", prompt: "Turn each feature into a because-therefore explanation.", source: "Coursebook p.128 development trade-offs; 9618/12 O/N 2025 Q10(a).", content: <Slide number="08" eyebrow="DURING DEVELOPMENT" sourceLabel="TEXTBOOK p.128" syllabusLabel="SYLLABUS 5.2" title="Interpreter first: short edit-test-debug loops."><section className="ss-choice-scale"><article><h3>Interpreter helps</h3><ul><li>test unfinished sections</li><li>find an error when its line executes</li><li>correct immediately</li><li>continue from the fault</li></ul></article><i>↔</i><article><h3>Compiler costs</h3><ul><li>large sources take time to compile</li><li>every change needs recompilation</li><li>program cannot run while errors remain</li><li>one error may cause misleading later reports</li></ul></article></section></Slide> },
-    { time: "6 min", focus: "Justify compilation once a program is stable and ready for repeated use.", prompt: "Which benefits belong to the developer and which to the end user?", source: "Coursebook pp.128-129 compiled-program advantages; syllabus 5.2.", content: <Slide number="09" eyebrow="FOR DISTRIBUTION" sourceLabel="TEXTBOOK pp.128-129" syllabusLabel="SYLLABUS 5.2" title="Compiler later: protect, distribute and run efficiently."><section className="ss-card-grid four"><article><span>FASTER</span><b>Native result</b><p>source is not retranslated on every run</p></article><article><span>PORTABLE PACKAGE?</span><b>Executable file</b><p>users need not receive the source</p></article><article><span>PRIVATE</span><b>Source hidden</b><p>implementation is harder for users to inspect</p></article><article><span>REPEATABLE</span><b>Run again</b><p>without the compiler taking part at runtime</p></article></section><p className="ss-warning">A native executable is normally built for a particular processor/operating environment; it is not automatically cross-platform.</p></Slide> },
-    { time: "5 min", focus: "Introduce Java's two-stage model without claiming that bytecode is native machine code.", prompt: "Which stage is performed once by the developer and which occurs on the host system?", source: "Coursebook p.129 Java; syllabus 5.2 hybrid translation.", content: <Slide number="10" eyebrow="JAVA · A HYBRID ROUTE" sourceLabel="TEXTBOOK p.129" syllabusLabel="SYLLABUS 5.2" title="Compile to bytecode; execute through a JVM."><section className="ss-java-path"><span>JAVA<br />SOURCE</span><i>→</i><span>JAVA<br />COMPILER</span><i>→</i><span>JAVA<br />BYTECODE</span><i>→</i><span>JVM ON<br />HOST</span></section><p className="ss-note">Bytecode is an intermediate, platform-independent representation—not the host processor&apos;s final machine code.</p></Slide> },
-    { time: "6 min", focus: "Explain portability as a property of matching JVM implementations, not magic in the bytecode alone.", prompt: "What must exist on each target platform before the same bytecode can run?", source: "Coursebook p.129 Java Virtual Machine; syllabus 5.2.", content: <Slide number="11" eyebrow="THE JVM CONTRACT" sourceLabel="TEXTBOOK p.129" syllabusLabel="SYLLABUS 5.2" title="Same bytecode. Platform-specific virtual machine."><section className="ss-jvm-grid"><div className="ss-jvm-core"><span>PORTABLE INPUT</span><strong>Java<br />bytecode</strong><span>EXECUTED BY A JVM</span></div><div className="ss-jvm-hosts"><p><b>JVM A</b><span>processor / OS A</span></p><p><b>JVM B</b><span>processor / OS B</span></p><p><b>JVM C</b><span>processor / OS C</span></p><p><b>RESULT</b><span>same bytecode can run</span></p></div></section><p className="ss-note">The JVM translates/executes bytecode for its host, commonly by interpretation and/or just-in-time compilation.</p></Slide> },
-    { time: "9 min", focus: "Use the 2025 fill-the-gaps item to test precise vocabulary.", prompt: "Students answer all four blanks before any discussion; require exact functional terms.", source: "Adapted from 9618/13 M/J 2025 Q3(a), checked against the published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/13 M/J 2025 · Q3(a)" syllabusLabel="SYLLABUS 5.2 — EXAM PRACTICE" title="Complete the compiler/interpreter description." className="slide--ss-paper"><section className="ss-paper-grid"><article><span>COMPILER</span><p>A successful compilation produces ______ that runs without access to the ______.</p></article><article><span>INTERPRETER</span><p>At an erroneous line it ______; the programmer can correct the error ______.</p></article></section><Reveal id="paper-gaps" visible={revealed.has("paper-gaps")} onToggle={toggleReveal}><p><strong>an executable file/object code; source/program code; stops; immediately/in real time.</strong> One mark for each correct term.</p></Reveal><small>Adapted from 9618/13 M/J 2025 Q3(a).</small></Slide> },
-    { time: "9 min", focus: "Practise a four-mark workflow answer with a balanced two marks per translator.", prompt: "Students label their response Interpreter and Compiler, then give action plus reason for each.", source: "Adapted from 9618/12 O/N 2025 Q10(a), checked against the published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/12 O/N 2025 · Q10(a)" syllabusLabel="SYLLABUS 5.2 — EXAM PRACTICE" title="First interpreter, then compiler: explain the workflow." className="slide--ss-paper"><section className="ss-paper-grid"><article><span>DEVELOPMENT · 2</span><p>What should the programmer use while writing and debugging—and why?</p></article><article><span>RELEASE · 2</span><p>What should the programmer use after completion—and why?</p></article></section><Reveal id="paper-workflow" visible={revealed.has("paper-workflow")} onToggle={toggleReveal}><p>Use the <strong>interpreter</strong> to test/debug partially completed code with immediate error correction. Use the <strong>compiler</strong> once complete to create an executable for repeated use/distribution without supplying source code.</p></Reveal><small>Adapted from 9618/12 O/N 2025 Q10(a).</small></Slide> },
-    { time: "8 min", focus: "Consolidate translator choice through three distinct contexts.", prompt: "Pairs give the translator and one decisive clue for every scenario.", source: "Syllabus-style synthesis informed by 9618/13 O/N 2025 Q8(a).", content: <Slide number="14" eyebrow="TRANSLATOR DECISION SPRINT" sourceLabel="SYLLABUS + 2025 PAPER 1" syllabusLabel="SYLLABUS 5.2" title="Choose from the source and the purpose."><section className="ss-paper-grid three"><article><span>1 · EMBEDDED</span><p>Mnemonics must become processor instructions.</p></article><article><span>2 · PROTOTYPE</span><p>Incomplete high-level code changes every minute.</p></article><article><span>3 · RELEASE</span><p>A tested program should run quickly without sharing its source.</p></article></section><Reveal id="decision" visible={revealed.has("decision")} onToggle={toggleReveal}><p><strong>1 Assembler</strong>—assembly source. <strong>2 Interpreter</strong>—partial testing and immediate feedback. <strong>3 Compiler</strong>—fast distributable executable and no source needed by the user.</p></Reveal></Slide> },
-    { time: "3 min", focus: "Close with the source-language test, development trade-off and Java route.", prompt: "Students say one sentence for each card without notes.", source: "Syllabus 5.2 completion check; Coursebook pp.127-129.", content: <Slide number="15" eyebrow="LESSON 27 · EXIT" sourceLabel="TEXTBOOK pp.127-129" syllabusLabel="SYLLABUS 5.2" title="Translate for the moment that matters." className="slide--ss-exit"><section className="ss-exit-grid"><article><b>IDENTIFY</b><p>Assembly → assembler; high-level source → compiler or interpreter.</p></article><article><b>JUSTIFY</b><p>Interpreter for iterative development; compiler for stable repeated use.</p></article><article><b>COMBINE</b><p>Java source → compiler → bytecode → platform-specific JVM.</p></article></section><div className="ss-homework-callout"><b>HOMEWORK 27</b><span>30 marks · three verified 2025 translator anchors · inline answers</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Compare when translation and execution occur.",
+      prompt: "Invite a prediction. Return to it with the two teaching models on slide 5.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 5.2, p.23. Coursebook pp.127–129.",
+      reference: "Textbook pp. 127–129",
+      content: (
+        <article className="reading-slide reading-cover sw-cover-tall">
+          <h1>Language translators</h1>
+          <p>The menu program has a mistake on line 3. Will line 1 still display a message?</p>
+          <SyllabusExtract lesson="27" width={735} height={693} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Connect a translator to Chapter 4 assembly language.",
+      prompt: "Ask why the programmer uses a label. The numbers show fields rather than an invented binary opcode.",
+      source: "Coursebook Chapter 8, pp. 127–128 · §8.05.",
+      reference: "Textbook pp. 127–128 · §8.05",
+      content: (
+        <article className="reading-slide">
+          <h2>What does an assembler translate?</h2>
+          <p>The CPU executes <b>machine code</b>. An <strong>assembler</strong> translates instructions written in assembly language into machine code.</p>
+          <Sequence items={[["Assembly language", <code key="asm">LDD Total</code>], ["Assembler", "Looks up LDD and the address of Total"], ["Machine instruction", "Binary opcode and operand"]]} />
+          <p>If <code>Total</code> is at address 80, the operand encodes <b>80</b>. The CPU reads the value stored there when it executes the instruction.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Separate building a program from running the result.",
+      prompt: "Draw a line between building and running. Mention that a linker may combine object code and libraries into an executable.",
+      source: "Coursebook Chapter 8, p. 128.",
+      reference: "Textbook p. 128",
+      content: (
+        <article className="reading-slide">
+          <h2>When does a compiler run?</h2>
+          <p>A <strong>compiler</strong> translates a high-level source program before it is run. In this example we build a native executable.</p>
+          <Sequence items={[["Source code", "The programmer writes the program."], ["Build", "Compile the program and link any required code."], ["Executable", "Run it again without translating the source again."]]} />
+          <p>If a syntax error prevents compilation, the programmer corrects the source and rebuilds it.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Describe interleaved translation and execution in the examination model.",
+      prompt: "Use the word reached. A statement may be inside a branch that is never followed.",
+      source: "Coursebook Chapter 8, p. 128.",
+      reference: "Textbook p. 128",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>When does an interpreter run?</h2>
+          <p>In the exam model, an <strong>interpreter</strong> translates and executes one statement at a time.</p>
+          <dl className="reading-list sw-notes">
+            <div><dt>Next statement</dt><dd>Translate it and carry out its action immediately.</dd></div>
+            <div><dt>Error encountered</dt><dd>Stop at the faulty statement and report the problem. The programmer can correct it straight away.</dd></div>
+            <div><dt>Run again</dt><dd>The interpreter is needed again. Repeated translation can make execution slower.</dd></div>
+          </dl>
+          <p className="reading-note">An interpreter can run a working section while the rest is unfinished.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 18", core: true,
+      focus: "Compare observable output for the same syntax error.",
+      prompt: "Step three times, then select Compiler and compile. Repeat with Fixed. These are simplified models, not actual Python behaviour.",
+      source: "Cambridge 9618 syllabus 5.2 · Classroom model.",
+      reference: "Classroom model",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Will the word Ready appear?</h2>
+          <RunTranslation />
+          <p className="reading-note">This pseudocode illustrates the two exam models. Some real interpreters check syntax before executing any lines.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 22", core: true,
+      focus: "Justify a tool at each stage of development.",
+      prompt: "Use a language with both tools. Ask students to connect each feature to a development or distribution benefit.",
+      source: "Adapted from 9618/12 O/N 2025 · Q10(a). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 O/N 2025 · Q10(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Which translator fits each stage?</h2>
+          <p className="reading-question">A developer can use an interpreter and a compiler for the same language. Explain when and why each might be used. <strong>[4]</strong></p>
+          <Reveal id="stage" visible={revealed.has("stage")} onToggle={toggleReveal} label="sample response">
+            <dl className="reading-list sw-notes">
+              <div><dt>Interpreter [2]</dt><dd>During development, test a working section before the whole program is complete. An error can be corrected as soon as it is reached.</dd></div>
+              <div><dt>Compiler [2]</dt><dd>For distribution, build an executable so users can run the program repeatedly without the source code or repeated translation.</dd></div>
+            </dl>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 27", core: true,
+      focus: "Distinguish the portable bytecode from the platform-specific virtual machine.",
+      prompt: "Select two systems and ask which file stays the same. Assume each has a compatible JVM and all required libraries.",
+      source: "Coursebook Chapter 8, p. 129 · Hybrid translation.",
+      reference: "Textbook p. 129 · Hybrid translation",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why does Java use both ideas?</h2>
+          <p>A Java <b>compiler</b> converts a console program into <strong>bytecode</strong>, an intermediate form for a virtual machine.</p>
+          <JavaPlatforms />
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 32", core: true,
+      focus: "Apply portability to a second computer.",
+      prompt: "Ask students to rule out running bytecode directly on the CPU. Assume the program uses only standard Java libraries.",
+      source: "Coursebook Chapter 8, p. 129 · Original practice.",
+      reference: "Textbook p. 129 · Original practice",
+      content: (
+        <article className="reading-slide">
+          <h2>What changes on a different computer?</h2>
+          <p>A student compiles a Java program at school. They take only the resulting class file to a different operating system at home.</p>
+          <p className="reading-question">The home computer has no Java runtime. What is missing, and must the source be recompiled?</p>
+          <Reveal id="portable" visible={revealed.has("portable")} onToggle={toggleReveal} label="answer">
+            <p>Install a compatible Java runtime containing a <strong>JVM for the home platform</strong>. The JVM can execute the existing bytecode, so the source does not need recompiling.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 36", core: true,
+      focus: "Retrieve the outputs of compilation and the response to an error.",
+      prompt: "Ask for one term for each numbered gap before showing the answers.",
+      source: "Adapted from 9618/13 M/J 2025 · Q3(a). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/13 M/J 2025 · Q3(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Can you supply all four terms?</h2>
+          <p>A successful native build produces <b>(1) _____</b> that can run without the programmer’s <b>(2) _____</b>.</p>
+          <p className="reading-question">An interpreter reaches an invalid statement and <b>(3) _____</b>. The programmer can correct the fault <b>(4) _____</b>. <strong>[4]</strong></p>
+          <Reveal id="terms" visible={revealed.has("terms")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> An executable file. <b>2</b> Source code. <b>3</b> Stops. <b>4</b> Immediately.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Retrieve each term with a reason.",
+      prompt: "Ask for the translator and name its input or output as evidence.",
+      source: "Cambridge 9618 syllabus 5.2 · Original practice.",
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which translator am I?</h2>
+          <ol>
+            <li>I replace assembly mnemonics with binary opcodes.</li>
+            <li>I translate each statement as it is executed in the exam model.</li>
+            <li>I turn Java source into bytecode.</li>
+            <li>I execute that bytecode on a particular platform.</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> Assembler. <b>2</b> Interpreter. <b>3</b> Java compiler. <b>4</b> Java Virtual Machine.</p>
+          </Reveal>
+          <p className="reading-note">Homework 27 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Distinguish time to build from time to run.",
+      prompt: "Allow any two valid disadvantages during development.",
+      source: "Adapted from 9618/13 O/N 2025 · Q8(a). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/13 O/N 2025 · Q8(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Why might a compiler slow development?</h2>
+          <p className="reading-question">State two drawbacks of using a compiler instead of an interpreter while developing a program. <strong>[2]</strong></p>
+          <Reveal id="drawbacks" visible={revealed.has("drawbacks")} onToggle={toggleReveal} label="two possible points">
+            <ol><li>Compiling a large program after changes can take time.</li><li>An error elsewhere in the source can prevent a working section being run and tested.</li></ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Connect translators to a logic error in the next lesson.",
+      prompt: "Ask students to compute the expected value before running the code mentally.",
+      source: "Cambridge 9618 syllabus 5.2 · Original practice.",
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide">
+          <h2>Does translation guarantee correct results?</h2>
+          <div className="sw-grid">
+            <Listing lines={["price ← 4", "quantity ← 3", "cost ← price + quantity", "OUTPUT cost"]} />
+            <p>Three meals cost $4 each. The program translates successfully. Which line is wrong?</p>
+          </div>
+          <Reveal id="logic" visible={revealed.has("logic")} onToggle={toggleReveal} label="answer">
+            <p>Line 3 should multiply. It calculates 7 instead of 12. Both operations are syntactically valid, so testing is needed to find the logic error.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Enrich the exam model without replacing it.",
+      prompt: "Return to the core account of compilation to bytecode and execution by the JVM.",
+      source: "Additional context on JVM implementation. JIT compilation is outside section 5.2.",
+      beyondSyllabus: true,
+      reference: "Implementation detail",
+      content: (
+        <article className="reading-slide">
+          <h2>Can a JVM compile while a program runs?</h2>
+          <p>A JVM can interpret bytecode. It can also use a <b>just-in-time (JIT) compiler</b> to convert frequently executed bytecode into native machine code while the program runs.</p>
+          <p>Later calls can reuse that machine code on this computer.</p>
+          <p className="reading-note">For the core Java question, explain the portable bytecode and the compatible JVM.</p>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="27" slides={slides} homework={<HomeworkSheet lessonNumber="27" title="Assemblers, Compilers, Interpreters and Java" marks={30} minutes={45} syllabusLabel="SYLLABUS 5.2" sourceLabel="TEXTBOOK CH.8 · pp.127-129 + PAPER 1" instructions="Compare translators against the same criterion and develop every choice with a reason. Past-paper prompts are concise adaptations checked against the published 2025 mark schemes." sections={homeworkSections} challenge={{ id: "l27-challenge", prompt: <p><Mark>CHALLENGE</Mark> A team develops one Java application for three operating systems. Explain why bytecode improves portability but does not remove the need for platform-specific system software.</p>, answer: <p>The Java compiler produces the same platform-independent bytecode for distribution. Each operating system/processor combination still needs its own compatible JVM. That JVM is platform-specific software that translates or executes the bytecode using the host system&apos;s services and instructions.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 5.2, Coursebook Chapter 8 printed pp.127-129, and published 2025 Paper 1 questions and mark schemes." sourceDetail="Core: explain the assembler, compiler and interpreter; compare compiler/interpreter use; explain a hybrid model such as Java bytecode and the JVM. Authentic anchors: 9618/13 M/J 2025 Q3(a), 9618/12 O/N 2025 Q10(a), and 9618/13 O/N 2025 Q8(a). Compiler construction phases and JVM implementation internals are outside this AS lesson." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="27"
+      title="Assemblers, Compilers, Interpreters and Java"
+      marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 5.2"
+      sourceLabel="TEXTBOOK CH.8 · pp.127-129 + PAPER 1"
+      instructions="Compare translators against the same criterion and develop every choice with a reason. Past-paper prompts are concise adaptations checked against the published 2025 mark schemes."
+      sections={homeworkSections}
+      challenge={{
+        id: "l27-challenge",
+        prompt: <p><Mark>CHALLENGE</Mark> A team develops one Java application for three operating systems. Explain why bytecode improves portability but does not remove the need for platform-specific system software.</p>,
+        answer: <p>The Java compiler produces the same platform-independent bytecode for distribution. Each operating system/processor combination still needs its own compatible JVM. That JVM is platform-specific software that translates or executes the bytecode using the host system&apos;s services and instructions.</p>,
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="27" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-5"
+      textbookHref="../textbook/lesson-27/" textbookLabel="Textbook pp.127–129"
+      chapterNoteHref="../notes/chapters/#as-5" chapterNoteLabel="Chapter 5 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 5.2 p.23 · Coursebook Chapter 8 pp.127–129 · Chapter 5 ZNotes · 2025 Paper 1 and published mark schemes."
+      sourceDetail="Practice adapts 9618/13 M/J 2025 Q3(a), 9618/12 O/N 2025 Q10(a) and 9618/13 O/N 2025 Q8(a). The interpreter simulation uses the syllabus model."
+    />
+  );
 }

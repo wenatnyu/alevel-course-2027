@@ -1,0 +1,27 @@
+.key17-table { width: 100%; border-collapse: collapse; font-size: .91em; table-layout: fixed; }
+.key17-table :is(th, td, caption) { padding: .5em .15em; text-align: left; }
+.key17-table th { color: var(--heading); }
+.key17-table td { padding-right: .65em; }
+.key17-table tr { border-bottom: 1px solid var(--hairline); }
+.key17-table caption, .key17-flow dt { color: var(--teal); font-weight: 600; }
+.key17-table .key17-secret { color: var(--accent); font-weight: 600; }
+.key17-flow > div { padding-block: .5em; }
+.key17-flow > div + div { border-top: 1px solid var(--hairline); }
+.key17-flow dd { margin: 0; }
+.key17-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45em 1.35em; }
+.key17-split { display: grid; grid-template-columns: minmax(0, 47%) minmax(0, 48%); gap: 5%; align-items: start; }
+.key17-split .key17-actions { margin-bottom: .6em; }
+.key17-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .55em; }
+.key17-choices button { border: 1px solid #b5c3d8; padding: .65em .15em; border-radius: .25em; }
+.key17-choices button:hover { border-color: var(--accent); }
+.key17-actions button, .key17-choices button { min-height: 2em; color: var(--heading); font-size: .93em; cursor: pointer; }
+.key17-actions button { border-bottom: 2px solid transparent; }
+.key17-actions button:is(:hover,[aria-pressed=true]), .key17-choices button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.key17-actions button[aria-pressed=true], .key17-choices button[aria-pressed=true] { font-weight: 600; }
+.key17-split strong { color: var(--teal); }
+@media (max-width: 900px) {
+  .key17-split { grid-template-columns: minmax(0, 1fr); gap: 1em; }
+  .key17-actions { gap: .4em 1em; }
+  .key17-table { font-size: clamp(15px, 4vw, 18px); table-layout: auto; }
+  .key17-choices button { font-size: .85em; }
+}

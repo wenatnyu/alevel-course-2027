@@ -1,52 +1,331 @@
 "use client";
 
-import { ExamReveal } from "../_components/exam-reveal";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, Sequence } from "../_components/software-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "../_components/security-reading.css";
+
+function SchoolRecord() {
+  const [event, setEvent] = useState(0);
+  const record = [
+    ["Mia only", "84", "The portal is working. Mia’s result matches the teacher’s record."],
+    ["Everyone", "84", "The school shared a private mark with the whole year group. Privacy has been lost even though the mark is accurate."],
+    ["Mia only", "48", "A typing error changed 84 to 48. The mark is still private but its integrity has been lost."],
+    ["Unavailable", "—", "A server outage prevents Mia from viewing her result. The record may still be intact."],
+  ][event];
+  return (
+    <>
+      <Choices label="School portal incident" options={["Original", "Shared publicly", "Mistyped mark", "Server offline"]} selected={event} onChange={setEvent} />
+      <table className="reading-comparison" aria-label="Before and after the selected incident">
+        <thead><tr><th scope="col">Record</th><th scope="col">Who can see it?</th><th scope="col">Displayed mark</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Expected</th><td>Mia only</td><td>84</td></tr>
+          <tr><th scope="row">Actual</th><td className={event === 1 || event === 3 ? "sec-change" : ""}>{record[0]}</td><td className={event === 2 ? "sec-change" : ""}>{record[1]}</td></tr>
+        </tbody>
+      </table>
+      <p aria-live="polite">{record[2]}</p>
+    </>
+  );
+}
+
+function WebRoutes() {
+  const [route, setRoute] = useState(0);
+  return (
+    <>
+      <Choices label="Journey to a fake site" options={["Phishing", "Pharming"]} selected={route} onChange={setRoute} />
+      <Sequence items={[
+        ["Starting point", route ? "Mia types the correct address." : "Mia gets a message that appears to come from school."],
+        ["What goes wrong", route ? "Her request is redirected to a fake site." : "The message persuades her to follow a misleading link."],
+        ["Risk", "A fake page could collect personal details."],
+      ]} />
+      <p aria-live="polite">{route ? "Pharming redirects a request even when the user supplies the right address." : "Phishing relies on a deceptive message. It can also ask for a reply without using a link."}</p>
+    </>
+  );
+}
 
 const homeworkSections: HomeworkSection[] = [
   {
-    code: "A", title: "Three different promises", subtitle: "Security, privacy and integrity", marks: 10,
+    code: "A", title: "Security, privacy and integrity", subtitle: "Apply each term to a specific incident", marks: 10,
     questions: [
       { id: "l29-1", marks: 3, lines: 3, prompt: <><b>Define data security, data privacy and data integrity.</b></>, answer: <p><strong>Security</strong> is the protection of systems/data from unauthorised access, loss, damage or disruption. <strong>Privacy</strong> is control over authorised collection, access, use and disclosure of personal data. <strong>Integrity</strong> means data remains complete, accurate, consistent and unaltered without authorisation. <em>[1 each]</em></p> },
       { id: "l29-2", marks: 3, lines: 3, prompt: <><b>Explain why a hospital must protect both its data and its computer system.</b></>, answer: <p>Patient data must remain confidential/accurate so treatment and legal decisions use trustworthy information. The system must remain available so staff can retrieve records and operate connected services. A breach or outage could harm patients and damage trust. <em>[3 relevant linked points]</em></p> },
-      { id: "l29-3", marks: 4, lines: 4, prompt: <><b>Use the terms asset, vulnerability, threat and impact for this event:</b><p>An unpatched laptop is infected and examination files are deleted.</p></>, answer: <p><strong>Asset:</strong> examination files/laptop. <strong>Vulnerability:</strong> missing security patch. <strong>Threat:</strong> malware/attacker exploiting the weakness. <strong>Impact:</strong> files lost, work interrupted or results delayed. <em>[1 each]</em></p> },
+      { id: "l29-3", marks: 4, lines: 4, prompt: <><b>Identify the asset, vulnerability, threat and impact in this incident.</b><p>An unpatched laptop is infected and examination files are deleted.</p></>, answer: <p><strong>Asset:</strong> examination files/laptop. <strong>Vulnerability:</strong> missing security patch. <strong>Threat:</strong> malware/attacker exploiting the weakness. <strong>Impact:</strong> files lost, work interrupted or results delayed. <em>[1 each]</em></p> },
     ],
   },
   {
     code: "B", title: "Recognise the route", subtitle: "Five threats named by syllabus 6.1", marks: 10,
     questions: [
-      { id: "l29-4", marks: 4, lines: 4, prompt: <><b>Compare a virus with spyware.</b></>, answer: <p>Both are malicious programs that may run without the user&apos;s knowledge. A <strong>virus</strong> attaches to files/programs and replicates when executed, often corrupting or disrupting data. <strong>Spyware</strong> secretly monitors activity or records data and sends it to another party; replication is not its defining feature. <em>[2 similarity/difference pairs]</em></p> },
-      { id: "l29-5", marks: 4, lines: 4, prompt: <><b>Explain one similarity and one difference between phishing and pharming.</b></>, answer: <p>Both imitate a trusted organisation/site to obtain personal or financial data. <strong>Phishing</strong> usually sends a deceptive message that persuades the user to click, reply or enter data. <strong>Pharming</strong> redirects the user to a fake site even when an apparently correct address is requested, often through altered DNS/host settings. <em>[2 + 2]</em></p> },
-      { id: "l29-6", marks: 2, lines: 2, prompt: <><b>State what makes a person a hacker in a security context and give one possible impact.</b></>, answer: <p>A hacker attempts/gains unauthorised access to a computer system or data; an impact could be theft, alteration/deletion of data, service disruption or disclosure. <em>[1 + 1]</em></p> },
+      { id: "l29-4", marks: 4, lines: 4, prompt: <><b>Compare a virus with spyware.</b></>, answer: <p>Both are malicious programs that may run without the user&apos;s knowledge. A <strong>virus</strong> attaches to a host program and replicates when executed. It may corrupt files. <strong>Spyware</strong> secretly monitors activity or records data and sends it to another party; replication is not its defining feature. <em>[2 shared features and 2 contrasting behaviours]</em></p> },
+      { id: "l29-5", marks: 4, lines: 4, prompt: <><b>Explain one similarity and one difference between phishing and pharming.</b></>, answer: <p>Both imitate a trusted organisation/site to obtain personal or financial data. <strong>Phishing</strong> usually sends a deceptive message that persuades the user to click, reply or enter data. <strong>Pharming</strong> redirects the user to a fake site even when the correct address is requested. <em>[2 + 2]</em></p> },
+      { id: "l29-6", marks: 2, lines: 2, prompt: <><b>State what makes a person a hacker in a security context and give one possible impact.</b></>, answer: <p>In this context a hacker seeks unauthorised access to a computer or its data. An impact could be theft, alteration/deletion of data, service disruption or disclosure. <em>[1 + 1]</em></p> },
     ],
   },
   {
     code: "C", title: "Paper 1 application", subtitle: "Use precise contrasts, then diagnose a scenario", marks: 10,
     questions: [
-      { id: "l29-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Distinguish security from integrity, then compare spyware with a virus.</b><p>Adapted from 9618/11 O/N 2021 Q2(a), Q2(c). [2 + 3]</p></>, answer: <p><strong>Security:</strong> protection against loss/corruption or unauthorised access; <strong>integrity:</strong> data remains accurate/consistent. Both spyware and viruses are malicious and may run hidden; a virus replicates and may damage files, whereas spyware monitors/records and exports information. <em>[2 + 3]</em></p> },
-      { id: "l29-8", marks: 5, lines: 5, prompt: <><b>A student types the bank&apos;s correct web address but reaches a convincing fake page. Later, login details are stolen.</b><p>Identify the threat and explain the complete threat-to-impact chain.</p></>, answer: <p>The threat is <strong>pharming</strong>. Malicious changes redirect the request to a fake site; the page imitates the bank; the user submits credentials; the attacker captures them and can access the account, causing financial loss and loss of privacy. <em>[1 identification + up to 4 linked steps]</em></p> },
+      { id: "l29-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>(a) Explain the difference between security and integrity. [2]</b><p>(b) Give two similarities and one difference between spyware and a virus. [3]</p><p className="question-source">Adapted from 9618/11 O/N 2021 Q2(a), Q2(c)</p></>, answer: <p><strong>Security:</strong> protection against loss/corruption or unauthorised access; <strong>integrity:</strong> data remains accurate/consistent. Both spyware and viruses are malicious and may run hidden; a virus replicates and may damage files, whereas spyware monitors/records and exports information. <em>[2 + 3]</em></p> },
+      { id: "l29-8", marks: 5, lines: 5, prompt: <><b>A student types the bank&apos;s correct web address but reaches a convincing fake page. Later, login details are stolen.</b><p>Identify the threat and explain how the incident could affect the student.</p></>, answer: <p>The threat is <strong>pharming</strong>. Malicious changes redirect the request to a fake site; the page imitates the bank; the user submits credentials; the attacker captures them and can access the account, causing financial loss and loss of privacy. <em>[1 identification + up to 4 linked steps]</em></p> },
     ],
   },
 ];
 
 export default function Lesson29Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame security as three distinct promises before introducing threats.", prompt: "Ask: can data be private but inaccurate?", source: "Syllabus 6.1; Coursebook Chapter 9 printed pp.133–136.", content: <Slide number="01" eyebrow="CHAPTER 6 · SECURITY" sourceLabel="TEXTBOOK CH.9 · pp.133–136" syllabusLabel="SYLLABUS 6.1" className="se-title"><section className="se-title-grid"><div className="se-title-copy"><span>LESSON 29 · 40-MINUTE CORE</span><h1>Protect the <em>promise.</em></h1><p>Separate security, privacy and integrity—then recognise how five named threats reach people, systems and data.</p></div><div className="se-title-visual"><div><b>1</b><span>WHAT MUST BE PROTECTED?</span></div><div><b>2</b><span>WHERE IS THE WEAKNESS?</span></div><div><b>3</b><span>HOW DOES THE THREAT ARRIVE?</span></div><div><b>4</b><span>WHAT IS THE IMPACT?</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Activate intuitive distinctions using one incident with three consequences.", prompt: "Which promise is broken by viewing, editing and deleting a record?", source: "Coursebook 9.01 printed pp.134–135; syllabus 6.1 distinctions.", content: <Slide number="02" eyebrow="DO NOW · ONE BREACH, THREE QUESTIONS" sourceLabel="TEXTBOOK §9.01 · pp.134–135" syllabusLabel="SYLLABUS 6.1" title="A stranger opens, changes and then deletes a patient record."><section className="se-grid three"><article className="se-card"><span>OPENED</span><h3>Who was allowed to see it?</h3><p>Think <strong>privacy</strong> and authorised disclosure.</p></article><article className="se-card"><span>CHANGED</span><h3>Can the values still be trusted?</h3><p>Think <strong>integrity</strong> and unauthorised alteration.</p></article><article className="se-card"><span>DELETED</span><h3>Was it protected and available?</h3><p>Think <strong>security</strong>, loss and disruption.</p></article></section></Slide> },
-    { time: "6 min", focus: "Establish mark-scheme-ready definitions with clear boundaries.", prompt: "Students create one counterexample for each term.", source: "Syllabus 6.1; Coursebook 9.01 printed pp.134–135, clarified for current terminology.", content: <Slide number="03" eyebrow="THE THREE DEFINITIONS" sourceLabel="TEXTBOOK §9.01 · pp.134–135" syllabusLabel="SYLLABUS 6.1" title="Related—not interchangeable."><div className="se-definition"><b>SECURITY</b><p>Measures that protect systems and data against unauthorised access, loss, damage or disruption.</p><span>Can we prevent or contain harm?</span></div><div className="se-definition"><b>PRIVACY</b><p>Control over authorised collection, access, use and disclosure of personal data.</p><span>Who may use which personal data—and why?</span></div><div className="se-definition"><b>INTEGRITY</b><p>Data remains complete, accurate, consistent and unchanged without authorisation.</p><span>Can the data be trusted?</span></div></Slide> },
-    { time: "5 min", focus: "Distinguish protecting data from protecting the platform that stores/processes it.", prompt: "What happens to accurate encrypted data if the server is unavailable?", source: "Syllabus 6.1 need for data and computer-system security; Coursebook 9.01 and 9.03–9.04.", content: <Slide number="04" eyebrow="TWO SECURITY TARGETS" sourceLabel="TEXTBOOK pp.134, 137–140" syllabusLabel="SYLLABUS 6.1" title="Protect the information and the system that keeps it useful."><section className="se-grid two"><article className="se-card"><span>DATA SECURITY</span><h3>Records, messages, files</h3><p>Prevent unauthorised reading/change, accidental loss and disclosure. Preserve confidentiality, integrity and availability.</p></article><article className="se-card"><span>SYSTEM SECURITY</span><h3>Devices, accounts, services</h3><p>Keep hardware/software trustworthy and available; stop unauthorised control and service disruption.</p></article></section><p className="se-note">A secure course-registration system needs both: protected student records <strong>and</strong> a working, controlled platform.</p></Slide> },
-    { time: "6 min", focus: "Give students a reusable causal vocabulary for scenario explanations.", prompt: "Name the vulnerability—not just the threat—in an unpatched browser attack.", source: "Threat-and-risk framing synthesised from Coursebook 9.02–9.04 and syllabus 6.1.", content: <Slide number="05" eyebrow="READ A SECURITY SCENARIO" sourceLabel="TEXTBOOK §§9.02–9.04" syllabusLabel="SYLLABUS 6.1" title="Follow the chain: asset → weakness → threat → impact."><section className="se-risk-chain"><div><span>ASSET</span><b>valuable data or system</b></div><i>→</i><div><span>VULNERABILITY</span><b>exploitable weakness</b></div><i>→</i><div><span>THREAT</span><b>possible cause of harm</b></div><i>→</i><div><span>EVENT</span><b>weakness is exploited</b></div><i>→</i><div><span>IMPACT</span><b>loss, change or disruption</b></div></section><p className="se-warning">A threat is not the same as a vulnerability. “Weak password” is a weakness; “hacker guesses it” is the threat event.</p></Slide> },
-    { time: "6 min", focus: "Survey every threat explicitly named by syllabus 6.1.", prompt: "Classify each by its main route: malicious software, unauthorised actor or deception/redirection.", source: "Syllabus 6.1 named threats; Coursebook 9.02 printed pp.135–136.", content: <Slide number="06" eyebrow="THE FIVE NAMED THREATS" sourceLabel="TEXTBOOK §9.02 · pp.135–136" syllabusLabel="SYLLABUS 6.1" title="Recognise the route before choosing a control."><section className="se-grid five"><article className="se-card"><span>VIRUS</span><p>replicates through infected files/programs</p></article><article className="se-card"><span>SPYWARE</span><p>secretly monitors and exports data</p></article><article className="se-card"><span>HACKER</span><p>seeks unauthorised access</p></article><article className="se-card"><span>PHISHING</span><p>message persuades a user to act</p></article><article className="se-card"><span>PHARMING</span><p>request is redirected to a fake site</p></article></section></Slide> },
-    { time: "6 min", focus: "Explain virus infection, execution and replication as a sequence.", prompt: "Which step means merely receiving an infected file may not yet run the virus?", source: "Coursebook 9.02 printed pp.135–136; syllabus 6.1 virus.", content: <Slide number="07" eyebrow="VIRUS" sourceLabel="TEXTBOOK §9.02 · pp.135–136" syllabusLabel="SYLLABUS 6.1" title="Host, execute, replicate, harm."><section className="se-flow"><span>INFECTED<br />FILE</span><i>→</i><span>USER / SYSTEM<br />EXECUTES IT</span><i>→</i><span>VIRUS CODE<br />RUNS</span><i>→</i><span>MORE FILES /<br />SYSTEMS INFECTED</span></section><p className="se-note">Possible impacts include corrupted/deleted data, changed behaviour, slowed systems and further spread. <strong>Replication</strong> is the defining contrast with spyware.</p></Slide> },
-    { time: "5 min", focus: "Describe spyware through observation and exfiltration, not replication.", prompt: "What could keylogging reveal beyond passwords?", source: "Coursebook 9.02 printed p.136; syllabus 6.1 spyware.", content: <Slide number="08" eyebrow="SPYWARE" sourceLabel="TEXTBOOK §9.02 · p.136" syllabusLabel="SYLLABUS 6.1" title="Observe quietly; send information elsewhere."><section className="se-flow"><span>INSTALLED<br />SECRETLY</span><i>→</i><span>MONITORS<br />ACTIVITY</span><i>→</i><span>CAPTURES<br />DATA</span><i>→</i><span>EXFILTRATES<br />TO ATTACKER</span></section><p className="se-warning">Spyware may record keystrokes, browsing, screenshots or credentials. It is malicious software, but it need not copy itself from file to file.</p></Slide> },
-    { time: "5 min", focus: "Treat hacking as unauthorised access and connect motives to impact without stereotypes.", prompt: "Can an attempted access be a threat even if no data is stolen?", source: "Coursebook 9.02 printed pp.135–136; syllabus 6.1 hackers.", content: <Slide number="09" eyebrow="HACKER / UNAUTHORISED ACCESS" sourceLabel="TEXTBOOK §9.02 · pp.135–136" syllabusLabel="SYLLABUS 6.1" title="The defining feature is lack of authorisation."><section className="se-grid four"><article className="se-card"><span>ENTER</span><p>guess credentials or exploit a weakness</p></article><article className="se-card"><span>VIEW</span><p>breach confidentiality and privacy</p></article><article className="se-card"><span>CHANGE</span><p>damage integrity or permissions</p></article><article className="se-card"><span>DISRUPT</span><p>make services or data unavailable</p></article></section><p className="se-note">Paper 1 explanations score the <strong>action and consequence</strong>, not a dramatic label.</p></Slide> },
-    { time: "6 min", focus: "Model phishing as social engineering that depends on user action.", prompt: "Find three warning signs in the mock message.", source: "Coursebook 9.02 printed p.136; syllabus 6.1 phishing.", content: <Slide number="10" eyebrow="PHISHING" sourceLabel="TEXTBOOK §9.02 · p.136" syllabusLabel="SYLLABUS 6.1" title="A believable message creates urgency, then asks the user to act."><section className="se-threat-mail"><div className="se-inbox"><span>INBOX · ACCOUNT TEAM</span><p><strong>Urgent:</strong> access expires today.</p><p>Confirm your password at<br /><strong>bank-secure-login.example</strong></p><p>Dear valued customer…</p></div><article className="se-card"><span>THE ROUTE</span><h3>Message → trust → action</h3><p>The victim clicks, replies, opens an attachment or enters data. The attacker relies on deception more than technical redirection.</p></article></section></Slide> },
-    { time: "6 min", focus: "Model pharming as redirection even when the user intends the correct destination.", prompt: "Why might a bookmark fail to protect the user in a pharming attack?", source: "Coursebook 9.02 printed p.136; syllabus 6.1 pharming, clarified as redirection.", content: <Slide number="11" eyebrow="PHARMING" sourceLabel="TEXTBOOK §9.02 · p.136" syllabusLabel="SYLLABUS 6.1" title="The request is redirected; the fake destination imitates the real one."><section className="se-threat-mail"><div className="se-address-bar"><code>https://<strong>mybank.example</strong></code><p>The user enters or selects the intended address, but corrupted DNS/host information sends the request to an attacker-controlled site.</p></div><article className="se-card"><span>THE ROUTE</span><h3>Correct intention → wrong destination</h3><p>The fake page captures credentials or financial data. The user may not need to click a deceptive email.</p></article></section></Slide> },
-    { time: "5 min", focus: "Consolidate phishing/pharming and virus/spyware contrasts.", prompt: "Complete each missing cell without using the threat name in the explanation.", source: "Coursebook 9.02; syllabus 6.1; comparison pattern from 9618/11 O/N 2021 Q2(c).", content: <Slide number="12" eyebrow="COMPARE—DON'T JUST DEFINE" sourceLabel="TEXTBOOK §9.02 + PAPER 1" syllabusLabel="SYLLABUS 6.1" title="Use one similarity and one defining difference."><section className="se-compare"><div><b>PAIR</b><b>SIMILARITY</b><b>DEFINING DIFFERENCE</b></div><div><b>Virus / spyware</b><span>malicious, hidden software</span><span>replication/damage vs monitoring/exfiltration</span></div><div><b>Phishing / pharming</b><span>fake trusted identity/site; steals data</span><span>persuasive message/action vs automatic redirection</span></div><div><b>Hacker / malware</b><span>can compromise systems/data</span><span>person/actor vs malicious program</span></div></section></Slide> },
-    { time: "9 min", focus: "Apply precise definitions and comparisons to an authentic Paper 1 pattern.", prompt: "Write five mark points in four minutes, then self-mark.", source: "Adapted from 9618/11 O/N 2021 Q2(a), Q2(c), checked against the published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 5 MARKS" sourceLabel="9618/11 O/N 2021 · Q2(a), Q2(c)" syllabusLabel="SYLLABUS 6.1 — EXAM PRACTICE" title="Distinguish security from integrity; compare spyware with a virus." className="slide--se-paper"><section className="se-paper-grid"><article><span>2 MARKS</span><p>State a precise difference between <strong>security</strong> and <strong>integrity</strong>.</p></article><article><span>3 MARKS</span><p>Give a similarity and a defining difference between <strong>spyware</strong> and a <strong>virus</strong>.</p></article></section><ExamReveal><p>Security protects data/systems from loss, corruption or unauthorised access; integrity means data is accurate/consistent. Both threats are malicious/hidden; a virus replicates and may corrupt data, while spyware records and sends information to another party.</p></ExamReveal><small className="se-source-line">Concise adaptation of 9618/11 O/N 2021 Q2(a), Q2(c); original allocation [2 + 3].</small></Slide> },
-    { time: "10 min", focus: "Require full threat chains in a collaborative security triage.", prompt: "Groups diagnose three cases, then rotate and challenge one link in another group's explanation.", source: "Syllabus 6.1 threat application; Coursebook 9.02.", content: <Slide number="14" eyebrow="SECURITY TRIAGE" sourceLabel="TEXTBOOK §9.02 · APPLICATION" syllabusLabel="SYLLABUS 6.1" title="Name the evidence, route and impact."><section className="se-grid three"><article className="se-card"><span>CASE A</span><h3>Files keep duplicating and corrupting.</h3><p>Threat? Entry/activation route? Two impacts?</p></article><article className="se-card"><span>CASE B</span><h3>A payroll clerk follows an urgent email link.</h3><p>Threat? User action? Data at risk?</p></article><article className="se-card"><span>CASE C</span><h3>The typed address opens a cloned payment page.</h3><p>Threat? Redirection clue? Likely impact?</p></article></section><p className="se-note"><strong>High-scoring chain:</strong> clue → named threat → mechanism → affected asset → concrete impact.</p></Slide> },
-    { time: "6 min", focus: "Check all three definitions and the two most confused threat pairs.", prompt: "Collect one sentence per box; responses must include the underlined contrast.", source: "Syllabus 6.1 lesson synthesis; Coursebook 9.01–9.02.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK §§9.01–9.02 · REVIEW" syllabusLabel="SYLLABUS 6.1" title="Three sentences before you leave."><section className="se-exit"><article><span>1 · DEFINE</span><p>Integrity is not the same as security because…</p></article><article><span>2 · CONTRAST</span><p>Phishing needs ___; pharming instead ___.</p></article><article><span>3 · DIAGNOSE</span><p>Malware secretly records keystrokes. It is ___ because…</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Distinguish three related properties of stored data.",
+      prompt: "Ask whether the number has to change for an incident to matter. Revisit this question on the next slide.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 6.1, p.24. Coursebook Chapter 9 pp.133–136.",
+      reference: "Textbook pp. 133–136",
+      content: (
+        <article className="reading-slide reading-compact reading-cover">
+          <h1>Security, privacy and data integrity</h1>
+          <p>Mia’s mark is correct, but everyone can see it. What has gone wrong?</p>
+          <SyllabusExtract lesson="29" width={1467} height={420} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Isolate the effect of each event on the same mark.",
+      prompt: "Try each incident separately. Ask which value changed, who can see it and whether the service works.",
+      source: "Coursebook Chapter 9, p. 134 · Original example.",
+      reference: "Textbook p. 134 · Original example",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What happened to Mia’s result?</h2>
+          <p>The teacher recorded <strong>84</strong>. Only Mia should see her mark in the student portal.</p>
+          <SchoolRecord />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Define security, privacy and integrity without treating them as mutually exclusive.",
+      prompt: "Ask for an example in which more than one property is affected. An unauthorised change can compromise security and integrity.",
+      source: "Coursebook Chapter 9, pp. 134–135 · §9.01.",
+      reference: "Textbook pp. 134–135 · §9.01",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Three questions to ask about a record</h2>
+          <dl className="reading-list sw-notes">
+            <div><dt>Security</dt><dd>How are data and systems protected from unauthorised access, loss, corruption or disruption?</dd></div>
+            <div><dt>Privacy</dt><dd>Who may collect, use or share personal data, and for what purpose?</dd></div>
+            <div><dt>Integrity</dt><dd>Are the data accurate, consistent, complete and up to date?</dd></div>
+          </dl>
+          <p>One incident can affect several properties. An unauthorised edit can breach security and change an accurate mark into a wrong one.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Separate protection of the data from protection of a working system.",
+      prompt: "Ask students to name the harm caused by each event, then connect it to the affected user.",
+      source: "Coursebook Chapter 9, p. 135 · §9.01.",
+      reference: "Textbook p. 135 · §9.01",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why protect the server as well as the data?</h2>
+          <p>Results day starts at 09:00. Students need their marks to choose next term’s courses.</p>
+          <dl className="reading-list sw-notes">
+            <div><dt>Data security</dt><dd>Protect the records from loss and unauthorised changes. A wrong mark could prevent a student from enrolling.</dd></div>
+            <div><dt>System security</dt><dd>Keep the server available and limit who can operate it. An outage could stop everyone from enrolling.</dd></div>
+          </dl>
+          <p className="reading-question">If the stored marks are accurate but the server is offline, which problem remains?</p>
+          <Reveal id="outage" visible={revealed.has("outage")} onToggle={toggleReveal} label="answer">
+            <p>The service is unavailable. Students cannot use their data when needed.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 18", core: true,
+      focus: "Distinguish malicious software by its behaviour.",
+      prompt: "Ask for the feature that identifies each example. Both may run without the user noticing.",
+      source: "Coursebook Chapter 9, pp. 135–136 · §9.02.",
+      reference: "Textbook pp. 135–136 · §9.02",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What is the program doing?</h2>
+          <p><strong>Malware</strong> is software designed to cause harm. Two programs can both run in the background but do different things.</p>
+          <dl className="reading-list sw-notes">
+            <div><dt>Virus</dt><dd>Attaches to a host file or program. When the host runs, the virus can copy itself into other files. It may corrupt schoolwork.</dd></div>
+            <div><dt>Spyware</dt><dd>Secretly monitors activity or collects data. It may send private information to another party.</dd></div>
+          </dl>
+          <p className="reading-note">Look for copying into other files versus gathering information.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 22", core: true,
+      focus: "Separate the person responsible, the weakness and the impact.",
+      prompt: "Keep this example focused on the consequences and the protective action. Ask what needs protecting.",
+      source: "Coursebook Chapter 9, pp. 135–136 · §9.02.",
+      reference: "Textbook pp. 135–136 · §9.02",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Is a hacker a type of software?</h2>
+          <p>In this question, a <strong>hacker</strong> is a person attempting to gain unauthorised access to a computer system or its data.</p>
+          <Sequence items={[["Weakness", "A staff account has more permissions than it needs."], ["Incident", "An intruder uses the account to alter marks."], ["Impact", "Students receive incorrect results."]]} />
+          <p>The <b>asset</b> is the mark file. Excess permission is a <b>vulnerability</b> because it increases the damage an intruder could cause.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 27", core: true,
+      focus: "Use evidence from the route to distinguish phishing from pharming.",
+      prompt: "Switch between the two routes. Ask why a fake page alone is insufficient evidence. Students should report suspected incidents to a trusted member of staff.",
+      source: "Coursebook Chapter 9, p. 136 · §9.02.",
+      reference: "Textbook p. 136 · §9.02",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How did Mia reach a fake site?</h2>
+          <WebRoutes />
+          <p className="reading-note">A fake page can appear in either case. Look for the message or the unexpected redirection.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 32", core: true,
+      focus: "Write two similarities and one comparative difference.",
+      prompt: "Allow two minutes to write. Require both sides of the difference. Naming two unrelated features is insufficient.",
+      source: "Adapted from 9618/11 O/N 2021 · Q2(c). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2021 · Q2(c)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How are a virus and spyware alike?</h2>
+          <p className="reading-question">Give <b>two similarities</b> and <b>one difference</b> between spyware and a virus. <strong>[3]</strong></p>
+          <Reveal id="compare" visible={revealed.has("compare")} onToggle={toggleReveal} label="mark scheme">
+            <dl className="reading-list sw-notes">
+              <div><dt>Similarity 1</dt><dd>Both are malicious software.</dd></div>
+              <div><dt>Similarity 2</dt><dd>Both can run without the user’s knowledge.</dd></div>
+              <div><dt>Difference</dt><dd>A virus copies itself into other programs. Spyware typically collects information without replicating.</dd></div>
+            </dl>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 36", core: true,
+      focus: "Use a separate, accurate definition for each mark.",
+      prompt: "Start with the published comparison. Then ask whether an authorised user could enter an incorrect mark.",
+      source: "Adapted from 9618/11 O/N 2021 · Q2(a). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2021 · Q2(a)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Could a protected file contain a mistake?</h2>
+          <p className="reading-question">Explain the difference between data security and data integrity. <strong>[2]</strong></p>
+          <Reveal id="definitions" visible={revealed.has("definitions")} onToggle={toggleReveal} label="sample answer">
+            <p><b>Security</b> protects data against loss or corruption. <b>Integrity</b> means the data are accurate and consistent.</p>
+            <p className="reading-note">For example, a teacher can mistype a mark in a file that only authorised staff can open.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Retrieve privacy, integrity and the two commonly confused internet threats.",
+      prompt: "Ask for a term and a reason for each. If students answer security, ask which more specific property is affected.",
+      source: "Original example for 9618 section 6.1. Original practice.",
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which clue decides the answer?</h2>
+          <ol>
+            <li>Everyone can see Mia’s correct mark.</li>
+            <li>Only Mia can see her mark, but 84 is shown as 48.</li>
+            <li>A deceptive message asks Mia to send private information.</li>
+            <li>Mia types the right address and is redirected to a fake page.</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> Privacy. <b>2</b> Integrity. <b>3</b> Phishing. <b>4</b> Pharming.</p>
+          </Reveal>
+          <p className="reading-note">Homework 29 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Recognise non-malicious threats to availability.",
+      prompt: "Ask for one impact on a user and one way to reduce the damage.",
+      source: "Coursebook Chapter 9, p. 135 · Application.",
+      reference: "Textbook p. 135 · Application",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can a security incident be accidental?</h2>
+          <p>An employee accidentally deletes the only copy of a timetable. Nobody outside the school has seen it.</p>
+          <p className="reading-question">Why is this still a data security problem?</p>
+          <Reveal id="loss" visible={revealed.has("loss")} onToggle={toggleReveal} label="answer">
+            <p>The school has lost data that staff need. A separate, recent backup could let staff restore the timetable.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Separate authorised use from accuracy and intent.",
+      prompt: "Ask for a version of the message that shares only the necessary information.",
+      source: "Coursebook Chapter 9, p. 134 · Application.",
+      reference: "Textbook p. 134 · Application",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can a real message still breach privacy?</h2>
+          <p>A teacher emails the whole class an accurate table of individual exam scores. The message really came from the school.</p>
+          <p className="reading-question">Which property is affected? How could the school avoid this particular disclosure?</p>
+          <Reveal id="private" visible={revealed.has("private")} onToggle={toggleReveal} label="answer">
+            <p>Privacy is affected because each student can see other students’ results. Use the portal to show each student only their own mark.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Connect the named threat to an observable consequence.",
+      prompt: "Read the short answer first. Ask the class to add what is recorded and how this affects someone.",
+      source: "Coursebook Chapter 9, pp. 135–136 · Original practice.",
+      reference: "Textbook pp. 135–136 · Original practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which part of the explanation is missing?</h2>
+          <p>A student writes, “Spyware is dangerous because it is malware.”</p>
+          <p className="reading-question">Add a specific behaviour and a consequence for a student using a shared computer.</p>
+          <Reveal id="explain" visible={revealed.has("explain")} onToggle={toggleReveal} label="improved answer">
+            <p>Spyware could record private messages without the student’s knowledge and send them to someone else. Personal information would be disclosed without permission.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="29" slides={slides} homework={<HomeworkSheet lessonNumber="29" title="Security, Privacy, Integrity and Internet Threats" marks={30} minutes={45} syllabusLabel="SYLLABUS 6.1" sourceLabel="TEXTBOOK CH.9 · pp.133–136 + PAPER 1" instructions="Use the exact security vocabulary from the lesson. For every scenario, identify the clue, name the threat, describe its route and connect it to a concrete impact. Answers remain beside each question when revealed or printed." sections={homeworkSections} challenge={{ id: "l29-challenge", prompt: <p><Mark>CHALLENGE</Mark> Give one example where data privacy is breached but data integrity remains intact, and one where integrity is breached without public disclosure.</p>, answer: <p><strong>Privacy only:</strong> an unauthorised employee reads an accurate record but does not alter it. <strong>Integrity only:</strong> an authorised interface accidentally changes a private balance, but nobody outside the authorised group sees it. The examples show that viewing/disclosure and trustworthiness are separate properties.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 6.1, Coursebook Chapter 9 printed pp.133–136, and the published 2021 Paper 1 question and mark scheme." sourceDetail="Core: distinguish security, privacy and integrity; explain the need to protect both data and systems; recognise virus, spyware, hackers, phishing and pharming and connect each to an impact. Authentic anchor: 9618/11 O/N 2021 Q2(a), Q2(c) [2 + 3]. Controls are deliberately reserved for Lesson 30." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="29"
+      title="Security, Privacy, Integrity and Internet Threats"
+      marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 6.1"
+      sourceLabel="TEXTBOOK CH.9 · pp.133–136 + PAPER 1"
+      instructions="Use the exact security vocabulary from the lesson. For every scenario, identify the clue, name the threat, describe its route and connect it to a concrete impact."
+      sections={homeworkSections}
+      challenge={{
+        id: "l29-challenge",
+        prompt: <p><Mark>CHALLENGE</Mark> Give one example where data privacy is breached but data integrity remains intact, and one where integrity is breached without public disclosure.</p>,
+        answer: <p><strong>Privacy only:</strong> an unauthorised employee reads an accurate record but does not alter it. <strong>Integrity only:</strong> an authorised interface accidentally records an incorrect mark, but nobody outside the authorised group sees it. The examples show that viewing/disclosure and trustworthiness are separate properties.</p>
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="29" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-6"
+      textbookHref="../textbook/lesson-29/" textbookLabel="Textbook pp.133–136"
+      chapterNoteHref="../notes/chapters/#as-6" chapterNoteLabel="Chapter 6 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 6.1 p.24 · Coursebook Chapter 9 pp.133–136 · Chapter 6 ZNotes · Paper 1 and published mark schemes."
+      sourceDetail="Paper 1 practice adapts 9618/11 O/N 2021 Q2(a) and Q2(c). Mia’s school portal is an original example. Lesson 30 applies protective measures."
+    />
+  );
 }

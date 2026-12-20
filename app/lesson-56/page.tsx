@@ -1,60 +1,115 @@
-import "../paper-two-lessons.css";
 import { lessonMetadata } from "../_components/lesson-metadata";
 import { PaperTwoLesson, type PaperTwoLessonSpec } from "../_components/paper-two-lesson";
 
 export const dynamic = "force-static";
-export const metadata = lessonMetadata("56", "Cambridge 9618 parameters, BYVAL, BYREF and integrated modular pseudocode with Paper 2 practice.");
+export const metadata = lessonMetadata("56", "Trace BYVAL and BYREF parameters in Cambridge 9618. Write calls, procedures and functions for a points scheme.");
 
 const spec = {
-  lessonNumber: "56", chapter: "11", chapterTitle: "Programming", title: "Parameters, BYVAL/BYREF & Integrated Programs", tagline: "Design an explicit interface, distinguish definition-time parameters from call-time arguments and pass by reference only when a procedure must change the caller's variable.", syllabus: "11.3", textbook: "TEXTBOOK CH.14 · pp.267–275",
-  objectives: ["Use procedure parameters: none, one or several.", "Distinguish formal parameters from actual arguments.", "Trace BYVAL copies and BYREF aliases accurately.", "Combine procedures, functions, loops, selection and earlier data structures efficiently."],
-  starter: { prompt: "After CALL AddOne(X), when should X change: parameter N is BYVAL or BYREF?", answer: "Only BYREF permits the procedure's assignment to update the caller variable X. BYVAL passes a copy, so changing N does not change X." },
+  lessonNumber: "56", chapter: "11", chapterTitle: "Programming",
+  title: "Parameters, BYVAL and BYREF", tagline: "Follow a score into a procedure and decide which value the caller sees afterwards.",
+  syllabus: "11.3", textbook: "TEXTBOOK CH.14 · pp.267–276",
+  objectives: ["Distinguish a parameter from an argument.", "Predict the caller’s value after each passing method.", "Write procedures with several parameters and functions that return one result."],
+  starter: { prompt: "Score is 10. AddOne increases its parameter by one. Why might Score still be 10 after the call?", answer: "A value parameter receives a copy. The procedure can increase that copy to 11 while the caller’s Score remains 10." },
+  conceptTitle: "What can change after a call?",
   concepts: [
-    { label: "PARAMETER", text: "A typed placeholder named in the module header." },
-    { label: "ARGUMENT", text: "The actual value or variable supplied at a particular call." },
-    { label: "BYVAL", text: "Pass a copy; the procedure cannot change the caller's original variable through it." },
-    { label: "BYREF", text: "Pass a reference/alias; procedure assignments affect the caller's variable." },
-    { label: "RETURN VALUE", text: "The single typed result produced by a function and used in an expression." },
-    { label: "EFFICIENCY", text: "Avoid repeated work and unnecessary globals while keeping interfaces clear." },
+    { label: "Parameter", text: "A named input or reference in a module header. In AddOne(X : INTEGER), X is a parameter." },
+    { label: "Argument", text: "The actual value or variable supplied by a call. In CALL AddOne(Score), Score is the argument." },
+    { label: "Passing method", text: "BYVAL supplies a copy. BYREF lets a procedure access the caller’s variable. Value passing is the default." },
+    { label: "Argument order", text: "Match arguments to parameters from left to right. Check the type and role at each position." },
+    { label: "Shared method", text: "For consecutive parameters with the same method, the guide allows the keyword to appear once. Repeating it can make intent clear." },
+    { label: "One result", text: "A function returns a single value. A procedure can update several caller variables using reference parameters." },
   ],
-  model: { title: "Reference is explicit; value is the default.", code: "PROCEDURE Swap(BYREF A : INTEGER, BYREF B : INTEGER)\n   DECLARE Temp : INTEGER\n   Temp ← A\n   A ← B\n   B ← Temp\nENDPROCEDURE\n\nDECLARE X : INTEGER\nDECLARE Y : INTEGER\nX ← 4\nY ← 9\nCALL Swap(X, Y)", note: "After the call X=9 and Y=4. BYVAL may be written explicitly but is the default. Functions should not have BYREF parameters." },
-  worked: { title: "Trace one call by value and one by reference.", prompt: "X starts 5. Procedure P adds 3 to N. Compare CALL P(X) under each mode.", steps: ["Bind argument X to parameter N.", "BYVAL creates N as a separate copy 5.", "BYREF makes N another name for X.", "Execute N ← N + 3 and inspect caller state."], answer: "BYVAL: N becomes 8 inside but X remains 5. BYREF: the assignment acts on X, so X becomes 8." },
-  comparison: { title: "Interface terms describe different moments.", rows: [
-    { term: "parameter", distinction: "placeholder in definition/header", example: "N in FUNCTION Square(N...)" },
-    { term: "argument", distinction: "actual item at call", example: "Score in Square(Score)" },
-    { term: "return value", distinction: "one function result", example: "Area ← RectangleArea(W,H)" },
-  ] },
-  practice: { title: "Design an UpdateScore procedure.", prompt: "It receives an INTEGER score and STRING last-date, changes both, and returns no function value.", cues: ["Both caller variables must change.", "Put BYREF before each relevant parameter.", "Use a procedure call statement."], answer: "One header is PROCEDURE UpdateScore(BYREF Score : INTEGER, BYREF LastDate : STRING). After its body, CALL UpdateScore(CustomerScore, CustomerDate)." },
-  pitfalls: ["The current keyword is BYVAL, not the textbook's older BYVALUE spelling.", "Function parameters should not be passed BYREF; return one value explicitly instead.", "Parameter order and types form the interface, so every call must supply matching arguments in that order."],
-  examMethod: ["Draw arrows from each call argument to its header parameter and label copy or alias.", "Use BYREF only for caller variables the procedure is required to update.", "For integrated code, outline module calls first, then fill loops/selection and audit return/call syntax."],
-  papers: [
-    { source: "9618/23 M/J 2025 · Q7(a)(i–ii)", marks: "6 MARKS", prompt: "Complete a two-BYREF procedure, then write the same-day condition.", cues: [{ label: "HEADER", text: "two typed BYREF parameters" }, { label: "DATE", text: "TODAY/MONTH comparison supplied" }, { label: "UPDATE", text: "+4 or +1; save date; compare DAYINDEX" }], answer: "The five-mark procedure uses two typed BYREF parameters, supplied TODAY/MONTH routines, +4 in the same month or +1 otherwise, and updates LastVisitDate. The one-mark follow-up is DAYINDEX(LastVisitDate) = DAYINDEX(TODAY())." },
-    { source: "9618/23 M/J 2025 · Q7(b)(i)", marks: "8 MARKS", prompt: "Build an integrated function that parses and updates loyalty data.", cues: [{ label: "REUSE", text: "store FindCustomer return" }, { label: "PARSE", text: "MID and supplied conversion" }, { label: "RETURN", text: "calculate Monday bonus; return INTEGER" }], answer: "Store the search result once, extract the required substring using the supplied MID signature, convert points with the provided routine, test the supplied date/day condition, add the bonus when required and RETURN the final INTEGER." },
-  ],
-  retrieval: ["Why is an array argument often BYREF in a procedure that sorts it?", "How can a function replace a global output variable?", "Which Chapter 11 construct controls a date-dependent update?"],
-  exit: ["Define parameter versus argument.", "Predict one BYVAL call.", "Write one two-parameter BYREF header."],
-  homework: {
-    instructions: "Label each parameter BYVAL/default or BYREF and trace caller state after each call. Functions return one value and never use CALL.",
-    sections: [
-      { code: "A", title: "Interface vocabulary", subtitle: "Parameters, arguments and returns", questions: [
-        { prompt: "Define parameter, argument and return value.", answer: "Parameter is a typed placeholder in header; argument is actual call value/variable; return value is the one result sent back by a function.", marks: 3 },
-        { prompt: "Distinguish BYVAL and BYREF effects on caller data.", answer: "BYVAL copies the value so parameter assignment leaves caller unchanged; BYREF aliases the caller variable so assignment changes it.", marks: 3 },
-        { prompt: "Give four interface checks before calling a module.", answer: "Correct module name, argument count, order, compatible types and writable variables for BYREF; function return type must fit expression. Any four.", marks: 4 },
-      ] },
-      { code: "B", title: "Write and trace calls", subtitle: "Value and reference", questions: [
-        { prompt: "Trace X=7 through a BYVAL parameter that doubles itself.", answer: "The local copy becomes 14; X remains 7 after the call.", marks: 3 },
-        { prompt: "Trace X=7 through a BYREF parameter that doubles itself.", answer: "The parameter aliases X, so assignment changes X to 14.", marks: 3 },
-        { prompt: "Write a Swap procedure for two STRING variables and a valid call.", answer: "PROCEDURE Swap(BYREF A : STRING, BYREF B : STRING); local Temp; three assignments; ENDPROCEDURE; CALL Swap(First,Second).", marks: 4, lines: 7 },
-      ] },
-      { code: "C", title: "Published-paper application", subtitle: "Integrated module", questions: [
-        { prompt: "Adapted from 9618/23 M/J 2025 Q7(a): explain why both supplied parameters are BYREF.", answer: "The procedure must update the caller's points and last-visit date, so both original variables must reflect assignments made inside.", marks: 3 },
-        { prompt: "From Q7(b), explain why FindCustomer should be called once and stored.", answer: "Its result is reused; storing it avoids repeated search work and makes the following code clearer and more efficient.", marks: 3 },
-        { prompt: "Write a function AddBonus(Points, IsMonday) returning updated INTEGER points.", answer: "FUNCTION AddBonus(Points : INTEGER, IsMonday : BOOLEAN) RETURNS INTEGER; IF IsMonday THEN Points ← Points + 10 ENDIF; RETURN Points; ENDFUNCTION.", marks: 4, lines: 7 },
-      ] },
-    ], challenge: { prompt: "Return two logical results without using BYREF in a function.", answer: "Define a record type containing the two results and return one value of that record type, or redesign as a procedure with explicit BYREF outputs when the specification permits." },
+  model: { title: "Only the balance should change", code: "PROCEDURE Credit(BYREF Balance : INTEGER, BYVAL Bonus : INTEGER)\n   Balance ← Balance + Bonus\nENDPROCEDURE\n\nDECLARE Points : INTEGER\nPoints ← 10\nCALL Credit(Points, 4)\nOUTPUT Points", note: "Balance refers to Points. Bonus receives a copy of 4. The output is 14." },
+  worked: {
+    title: "Why do we need a temporary variable?",
+    prompt: "Swap two integer scores. Red starts at 5 and Blue at 8. Both changes must remain after the call.",
+    steps: [
+      "Save the old Red value before overwriting it.",
+      "Use references to update both originals."
+    ],
+    answer: "PROCEDURE Swap(BYREF A : INTEGER, BYREF B : INTEGER)\n   DECLARE Temp : INTEGER\n   Temp ← A\n   A ← B\n   B ← Temp\nENDPROCEDURE\nCALL Swap(Red, Blue)"
   },
-  sourceSummary: "Checked against syllabus 11.3, Coursebook Chapter 14 printed pp.267–275, the official Pseudocode Guide pp.22–24 and published Paper 2 questions/mark schemes.",
-  sourceDetail: "Core: zero/one/multiple parameters, parameter versus argument, BYVAL/BYREF, function return value, interface and integrated efficient pseudocode. Authentic anchors: 9618/23 M/J 2025 Q7(a) [6] and Q7(b)(i) [8]. Chapter 11 is complete; supplied non-standard routines are used only when the question defines them.",
+  comparison: { title: "What can the caller supply?", rows: [
+    { term: "BYVAL", distinction: "A compatible value, variable or expression.", example: "A bonus of 4 is valid." },
+    { term: "BYREF", distinction: "A writable variable of the correct type.", example: "Points can change. The literal 4 cannot." },
+    { term: "Function", distinction: "Pass by value. Use the returned result in an expression.", example: "Points ← NewTotal(Points, 4)" },
+  ] },
+  practice: {
+    title: "Check the argument order",
+    prompt: "Credit takes an integer balance by reference, then an integer bonus by value. Correct CALL Credit(4, Points). Predict the result for Points = 10.",
+    cues: [
+      "Which argument must be writable?",
+      "Check the position of the variable."
+    ],
+    answer: "CALL Credit(Points, 4)\n// Points is writable and becomes 14."
+  },
+  pitfalls: [
+    "Write BYREF in the procedure header. Supply the variable name at the call site.",
+    "Give each parameter a type even when several share the same passing method.",
+    "Use value parameters for functions in 9618 pseudocode. Assign their return value if the caller needs to keep it."
+  ],
+  examMethod: [
+    "Draw a separate column for each caller variable.",
+    "For each BYVAL parameter, copy the starting value.",
+    "For each BYREF assignment, change the caller’s column immediately."
+  ],
+  papers: [
+    {
+      source: "9618/23 M/J 2025 · Q6(b), third header", marks: "2 MARKS",
+      prompt: "Sub_Part3A receives V (integer) and W (Boolean). It must also update the caller’s string U. Write its procedure header in that order.",
+      cues: [{ label: "Output", text: "Which original variable must change?" }],
+      answer: "PROCEDURE Sub_Part3A(V : INTEGER, W : BOOLEAN, BYREF U : STRING)",
+    },
+    {
+      source: "9618/23 M/J 2025 · Q7(a)(i)", marks: "5 MARKS",
+      prompt: "Write UpdateVisit. Add 4 to integer Points if the month number of date LastVisit matches today’s, otherwise add 1. Save today in LastVisit. Both changes must persist. TODAY() gives today’s date and MONTH(D) gives its month number.",
+      cues: [{ label: "Sequence", text: "Compare the old date before replacing it." }],
+      answer: "PROCEDURE UpdateVisit(BYREF Points : INTEGER, BYREF LastVisit : DATE)\n   IF MONTH(LastVisit) = MONTH(TODAY()) THEN\n      Points ← Points + 4\n   ELSE\n      Points ← Points + 1\n   ENDIF\n   LastVisit ← TODAY()\nENDPROCEDURE",
+    },
+  ],
+  retrieval: [
+    "A procedure has no parameters. How do you call it?",
+    "Which method allows CALL Show(4 + 2)?",
+    "Which method can a procedure use to sort the caller’s array in place?"
+  ],
+  retrievalAnswers: [
+    "Use empty parentheses, as in CALL Start().",
+    "BYVAL, for a compatible numeric parameter.",
+    "BYREF lets the procedure change the original array."
+  ],
+  exit: [
+    "In CALL Credit(Points, 4), name both arguments.",
+    "A procedure doubles a copy of Score = 7. What remains in Score?",
+    "What changes if that parameter is BYREF?"
+  ],
+  exitAnswers: [
+    "Points and 4.",
+    "7. The copy became 14.",
+    "Score itself becomes 14."
+  ],
+  homework: {
+    instructions: "Trace each call independently. Name the caller variables that must keep their new values.",
+    sections: [
+      { code: "A", title: "Parameters and arguments", subtitle: "Trace one call", questions: [
+        { prompt: "A procedure has header PROCEDURE Show(N : INTEGER). For CALL Show(Count), identify the parameter, argument and default passing method.", answer: "N is the parameter, Count is the argument and the default is BYVAL.", marks: 3, lines: 3 },
+        { prompt: "A procedure executes X ← X * 2. It is called with Score initially 7. Give the final Score and explain the result for BYVAL and BYREF independently.", answer: "BYVAL doubles a copy, leaving Score at 7. BYREF uses Score directly, so Score becomes 14.", marks: 4, lines: 4 },
+        { prompt: "Credit takes integer Balance by reference and integer Bonus by value. Explain the fault in CALL Credit(4, Points) and correct it.", answer: "The first argument must be writable. The literal 4 cannot hold a new value. Use CALL Credit(Points, 4).", marks: 3, lines: 3 },
+      ] },
+      { code: "B", title: "Write an interface", subtitle: "Keep the caller’s changes", questions: [
+        { prompt: "Write the procedure header for Sub_Part3A. It receives integer V and Boolean W by value, then updates the caller’s string U.", answer: "PROCEDURE Sub_Part3A(V : INTEGER, W : BOOLEAN, BYREF U : STRING)", marks: 2, lines: 2, source: "9618/23 M/J 2025 Q6(b), third header" },
+        { prompt: "Write a procedure Swap to exchange two caller strings. Call it for First and Second.", answer: "PROCEDURE Swap(BYREF A : STRING, BYREF B : STRING)\n   DECLARE Temp : STRING\n   Temp ← A\n   A ← B\n   B ← Temp\nENDPROCEDURE\nCALL Swap(First, Second)", marks: 5, lines: 7 },
+        { prompt: "Define NewTotal to accept two integer values, Points and Bonus, and return their sum.", answer: "FUNCTION NewTotal(Points : INTEGER, Bonus : INTEGER) RETURNS INTEGER\n   RETURN Points + Bonus\nENDFUNCTION", marks: 3, lines: 3 },
+      ] },
+      { code: "C", title: "Paper 2 practice", subtitle: "Customer loyalty points", questions: [
+        { prompt: "Write UpdateVisit. Add 4 to integer Points when the month numbers of date LastVisit and today match. Otherwise add 1. Replace LastVisit with today. Both updates must persist. TODAY() gives the current date and MONTH(D) its month number.", answer: "PROCEDURE UpdateVisit(BYREF Points : INTEGER, BYREF LastVisit : DATE)\n   IF MONTH(LastVisit) = MONTH(TODAY()) THEN\n      Points ← Points + 4\n   ELSE\n      Points ← Points + 1\n   ENDIF\n   LastVisit ← TODAY()\nENDPROCEDURE", marks: 5, lines: 8, source: "9618/23 M/J 2025 Q7(a)(i)" },
+        { prompt: "DAYINDEX(D) returns a weekday number. Before updating LastVisit, write a condition for the same weekday as today.", answer: "DAYINDEX(LastVisit) = DAYINDEX(TODAY())", marks: 1, lines: 2, source: "9618/23 M/J 2025 Q7(a)(ii)" },
+        { prompt: "Write AddBonus with integer Points and Boolean IsMonday. Return an integer with 10 added on Monday, otherwise return the original points.", answer: "FUNCTION AddBonus(Points : INTEGER, IsMonday : BOOLEAN) RETURNS INTEGER\n   IF IsMonday THEN\n      RETURN Points + 10\n   ENDIF\n   RETURN Points\nENDFUNCTION", marks: 4, lines: 7, source: "9618/23 M/J 2025 Q7(b)(i), simplified bonus rule" },
+      ] },
+    ],
+    challenge: { prompt: "FindCustomer(ID) returns a line with a six-digit ID, comma, points, comma and eight date digits. For \"100123,132,05032025\", give the start and length for MID(S, Start, Size) to extract the points and generalise for any number of point digits. LENGTH counts characters.", answer: "The points start at position 8 and occupy 3 characters here. In general use MID(Line, 8, LENGTH(Line) - 16). The fixed parts use 6 + 2 + 8 characters." },
+  },
+  sourceSummary: "Syllabus 11.3 · Coursebook Chapter 14, pp. 267–276 · Pseudocode Guide 2027–2029, pp. 22–24.",
+  sourceDetail: "Adapted from 9618/23 M/J 2025 Q6(b) and 9618/23 M/J 2025 Q7(a). Q7(b)(i) is split into shorter classroom tasks. The paper compares month numbers only. A real scheme spanning years would also need a year check.",
 } satisfies PaperTwoLessonSpec;
 
 export default function Lesson56Page() { return <PaperTwoLesson spec={spec} />; }

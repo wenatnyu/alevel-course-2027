@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import "../processor-core-lessons.css";
 import Lesson17Client from "./lesson-17-client";
 
 const title = "AS Computer Science · Lesson 17";
 const description = "A 40-minute Cambridge 9618 core lesson with optional extension on the Von Neumann model, CPU components, the IAS and processor registers.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("lesson-17/", siteUrl).toString();
 

@@ -4,12 +4,18 @@ import test from "node:test";
 
 const outputRoot = new URL("../dist/client/", import.meta.url);
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
-  ?? "https://wenatnyu.github.io/as-course-2027/";
+  ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.replace(/\/+$/g, "");
 const escapedSiteUrl = siteUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const assetUrlPattern = new RegExp(`${escapedSiteUrl}/_next/static/`);
 
-test("emits a complete Lesson 01 GitHub Pages artifact", async () => {
+test("includes the local illustrations for networking and hardware", async () => {
+  for (const asset of ["images/networking/server-racks.jpg", "images/networking/five-port-switch.jpg", "textbook/rendered/lesson-09/page-02.webp", "textbook/rendered/lesson-13/page-01.webp", "textbook/rendered/lesson-13/page-06.webp"]) {
+    assert.ok((await stat(new URL(asset, outputRoot))).size > 0, asset);
+  }
+});
+
+test("emits a course directory with project-relative resource links", async () => {
   const html = await readFile(new URL("index.html", outputRoot), "utf8");
   const assets = await stat(new URL("_next/static/", outputRoot));
 
@@ -17,28 +23,79 @@ test("emits a complete Lesson 01 GitHub Pages artifact", async () => {
   await access(new URL(".nojekyll", outputRoot));
   await access(new URL("og.png", outputRoot));
   assert.match(html, assetUrlPattern);
-  assert.match(html, /https:\/\/wenatnyu\.github\.io\/as-course-2027\/og\.png/);
+  const lesson = await readFile(new URL("lesson-01/index.html", outputRoot), "utf8");
+  assert.ok(lesson.includes(siteUrl + "/og.png"));
+  const a2 = await readFile(new URL("a2/index.html", outputRoot), "utf8");
+  for (const page of [html, a2]) {
+    assert.match(page, /<title>(?:A2 · )?A Level Computer Science · 9618<\/title>/);
+    for (const [, href] of page.matchAll(/href="(\/[^"]*)"/g)) {
+      assert.ok(href.startsWith("/alevel-course-2027/"), href);
+      const path = href.slice("/alevel-course-2027/".length).split(/[?#]/)[0];
+      if (path.endsWith("/")) await access(new URL(path + "index.html", outputRoot));
+    }
+  }
+  assert.ok(html.includes('href="/alevel-course-2027/lesson-01/?view=homework"'));
+  assert.ok(a2.includes('href="/alevel-course-2027/a2/lab-01/?view=homework"'));
 });
 
-test("emits every Chapter 1–10 coursebook reader and asset set", async () => {
-  const textbookPageCounts = [4, 3, 7, 7, 5, 3, 4, 5, 10, 7, 9, 2, 9, 3, 6, 5, 4, 4, 4, 10, 2, 3, 9, 8, 4, 4, 3, 4, 4, 4, 3, 5, 5, 4, 4, 5, 5, 5, 3, 6, 2, 5, 15, 10, 2, 4, 4, 8, 2, 3, 10];
+test("reading decks in Chapters 1–12 link to their own syllabus image under the Pages project path", async () => {
+  for (let n = 1; n <= 63; n++) {
+    const lesson = String(n).padStart(2, "0");
+    const html = await readFile(new URL(`lesson-${lesson}/index.html`, outputRoot), "utf8");
+    const file = `syllabus/syllabus-lesson-${lesson}.png`;
+    assert.ok(html.includes(`src="/alevel-course-2027/${file}"`), lesson);
+    await access(new URL(file, outputRoot));
+    assert.ok(html.includes('class="reading-header"'), lesson);
+  }
+});
+
+test("emits every Chapter 1–12 coursebook reader and asset set", async () => {
+  const textbookPageCounts = [4, 3, 7, 7, 5, 3, 4, 5, 10, 7, 9, 2, 9, 3, 6, 5, 4, 4, 4, 10, 2, 3, 9, 8, 4, 4, 3, 4, 4, 4, 3, 5, 5, 4, 4, 5, 5, 5, 3, 6, 2, 6, 15, 10, 2, 4, 4, 8, 2, 3, 10, 11, 6, 6, 8, 10, 3, 3, 4, 5, 8, 3, 6];
   for (const [index, pageCount] of textbookPageCounts.entries()) {
     const lesson = String(index + 1).padStart(2, "0");
     const lastPage = String(pageCount).padStart(2, "0");
     const html = await readFile(new URL(`textbook/lesson-${lesson}/index.html`, outputRoot), "utf8");
-    assert.match(html, new RegExp(`/as-course-2027/textbook/rendered/lesson-${lesson}/page-${lastPage}\\.webp`));
+    assert.match(html, new RegExp(`/alevel-course-2027/textbook/rendered/lesson-${lesson}/page-${lastPage}\\.webp`));
     await access(new URL(`textbook/lesson-${lesson}.pdf`, outputRoot));
     await access(new URL(`textbook/rendered/lesson-${lesson}/page-${lastPage}.webp`, outputRoot));
   }
 });
 
+test("A2 reading decks and vocabulary use the Pages subdirectory", async () => {
+  const base = "/alevel-course-2027";
+  for (let n = 1; n <= 29; n++) {
+    const lesson = String(n).padStart(2, "0");
+    const html = await readFile(new URL(`a2/lesson-${lesson}/index.html`, outputRoot), "utf8");
+    const file = `syllabus/syllabus-a2-lesson-${lesson}${n === 28 ? "-methods" : ""}.png`;
+    assert.ok(html.includes(`src="${base}/${file}"`), lesson);
+    assert.ok(html.includes('class="reading-header"'), lesson);
+    assert.ok(html.includes(`href="${base}/a2/#a2-${n <= 6 ? 13 : n <= 10 ? 14 : n <= 16 ? 15 : n <= 20 ? 16 : n <= 22 ? 17 : n <= 24 ? 18 : n <= 27 ? 19 : 20}"`));
+    await access(new URL(file, outputRoot));
+  }
+  for (const [topic, chapter] of [["advanced-data", 13], ["internet", 14], ["architecture", 15], ["operating-systems", 16], ["security-a2", 17], ["intelligence", 18], ["advanced-algorithms", 19], ["further-programming", 20]]) {
+    const words = await readFile(new URL(`notes/${topic}/words/index.html`, outputRoot), "utf8");
+    assert.ok(words.includes(`href="${base}/a2/#a2-${chapter}"`));
+    assert.ok(words.includes(`href="${base}/notes/chapters/#a2-${chapter}"`));
+  }
+});
+
+test("practical examples, lab files and both paradigm extracts ship with Pages", async () => {
+  const lab = await readFile(new URL("a2/lab-01/index.html", outputRoot), "utf8");
+  for (const name of ["Scores.txt", "Data.txt", "Easy.txt", "tickets.py", "files.py", "search_sort.py", "recursion.py", "structures.py"]) {
+    const path = "notes/a2-practical/" + name;
+    await access(new URL(path, outputRoot));
+    if (name === "Scores.txt" || name === "Data.txt") assert.ok(lab.includes('href="/alevel-course-2027/' + path + '"'));
+  }
+  for (const suffix of ["", "-methods", "-objects"]) await access(new URL("syllabus/syllabus-a2-lesson-28" + suffix + ".png", outputRoot));
+});
+
 test("emits every A2 Chapters 13–20 coursebook reader and asset set", async () => {
-  const pageCounts = [5, 4, 2, 4, 3, 4, 5, 3, 2, 11, 4, 3, 2, 4, 6, 23, 8, 3, 4, 8, 6, 7, 6, 6, 21, 15, 9, 57, 13];
+  const pageCounts = [5, 4, 2, 4, 3, 4, 5, 3, 2, 11, 4, 3, 2, 4, 6, 23, 8, 3, 4, 8, 6, 7, 7, 6, 8, 15, 9, 57, 13];
   for (const [index, pageCount] of pageCounts.entries()) {
     const lesson = String(index + 1).padStart(2, "0");
     const lastPage = String(pageCount).padStart(2, "0");
     const html = await readFile(new URL(`textbook/a2/lesson-${lesson}/index.html`, outputRoot), "utf8");
-    assert.match(html, new RegExp(`/as-course-2027/textbook/rendered/a2/lesson-${lesson}/page-${lastPage}\\.webp`));
+    assert.match(html, new RegExp(`/alevel-course-2027/textbook/rendered/a2/lesson-${lesson}/page-${lastPage}\\.webp`));
     await access(new URL(`textbook/a2/lesson-${lesson}.pdf`, outputRoot));
     await access(new URL(`textbook/rendered/a2/lesson-${lesson}/page-${lastPage}.webp`, outputRoot));
   }
@@ -298,7 +355,8 @@ for (const lesson of lessonArtifacts) {
 }
 
 const nestedCourseArtifacts = [
-  { flat: "a2.html", route: "a2", title: /A2 Course 2027/i, keyContent: /32-WEEK COURSE MAP|32-week dual track/i },
+  { flat: "lesson-01.html", route: "lesson-01", title: /AS Computer Science · Lesson 01/i, keyContent: /SYLLABUS 1\.1/i },
+  { flat: "a2.html", route: "a2", title: /A2 · A Level Computer Science · 9618/i, keyContent: /Chapter 13/i },
   { flat: "a2/lesson-01.html", route: "a2/lesson-01", title: /A2 Computer Science · Lesson 01/i, keyContent: /SYLLABUS 13\.1/i },
   { flat: "a2/lesson-02.html", route: "a2/lesson-02", title: /A2 Computer Science · Lesson 02/i, keyContent: /SYLLABUS 13\.2/i },
   { flat: "a2/lesson-03.html", route: "a2/lesson-03", title: /A2 Computer Science · Lesson 03/i, keyContent: /SYLLABUS 13\.2/i },

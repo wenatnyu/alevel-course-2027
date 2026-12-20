@@ -1,59 +1,449 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Fragment, useState } from "react";
+import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, DataPath, Steps } from "../_components/asm-tools";
+import "../_components/reading.css";
+import "../_components/asm-reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l23-reveal-${id}`;
-  return <div className="asm-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className="asm-reveal__panel" hidden={!visible}>{children}</div></div>;
+type Program = { start: number; code: string[]; memory: Record<number, number> };
+
+const add: Program = {
+  start: 100, memory: { 10: 12, 11: 11, 12: 10, 13: 22, 14: 22 },
+  code: ["LDD 10", "ADD 12", "STO 11", "CMP 14", "JPE 107", "INC ACC", "JMP 101", "STO 10", "END"],
+};
+const indirect: Program = {
+  start: 200, memory: { 80: 10, 81: 8, 82: 80, 83: 81 },
+  code: ["LDD 81", "INC ACC", "STO 83", "LDI 82", "CMP 83", "JPE 209", "LDD 83", "ADD #10", "JMP 210", "DEC ACC", "STO 81", "END"],
+};
+const loop: Program = {
+  start: 500, memory: { 50: 47, 51: 48, 52: 49, 53: 50 },
+  code: ["LDM #50", "DEC ACC", "CMP 51", "JPE 505", "JMP 501", "STO 50", "SUB #10", "STO 51", "END"],
+};
+const characters: Program = {
+  start: 40, memory: { 90: 65, 91: 66 },
+  code: ["LDR #0", "LDX 90", "OUT", "INC IX", "LDX 90", "OUT", "END"],
+};
+const countdown: Program = {
+  start: 60, memory: { 20: 2 },
+  code: ["LDD 20", "DEC ACC", "STO 20", "CMP #0", "JPN 61", "END"],
+};
+
+// These short examples use only the instructions below. Save a separate memory
+// snapshot for each step so stepping back also reverses stores and output.
+function trace({ start, code, memory }: Program) {
+  let next = start;
+  let acc: number | null = null;
+  let ix = 0;
+  let comparison: boolean | null = null;
+  let output = "";
+  const data = { ...memory };
+  const history: number[] = [];
+  function snapshot(note: string, ended = false) {
+    return { acc, ix, output, comparison, data: { ...data }, path: history.join(" → "), next: ended ? null : next, note };
+  }
+  const frames = [snapshot("Predict the first change, then run one instruction.")];
+  while (history.length < 64) {
+    const pc = next;
+    const [opcode, operand] = code[pc - start].split(" ");
+    const address = Number(operand);
+    const value = operand?.startsWith("#") ? Number(operand.slice(1)) : data[address];
+    const before: number = acc ?? 0;
+    history.push(pc);
+    next = pc + 1;
+    let note = "";
+    switch (opcode) {
+      case "LDM": acc = value; note = "Load the literal " + value + "."; break;
+      case "LDD": acc = value; note = "Read " + value + " from address " + operand + "."; break;
+      case "LDI": acc = data[value]; note = "M[" + operand + "] points to " + value + ". Load " + acc + "."; break;
+      case "LDR": ix = value; note = "Set IX to " + ix + "."; break;
+      case "LDX": acc = data[address + ix]; note = "Read address " + address + " + " + ix + " = " + (address + ix) + "."; break;
+      case "INC":
+        if (operand === "IX") ix++;
+        else acc = before + 1;
+        note = "Increase " + operand + " by one.";
+        break;
+      case "DEC": acc = before - 1; note = "Decrease ACC by one."; break;
+      case "ADD": acc = before + value; note = before + " + " + value + " = " + acc + "."; break;
+      case "SUB": acc = before - value; note = before + " − " + value + " = " + acc + "."; break;
+      case "STO": data[address] = before; note = "Copy " + before + " into M[" + address + "]. ACC stays the same."; break;
+      case "CMP":
+        comparison = before === value;
+        note = "Is " + before + " equal to " + value + "? " + (comparison ? "Yes." : "No.");
+        break;
+      case "JMP":
+      case "JPE":
+      case "JPN": {
+        const taken = opcode === "JMP" || (opcode === "JPE" ? comparison : !comparison);
+        if (taken) next = address;
+        note = taken ? "Jump to " + address + "." : "Continue at " + next + ".";
+        break;
+      }
+      case "OUT": output += String.fromCharCode(before); note = "Display the character with ASCII code " + before + "."; break;
+      case "END": return [...frames, snapshot("Return control to the operating system.", true)];
+      default: throw new Error("Unknown example instruction " + opcode);
+    }
+    frames.push(snapshot(note));
+  }
+  throw new Error("The example program must terminate within 64 steps.");
+}
+
+function TraceWalk({ program }: { program: Program }) {
+  const [step, advance] = useState(0);
+  const frames = trace(program);
+  const frame = frames[step];
+  const previous = frames[step - 1] ?? frame;
+  const hasOutput = program.code.includes("OUT");
+  return (
+    <>
+      <div className="asm-run">
+        <div className="asm-listing">
+          {program.code.map((line, i) => {
+            const address = program.start + i;
+            const current = address === frame.next ? "step" : undefined;
+            return <Fragment key={address}><span aria-current={current}>{address}</span><code aria-current={current}>{line}</code></Fragment>;
+          })}
+        </div>
+        <div aria-live="polite" aria-atomic="true" className="asm-state">
+          <h3>{frame.next === null ? "Finished" : "Next instruction · " + frame.next}</h3>
+          <div className="asm-registers">
+            <span data-new={frame.acc !== previous.acc}>ACC <b>{frame.acc ?? "—"}</b></span>
+            {hasOutput ? <>
+              <span data-new={frame.ix !== previous.ix || step === 1}>IX <b>{step ? frame.ix : "—"}</b></span>
+              <span data-new={frame.output !== previous.output}>Output <b>{frame.output || "—"}</b></span>
+            </> : <span data-new={frame.comparison !== previous.comparison}>Last compare <b>{frame.comparison === null ? "—" : String(frame.comparison)}</b></span>}
+          </div>
+          <table className="asm-memory" aria-label="Current memory"><tbody>
+            <tr><th scope="row">Address</th>{Object.keys(frame.data).map(key => <td key={key}>{key}</td>)}</tr>
+            <tr><th scope="row">Value</th>{Object.entries(frame.data).map(([key, item]) => <td key={key} data-selected={item !== previous.data[+key]}>{item}</td>)}</tr>
+          </tbody></table>
+          <p>{frame.note}</p>
+          <p className="reading-note">Executed · {frame.path || "—"}</p>
+        </div>
+      </div>
+      <Steps action="Run one step" current={step} count={frames.length - 1} onChange={advance} />
+    </>
+  );
+}
+
+function Branch() {
+  const [choice, choose] = useState(0);
+  const [test, select] = useState(0);
+  const jump = ["JPE", "JPN", "JMP"][choice];
+  const taken = choice === 2 || choice === test;
+  return (
+    <>
+      <Choices label="Jump opcode at 104" options={["JPE 107", "JPN 107", "JMP 107"]} active={choice} onSelect={choose} />
+      <Choices label="Comparison result" options={["True", "False"]} active={test} onSelect={select} />
+      <DataPath steps={[["Address 104", jump + " 107"], ["Decision", taken ? "Jump" : "Continue"], ["Next address", taken ? 107 : 105]]} />
+    </>
+  );
 }
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Instruction groups and effects", subtitle: "Predict what changes before tracing", marks: 10,
     questions: [
-      { id: "l23-1", marks: 5, lines: 4, prompt: <><b>Give one valid opcode for each instruction group.</b><p>Data movement · input/output · arithmetic · compare · conditional/unconditional jump</p></>, answer: <p>Examples: <b>data movement</b> LDM/LDD/LDI/LDX/LDR/MOV/STO; <b>I/O</b> IN/OUT; <b>arithmetic</b> ADD/SUB/INC/DEC; <b>compare</b> CMP/CMI; <b>jump</b> JMP/JPE/JPN. <em>[1 suitable opcode per group]</em></p> },
-      { id: "l23-2", marks: 5, lines: 5, prompt: <><b>State the effect of each instruction.</b><p>LDM #7 · LDI 20 · STO 31 · CMP #0 · JPN LOOP</p></>, answer: <p><b>LDM #7:</b> ACC←7. <b>LDI 20:</b> ACC←M[M[20]]. <b>STO 31:</b> M[31]←ACC. <b>CMP #0:</b> compare ACC with 0 without changing ACC. <b>JPN LOOP:</b> jump to LOOP if the previous comparison was false. <em>[1 each]</em></p> },
+      {
+        id: "l23-1", marks: 5, lines: 4,
+        prompt: <><b>Give one valid opcode for each instruction group.</b><p>Data movement · input/output · arithmetic · compare · conditional/unconditional jump</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
+        answer: <p>Examples: <b>data movement</b> LDM/LDD/LDI/LDX/LDR/MOV/STO; <b>I/O</b> IN/OUT; <b>arithmetic</b> ADD/SUB/INC/DEC; <b>compare</b> CMP/CMI; <b>jump</b> JMP/JPE/JPN. <em>[1 suitable opcode per group]</em></p>,
+      },
+      {
+        id: "l23-2", marks: 5, lines: 5,
+        prompt: <><b>State the effect of each instruction.</b><p>LDM #7 · LDI 20 · STO 31 · CMP #0 · JPN LOOP</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
+        answer: <p><b>LDM #7:</b> ACC←7. <b>LDI 20:</b> ACC←M[M[20]]. <b>STO 31:</b> M[31]←ACC. <b>CMP #0:</b> compare ACC with 0 without changing ACC. <b>JPN LOOP:</b> jump to LOOP if the previous comparison was false. <em>[1 each]</em></p>,
+      },
     ],
   },
   {
-    code: "B", title: "Three authentic traces", subtitle: "Enter executed addresses and only the state changes", marks: 10,
+    code: "B", title: "Three Paper 1 traces", subtitle: "Enter executed addresses and only the state changes", marks: 10,
     questions: [
-      { id: "l23-3", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>M[10]=12, M[11]=11, M[12]=10, M[13]=22, M[14]=22.</b><pre className="asm-program">100 LDD 10{"\n"}101 ADD 12{"\n"}102 STO 11{"\n"}103 CMP 14{"\n"}104 JPE 107{"\n"}105 INC ACC{"\n"}106 JMP 101{"\n"}107 STO 10{"\n"}108 END</pre><p>Trace the program. Adapted from 9618/12 M/J 2025 Q7(a)(i). [3]</p></>, answer: <p>Trace-table addresses before END: <b>100,101,102,103,104,107</b>. State changes: 100 ACC=12; 101 ACC=22; 102 M[11]=22; 107 M[10]=22. CMP finds 22=22, so JPE takes the branch and execution then reaches END. <em>[3 shaded trace sections in the published scheme]</em></p> },
-      { id: "l23-4", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>M[80]=10, M[81]=8, M[82]=80, M[83]=81.</b><pre className="asm-program">200 LDD 81   201 INC ACC   202 STO 83{"\n"}203 LDI 82   204 CMP 83   205 JPE 209{"\n"}206 LDD 83   207 ADD #10  208 JMP 210{"\n"}209 DEC ACC  210 STO 81   211 END</pre><p>Trace the program. Adapted from 9618/11 M/J 2025 Q8(a). [4]</p></>, answer: <p>Trace-table path before END: <b>200,201,202,203,204,205,206,207,208,210</b>. Changes: ACC 8→9; M[83]=9; indirect load gives ACC=M[M[82]]=M[80]=10; compare with 9 is false; LDD 83 gives ACC=9; ADD #10 gives ACC=19; M[81]=19. Instruction 209 is skipped; execution then reaches END. <em>[4]</em></p> },
-      { id: "l23-5", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>M[50]=47, M[51]=48, M[52]=49, M[53]=50.</b><pre className="asm-program">500 LDM #50  501 DEC ACC  502 CMP 51{"\n"}503 JPE 505  504 JMP 501  505 STO 50{"\n"}506 SUB #10  507 STO 51  508 END</pre><p>Trace the program. Adapted from 9618/13 M/J 2025 Q5(a)(i). [3]</p></>, answer: <p>Trace-table path before END: <b>500,501,502,503,504,501,502,503,505,506,507</b>. ACC becomes 50, then 49; comparison with M[51]=48 is false, so it loops. ACC becomes 48; comparison is true; M[50]=48; ACC becomes 38; M[51]=38; execution then reaches END. <em>[3]</em></p> },
+      {
+        id: "l23-3", marks: 3, lines: 5,
+        prompt: <><b>M[10]=12, M[11]=11, M[12]=10, M[13]=22, M[14]=22.</b><pre className="asm-source">100 LDD 10{"\n"}101 ADD 12{"\n"}102 STO 11{"\n"}103 CMP 14{"\n"}104 JPE 107{"\n"}105 INC ACC{"\n"}106 JMP 101{"\n"}107 STO 10{"\n"}108 END</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/12 M/J 2025 · Q7(a)(i)</p></>,
+        answer: <p>Trace-table addresses before END: <b>100, 101, 102, 103, 104, 107</b>. State changes: 100 ACC=12; 101 ACC=22; 102 M[11]=22; 107 M[10]=22. CMP finds 22=22, so JPE takes the branch and execution then reaches END. <em>[3 shaded trace sections in the published scheme]</em></p>,
+      },
+      {
+        id: "l23-4", marks: 4, lines: 5,
+        prompt: <><b>M[80]=10, M[81]=8, M[82]=80, M[83]=81.</b><pre className="asm-source">{indirect.code.map((line, i) => (indirect.start + i) + "  " + line).join("\n")}</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/11 M/J 2025 · Q8(a)</p></>,
+        answer: <p>Executed before END · <b>200, 201, 202, 203, 204, 205, 206, 207, 208, 210</b>. The published table omits the untaken jump at 205. Changes: ACC 8→9; M[83]=9; indirect load gives ACC=M[M[82]]=M[80]=10; compare with 9 is false; LDD 83 gives ACC=9; ADD #10 gives ACC=19; M[81]=19. Instruction 209 is skipped; execution then reaches END. <em>[4]</em></p>,
+      },
+      {
+        id: "l23-5", marks: 3, lines: 5,
+        prompt: <><b>M[50]=47, M[51]=48, M[52]=49, M[53]=50.</b><pre className="asm-source">{loop.code.map((line, i) => (loop.start + i) + "  " + line).join("\n")}</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/13 M/J 2025 · Q5(a)(i)</p></>,
+        answer: <p>Executed before END · <b>500, 501, 502, 503, 504, 501, 502, 503, 505, 506, 507</b>. The published table omits the first 503 because the jump is not taken. ACC becomes 50, then 49; comparison with M[51]=48 is false, so it loops. ACC becomes 48; comparison is true; M[50]=48; ACC becomes 38; M[51]=38; execution then reaches END. <em>[3]</em></p>,
+      },
     ],
   },
   {
     code: "C", title: "Read and trace", subtitle: "Combine classification, state and control flow", marks: 10,
     questions: [
-      { id: "l23-6", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Identify three groups to which assembly instructions can belong.</b><p>Adapted from 9618/13 O/N 2025 Q6(c). [3]</p></>, answer: <p><b>Data movement; arithmetic operations; conditional and unconditional jump instructions.</b> <em>[1 each—the three accepted groups in the published scheme]</em></p> },
-      { id: "l23-7", marks: 7, lines: 5, prompt: <><b>M[20]=3, M[21]=1 and M[22]=0. Trace this countdown.</b><pre className="asm-program">100 LDD 20{"\n"}101 SUB 21{"\n"}102 STO 20{"\n"}103 CMP 22{"\n"}104 JPE 107{"\n"}105 JMP 100{"\n"}107 END</pre><p>Give the executed-address pattern, all changes to ACC/M[20], the number of SUB executions and the program’s effect.</p></>, answer: <p>First cycle: ACC 3→2, M[20]→2; compare false, jump to 100. Second: ACC 2→1, M[20]→1; loop. Third: ACC 1→0, M[20]→0; comparison true, jump to 107. Pattern is <b>100–105 repeated, then 100–104,107</b>. SUB executes <b>three</b> times. The program repeatedly decreases M[20] until it is zero. <em>[7]</em></p> },
+      {
+        id: "l23-6", marks: 3, lines: 3,
+        prompt: <><b>Name the groups for a memory load, a register increment and a jump.</b><p className="question-source">Adapted from 9618/13 O/N 2025 · Q6(c)</p></>,
+        answer: <p><b>Data movement · arithmetic operations · conditional and unconditional jump instructions.</b> <em>[1 each—the three accepted groups in the published scheme]</em></p>,
+      },
+      {
+        id: "l23-7", marks: 7, lines: 5,
+        prompt: <><b>M[20]=3, M[21]=1 and M[22]=0. Trace this countdown.</b><pre className="asm-source">100 LDD 20{"\n"}101 SUB 21{"\n"}102 STO 20{"\n"}103 CMP 22{"\n"}104 JPE 107{"\n"}105 JMP 100{"\n"}107 END</pre><p>Give the executed-address pattern, all changes to ACC/M[20], the number of SUB executions and the program’s effect.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
+        answer: <p>First cycle: ACC 3→2, M[20]→2; compare false, jump to 100. Second: ACC 2→1, M[20]→1; loop. Third: ACC 1→0, M[20]→0; comparison true, jump to 107. Pattern is <b>100–105 twice, then 100–104 and 107</b>. SUB executes <b>three</b> times. The program repeatedly decreases M[20] until it is zero. <em>[7]</em></p>,
+      },
     ],
   },
 ];
 
-export default function Lesson23Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+const homework = (
+  <HomeworkSheet
+    lessonNumber="23"
+    title="Tracing assembly programs"
+    marks={30}
+    minutes={45}
+    syllabusLabel="SYLLABUS 4.2 · pp.20-21"
+    sourceLabel="TEXTBOOK CH.6 · pp.98-106 + PAPER 1"
+    instructions="Trace each executed instruction. Keep the latest values, write down changes and follow the actual branch path. The answers explain where a published table omits an untaken jump."
+    sections={homeworkSections}
+    challenge={{
+      id: "l23-challenge",
+      prompt: <p>Explain how a trace reveals an infinite loop without running forever.</p>,
+      answer: <p>Identify a repeated machine state at the same instruction address. Look for the same registers, memory contents and comparison result. Once that state repeats with no external input, the execution cycle will repeat indefinitely.</p>,
+    }}
+  />
+);
 
+export default function Lesson23Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "3 min", focus: "Frame tracing as disciplined state bookkeeping, not guessing purpose.", prompt: "Ask which three things can change after one instruction.", source: "Syllabus 4.2 p.20; Coursebook Chapter 6 printed pp.98-106.", content: <Slide number="01" eyebrow="CHAPTER 4 · PROGRAM EXECUTION" sourceLabel="TEXTBOOK CH.6 · pp.98-106" syllabusLabel="SYLLABUS 4.2 · p.20" className="slide--asm-title"><section className="asm-title-grid"><div className="asm-title-copy"><span>LESSON 23 · 40-MINUTE CORE</span><h1>Execute.<br /><em>Record. Branch.</em></h1><p>Trace one instruction at a time while protecting the exact state of ACC, IX and memory.</p></div><div className="asm-chip-stack"><p><b>ACC</b><span>current working value</span></p><p><b>MEMORY</b><span>changes only after STO</span></p><p><b>PATH</b><span>changes after jumps</span></p></div></section></Slide> },
-    { time: "4 min", focus: "Set three concrete success criteria.", prompt: "Students identify the state, effect and next instruction in a trace row.", source: "Syllabus 4.2 trace and instruction-group objectives.", content: <Slide number="02" eyebrow="TODAY'S ROUTE" sourceLabel="SYLLABUS 4.2" syllabusLabel="SYLLABUS 4.2 — TRACE" title="Classify → execute → record → choose the next address."><section className="asm-route"><article><b>CLASSIFY</b><p>instruction group</p></article><article><b>EXECUTE</b><p>apply opcode + mode</p></article><article><b>RECORD</b><p>only changed state</p></article><article><b>BRANCH</b><p>select next instruction</p></article></section></Slide> },
-    { time: "6 min", focus: "Define the state that a trace table must preserve.", prompt: "Ask which values remain unchanged after CMP and JMP.", source: "Coursebook tracing examples pp.104-106.", content: <Slide number="03" eyebrow="THE MACHINE STATE" sourceLabel="TEXTBOOK pp.104-106" syllabusLabel="SYLLABUS 4.2" title="Every row starts from the state left by the previous row."><section className="asm-state-strip"><article><span>ADDRESS</span><b>PC path</b></article><article><span>ACC</span><b>working data</b></article><article><span>IX</span><b>index offset</b></article><article><span>MEMORY</span><b>stored data</b></article></section><p className="asm-note">Do not reset ACC or memory between rows. A blank trace-table cell means “no change”, not zero.</p></Slide> },
-    { time: "8 min", focus: "Organise the complete syllabus instruction set into five functional groups.", prompt: "Students supply one opcode per group from memory.", source: "Syllabus instruction set p.21; Coursebook 6.06 pp.98-103.", content: <Slide number="04" eyebrow="INSTRUCTION GROUPS" sourceLabel="TEXTBOOK 6.06 · pp.98-103" syllabusLabel="SYLLABUS 4.2 — GROUPS" title="The group predicts what kind of state may change."><section className="asm-card-grid five"><article className="asm-card"><span>MOVE</span><h3>LDM · LDD · LDI · LDX · LDR · MOV · STO</h3><p>register ↔ data</p></article><article className="asm-card"><span>I/O</span><h3>IN · OUT</h3><p>character data</p></article><article className="asm-card"><span>ARITHMETIC</span><h3>ADD · SUB · INC · DEC</h3><p>change a value</p></article><article className="asm-card"><span>COMPARE</span><h3>CMP · CMI</h3><p>set comparison result</p></article><article className="asm-card"><span>CONTROL</span><h3>JMP · JPE · JPN · END</h3><p>change path</p></article></section></Slide> },
-    { time: "5 min", focus: "Read opcode, operand and representation markers accurately.", prompt: "Students interpret #10, B00001010 and &0A.", source: "Syllabus instruction notation p.21.", content: <Slide number="05" eyebrow="READ THE INSTRUCTION" sourceLabel="SYLLABUS TABLE · p.21" syllabusLabel="SYLLABUS 4.2" title="Opcode says what; operand says with what."><section className="asm-equation"><b>ADD</b><i>+</i><b>#10 / B00001010 / &0A</b><i>→</i><strong>same value: ten</strong></section><p className="asm-note"># is denary, B is binary and & is hexadecimal. An unmarked numeric operand is normally an address in the supplied instruction table.</p></Slide> },
-    { time: "6 min", focus: "Give a safe row-by-row trace algorithm.", prompt: "Class applies the five verbs to LDI 82.", source: "Coursebook worked traces pp.104-106.", content: <Slide number="06" eyebrow="TRACE DISCIPLINE" sourceLabel="TEXTBOOK pp.104-106" syllabusLabel="SYLLABUS 4.2 — METHOD" title="One instruction; one complete decision."><section className="asm-mode-strip"><article><b>1 · FETCH ROW</b><code>address</code><p>write the executed address</p></article><article><b>2 · DECODE</b><code>opcode</code><p>state its effect</p></article><article><b>3 · RESOLVE</b><code>operand</code><p>apply addressing mode</p></article><article><b>4 · UPDATE</b><code>state</code><p>record changed cells</p></article><article><b>5 · NEXT</b><code>path</code><p>sequential or jump</p></article></section></Slide> },
-    { time: "7 min", focus: "Begin a worked trace with load, arithmetic and store.", prompt: "Students predict each changed cell before it appears.", source: "Coursebook trace method pp.104-106.", content: <Slide number="07" eyebrow="WORKED TRACE · DATA PATH" sourceLabel="TEXTBOOK pp.104-106" syllabusLabel="SYLLABUS 4.2" title="Load changes ACC; store changes memory."><div className="asm-table-wrap"><table><thead><tr><th>Address</th><th>Instruction</th><th>ACC</th><th>M[11]</th></tr></thead><tbody><tr><td>100</td><td>LDD 10 · M[10]=12</td><td className="changed">12</td><td>11</td></tr><tr><td>101</td><td>ADD 12 · M[12]=10</td><td className="changed">22</td><td>11</td></tr><tr><td>102</td><td>STO 11</td><td>22</td><td className="changed">22</td></tr></tbody></table></div></Slide> },
-    { time: "7 min", focus: "Separate comparison from conditional jump.", prompt: "Ask whether CMP or JPE changes ACC.", source: "Coursebook compare and jump instructions pp.100-101.", content: <Slide number="08" eyebrow="COMPARE THEN BRANCH" sourceLabel="TEXTBOOK pp.100-101" syllabusLabel="SYLLABUS 4.2 — CONTROL" title="CMP records a result; the following conditional instruction uses it."><section className="asm-memory-chain"><article><span>CMP 14</span><b>22 = M[14]</b></article><i>→</i><article><span>RESULT</span><b>TRUE</b></article><i>→</i><article><span>JPE 107</span><b>jump</b></article></section><p className="asm-note"><b>JPE</b> jumps when the comparison is true; <b>JPN</b> jumps when it is false. Neither changes ACC.</p></Slide> },
-    { time: "6 min", focus: "Contrast conditional and unconditional changes of path.", prompt: "Students give the next address in three branch cases.", source: "Syllabus instruction table p.21.", content: <Slide number="09" eyebrow="NEXT-ADDRESS RULES" sourceLabel="SYLLABUS p.21" syllabusLabel="SYLLABUS 4.2 — JUMPS" title="The next row is not always the next number."><section className="asm-card-grid"><article className="asm-card"><span>JMP</span><h3>always jump</h3><p>next address = operand</p></article><article className="asm-card"><span>JPE</span><h3>jump if equal/true</h3><p>otherwise continue</p></article><article className="asm-card"><span>JPN</span><h3>jump if not equal/false</h3><p>otherwise continue</p></article></section></Slide> },
-    { time: "8 min", focus: "Complete the worked trace and explain every blank cell.", prompt: "Pairs enter executed addresses before entering values.", source: "Adapted method from 9618/12 M/J 2025 Q7(a)(i).", content: <Slide number="10" eyebrow="COMPLETE WORKED TRACE" sourceLabel="9618/12 M/J 2025 · Q7(a)(i)" syllabusLabel="SYLLABUS 4.2 — TRACE" title="The equal comparison skips addresses 105 and 106."><div className="asm-table-wrap"><table><thead><tr><th>Address</th><th>Instruction</th><th>Changed state</th></tr></thead><tbody><tr><td>100</td><td>LDD 10</td><td>ACC=12</td></tr><tr><td>101</td><td>ADD 12</td><td>ACC=22</td></tr><tr><td>102</td><td>STO 11</td><td>M[11]=22</td></tr><tr><td>103</td><td>CMP 14</td><td>no data change; true</td></tr><tr><td>104</td><td>JPE 107</td><td>next=107</td></tr><tr><td>107</td><td>STO 10</td><td>M[10]=22</td></tr></tbody></table></div><p className="asm-note">The next instruction is END; the published trace stops after the final state-changing instruction.</p></Slide> },
-    { time: "8 min", focus: "Use a verified 2025 trace under timed conditions.", prompt: "Four minutes trace, then reveal the path and changes.", source: "Adapted from 9618/12 M/J 2025 Q7(a)(i), checked against published mark scheme.", content: <Slide number="11" eyebrow="PAST PAPER PRACTICE · 3 MARKS" sourceLabel="9618/12 M/J 2025 · Q7(a)(i)" syllabusLabel="SYLLABUS 4.2 — EXAM" className="asm-paper" title="Trace until END: which addresses execute and what changes?"><section className="asm-paper-grid"><article><b>Initial data</b><p>M[10]=12, M[11]=11, M[12]=10, M[14]=22.</p></article><article><b>Core path</b><p>LDD 10 · ADD 12 · STO 11 · CMP 14 · JPE 107 · STO 10.</p></article></section><Reveal id="q7" visible={revealed.has("q7")} onToggle={toggleReveal}><p>100 ACC=12; 101 ACC=22; 102 M[11]=22; 103/104 no data change; branch to 107; 107 M[10]=22.</p></Reveal><small>Adapted from 9618/12 M/J 2025 Q7(a)(i).</small></Slide> },
-    { time: "5 min", focus: "Use a verified instruction-group recall question.", prompt: "Students write three groups without opcodes, then self-mark.", source: "Adapted from 9618/13 O/N 2025 Q6(c).", content: <Slide number="12" eyebrow="PAST PAPER CHECK · 3 MARKS" sourceLabel="9618/13 O/N 2025 · Q6(c)" syllabusLabel="SYLLABUS 4.2 — EXAM" className="asm-paper" title="Identify three groups of assembly-language instructions."><section className="asm-paper-grid three"><article><b>GROUP 1</b></article><article><b>GROUP 2</b></article><article><b>GROUP 3</b></article></section><Reveal id="groups" visible={revealed.has("groups")} onToggle={toggleReveal}><p><strong>Data movement · arithmetic operations · conditional and unconditional jump instructions.</strong></p></Reveal><small>Adapted from 9618/13 O/N 2025 Q6(c).</small></Slide> },
-    { time: "5 min", focus: "Repair trace-table errors before independent work.", prompt: "Students explain why each behaviour corrupts the trace.", source: "Recurring Paper 1 trace errors.", content: <Slide number="13" eyebrow="TRACE ERROR CLINIC" sourceLabel="EXAMINER LANGUAGE" syllabusLabel="SYLLABUS 4.2" title="Three habits that lose the path."><section className="asm-card-grid"><article className="asm-card"><span>DO NOT</span><h3>reset ACC</h3><p>carry state into the next row</p></article><article className="asm-card"><span>DO NOT</span><h3>write zero in blanks</h3><p>blank means no change</p></article><article className="asm-card"><span>DO NOT</span><h3>execute skipped lines</h3><p>follow the jump target</p></article></section></Slide> },
-    { time: "7 min", focus: "Run a short independent loop trace and explain termination.", prompt: "Five minutes attempt; two minutes compare paths.", source: "Syllabus-style original trace.", content: <Slide number="14" eyebrow="TIMED TRACE · 7 MARKS" sourceLabel="SYLLABUS-STYLE ORIGINAL" syllabusLabel="SYLLABUS 4.2 — APPLY" className="asm-paper" title="M[20]=3, M[21]=1, M[22]=0. Count down to zero."><pre className="asm-program">100 LDD 20   101 SUB 21   102 STO 20{"\n"}103 CMP 22   104 JPE 107  105 JMP 100{"\n"}107 END</pre><Reveal id="count" visible={revealed.has("count")} onToggle={toggleReveal}><p>ACC/M[20] move 3→2→1→0 across three cycles. The first two comparisons are false; the third is true and JPE reaches END. SUB executes three times.</p></Reveal></Slide> },
-    { time: "5 min", focus: "Close with the four decisions in every trace row.", prompt: "Students narrate one instruction using the exit frame.", source: "Syllabus 4.2 exit check.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK CH.6 · REVIEW" syllabusLabel="SYLLABUS 4.2" className="slide--asm-exit" title="Address. Effect. State. Next."><section className="asm-exit-grid"><article><b>EXECUTE</b><p>Which instruction?</p></article><article><b>CHANGE</b><p>Which ACC/IX/memory cell?</p></article><article><b>CONTINUE</b><p>Sequential or jump?</p></article></section><div className="asm-homework-callout"><b>HOMEWORK 23</b><span>30 marks · four verified Paper 1 anchors · inline answers</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Introduce a trace as the history of executed instructions.",
+      prompt: "Ask whether every line in a program necessarily executes.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Syllabus pp. 20–21.",
+      reference: "Textbook pp. 98–106 · Syllabus pp. 20–21",
+      content: (
+        <article className="reading-slide reading-cover reading-compact asm-lesson">
+          <h1>Tracing assembly programs</h1>
+          <p>When a jump skips two instructions, which addresses belong in the trace?</p>
+          <SyllabusExtract lesson="23" width={1467} height={63} />
+          <a className="reading-note" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/syllabus/syllabus-page-21.png`} target="_blank" rel="noreferrer"><u>Open the instruction set · p. 21 ↗</u></a>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Distinguish the current instruction address from a data address.",
+      prompt: "Start with the initial values. Ask students to point to the column that can change after STO.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Textbook pp. 99–101.",
+      reference: "Textbook pp. 99–101",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>What goes in a trace table?</h2>
+          <p>Follow the instructions the CPU executes. Each step starts with the values left by the previous step.</p>
+          <dl className="reading-list asm-rows">
+            <div><dt>Address</dt><dd>Record the address of the instruction being executed.</dd></div>
+            <div><dt>ACC and IX</dt><dd>Track the accumulator and the index register separately.</dd></div>
+            <div><dt>Memory</dt><dd>Keep each data location in its own column. <code>STO 11</code> writes to address 11.</dd></div>
+            <div><dt>Output</dt><dd>For <code>OUT</code>, write the character whose ASCII code is in ACC.</dd></div>
+          </dl>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Use blank cells to indicate unchanged values.",
+      prompt: "Ask what the blank in the ACC column at 102 means.",
+      source: "Adapted from 9618/12 M/J 2025 · Q7(a)(i). Question paper and mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2025 · Q7(a)(i)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Which cells change?</h2>
+          <p>Initially M[10] = 12, M[11] = 11 and M[12] = 10. Record only changes in the last two columns.</p>
+          <table className="asm-memory" aria-label="Trace of a load, an addition and a store">
+            <thead><tr><th>Address</th><th>Instruction</th><th>ACC</th><th>M[11]</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">100</th><td><code>LDD 10</code></td><td data-selected="true">12</td><td /></tr>
+              <tr><th scope="row">101</th><td><code>ADD 12</code></td><td data-selected="true">22</td><td /></tr>
+              <tr><th scope="row">102</th><td><code>STO 11</code></td><td /><td data-selected="true">22</td></tr>
+            </tbody>
+          </table>
+          <p>The blank for ACC at 102 means its value remains <strong>22</strong>. The store writes a copy into M[11].</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Decide whether to jump or continue in sequence.",
+      prompt: "Try false with JPE, then switch to JPN. Ask why neither comparison outcome affects JMP.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Textbook p. 100.",
+      reference: "Textbook p. 100",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Which address comes next?</h2>
+          <p>At address 103, <code>CMP 14</code> compares ACC with M[14]. Choose the instruction at 104, then change the comparison result.</p>
+          <Branch />
+          <p><code>JPE</code> jumps on true. <code>JPN</code> jumps on false. <code>JMP</code> always jumps.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 19", core: true,
+      focus: "Combine data movement and a taken jump in a full trace.",
+      prompt: "Ask for the next address before each step. At 104, explain why 105 and 106 never execute. The display shows all current values.",
+      source: "Adapted from 9618/12 M/J 2025 · Q7(a)(i). Question paper and mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2025 · Q7(a)(i)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Trace a jump that skips two lines</h2>
+          <TraceWalk key="add" program={add} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Follow a conditional jump backwards and find its stopping condition.",
+      prompt: "Ask students to track ACC and M[20] on paper before using the stepper. Count how many times 61 executes.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Original trace · instruction set p. 21.",
+      reference: "Original trace · instruction set p. 21",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>What happens when the comparison is false?</h2>
+          <TraceWalk key="count" program={countdown} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 27", core: true,
+      focus: "Combine indexed loads with character output.",
+      prompt: "Pause before each OUT. Ask for the value of IX and the effective address used in the previous load.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Textbook pp. 98–99.",
+      reference: "Textbook pp. 98–99",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>What appears on the screen?</h2>
+          <p>The data contains two ASCII codes. Predict the output before running the program.</p>
+          <TraceWalk key="letters" program={characters} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 31", core: true,
+      focus: "Read through a pointer and compare with updated memory.",
+      prompt: "Ask what ACC holds after LDI 82. Trace the effect of overwriting 83 before CMP 83.",
+      source: "Adapted from 9618/11 M/J 2025 · Q8(a). Question paper and mark scheme.",
+      reference: "Adapted from 9618/11 M/J 2025 · Q8(a)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>How does an indirect load affect the trace?</h2>
+          <p>At the start, M[82] = 80 and M[80] = 10. A previous instruction has just stored 9 in M[83].</p>
+          <div className="asm-grid">
+            <pre>{`203  LDI 82\n204  CMP 83\n205  JPE 209\n206  LDD 83`}</pre>
+            <p>What does <code>LDI 82</code> load? Does the jump go to 209 or does the CPU continue at 206?</p>
+          </div>
+          <Reveal id="indirect" visible={revealed.has("indirect")} onToggle={toggleReveal} label="trace">
+            <p>M[82] points to address 80, so ACC becomes <strong>10</strong>. Comparing 10 with 9 gives false. The CPU continues at 206 and loads <strong>9</strong> into ACC.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 36", core: true,
+      focus: "Trace repeated instructions using the latest state.",
+      prompt: "Ask for each comparison result before pressing Run one step. The first JPE is tested but the jump is not taken.",
+      source: "Adapted from 9618/13 M/J 2025 · Q5(a)(i). Question paper and mark scheme.",
+      reference: "Adapted from 9618/13 M/J 2025 · Q5(a)(i)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Why does the loop run twice?</h2>
+          <TraceWalk key="loop" program={loop} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Independently trace a loop and identify the final store.",
+      prompt: "Check both visits to 11. Ask which instruction changes memory and why the program stops.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Original practice · p. 21.",
+      reference: "Original practice · p. 21",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Can you trace the loop by hand?</h2>
+          <p className="reading-question">M[30] holds 0. Give the addresses executed before END, the successive ACC values and the final value in M[30]. <strong>[3]</strong></p>
+          <pre>{`10  LDM #2\n11  DEC ACC\n12  CMP #0\n13  JPN 11\n14  STO 30\n15  END`}</pre>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="mark scheme">
+            <p>Addresses <strong>10, 11, 12, 13, 11, 12, 13, 14</strong> [1]. ACC changes from 2 to 1 to 0 [1]. M[30] ends at 0 [1].</p>
+          </Reveal>
+          <p className="reading-note">Homework 23 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Check a complete trace involving an indirect load and an unconditional jump.",
+      prompt: "At address 205 the CPU tests JPE and continues. The published table omits that untaken jump row. This demonstration includes every executed instruction.",
+      source: "Adapted from 9618/11 M/J 2025 · Q8(a). Question paper and mark scheme.",
+      reference: "Adapted from 9618/11 M/J 2025 · Q8(a)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>What is stored at address 81?</h2>
+          <TraceWalk key="indirect" program={indirect} />
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Distinguish executed instructions from entries in a supplied trace format.",
+      prompt: "Ask which instruction was tested even though the mark scheme omits its row.",
+      source: "9618/13 M/J 2025 Q5(a)(i), question paper p.10 and mark scheme p.9.",
+      reference: "9618/13 M/J 2025 · Q5(a)(i)",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>How do we read the published trace?</h2>
+          <p>When ACC is 49 and M[51] is 48, <code>CMP 51</code> gives false. The CPU still executes <code>JPE 505</code> at 503.</p>
+          <dl className="reading-list asm-rows">
+            <div><dt>CPU path</dt><dd><code>502 → 503 → 504 → 501</code></dd></div>
+            <div><dt>Published table</dt><dd><code>502 → 504 → 501</code></dd></div>
+          </dl>
+          <p>This published answer omits the untaken jump. Follow the question’s table format and keep track of every comparison.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Reason about a repeated state in a deterministic program.",
+      prompt: "Ask which values would have to repeat for the future path to repeat.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 4.2. Extension · program behaviour.",
+      beyondSyllabus: true,
+      reference: "program behaviour",
+      content: (
+        <article className="reading-slide reading-compact asm-lesson">
+          <h2>Can this loop ever finish?</h2>
+          <p className="reading-note">Optional reasoning beyond completing a finite trace in section 4.2</p>
+          <pre>{`10  LDM #2\n11  CMP #0\n12  JPN 11\n13  END`}</pre>
+          <p>No external input changes the state. Will the processor reach <code>END</code>? Give a reason.</p>
+          <Reveal id="forever" visible={revealed.has("forever")} onToggle={toggleReveal} label="explanation">
+            <p>No. ACC remains 2. Each comparison gives false and each jump returns to 11. Once the same state recurs at the same address, these steps repeat indefinitely.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="23" slides={slides} homework={<HomeworkSheet lessonNumber="23" title="Instruction Groups & Program Tracing" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.2 · pp.20-21" sourceLabel="TEXTBOOK CH.6 · pp.98-106 + PAPER 1" instructions="Trace one executed instruction per row. Preserve the previous state, write only changed register/memory values and follow the actual branch path. Every adapted past-paper task is cited with component, session, question and marks." sections={homeworkSections} challenge={{ id: "l23-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain how a trace reveals an infinite loop without running forever.</p>, answer: <p>Identify a repeated machine state at the same instruction address: the same ACC/register/memory values and same comparison result will force the same future path. Once that state repeats with no external input, the execution cycle will repeat indefinitely.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 4.2 pp.20-21, Coursebook Chapter 6 printed pp.98-106, and published 2025 Paper 1 questions and mark schemes." sourceDetail="Core: data movement, input/output, arithmetic, compare and jump groups; opcode/operand notation; trace-table state; conditional and unconditional paths. Authentic anchors: 9618/12 M/J 2025 Q7(a)(i), 9618/11 M/J 2025 Q8(a), 9618/13 M/J 2025 Q5(a)(i), and 9618/13 O/N 2025 Q6(c). Every past-paper prompt is marked Adapted." />;
+  return (
+    <LessonShell
+      lessonNumber="23"
+      minimal
+      defaultCoreOnly
+      textbookHref="../textbook/lesson-23/"
+      textbookLabel="Textbook pp.98–106"
+      chapterNoteHref="../notes/chapters/#as-4"
+      chapterNoteLabel="Chapter 4 ZNotes"
+      slides={slides}
+      homework={homework}
+      courseMapHref="../#as-4"
+      sourceSummary="Official 2027–2029 syllabus 4.2 pp.20–22 · Coursebook pp.98–106 · Chapter 4 ZNotes · Paper 1 questions and mark schemes."
+      sourceDetail="Interactive traces show every executed instruction, including untaken conditional jumps. Past paper practice includes 9618/12 M/J 2025 Q7(a)(i), 9618/11 M/J 2025 Q8(a), 9618/13 M/J 2025 Q5(a)(i), and 9618/13 O/N 2025 Q6(c). The published trace tables for 9618/11 and 9618/13 omit a row for an untaken jump."
+    />
+  );
 }

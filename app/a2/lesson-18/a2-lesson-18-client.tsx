@@ -1,54 +1,195 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { ScheduleBar } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Scheduling foundations", subtitle: "Choose, dispatch and account for overhead", marks: 10,
-    questions: [
-      { id: "a2-18-1", marks: 3, lines: 5, prompt: <><b>Explain why process scheduling is needed.</b></>, answer: <p>More processes may be ready than can execute simultaneously <em>[1]</em>. Scheduling allocates limited CPU time <em>[1]</em> to improve utilisation/throughput, responsiveness or fairness <em>[1]</em>.</p> },
-      { id: "a2-18-2", marks: 3, lines: 5, prompt: <><b>Distinguish the scheduler from the dispatcher.</b></>, answer: <p>The scheduler selects which ready process should run next <em>[1]</em>. The dispatcher performs the context switch/restores that process context <em>[1]</em> and gives it control of the CPU <em>[1]</em>.</p> },
-      { id: "a2-18-3", marks: 4, lines: 7, prompt: <><b>Distinguish pre-emptive and non-pre-emptive scheduling</b> and give one named example of each.</>, answer: <p>Pre-emptive scheduling can interrupt a running process before its CPU burst finishes <em>[1]</em>; round robin or SRT is an example <em>[1]</em>. Non-pre-emptive scheduling normally keeps the process running until it finishes or blocks <em>[1]</em>; FCFS or SJF is an example <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "18",
+  chapter: "16",
+  chapterTitle: "System Software",
+  title: "CPU scheduling and interrupt handling",
+  tagline: "Decide who gets the next CPU turn and what makes the current process give it up.",
+  syllabus: "16.1",
+  textbook: "TEXTBOOK CH.20 · pp.370–372",
+  objectives: [
+    "Explain why ready processes need a scheduler and compare four selection rules.",
+    "Predict when an arriving process can pre-empt the running one.",
+    "Explain how the kernel acts as an interrupt handler and supports low-level scheduling.",
+  ],
+  starter: {
+    prompt: "A long job starts. A one-second job arrives. Should the new job have to wait?",
+    answer: "The scheduling rule decides. A non-pre-emptive rule lets the current CPU burst finish or block. A pre-emptive rule can stop it earlier.",
+  },
+  conceptTitle: "Who gets the next turn?",
+  concepts: [
+    { label: "First come first served", text: "FCFS takes the front of the ready queue. It is simple and cheap to run. A long CPU burst can delay many short ones." },
+    { label: "Shortest job first", text: "SJF chooses the shortest estimated CPU burst among ready jobs. It can reduce average waiting time. Like FCFS, it is non-pre-emptive." },
+    { label: "Round robin", text: "RR gives each process a fixed time slice. On expiry, unfinished runnable work goes to the back. Everyone gets a turn." },
+    { label: "Kernel", text: "The OS core handles interrupts. On a timer interrupt, the processor enters the kernel and saves the interrupted process’s context, including its program counter." },
+    { label: "Interrupt handler", text: "The interrupt vector table identifies the service routine. The timer routine checks whether the process has used its time slice." },
+    { label: "Low-level scheduling", text: "On expiry, the kernel requeues the runnable process. The scheduler picks a ready process. The dispatcher restores its registers and resumes execution." },
+  ],
+  model: {
+    title: "Shortest remaining time can interrupt a job",
+    code: "Process   Arrival   CPU time\n   A         0          6\n   B         1          2\n   C         3          1\n\nAt time 1\nA has 6 − 1 = 5 left\nB needs 2\nC has yet to arrive",
+    caption: "A arrives at 0 and needs 6 CPU units. B arrives at 1 and needs 2. C arrives at 3 and needs 1.",
+    note: "Shortest remaining time (SRT) is pre-emptive. Compare the time still needed by each available process. A new short job can finish quickly, but a stream of them can starve a long job.",
+  },
+  worked: {
+    title: "Same arrivals, different results",
+    prompt: "A needs 6 units from time 0. B arrives at 1 needing 2. C arrives at 3 needing 1. Trace SJF and SRT with no switching cost.",
+    steps: [
+      "At 0 only A is ready.",
+      "At 1, SJF keeps A. SRT can switch to B.",
+      "At each finish, pick the shortest available work.",
+    ],
+    answer: "SJF runs A 0–6, C 6–7, B 7–9. SRT runs A 0–1, B 1–3, C 3–4, A 4–9. B finishes six time units earlier under SRT.",
+  },
+  comparison: {
+    title: "Which trade-off matters?",
+    rows: [
+      { term: "Batch queue", distinction: "FCFS requires little scheduling work.", example: "A tiny print job may wait behind a large report." },
+      { term: "Interactive work", distinction: "Round robin limits the length of each turn.", example: "Very short slices waste time repeatedly saving and restoring context." },
+      { term: "Short jobs", distinction: "SJF and SRT favour short CPU bursts.", example: "A long job may starve if shorter jobs keep arriving. SRT can also interrupt it." },
     ],
   },
-  {
-    code: "B", title: "Four routines", subtitle: "Use the selection rule, benefit and limitation", marks: 10,
-    questions: [
-      { id: "a2-18-4", marks: 3, lines: 6, prompt: <><b>Describe first come first served</b> and give one benefit and one limitation.</>, answer: <p>Processes run in arrival/ready-queue order <em>[1]</em>. It is simple and has low scheduling overhead <em>[1]</em>, but a long job can delay all shorter jobs behind it/produce poor response time <em>[1]</em>.</p> },
-      { id: "a2-18-5", marks: 3, lines: 6, prompt: <><b>Describe shortest job first</b> and give one benefit and one limitation.</>, answer: <p>The ready process with the shortest estimated total burst/job is chosen <em>[1]</em>. It can reduce average waiting time/increase throughput <em>[1]</em>, but burst time must be estimated or long jobs may starve <em>[1]</em>.</p> },
-      { id: "a2-18-6", marks: 4, lines: 7, prompt: <><b>Compare round robin with shortest remaining time.</b></>, answer: <p>Round robin gives each ready process a fixed time quantum in cyclic order <em>[1]</em> and pre-empts at quantum expiry <em>[1]</em>. SRT selects the process with the least remaining execution time <em>[1]</em> and can pre-empt when a shorter job arrives <em>[1]</em>.</p> },
+  practice: {
+    title: "What lets B resume correctly?",
+    prompt: "A is running under round robin. B is first in the ready queue. The timer signals the end of A’s slice. Explain how the CPU gets back to B’s next instruction.",
+    cues: [
+      "Which event transfers control to the kernel?",
+      "Which values must survive the interruption?",
+      "Who chooses the next process?",
     ],
+    answer: "The kernel saves A’s program counter and registers and services the timer interrupt. A goes to the back of the queue. The scheduler selects B. The dispatcher restores B’s saved registers and program counter, then resumes B.",
   },
-  {
-    code: "C", title: "Kernel and exam clinic", subtitle: "Link interrupt handling to low-level scheduling", marks: 10,
-    questions: [
-      { id: "a2-18-7", marks: 3, lines: 6, prompt: <><b>Explain one effect of making a round-robin time quantum too short</b> and one effect of making it too long.</>, answer: <p>Too short causes frequent context switches and excessive overhead <em>[1]</em>. Too long reduces overhead <em>[1]</em> but gives poorer interactive response and approaches FCFS behaviour <em>[1]</em>.</p> },
-      { id: "a2-18-8", marks: 3, lines: 6, prompt: <><b>State three actions performed when the kernel handles an interrupt.</b></>, answer: <p>Any three: identify/check priority of the interrupt <em>[1]</em>; save the current process context <em>[1]</em>; locate and run the ISR <em>[1]</em>; update process state/invoke scheduler; restore or switch context.</p> },
-      { id: "a2-18-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>For FCFS, SJF and round robin, give the selection rule and one benefit.</b></p><p>Adapted from 9618/32 O/N 2022 Q9. [4 adapted marks]</p></>, answer: <p>FCFS uses arrival order and is simple/low overhead <em>[1]</em>. SJF selects the smallest estimated job and can reduce average waiting time/increase throughput <em>[1]</em>. Round robin gives a fixed time slice cyclically <em>[1]</em>, improving fairness/response and preventing one process monopolising the CPU <em>[1]</em>.</p> },
+  pitfalls: [
+    "Only jobs that have arrived can be chosen. A blocked process is also ineligible.",
+    "Use remaining time for SRT. In SJF a new arrival must wait for the current burst to stop.",
+    "An interrupt can return to the same process. A switch occurs when another process is selected.",
+  ],
+  examMethod: [
+    "Name the selection rule and when it runs.",
+    "Say what happens to any unfinished process.",
+    "Link one benefit to the rule, such as regular turns reducing the risk of starvation.",
+  ],
+  papers: [
+    {
+      source: "9618/31 M/J 2025 · Q8(b)",
+      marks: "4 MARKS",
+      prompt: "Explain how the shortest remaining time scheduling routine operates. Give one benefit.",
+      cues: [
+        { label: "Selection", text: "Which jobs are eligible and what value is compared?" },
+        { label: "Arrival", text: "What if a new job needs less CPU time?" },
+      ],
+      answer: "Arriving jobs join the ready queue. The process needing the least remaining CPU time runs. A shorter arrival can pre-empt it, returning the displaced process to ready. Short jobs can finish quickly.",
+    },
+    {
+      source: "9618/32 O/N 2022 · Q9(b)",
+      marks: "6 MARKS",
+      prompt: "Describe one rule and one benefit for each of shortest job first, round robin and first come first served.",
+      cues: [
+        { label: "Rule", text: "Compare burst length, time slice and queue position." },
+        { label: "Benefit", text: "Which rule favours throughput, fairness or low overhead?" },
+      ],
+      answer: "SJF takes the shortest ready burst, so many small jobs can finish quickly. Round robin cycles through fixed slices, so each gets a turn. FCFS takes jobs in arrival order, so selection has little overhead.",
+    },
+  ],
+  exit: [
+    "Why is scheduling needed on one core?",
+    "Which two rules can pre-empt a running job?",
+    "Why save the program counter?",
+  ],
+  exitAnswers: [
+    "Several processes may be ready. The OS must share the core and keep it busy.",
+    "Round robin and shortest remaining time.",
+    "It tells the CPU where to resume the interrupted process.",
+  ],
+  retrieval: [
+    "Why can a large time slice make RR behave like FCFS?",
+    "An I/O operation finishes. What changes before a new dispatch?",
+    "A process has run for 8 of 10 units. A 3-unit job arrives. Who wins under SRT?",
+  ],
+  retrievalAnswers: [
+    "If each burst fits in one turn, the queue runs in arrival order.",
+    "The device interrupt signals completion. The waiting process becomes ready.",
+    "The current process continues. Its remaining 2 units are fewer than 3.",
+  ],
+  homework: {
+    instructions: "Use one core and ignore switching time in traces. Give intervals with their process names.",
+    sections: [
+      {
+        code: "A", title: "Selection rules", subtitle: "Link a benefit to each rule.",
+        questions: [
+          {
+            marks: 2,
+            prompt: "Explain one reason why an OS must schedule processes.",
+            answer: "Scheduling enables multi-tasking. Choosing a ready process during another’s I/O wait also minimises CPU idle time.",
+            source: "9618/33 M/J 2025 Q6(a)",
+          },
+          {
+            marks: 4,
+            prompt: "Describe how shortest job first selects and runs a process. Give one advantage.",
+            answer: "Processes join the ready queue on arrival. The shortest estimated CPU burst runs next. It keeps the CPU until it finishes or blocks. Short jobs can finish sooner, reducing average waiting time.",
+            source: "9618/32 M/J 2025 Q5(b)",
+          },
+          {
+            marks: 4,
+            prompt: "Describe the operation of round robin and give one advantage.",
+            answer: "Each ready process gets a fixed time slice in queue order. At expiry the OS saves any unfinished process’s context, moves it to the back and dispatches the next. Regular turns prevent starvation.",
+            source: "9618/33 M/J 2025 Q6(b)",
+          },
+        ],
+      },
+      {
+        code: "B", title: "Interrupts and decisions", subtitle: "Separate interrupt handling from process selection.",
+        questions: [
+          {
+            marks: 2,
+            prompt: "Outline two actions of the kernel when handling an interrupt.",
+            answer: "It saves the interrupted program’s register values. It uses the interrupt vector table to identify the correct service routine.",
+            source: "9618/32 O/N 2024 Q9(a)",
+          },
+          {
+            marks: 4,
+            prompt: "A, B and C enter the ready queue at time 0 in that order. They need 4, 1 and 2 units. Give the FCFS and SJF schedules and B’s waiting time for each.",
+            answer: "FCFS runs A 0–4, B 4–5, C 5–7. B waits 4. SJF runs B 0–1, C 1–3, A 3–7. B waits 0.",
+          },
+          {
+            marks: 4,
+            prompt: "A arrives at 0 and needs 7 units. B arrives at 2 and needs 2 units. Trace SRT and justify your choice when B arrives.",
+            answer: "A runs 0–2. A has 5 remaining, so B pre-empts it and runs 2–4. A resumes for 4–9.",
+          },
+        ],
+      },
+      {
+        code: "C", title: "Evaluate a policy", subtitle: "Consider fairness and overhead.",
+        questions: [
+          {
+            marks: 2,
+            prompt: "Describe how interrupt handling supports low-level scheduling when several interrupts are pending.",
+            answer: "Interrupt priorities let critical events be handled first. The kernel uses the interrupt vector table to find the service routine for the selected interrupt.",
+            source: "9618/32 O/N 2025 Q5(a)",
+          },
+          {
+            marks: 5,
+            prompt: "X, Y and Z arrive together in that order and need 5, 2 and 1 units. Give every round-robin turn with a time slice of 2. End each slice early if the job finishes.",
+            answer: "X 0–2, Y 2–4, Z 4–5, X 5–7, X 7–8. Only X remains after time 5.",
+          },
+          {
+            marks: 3,
+            prompt: "Explain one cost of making the time slice very short and one risk of making it very long.",
+            answer: "Short slices increase context switches, so more CPU time goes on saving and restoring registers. Long slices delay the next ready process and can make interaction sluggish.",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "A long job waits in a queue. Just before every selection a shorter job arrives. Which policies could make the long job starve?",
+      answer: "SJF and SRT repeatedly prefer shorter jobs. FCFS preserves the long job’s place, while round robin gives it regular slices.",
+    },
   },
-];
+  sourceSummary: "Syllabus 16.1 · Coursebook Chapter 20, pp.370–372 · Paper 3",
+  sourceDetail: "Section 20.03 explains low-level scheduling and interrupts. The timelines illustrate the four routines in the syllabus. Cited questions adapt Paper 3. The process names and timings in the traces are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson18Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Make scheduling a decision problem, not a vocabulary list.", prompt: "If five processes are ready, who should receive the next millisecond?", source: "2027–2029 syllabus 16.1; coursebook Chapter 20 printed pp.370–372 plus syllabus-specified SJF/SRT.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch20" syllabusLabel="SYLLABUS 16.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 18 · 2-HOUR SESSION</span><h1>Who runs<br /><em>next?</em></h1><p>FCFS · SJF · round robin · SRT · kernel interrupt handling</p></div><div className="a2-at-hero" role="img" aria-label="Scheduler selects one ready process"><strong>SCHEDULER</strong><span>ARRIVAL</span><span>BURST</span><span>QUANTUM</span><span>PRE-EMPT</span></div></section></Slide> },
-    { time: "5 min", focus: "Map all named scheduling routines and the interrupt requirement.", prompt: "Which two routines are pre-emptive?", source: "Official 2027–2029 syllabus p.35.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · REQUIRED" title="Each routine has a selection rule, benefit and trade-off." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "ORDER", title: "FCFS", body: "Earliest arrival first." }, { eyebrow: "DURATION", title: "SJF", body: "Shortest estimated whole job." }, { eyebrow: "TIME SLICE", title: "Round robin", body: "Cyclic turns of fixed length." }, { eyebrow: "REMAINING", title: "SRT", body: "Least work left; may pre-empt." }]} /></Slide> },
-    { time: "5 min", focus: "Separate the selection decision from its execution.", prompt: "Which component chooses, and which actually switches?", source: "Coursebook §20.03 pp.370–372.", content: <Slide number="03" eyebrow="READY QUEUE" sourceLabel="TEXTBOOK pp.370–372" syllabusLabel="16.1 · NEED FOR SCHEDULING" title="The scheduler chooses; the dispatcher performs the context switch." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "READY QUEUE", title: "Eligible processes" }, { eyebrow: "SCHEDULER", title: "Applies a routine" }, { eyebrow: "DISPATCHER", title: "Saves/restores context" }, { eyebrow: "CPU", title: "Runs selected process" }]} /></Slide> },
-    { time: "6 min", focus: "Classify routines by whether they can remove the CPU.", prompt: "Does an interrupt always mean the running process is replaced?", source: "Coursebook pp.370–372; syllabus scheduling guidance.", content: <Slide number="04" eyebrow="PRE-EMPTION" sourceLabel="TEXTBOOK pp.370–372" syllabusLabel="16.1 · SCHEDULING" title="Pre-emptive routines can stop a process that is still runnable." className="a2-slide a2-at-slide"><CompareTable headers={["Non-pre-emptive", "Pre-emptive"]} rows={[["runs until completion or blocking", "may remove CPU before burst completes"], ["FCFS; usually SJF", "round robin; SRT"], ["fewer context switches", "better interactive response"], ["long jobs may delay others", "extra switching overhead"]]} /></Slide> },
-    { time: "6 min", focus: "Apply first come first served to a timeline.", prompt: "What happens to C even though it needs only one unit?", source: "Coursebook §20.03 pp.370–372; 9618/32 O/N 2022 Q9.", content: <Slide number="05" eyebrow="FIRST COME FIRST SERVED" sourceLabel="9618/32 O/N 2022 · Q9" syllabusLabel="16.1 · FCFS" title="FCFS preserves arrival order and ignores job length." className="a2-slide a2-at-slide"><ScheduleBar title="FCFS · A(4), B(3), C(1), all ready at t=0" segments={[{ process: "A", start: 0, end: 4 }, { process: "B", start: 4, end: 7 }, { process: "C", start: 7, end: 8 }]} /></Slide> },
-    { time: "6 min", focus: "Apply shortest job first and expose its assumptions.", prompt: "What information must the OS estimate before SJF can choose?", source: "Required by syllabus 16.1; coursebook gives general scheduling context.", content: <Slide number="06" eyebrow="SHORTEST JOB FIRST" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · SJF" title="SJF minimises short-job waiting—but duration is only an estimate." className="a2-slide a2-at-slide"><ScheduleBar title="SJF · A(4), B(3), C(1), all ready at t=0" segments={[{ process: "C", start: 0, end: 1 }, { process: "B", start: 1, end: 4 }, { process: "A", start: 4, end: 8 }]} /></Slide> },
-    { time: "6 min", focus: "Trace a cyclic ready queue with a fixed quantum.", prompt: "After A uses two units, where does it go?", source: "Coursebook §20.03 pp.371–372; 9618/32 O/N 2022 Q9.", content: <Slide number="07" eyebrow="ROUND ROBIN" sourceLabel="TEXTBOOK pp.371–372" syllabusLabel="16.1 · RR" title="Every ready process gets a turn; unfinished work returns to the queue." className="a2-slide a2-at-slide"><ScheduleBar title="Round robin · quantum 2 · A(4), B(3), C(1)" segments={[{ process: "A", start: 0, end: 2 }, { process: "B", start: 2, end: 4 }, { process: "C", start: 4, end: 5 }, { process: "A", start: 5, end: 7 }, { process: "B", start: 7, end: 8 }]} /></Slide> },
-    { time: "6 min", focus: "Explain the quantum trade-off.", prompt: "At what point does round robin begin to resemble FCFS?", source: "Coursebook pp.371–372.", content: <Slide number="08" eyebrow="CHOOSE THE QUANTUM" sourceLabel="TEXTBOOK pp.371–372" syllabusLabel="16.1 · RR BENEFITS" title="Responsiveness and context-switch overhead pull in opposite directions." className="a2-slide a2-at-slide"><CompareTable headers={["Quantum", "Effect"]} rows={[["very short", "fast apparent response; many context switches and high overhead"], ["balanced", "fair turns with acceptable overhead"], ["very long", "low switching overhead; poor response; behaves increasingly like FCFS"]]} /></Slide> },
-    { time: "6 min", focus: "Distinguish shortest remaining time from SJF.", prompt: "What new arrival can pre-empt the running process?", source: "Required by 2027–2029 syllabus 16.1.", content: <Slide number="09" eyebrow="SHORTEST REMAINING TIME" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · SRT" title="SRT re-evaluates the least remaining work whenever the ready set changes." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "RUNNING", title: "A has 5 units left" }, { eyebrow: "ARRIVAL", title: "B needs 2 units" }, { eyebrow: "COMPARE", title: "2 < 5" }, { eyebrow: "PRE-EMPT", title: "B runs; A returns ready" }]} /></Slide> },
-    { time: "6 min", focus: "Compare the four routines on exam dimensions.", prompt: "Which routine risks starvation, and which prevents monopolisation?", source: "Syllabus 16.1; coursebook pp.370–372; verified Paper 3 mark schemes.", content: <Slide number="10" eyebrow="FOUR-ROUTINE MATRIX" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · FUNCTION + BENEFIT" title="Selection rule determines fairness, response and overhead." className="a2-slide a2-at-slide"><CompareTable headers={["Routine", "Select by", "Pre-emptive?", "Main strength", "Main risk"]} rows={[["FCFS", "arrival", "no", "simple; low overhead", "convoy effect"], ["SJF", "whole estimated burst", "usually no", "low average wait", "long-job starvation"], ["RR", "cyclic quantum", "yes", "fair; responsive", "switch overhead"], ["SRT", "remaining burst", "yes", "short jobs finish fast", "long-job starvation"]]} /></Slide> },
-    { time: "7 min", focus: "Put the kernel at the centre of interrupt handling.", prompt: "Why must execution context be saved before the ISR runs?", source: "Coursebook §20.03; 9618/32 O/N 2024 Q9(a).", content: <Slide number="11" eyebrow="KERNEL AS INTERRUPT HANDLER" sourceLabel="9618/32 O/N 2024 · Q9(a)" syllabusLabel="16.1 · KERNEL" title="An interrupt transfers controlled execution into the kernel." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "SIGNAL", title: "Interrupt arrives" }, { eyebrow: "KERNEL", title: "Checks source / priority" }, { eyebrow: "CONTEXT", title: "Saves process state" }, { eyebrow: "ISR", title: "Runs service routine" }]} /></Slide> },
-    { time: "7 min", focus: "Link interrupt completion to low-level scheduling.", prompt: "When can the original process fail to resume immediately?", source: "Official syllabus p.35; 9618/32 O/N 2024 Q9(a) MS.", content: <Slide number="12" eyebrow="INTERRUPT → SCHEDULING" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · LOW-LEVEL SCHEDULING" title="Handling an interrupt may change which processes are ready." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "ISR", title: "Handles event", body: "For example, I/O completes." }, { eyebrow: "STATE", title: "Updates process", body: "Blocked process may become ready." }, { eyebrow: "SCHEDULER", title: "Reconsiders ready queue" }, { eyebrow: "DISPATCH", title: "Restores chosen context" }]} /></Slide> },
-    { time: "7 min", focus: "Calculate a schedule without losing arrival information.", prompt: "Students annotate arrival, remaining burst and every switch.", source: "Syllabus-defined scheduling practice.", content: <Slide number="13" eyebrow="WORKED DECISION" sourceLabel="SYLLABUS 16.1" syllabusLabel="16.1 · SRT TRACE" title="For SRT, compare remaining—not original—burst time." className="a2-slide a2-at-slide"><WorkedBoard label="A arrives t=0, burst 6 · B arrives t=2, burst 2"><p><code>t0–2 A</code>: A has 4 left. At t=2, B has 2, so B pre-empts A. <code>t2–4 B</code>: B completes. <code>t4–8 A</code>: A completes.</p></WorkedBoard></Slide> },
-    { time: "8 min", focus: "Write compact benefits for three routines from an authentic prompt.", prompt: "Every named routine needs both its rule and why it helps.", source: "Adapted from Cambridge 9618/32 O/N 2022 Q9.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/32 O/N 2022 · Q9" syllabusLabel="16.1 · 6 MARKS" title="A scheduling explanation is rule + consequence." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/32 O/N 2022 · Q9 · ADAPTED" marks={6} prompt={<p>Describe FCFS, SJF and round robin. For each, state one benefit in a multi-tasking operating system. [6]</p>} answer={<ul><li>FCFS: arrival order; simple and low overhead. [2]</li><li>SJF: shortest estimated job; reduces average waiting or increases throughput. [2]</li><li>Round robin: cyclic fixed time quantum; fair/responsive and prevents CPU monopolisation. [2]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve the four algorithms and the interrupt chain.", prompt: "Students give one comparison using pre-emption and one using fairness.", source: "Syllabus 16.1 synthesis; coursebook Chapter 20 pp.370–372.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch20 · SYLLABUS p.35" syllabusLabel="16.1 · CHECKPOINT" title="Choose by arrival, whole job, time slice or remaining work." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>FCFS</span><p>Earliest arrival.</p></article><article><span>SJF</span><p>Shortest whole estimate.</p></article><article><span>RR</span><p>Fixed cyclic quantum.</p></article><article><span>SRT</span><p>Shortest work remaining.</p></article></section><div className="homework-callout"><b>HOMEWORK 18</b><span>30 marks · scheduling routines and interrupts</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="18" title="CPU scheduling and interrupt handling" syllabusLabel="SYLLABUS 16.1" sourceLabel="TEXTBOOK Ch20 · pp.370–372" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 16.1 p.35 · endorsed coursebook Chapter 20 printed pp.370–372 · verified 2022 and 2024 Paper 3 questions and mark schemes" sourceDetail="The coursebook's FCFS and round-robin coverage is extended with the syllabus-required SJF and SRT routines. Every routine is taught through its selection rule, pre-emption behaviour, benefit and limitation." />;
+  return <PaperThreeLesson spec={spec} />;
 }

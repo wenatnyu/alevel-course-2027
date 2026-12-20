@@ -1,0 +1,56 @@
+/* Chapter 6. Keep meaning visible in labels as well as colour. */
+.reading-slide .sec-change { color: var(--warm); font-weight: 600; }
+.reading-slide .sec-valid { color: var(--teal); font-weight: 600; }
+.sec-toggles { display: flex; gap: .25em 2em; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+.sec-toggles .sw-choices { gap: .2em 1em; }
+.sec-calc { display: grid; gap: .35em; font-variant-numeric: tabular-nums; }
+.sec-calc div { display: grid; grid-template-columns: 32% repeat(4,minmax(0, 1fr)); align-items: center; text-align: center; }
+.sec-calc div:first-child { color: var(--accent); }
+.sec-calc div:last-child { padding-top: .35em; border-top: 1px solid var(--hairline); }
+.sec-calc dt { text-align: left; }
+.sec-calc dd { margin: 0; }
+.sec-byte {
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  text-align: center;
+  max-width: 29em;
+  font: 600 1.25em/1.7 ui-monospace, monospace;
+  align-items: center;
+  gap: .15em;
+}
+.sec-byte button, .sec-byte > span, .sec-block button { color: var(--type); background: #f3f5fa; }
+.sec-byte button, .sec-block button { cursor: pointer; min-height: 42px; }
+.sec-byte button:hover, .sec-block button:hover { outline: 1px solid var(--accent); }
+.sec-byte span[data-flipped=true], .sec-block button[aria-pressed=true] { background: #fff2e8; color: var(--warm); text-decoration: underline; }
+.sec-byte .sec-parity { background: #e2f4ef; color: var(--teal); }
+.sec-block-layout { display: grid; grid-template-columns: 56% 1fr; gap: 4%; align-items: center; }
+.sec-block-layout > div { min-width: 0; }
+.sec-block-layout p + p { margin-top: .6em; }
+.sec-block { border-collapse: separate; border-spacing: 3px; width: 100%; table-layout: fixed; text-align: center; font-variant-numeric: tabular-nums; }
+.sec-block th { color: var(--subtle); font-size: .78em; }
+.sec-block tr:last-child th, .sec-block th:last-child { color: var(--teal); }
+.sec-block td { padding: 0; }
+.sec-block td:last-child, .sec-block tr:last-child td { background: #ecf7f4; color: var(--teal); }
+.sec-block button { width: 100%; display: block; height: 1.8em; }
+.sec-block .sec-error { color: var(--warm); border-bottom: 2px solid currentColor; }
+.sec-block .sec-found { color: var(--warm); outline: 2px solid currentColor; background: #fff2e8; }
+.sec-block-layout .sw-choices { margin-top: .7em; }
+.sec-homework-block { border-collapse: collapse; text-align: center; margin: .4em 0; font: .97em/1.25 ui-monospace, monospace; }
+.sec-homework-block td { width: 1.7em; }
+.sec-homework-block th { text-align: left; padding-right: .6em; white-space: nowrap; font-weight: 500; }
+.sec-homework-block td:last-child { border-left: 1px solid currentColor; }
+.sec-homework-block tr:last-child { border-top: 1px solid currentColor; }
+@media (max-width: 800px) {
+  .sec-block-layout { grid-template-columns: minmax(0,1fr); gap: .65em; }
+  .sec-block-layout p + p { margin-top: .3em; }
+  .sec-block { border-spacing: 2px; }
+  .sec-block button { min-height: 35px; }
+  .sec-byte { gap: 2px; }
+  .sec-calc div { grid-template-columns: 35% repeat(4,minmax(0,1fr)); }
+}
+@media screen and (max-width: 500px) {
+  .sec-homework-block { width: 100%; font-size: .88em; }
+}
+@media print {
+  .sec-homework-block { font-size: 10pt; line-height: 1.2; }
+}

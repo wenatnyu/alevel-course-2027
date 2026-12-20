@@ -1,4 +1,3 @@
-import "../paper-two-lessons.css";
 import { lessonMetadata } from "../_components/lesson-metadata";
 import { PaperTwoLesson, type PaperTwoLessonSpec } from "../_components/paper-two-lesson";
 
@@ -6,55 +5,174 @@ export const dynamic = "force-static";
 export const metadata = lessonMetadata("45", "Cambridge 9618 data types and records with current 2027 pseudocode and cited Paper 2 practice.");
 
 const spec = {
-  lessonNumber: "45", chapter: "10", chapterTitle: "Data Types and Structures", title: "Choosing Data Types & Building Records", tagline: "Choose a type from the values it must represent, then group related fields of different types under one record identifier.", syllabus: "10.1", textbook: "TEXTBOOK CH.13 · pp.210–211",
-  objectives: ["Select and use INTEGER, REAL, CHAR, STRING, BOOLEAN and DATE.", "Explain why a record stores related fields of different types under one identifier.", "Define a record using current TYPE, DECLARE and ENDTYPE syntax.", "Declare a record variable and read or update fields with dot notation."],
-  starter: { prompt: "Which type fits each value: 27, 27.5, 'Y', \"Yes\", TRUE and 09/09/2026?", answer: "INTEGER, REAL, CHAR, STRING, BOOLEAN and DATE respectively. A value's meaning and permitted operations determine its type; its visual appearance alone does not." },
+  lessonNumber: "45",
+  chapter: "10",
+  chapterTitle: "Data Types and Structures",
+  title: "Data types and records",
+  tagline: "A book has a title, a page count and a price. Which values belong together?",
+  syllabus: "10.1",
+  textbook: "TEXTBOOK CH.13 · pp.210–211",
+  objectives: [
+    "Select and use INTEGER, REAL, CHAR, STRING, BOOLEAN and DATE.",
+    "Explain why a record stores related fields of different types under one identifier.",
+    "Define a record using current TYPE, DECLARE and ENDTYPE syntax.",
+    "Declare a record variable and read or update fields with dot notation.",
+  ],
+  starter: { prompt: "Which types suit 27, 27.5, 'Y', \"Yes\", TRUE and the date 09/09/2026?", answer: "In order, use INTEGER, REAL, CHAR, STRING, BOOLEAN and DATE. The date uses day/month/year." },
+  conceptTitle: "Choose a type for each value",
   concepts: [
-    { label: "INTEGER / REAL", text: "INTEGER represents whole numbers; REAL represents values that may contain a fractional part." },
-    { label: "CHAR / STRING", text: "CHAR is exactly one character in single quotes; STRING is zero or more characters in double quotes." },
-    { label: "BOOLEAN / DATE", text: "BOOLEAN is TRUE or FALSE. DATE represents a calendar date in the stated format." },
-    { label: "RECORD", text: "A named collection of related fields that may have different data types." },
-    { label: "FIELD", text: "One named component of a record, accessed using RecordVariable.FieldName." },
-    { label: "TYPE THEN VARIABLE", text: "Define the record type once; declare as many variables or array elements of that type as required." },
+    { label: "INTEGER or REAL", text: "Use INTEGER for whole counts. REAL allows a fractional part, such as 2.5 hours." },
+    { label: "CHAR or STRING", text: "'A' is a single character. \"A\" is a one-character string. The empty string is \"\"." },
+    { label: "BOOLEAN or DATE", text: "Use BOOLEAN for a true/false condition and DATE for a calendar date." },
+    { label: "Record", text: "One identifier groups related fields, which may have different data types." },
+    { label: "Field", text: "A named part of a record. Book.Price selects one field of one book." },
+    { label: "Type and variable", text: "BookRecord describes the fields. Book is a variable of that type." },
   ],
-  model: { title: "Define the shape; then create and use a value.", code: "TYPE BookRecord\n   DECLARE Title : STRING\n   DECLARE Pages : INTEGER\n   DECLARE Price : REAL\n   DECLARE InStock : BOOLEAN\nENDTYPE\n\nDECLARE Book : BookRecord\nBook.Title ← \"Algorithms\"\nBook.Price ← 24.99\nOUTPUT Book.Price", note: "Current guide syntax includes DECLARE inside the TYPE block. Dot notation identifies exactly which field is read or updated." },
-  worked: { title: "Design one record for a library loan.", prompt: "Choose types for LoanID, BorrowerName, DueDate and Returned, then write one access statement.", steps: ["List the facts that belong to one loan.", "Choose each field type from its valid values.", "Define one named record type.", "Declare Loan and update Loan.Returned."], answer: "LoanID INTEGER or STRING according to the stated identifier format; BorrowerName STRING; DueDate DATE; Returned BOOLEAN. A valid update is Loan.Returned ← TRUE." },
-  comparison: { title: "Choose by domain, not by convenience.", rows: [
-    { term: "CHAR vs STRING", distinction: "one character vs a sequence", example: "Grade 'A' vs Name \"Amira\"" },
-    { term: "INTEGER vs REAL", distinction: "whole-only vs fractional values", example: "ItemCount vs MeanScore" },
-    { term: "separate variables vs record", distinction: "unrelated values vs one related entity", example: "one StudentRecord keeps ID, name and DOB together" },
-  ] },
-  practice: { title: "Create a PatientRecord.", prompt: "It must store ID, family name, blood group, height and whether consent was given.", cues: ["Use five descriptive field names.", "Decide whether blood group is one character or a string.", "Declare CurrentPatient and assign consent."], answer: "One valid design uses PatientID STRING, FamilyName STRING, BloodGroup STRING, HeightM REAL and Consent BOOLEAN; then DECLARE CurrentPatient : PatientRecord and CurrentPatient.Consent ← TRUE." },
-  pitfalls: ["Do not store every numeric-looking identifier as INTEGER: leading zeros and no arithmetic usually indicate STRING.", "Do not copy the old textbook record block without DECLARE; the 2027–2029 guide requires each field declaration.", "A record groups different fields for one entity; an array groups many elements of the same declared type."],
-  examMethod: ["Underline the possible values and required operations before choosing a type.", "For a record explanation, write both ideas: different field types and one identifier/entity.", "Audit TYPE/ENDTYPE, one DECLARE per field, a separate variable declaration and dot notation."],
+  model: {
+    title: "One book, four different fields",
+    code: "TYPE BookRecord\n   DECLARE Title : STRING\n   DECLARE Pages : INTEGER\n   DECLARE Price : REAL\n   DECLARE InStock : BOOLEAN\nENDTYPE\nDECLARE Book : BookRecord\nBook.Price ← 8.50\nOUTPUT Book.Price",
+    note: "The 2027 guide uses DECLARE inside TYPE. The dot selects a field. This code stores and outputs the price of one book.",
+  },
+  worked: {
+    title: "How should a loan be stored?",
+    prompt: "A loan has an ID such as 0047, a due date and a returned flag. Choose the fields and record a return.",
+    steps: ["Preserve both leading zeros in the ID.", "Store the due date as a calendar date.", "Use a Boolean for the two possible states."],
+    answer: "TYPE LoanRecord\n   DECLARE ID : STRING\n   DECLARE Due : DATE\n   DECLARE Returned : BOOLEAN\nENDTYPE\nDECLARE Loan : LoanRecord\nLoan.Returned ← TRUE",
+  },
+  comparison: {
+    title: "What must the program do with the value?",
+    rows: [
+      { term: "Code", distinction: "Keep the leading zeros", example: "STRING stores \"0047\"" },
+      { term: "Count", distinction: "Count the books returned", example: "INTEGER stores 47" },
+      { term: "Flag", distinction: "Test whether a book is available", example: "BOOLEAN stores TRUE" },
+    ],
+  },
+  practice: {
+    title: "Read one field and change another",
+    prompt: "Book has a title, page count, price and stock flag. Output its title, then increase its price by 2.50.",
+    cues: ["Select each field using the record variable.", "Read the old price on the right of the arrow."],
+    answer: "OUTPUT Book.Title\nBook.Price ← Book.Price + 2.50",
+  },
+  pitfalls: [
+    "A book code such as 0047 needs its leading zeros. An integer stores only 47.",
+    "Start each field with DECLARE. End the type definition with ENDTYPE.",
+    "Declare a variable of the new type before assigning values to its fields.",
+  ],
+  examMethod: [
+    "Underline the possible values and required operations before choosing a type.",
+    "Explain how a record groups fields of different types under one identifier.",
+    "Check each field declaration and the dot in each field access.",
+  ],
   papers: [
-    { source: "9618/23 O/N 2023 · Q1(a)", marks: "4 MARKS", prompt: "Choose types for four supplied data items.", cues: [{ label: "MEASUREMENT", text: "may contain a decimal" }, { label: "CALENDAR", text: "date value" }, { label: "TEXT", text: "several characters" }, { label: "TWO STATES", text: "true or false" }], answer: "The published answers are REAL, DATE, STRING and BOOLEAN in the supplied contexts; one mark is awarded for each exact type." },
-    { source: "9618/21 M/J 2021 · Q1(c)", marks: "3 MARKS", prompt: "Name and justify one suitable user-defined type.", cues: [{ label: "NAME IT", text: "record" }, { label: "COMBINE", text: "fields may have different types" }, { label: "IDENTIFY", text: "one identifier represents the entity" }], answer: "Use a record: it combines related data items of different types so one identifier can represent and access the complete entity." },
+    {
+      source: "9618/23 O/N 2023 · Q1(a)",
+      marks: "4 MARKS",
+      prompt: "Give the result type of each expression in order. A / B, the date 27/10/2023, \"A / B\" and P AND Q. Assume non-zero B and Boolean flags P and Q.",
+      cues: [
+        { label: "Syntax", text: "Check the quotation marks." },
+        { label: "Operator", text: "Which operation returns a truth value?" },
+      ],
+      answer: "REAL, DATE, STRING, BOOLEAN. Division gives a real result. The quoted expression is text, so it is never evaluated.",
+    },
+    {
+      source: "9618/21 M/J 2021 · Q1(c)",
+      marks: "3 MARKS",
+      prompt: "A program stores each student’s name as text and test score as a whole number. Suggest and justify one structure for a student.",
+      cues: [
+        { label: "Group", text: "Which fields describe one student?" },
+        { label: "Type", text: "Can their types differ?" },
+      ],
+      answer: "Use a record. It combines a STRING and an INTEGER under one identifier.",
+    },
   ],
-  retrieval: ["Why is a telephone number often STRING rather than INTEGER?", "Write the difference between defining a record type and declaring a record variable.", "How would an array of records differ from one record?"],
-  exit: ["Choose a type for a price and justify it.", "Write one correct record field declaration.", "Use dot notation to output a field."],
+  retrieval: ["Why store a phone number as text?", "What does TYPE define?", "How could we store 30 books?"],
+  exit: ["Which type suits a price of 12.50?", "Declare a field for the number of pages.", "Output the price stored in Book."],
   homework: {
     instructions: "Use current 2027–2029 pseudocode. Show the value domain behind every type choice and include DECLARE inside each record definition.",
     sections: [
-      { code: "A", title: "Select data types", subtitle: "Value domains and operations", questions: [
-        { prompt: "Choose and justify types for NumberOfSeats, AverageTime and HasPaid.", answer: "INTEGER for a whole count; REAL for a value that may be fractional; BOOLEAN for two logical states. One justified type each.", marks: 3 },
-        { prompt: "Explain why StudentID '00417' should be STRING, not INTEGER.", answer: "It is an identifier, is not used in arithmetic and leading zeros must be preserved.", marks: 3 },
-        { prompt: "Distinguish CHAR, STRING, BOOLEAN and DATE using one example of each.", answer: "CHAR is one character such as 'Y'; STRING is a sequence such as \"Yes\"; BOOLEAN is TRUE/FALSE; DATE is a calendar value such as 09/09/2026 in the stated format.", marks: 4 },
-      ] },
-      { code: "B", title: "Define and use records", subtitle: "Current pseudocode", questions: [
-        { prompt: "State three reasons a record suits one employee's ID, name and salary.", answer: "The fields are related to one entity, have different types and can be handled under one record identifier.", marks: 3 },
-        { prompt: "Write a complete EmployeeRecord definition with ID, Name and Salary.", answer: "TYPE EmployeeRecord; DECLARE ID : STRING; DECLARE Name : STRING; DECLARE Salary : REAL; ENDTYPE. Award structure and correct fields/types.", marks: 3, lines: 5 },
-        { prompt: "Declare Employee and write statements to input its Name and increase Salary by 250.", answer: "DECLARE Employee : EmployeeRecord; INPUT Employee.Name; Employee.Salary ← Employee.Salary + 250. Correct declaration and dot access throughout.", marks: 4, lines: 5 },
-      ] },
-      { code: "C", title: "Published-paper application", subtitle: "Type and record decisions", questions: [
-        { prompt: "Adapted from 9618/23 O/N 2023 Q1(a): identify suitable types for a decimal measurement, date and on/off flag.", answer: "REAL, DATE and BOOLEAN; one mark per correct contextual type.", marks: 3 },
-        { prompt: "Adapted from 9618/21 M/J 2021 Q1(c): name the type used to group related values of different types and explain it.", answer: "Record; it groups fields of different types under one identifier for a single entity.", marks: 3 },
-        { prompt: "Correct this old-style definition: TYPE T; Name : STRING; Active : BOOLEAN; ENDTYPE. Then declare X and set Active.", answer: "Add DECLARE before both fields; DECLARE X : T; X.Active ← TRUE. Award declarations, type use and dot assignment.", marks: 4, lines: 5 },
-      ] },
-    ], challenge: { prompt: "Design an array-of-record declaration for 30 books without teaching array processing yet.", answer: "After defining BookRecord, write DECLARE Books : ARRAY[1:30] OF BookRecord. Each array element is one complete record." },
+      {
+        code: "A",
+        title: "Choosing types",
+        subtitle: "",
+        questions: [
+          {
+            prompt: "Choose types for a seat count, a mean time in seconds and a paid flag.",
+            answer: "INTEGER stores a count. REAL allows fractional seconds. BOOLEAN stores paid or unpaid.",
+            marks: 3,
+            lines: 3,
+          },
+          {
+            prompt: "A school stores the ID \"00417\". Select a type and give two reasons.",
+            answer: "STRING preserves the leading zeros. The ID identifies a student and requires no arithmetic.",
+            marks: 3,
+            lines: 3,
+          },
+          { prompt: "Give an example of each type, in order. CHAR, STRING, BOOLEAN, DATE.", answer: "'Y', \"Yes\", TRUE, 09/09/2026 (day/month/year).", marks: 4, lines: 4 },
+        ],
+      },
+      {
+        code: "B",
+        title: "Records",
+        subtitle: "",
+        questions: [
+          {
+            prompt: "Explain why a record suits one employee’s ID, name and pay.",
+            answer: "The three fields describe one employee. Their types can differ. One identifier groups them.",
+            marks: 3,
+            lines: 3,
+          },
+          {
+            prompt: "Define EmployeeRecord with a text ID, a name and a salary that may contain a fraction.",
+            answer: "TYPE EmployeeRecord\n   DECLARE ID : STRING\n   DECLARE Name : STRING\n   DECLARE Salary : REAL\nENDTYPE",
+            marks: 4,
+            lines: 5,
+          },
+          {
+            prompt: "Declare Employee of that type. Input its name and set its salary to 2500.00.",
+            answer: "DECLARE Employee : EmployeeRecord\nINPUT Employee.Name\nEmployee.Salary ← 2500.00",
+            marks: 3,
+            lines: 3,
+          },
+        ],
+      },
+      {
+        code: "C",
+        title: "Types in context",
+        subtitle: "Paper 2 practice",
+        questions: [
+          {
+            prompt: "Give the types of X / Y, the date 27/10/2023, \"X / Y\" and Flag1 AND Flag2. All expressions are valid.",
+            answer: "REAL, DATE, STRING and BOOLEAN.",
+            marks: 4,
+            lines: 4,
+            source: "9618/23 O/N 2023 Q1(a)",
+          },
+          {
+            prompt: "A student has a text name and an integer score. Name and justify a structure to store both.",
+            answer: "A record stores fields of different types under one identifier.",
+            marks: 3,
+            lines: 3,
+            source: "9618/21 M/J 2021 Q1(c)",
+          },
+          {
+            prompt: "Declare Result of type StudentRecord, input its Score and output the same field.",
+            answer: "DECLARE Result : StudentRecord\nINPUT Result.Score\nOUTPUT Result.Score",
+            marks: 3,
+            lines: 3,
+          },
+        ],
+      },
+    ],
+    challenge: { prompt: "BookRecord already exists. Declare 30 books and set the first title to Orbit.", answer: "DECLARE Books : ARRAY[1:30] OF BookRecord\nBooks[1].Title ← \"Orbit\"" },
   },
-  sourceSummary: "Checked against syllabus 10.1, Coursebook Chapter 13 printed pp.210–211, the official 2027–2029 Pseudocode Guide and published Paper 2 questions/mark schemes.",
-  sourceDetail: "Core: INTEGER, REAL, CHAR, STRING, BOOLEAN and DATE; record purpose; current TYPE/DECLARE/ENDTYPE syntax; declaration and dot access. Authentic anchors: 9618/23 O/N 2023 Q1(a) [4] and 9618/21 M/J 2021 Q1(c) [3]. Enumerated, set, pointer and class types are outside this AS section.",
+  sourceSummary: "Syllabus 10.1 · Coursebook Chapter 13, pp.210–211 · Cambridge 9618 Pseudocode Guide 2027–2029.",
+  sourceDetail: "Record syntax follows Pseudocode Guide pp. 13–14. The coursebook uses older field declarations. Practice adapts 9618/23 O/N 2023 Q1(a) and 9618/21 M/J 2021 Q1(c). Other tasks are classroom examples.",
+  exitAnswers: ["REAL allows a fractional part.", "DECLARE Pages : INTEGER", "OUTPUT Book.Price"],
+  retrievalAnswers: [
+    "A leading zero or a plus sign must survive.",
+    "The fields and types shared by every record of this type.",
+    "Declare an array with 30 elements of type BookRecord.",
+  ],
 } satisfies PaperTwoLessonSpec;
 
 export default function Lesson45Page() { return <PaperTwoLesson spec={spec} />; }

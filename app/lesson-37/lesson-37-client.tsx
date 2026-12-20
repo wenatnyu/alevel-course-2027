@@ -1,54 +1,418 @@
 "use client";
 
-import { ExamReveal } from "../_components/exam-reveal";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choose, ER, Relation } from "../_components/model-diagrams";
+import "../_components/reading.css";
+import "../_components/model-reading.css";
+
+function Cardinality() {
+  const [choice, select] = useState(1);
+  return (
+    <>
+      <Choose label="Agency relationship" options={["1 to 1", "1 to many", "Many to many"]} active={choice} select={select} />
+      <ER left={["MEMBER", "BAND", "BAND"][choice]} right={["PASS", "MEMBER", "BOOKING"][choice]}
+        from={choice === 2 ? "M" : "1"} to={choice === 0 ? "1" : "M"} />
+      <div className="reading-example" aria-live="polite">
+        <p>{["One member has at most one current pass.", "One band can have many members.", "One band can play at many bookings."][choice]}</p>
+        <p>{["Each pass belongs to one member.", "Each member belongs to one band in this agency.", "One booking can include many bands."][choice]}</p>
+      </div>
+    </>
+  );
+}
+
+function LinkEntity() {
+  const [split, select] = useState(0);
+  return (
+    <>
+      <Choose label="E-R model" options={["Original relationship", "Insert link entity"]} active={split} select={select} />
+      <ER left="BAND" right="BOOKING" from="M" link={split ? "BAND_BOOKING" : undefined} />
+      {split ? (
+        <>
+          <p>Each row of <strong>BAND_BOOKING</strong> records one appearance. It holds two foreign keys, BandName and BookingID.</p>
+          <p>The forks touch BAND_BOOKING because many of its rows can refer to the same band or the same booking.</p>
+        </>
+      ) : (
+        <p>One BandName field in BOOKING would hold only one band. How could we record a second band without adding another column?</p>
+      )}
+    </>
+  );
+}
+
+const appearances = [
+  ["B1", "Orbit", "5", "Yes"],
+  ["B1", "Pulse", "3", "No"],
+  ["B2", "Orbit", "5", "No"],
+];
+const headings = ["BookingID", "BandName", "Members", "Headlining"];
+
+function RepeatingGroup() {
+  const [split, select] = useState(0);
+  return (
+    <>
+      <Choose label="Normalisation step" options={["Booking sheet", "Convert to 1NF"]} active={split} select={select} />
+      {split ? (
+        <div className="db8-cols">
+          <Relation title="BOOKING" columns={["BookingID", "VenueName"]} rows={[["B1", "Hall"]]} />
+          <Relation title="BAND_BOOKING" columns={["BookingID", "BandName", "Members"]} rows={[["B1", "Orbit", "5"], ["B1", "Pulse", "3"]]} />
+        </div>
+      ) : (
+        <Relation title="One sheet with a list of bands" columns={["BookingID", "VenueName", "Band and members"]}
+          rows={[["B1", "Hall", "Orbit (5), Pulse (3)"]]} focus={(r, c) => r === 0 && c === 2} />
+      )}
+      <p aria-live="polite">{split ? "Keep the booking once. Move the repeating group into a second table. Include BookingID in each new row to preserve the link."
+        : "Band name and member count form a repeating group. One cell contains more than one band."}</p>
+    </>
+  );
+}
+
+function CompositeKey() {
+  const [test, select] = useState(0);
+  return (
+    <>
+      <Choose label="Test a proposed key" options={["BookingID", "BandName", "Both fields"]} active={test} select={select} />
+      <Relation title="BAND_BOOKING" columns={headings} rows={appearances}
+        focus={(r, c) => test === 2 ? c < 2 : c === test && (r < 0 || appearances[r][c] === appearances[0][c])} />
+      <p aria-live="polite">{["B1 occurs twice. The booking ID cannot tell the two bands apart.",
+        "Orbit occurs twice. The band name cannot tell the two bookings apart.",
+        "Each pair is unique. Underline both fields to show one composite primary key."][test]}</p>
+    </>
+  );
+}
+
+function PartialDependency() {
+  const [test, select] = useState(0);
+  return (
+    <>
+      <Choose label="Check dependency" options={["Member count", "Headlining status"]} active={test} select={select} />
+      <Relation title="BAND_BOOKING" columns={headings} rows={appearances}
+        focus={(r, c) => (test === 0 ? r !== 1 && (c === 1 || c === 2) : c !== 2)} />
+      <p aria-live="polite">{test === 0 ?
+        <><strong>BandName alone</strong> determines Members. Orbit has five members at both events. Storing the count here creates a partial dependency.</>
+        : <><strong>The pair</strong> determines Headlining. Orbit leads at B1 but not B2. At B1 only Orbit leads. Neither key field works alone.</>}</p>
+    </>
+  );
+}
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Read the model", subtitle: "Cardinality, keys and E-R structure", marks: 10,
     questions: [
-      { id: "l37-1", marks: 3, lines: 3, prompt: <><b>Distinguish one-to-one, one-to-many and many-to-many relationships.</b></>, answer: <p>1:1 means one instance on each side can relate to at most one on the other. 1:M means one parent can relate to many child rows, while each child relates to one parent. M:M means many instances on each side can relate to many on the other and normally needs a link entity. <em>[3]</em></p> },
-      { id: "l37-2", marks: 4, lines: 4, prompt: <><b>Explain how to replace a many-to-many STUDENT–CLUB relationship.</b></>, answer: <p>Create a MEMBERSHIP link table/entity between STUDENT and CLUB. Its rows contain StudentID and ClubID as foreign keys; together they may form a composite primary key (or an added MembershipID may be the PK with a uniqueness rule). This creates STUDENT 1:M MEMBERSHIP and CLUB 1:M MEMBERSHIP. <em>[4]</em></p> },
-      { id: "l37-3", marks: 3, lines: 3, prompt: <><b>Describe three features that a complete logical E-R diagram should show.</b></>, answer: <p>Named entities/tables; relationships with correct cardinality (1:1, 1:M or resolved M:M); and key attributes/foreign-key links where the notation requires them. Award one per valid feature. <em>[3]</em></p> },
+      {
+        id: "l37-1", marks: 3, lines: 3,
+        prompt: <><b>Distinguish one-to-one, one-to-many and many-to-many relationships.</b></>,
+        answer: <p>1:1 means one instance on each side can relate to at most one on the other. 1:M means one parent can relate to many child rows, while each child relates to one parent. M:M means many instances on each side can relate to many on the other and normally needs a link entity. <em>[3]</em></p>,
+      },
+      {
+        id: "l37-2", marks: 4, lines: 4,
+        prompt: <><b>Each student may join each club once. Explain how to replace the many-to-many STUDENT–CLUB relationship.</b></>,
+        answer: <p>Create MEMBERSHIP(<u>StudentID</u>, <u>ClubID</u>). These two foreign keys form one composite primary key. STUDENT and CLUB each have a one-to-many relationship with MEMBERSHIP. <em>[4]</em></p>,
+      },
+      {
+        id: "l37-3", marks: 3, lines: 3,
+        prompt: <><b>Describe three features that a complete logical E-R diagram should show.</b></>,
+        answer: <p>Named entities/tables; relationships with correct cardinality (1:1, 1:M or resolved M:M); and key attributes/foreign-key links where the notation requires them. Award one per valid feature. <em>[3]</em></p>,
+      },
     ],
   },
   {
     code: "B", title: "Normalise the data", subtitle: "Atomic values, repeating groups and partial dependencies", marks: 10,
     questions: [
-      { id: "l37-4", marks: 3, lines: 3, prompt: <><b>State the conditions for a relation to be in 1NF.</b></>, answer: <p>Each field contains one atomic value; there are no repeating groups/multivalued columns; and each row is identifiable by a key. The key requirement supports a valid relation, while the examinable distinction is atomic values/no repeating groups. <em>[3]</em></p> },
-      { id: "l37-5", marks: 3, lines: 3, prompt: <><b>Define partial dependency and explain why it violates 2NF.</b></>, answer: <p>A partial dependency exists when a non-key attribute depends on only part of a composite primary key. 2NF requires 1NF and every non-key attribute to depend on the whole primary key, so the partially dependent attribute belongs in a separate table. <em>[3]</em></p> },
-      { id: "l37-6", marks: 4, lines: 5, prompt: <><b>Normalise ENROLMENT(StudentID, StudentName, CourseID, CourseTitle) to 2NF. The primary key is (StudentID, CourseID).</b></>, answer: <p>STUDENT(<u>StudentID</u>, StudentName); COURSE(<u>CourseID</u>, CourseTitle); ENROLMENT(<u>StudentID</u>, <u>CourseID</u>), with both ENROLMENT fields also foreign keys. StudentName depends only on StudentID and CourseTitle only on CourseID, so both partial dependencies are removed. <em>[4]</em></p> },
+      {
+        id: "l37-4", marks: 3, lines: 3,
+        prompt: <><b>State the conditions for a relation to be in 1NF.</b></>,
+        answer: <p>Give each field one atomic value. Remove repeating groups, using a separate row for each occurrence. Choose a key that uniquely identifies each row. <em>[3]</em></p>,
+      },
+      {
+        id: "l37-5", marks: 3, lines: 3,
+        prompt: <><b>Define partial dependency and explain why it violates 2NF.</b></>,
+        answer: <p>A partial dependency exists when a non-key attribute depends on only part of a composite primary key. 2NF requires 1NF and every non-key attribute to depend on the whole primary key, so the partially dependent attribute belongs in a separate table. <em>[3]</em></p>,
+      },
+      {
+        id: "l37-6", marks: 4, lines: 5,
+        prompt: <><b>Each student has one name and each course one title. Normalise ENROLMENT(StudentID, StudentName, CourseID, CourseTitle) to 2NF. The primary key is (StudentID, CourseID).</b></>,
+        answer: <p>STUDENT(<u>StudentID</u>, StudentName); COURSE(<u>CourseID</u>, CourseTitle); ENROLMENT(<u>StudentID</u>, <u>CourseID</u>), with both ENROLMENT fields also foreign keys. StudentName depends only on StudentID and CourseTitle only on CourseID, so both partial dependencies are removed. <em>[4]</em></p>,
+      },
     ],
   },
   {
-    code: "C", title: "Published E-R and integrity context", subtitle: "STUDENT, PLACEMENT and COMPANY", marks: 10,
+    code: "C", title: "Paper 1 practice and transfer", subtitle: "STUDENT, PLACEMENT and COMPANY", marks: 10,
     questions: [
-      { id: "l37-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the cardinalities for STUDENT–PLACEMENT–COMPANY.</b><p>Adapted from 9618/11 O/N 2025 Q2(a). [2]</p></>, answer: <p>STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT. One student/company can have many placement rows; each placement references one student and one company. <em>[2]</em></p> },
-      { id: "l37-8", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain referential integrity using the three-table placement design.</b><p>Adapted from 9618/11 O/N 2025 Q2(d). [3]</p></>, answer: <p>Every non-null PLACEMENT.StudentID must match STUDENT.StudentID and every PLACEMENT.CompanyID must match COMPANY.CompanyID. A key update/delete must be rejected or cascaded so no placement becomes orphaned and related data remains consistent. <em>[3]</em></p> },
-      { id: "l37-9", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Give two reasons a set of placement tables could be in 3NF.</b><p>Adapted from 9618/11 O/N 2025 Q2(b). [2]</p></>, answer: <p>Any two: no repeating groups/fields are atomic; no unresolved many-to-many relationship; no partial dependency; no transitive dependency; every non-key attribute depends on the key, the whole key and nothing but the key. <em>[2]</em></p> },
-      { id: "l37-10", marks: 3, lines: 3, prompt: <><b>Explain why normalisation can improve integrity but does not by itself guarantee accurate input.</b></>, answer: <p>Normalisation gives each fact one appropriate home and reduces update/insert/delete anomalies, so consistent updates are easier. Incorrect data can still be entered into a valid table unless validation, verification and other integrity constraints are also applied. <em>[3]</em></p> },
+      {
+        id: "l37-7", marks: 2, lines: 2,
+        prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Draw an E-R diagram for STUDENT, PLACEMENT and COMPANY. Show both cardinalities.</b><p>A student may have several placements, even at the same company. Each placement links one student and one company. A company can host many placements.</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(a)</p></>,
+        answer: <p>STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT. One student/company can have many placement rows; each placement references one student and one company. <em>[2]</em></p>,
+      },
+      {
+        id: "l37-8", marks: 3, lines: 3,
+        prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain referential integrity using the three-table placement design.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(d)</p></>,
+        answer: <p>Every non-null PLACEMENT.StudentID must match STUDENT.StudentID and every PLACEMENT.CompanyID must match COMPANY.CompanyID. A change that would break a link can be blocked, or cascaded if configured, so no placement is orphaned. <em>[3]</em></p>,
+      },
+      {
+        id: "l37-9", marks: 2, lines: 2,
+        prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Give two reasons why these tables are in 3NF (Lesson 38 preview).</b><p>STUDENT(<u>StudentID</u>, FirstName, TelephoneNumber, UniversityName), COMPANY(<u>CompanyID</u>, CompanyName, MaxStudentsPerPlacement), PLACEMENT(<u>PlacementID</u>, StudentID, CompanyID, StartDate, EndDate, Complete).</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(b)</p></>,
+        answer: <p>No repeating groups are present. Each table uses a single ID, so there is no partial dependency. Company and student details are stored separately from placements, avoiding transitive dependencies. Award any two. <em>[2]</em></p>,
+      },
+      {
+        id: "l37-10", marks: 3, lines: 3,
+        prompt: <><b>Explain why normalisation can improve integrity but does not by itself guarantee accurate input.</b></>,
+        answer: <p>Normalisation gives each fact one appropriate home and reduces update/insert/delete anomalies, so consistent updates are easier. Incorrect data can still be entered into a valid table unless validation, verification and other integrity constraints are also applied. <em>[3]</em></p>,
+      },
     ],
   },
 ];
 
+const homework = (
+  <HomeworkSheet
+    lessonNumber="37"
+    title="Relationships, E-R Diagrams and Normalisation to 2NF"
+    marks={30} minutes={45}
+    syllabusLabel="SYLLABUS 8.1"
+    sourceLabel="TEXTBOOK CH.11 · pp.162-166 + PAPER 1"
+    instructions="Read each link in both directions. Underline primary keys. In a question about normalisation, name the dependency you remove."
+    sections={homeworkSections}
+    challenge={{
+      id: "l37-challenge",
+      prompt: <p><Mark>CHALLENGE</Mark> Explain why replacing a many-to-many relationship with a link entity can preserve extra facts about the relationship itself.</p>,
+      answer: <p>The link entity represents each participation as its own row, so attributes such as JoinedDate, Role or Grade can describe that specific Student–Club or Student–Course pairing without belonging incorrectly to either parent entity.</p>,
+    }}
+  />
+);
+
 export default function Lesson37Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Turn a familiar many-to-many situation into a modelling problem.", prompt: "Ask: one student joins many clubs; one club has many students—where does one membership live?", source: "Coursebook 11.03-11.05 printed pp.162-166; syllabus 8.1.", content: <Slide number="01" eyebrow="CHAPTER 8 · MODEL THE RELATIONSHIPS" sourceLabel="TEXTBOOK CH.11 · pp.162-166" syllabusLabel="SYLLABUS 8.1" className="da-title"><section className="da-title-grid"><div className="da-title-copy"><span>LESSON 37 · 40-MINUTE CORE</span><h1>Draw the links.<br /><em>Remove the repeats.</em></h1><p>Use cardinality and E-R diagrams to expose structure, then normalise unstructured data into 1NF and 2NF.</p></div><div className="da-title-map"><div><b>1:1</b><span>ONE MATCH EACH SIDE</span></div><div><b>1:M</b><span>PARENT TO MANY CHILDREN</span></div><div><b>M:M</b><span>RESOLVE WITH A LINK ENTITY</span></div><div><b>2NF</b><span>DEPEND ON THE WHOLE KEY</span></div></div></section></Slide> },
-    { time: "5 min", focus: "State the precise boundary: relationships, E-R modelling and normalisation only to 2NF today.", prompt: "Point out that 3NF and DBMS features continue next lesson.", source: "Syllabus 8.1 pp.25-26; Coursebook 11.03-11.05 printed pp.162-166.", content: <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK §§11.03-11.05 · pp.162-166" syllabusLabel="SYLLABUS 8.1" title="Relationships → E-R design → UNF → 1NF → 2NF."><section className="da-grid four"><article className="da-card"><span>CARDINALITY</span><p>one-to-one, one-to-many and many-to-many</p></article><article className="da-card"><span>E-R DIAGRAM</span><p>entities and labelled relationships document logical design</p></article><article className="da-card"><span>1NF</span><p>atomic values and no repeating groups</p></article><article className="da-card"><span>2NF</span><p>1NF plus no non-key dependency on only part of a composite key</p></article></section><p className="da-note">Syllabus continuation: 3NF and complete normalised designs are consolidated in Lesson 38.</p></Slide> },
-    { time: "6 min", focus: "Define the three cardinalities through constraints, not line decoration.", prompt: "Read each relationship in both directions.", source: "Coursebook 11.03 printed pp.162-164; syllabus 8.1 relationships.", content: <Slide number="03" eyebrow="CARDINALITY STATES THE RULE" sourceLabel="TEXTBOOK §11.03 · pp.162-164" syllabusLabel="SYLLABUS 8.1" title="How many instances may participate on each side?"><section className="da-grid three"><article className="da-card"><span>ONE-TO-ONE · 1:1</span><h3>PERSON — PASSPORT</h3><p>Each current passport belongs to one person; each person has at most one current passport.</p></article><article className="da-card"><span>ONE-TO-MANY · 1:M</span><h3>TUTOR — STUDENT</h3><p>One tutor supports many students; each student has one tutor.</p></article><article className="da-card"><span>MANY-TO-MANY · M:M</span><h3>STUDENT — CLUB</h3><p>Many students join many clubs; resolve this before implementing relations.</p></article></section></Slide> },
-    { time: "6 min", focus: "Resolve many-to-many through an associative/link entity.", prompt: "Ask which table stores JoinedDate and why it belongs to the relationship.", source: "Coursebook 11.03-11.04 printed pp.163-165; syllabus 8.1 E-R design.", content: <Slide number="04" eyebrow="RESOLVE M:M" sourceLabel="TEXTBOOK §§11.03-11.04" syllabusLabel="SYLLABUS 8.1" title="Turn one many-to-many link into two one-to-many links."><section className="da-erd"><article className="da-entity"><h3>STUDENT</h3><p className="key">StudentID · PK</p><p>StudentName</p></article><div className="da-relation"><b>1</b><i /><b>M</b></div><article className="da-entity"><h3>MEMBERSHIP</h3><p className="key">StudentID · PK/FK</p><p className="key">ClubID · PK/FK</p><p>JoinedDate</p></article></section><p className="da-note">A second 1:M link connects CLUB to MEMBERSHIP. The composite key (StudentID, ClubID) prevents duplicate memberships.</p></Slide> },
-    { time: "6 min", focus: "Teach a disciplined E-R reading routine.", prompt: "Students narrate STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT in words.", source: "Coursebook 11.04 printed pp.164-165; syllabus 8.1 E-R diagrams.", content: <Slide number="05" eyebrow="READ AN E-R DIAGRAM" sourceLabel="TEXTBOOK §11.04 · pp.164-165" syllabusLabel="SYLLABUS 8.1" title="Entity names are nouns; relationships express business rules."><section className="da-flow"><span>NAME EACH<br />ENTITY TYPE</span><i>→</i><span>READ EACH LINK<br />BOTH WAYS</span><i>→</i><span>CHECK 1:1,<br />1:M OR M:M</span><i>→</i><span>PLACE FK ON<br />THE MANY SIDE</span></section><p className="da-warning">Cardinality describes permitted instances, not the current number of rows. A company with no placement today can still be on the “one” side of a 1:M design.</p></Slide> },
-    { time: "6 min", focus: "Define 1NF through atomicity and repeating-group removal.", prompt: "Split ClubIDs='C1,C7,C9' without simply making ClubID1, ClubID2, ClubID3.", source: "Coursebook 11.05 printed pp.165-167; syllabus 8.1 1NF.", content: <Slide number="06" eyebrow="FIRST NORMAL FORM · 1NF" sourceLabel="TEXTBOOK §11.05 · pp.165-167" syllabusLabel="SYLLABUS 8.1" title="One value per field; no repeating group."><table className="da-table"><thead><tr><th>UNNORMALISED</th><th>WHY IT FAILS</th><th>1NF REPAIR</th></tr></thead><tbody><tr><td>StudentID, Name, ClubIDs</td><td>ClubIDs contains several values</td><td>separate MEMBERSHIP rows</td></tr><tr><td>BookID, Author1, Author2, Author3</td><td>repeating Author fields</td><td>BOOK_AUTHOR link rows</td></tr><tr><td>OrderID, (ItemID, Quantity)*</td><td>repeating item group</td><td>ORDER_LINE relation</td></tr></tbody></table><p className="da-note">1NF does not mean “one table”. It often creates more rows or a separate link table so every field is atomic.</p></Slide> },
-    { time: "6 min", focus: "Define 2NF with functional dependency and a composite-key example.", prompt: "Draw arrows from each part of (StudentID, CourseID) to its dependent attribute.", source: "Coursebook 11.05 printed pp.165-167, corrected terminology; syllabus 8.1 2NF.", content: <Slide number="07" eyebrow="SECOND NORMAL FORM · 2NF" sourceLabel="TEXTBOOK §11.05 · pp.165-167" syllabusLabel="SYLLABUS 8.1" title="Every non-key attribute depends on the whole primary key."><section className="da-grid three"><article className="da-card"><span>COMPOSITE KEY</span><h3>(StudentID, CourseID)</h3><p>Together they identify one enrolment.</p></article><article className="da-card"><span>PARTIAL DEPENDENCY</span><h3>StudentID → StudentName</h3><p>Name depends on only one part of the key.</p></article><article className="da-card"><span>REPAIR</span><h3>Move the fact</h3><p>STUDENT(StudentID, StudentName) gives it the correct home.</p></article></section><p className="da-warning">With a single-attribute primary key, partial dependency cannot occur; a 1NF table is therefore automatically in 2NF.</p></Slide> },
-    { time: "7 min", focus: "Work one complete UNF-to-2NF transformation.", prompt: "Students identify repeating groups first, then partial dependencies.", source: "Coursebook 11.05 method printed pp.165-167; syllabus 8.1 normalisation.", content: <Slide number="08" eyebrow="WORKED NORMALISATION" sourceLabel="TEXTBOOK §11.05 · METHOD" syllabusLabel="SYLLABUS 8.1" title="ENROLMENT: from repeated course data to 2NF."><section className="da-normal"><article><b>UNF</b><p>STUDENT(StudentID, Name, (CourseID, CourseTitle, Grade)*)</p></article><i>→</i><article><b>1NF</b><p>ENROLMENT(<u>StudentID</u>, <u>CourseID</u>, Name, CourseTitle, Grade)</p></article><i>→</i><article><b>2NF</b><p>STUDENT(<u>StudentID</u>, Name)<br />COURSE(<u>CourseID</u>, CourseTitle)<br />ENROLMENT(<u>StudentID</u>, <u>CourseID</u>, Grade)</p></article></section><p className="da-note">Grade depends on the whole composite key: it is the grade for one student on one course.</p></Slide> },
-    { time: "6 min", focus: "Separate normal-form rules that students often conflate.", prompt: "Students match each defect to the first normal form it violates.", source: "Coursebook 11.05, corrected with standard dependency definitions; syllabus 8.1.", content: <Slide number="09" eyebrow="MISCONCEPTION AUDIT" sourceLabel="TEXTBOOK §11.05 · CORRECTED" syllabusLabel="SYLLABUS 8.1" title="Atomicity is not the same as dependency."><section className="da-compare"><div><span>DEFECT</span><span>FIRST RULE BROKEN</span><span>REPAIR TEST</span></div><div><b>one cell stores three phone numbers</b><span>1NF</span><span>Does each field contain one atomic value?</span></div><div><b>CourseTitle depends only on CourseID within composite key</b><span>2NF</span><span>Does every non-key attribute need the whole key?</span></div><div><b>DepartmentName depends on DepartmentID, a non-key attribute</b><span>3NF</span><span>Does any non-key attribute determine another?</span></div></section><p className="da-note">The 3NF row previews Lesson 38; do not use it to redefine 2NF.</p></Slide> },
-    { time: "6 min", focus: "Guide a design from scenario to E-R structure and 2NF tables.", prompt: "Pairs model doctors, patients and appointments; compare the key placement.", source: "Syllabus 8.1 produce database design; Coursebook 11.03-11.05.", content: <Slide number="10" eyebrow="GUIDED DESIGN · CLINIC" sourceLabel="TEXTBOOK §§11.03-11.05 · APPLICATION" syllabusLabel="SYLLABUS 8.1" title="One doctor sees many appointments; one patient books many appointments."><pre className="da-code">DOCTOR(<strong>DoctorID</strong>, DoctorName){"\n"}PATIENT(<strong>PatientID</strong>, PatientName){"\n"}APPOINTMENT(<strong>AppointmentID</strong>, <span className="accent">DoctorID</span>, <span className="accent">PatientID</span>, StartTime, Reason)</pre><section className="da-flow"><span>DOCTOR<br />1:M APPOINTMENT</span><i>+</i><span>PATIENT<br />1:M APPOINTMENT</span><i>→</i><span>NO DIRECT<br />M:M TABLE LINK</span><i>→</i><span>VALID FKs<br />PROTECT LINKS</span></section></Slide> },
-    { time: "7 min", focus: "Teach students to score cardinality and referential-integrity points separately.", prompt: "Require table/field names in integrity explanations when a schema is supplied.", source: "9618/11 O/N 2025 Q2(a), Q2(d) published mark scheme.", content: <Slide number="11" eyebrow="EXAM METHOD · GENERIC + SPECIFIC" sourceLabel="9618/11 O/N 2025 · Q2" syllabusLabel="SYLLABUS 8.1 — PAPER 1" title="State the rule, then apply it to named keys."><section className="da-grid three"><article className="da-card"><span>1 · RULE</span><p>Every non-null foreign key must match a referenced key.</p></article><article className="da-card"><span>2 · APPLY</span><p>PLACEMENT.CompanyID must exist in COMPANY.CompanyID.</p></article><article className="da-card"><span>3 · CONSEQUENCE</span><p>Reject or cascade a change so no orphan placement remains.</p></article></section><p className="da-warning">Generic integrity explanations may be capped. Use the entities and attributes named in the question.</p></Slide> },
-    { time: "8 min", focus: "Attempt a published E-R cardinality item.", prompt: "Students draw both 1:M links before revealing.", source: "Adapted from 9618/11 O/N 2025 Q2(a), checked against published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 2 MARKS" sourceLabel="9618/11 O/N 2025 · Q2(a)" syllabusLabel="SYLLABUS 8.1 — PAPER 1" title="Complete STUDENT–PLACEMENT–COMPANY cardinalities." className="slide--da-paper"><section className="da-paper-grid three"><article><span>STUDENT</span><p>Can one student have several placement records?</p></article><article><span>PLACEMENT</span><p>Which two parent rows does each placement reference?</p></article><article><span>COMPANY</span><p>Can one company host several placements?</p></article></section><ExamReveal><p>STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT. Each placement belongs to one student and one company; either parent may be referenced by many placement rows.</p></ExamReveal><small className="da-source-line">Concise adaptation; original allocation [2].</small></Slide> },
-    { time: "8 min", focus: "Apply referential integrity to the same published schema.", prompt: "Write one generic rule and one named example before reveal.", source: "Adapted from 9618/11 O/N 2025 Q2(d), checked against published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 3 MARKS" sourceLabel="9618/11 O/N 2025 · Q2(d)" syllabusLabel="SYLLABUS 8.1 — PAPER 1" title="Explain referential integrity in the placement database." className="slide--da-paper"><section className="da-paper-grid"><article><span>FOREIGN-KEY MATCH</span><p>Use StudentID or CompanyID with both table names.</p></article><article><span>UPDATE / DELETE</span><p>Explain rejection, cascade or prevention of an orphan row.</p></article></section><ExamReveal><p>Each non-null PLACEMENT.StudentID and CompanyID must match an existing primary key in STUDENT or COMPANY. If a parent key is changed or deleted, related placement rows must be updated/deleted by a defined cascade or the operation rejected, keeping the data consistent.</p></ExamReveal><small className="da-source-line">Concise adaptation; original allocation [3].</small></Slide> },
-    { time: "5 min", focus: "Retrieve relationships and the first two normal forms.", prompt: "Students complete each arrow with a rule and one example.", source: "Syllabus 8.1 synthesis; Coursebook 11.03-11.05.", content: <Slide number="14" eyebrow="MIXED RETRIEVAL" sourceLabel="TEXTBOOK §§11.03-11.05 · REVIEW" syllabusLabel="SYLLABUS 8.1" title="Model first; normalise second."><section className="da-flow"><span>READ<br />CARDINALITY</span><i>→</i><span>RESOLVE<br />M:M</span><i>→</i><span>REMOVE REPEATS<br />FOR 1NF</span><i>→</i><span>REMOVE PARTIAL<br />DEPENDENCIES FOR 2NF</span></section></Slide> },
-    { time: "4 min", focus: "Close with an E-R and dependency check.", prompt: "One sentence per card; collect before students leave.", source: "Syllabus 8.1 checkpoint; Coursebook Chapter 11 sequence.", content: <Slide number="15" eyebrow="EXIT TICKET · NEXT: 3NF + DBMS" sourceLabel="TEXTBOOK CH.11 · pp.162-166" syllabusLabel="SYLLABUS 8.1" title="Three checks before 3NF."><section className="da-exit"><article><span>RELATIONSHIP</span><p>How do you resolve a many-to-many relationship?</p></article><article><span>1NF</span><p>What makes a field atomic?</p></article><article><span>2NF</span><p>What dependency must be removed?</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Return to the band agency with a new booking sheet.",
+      prompt: "Draw B1 with two bands. Ask how a programmer could store a third band without changing the table design.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 8.1, p. 25. Coursebook Chapter 11, pp. 162–166.",
+      reference: "Textbook pp. 162–166",
+      content: (
+        <article className="reading-slide reading-compact db8 reading-cover">
+          <h1>E-R diagrams and normalisation</h1>
+          <p>Orbit and Pulse play at the same event. Orbit also plays at another event. How many rows do we need?</p>
+          <SyllabusExtract lesson="37" width={1467} height={546} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Read maximum cardinality from the symbol next to the other entity.",
+      prompt: "Hold a finger on BAND. Ask how many members can belong to it. Reverse the question. For 1:1 assume one current access pass per member.",
+      source: "Coursebook Chapter 11. Textbook pp. 162–164 · Figs. 11.03–11.08.",
+      reference: "Textbook pp. 162–164 · Figs. 11.03–11.08",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Read every link in both directions</h2>
+          <p>An <b>entity–relationship (E-R) diagram</b> connects entity types. The fork marks the <strong>many</strong> end. Cardinality here means the maximum number of related records.</p>
+          <Cardinality />
+          <p className="reading-note">Start at one box and read the symbol next to the other box.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Replace a many-to-many relationship with a link entity.",
+      prompt: "Ask what one link row represents. Draw the two one-to-many relationships separately before joining them.",
+      source: "Coursebook Chapter 11. Textbook p. 164 · Fig. 11.09.",
+      reference: "Textbook p. 164 · Fig. 11.09",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Where does a band’s appearance belong?</h2>
+          <LinkEntity />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Transfer the link model to placements with repeat visits.",
+      prompt: "Award one mark per link. The original design includes a separate PlacementID because the same pair can recur.",
+      source: "Adapted from 9618/11 O/N 2025 · Q2(a). Published question paper and mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2025 · Q2(a)",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Which ends need a fork?</h2>
+          <p>A student can have multiple placements, even with the same company. Each placement is for one student at one company. One company hosts many placements.</p>
+          <p className="reading-question">Draw the links between STUDENT, PLACEMENT and COMPANY. <strong>[2]</strong></p>
+          <Reveal id="placement" visible={revealed.has("placement")} onToggle={toggleReveal} label="diagram">
+            <ER left="STUDENT" link="PLACEMENT" right="COMPANY" />
+            <p>Each parent has a <b>one-to-many</b> relationship with PLACEMENT. Both forks touch PLACEMENT.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 19", core: true,
+      focus: "Convert one repeating group to atomic values.",
+      prompt: "Normalisation organises data to reduce unnecessary repetition. Here a booking has one venue and can involve any number of bands. Ask students to count the resulting rows.",
+      source: "Coursebook Chapter 11. Textbook pp. 165–166 · Worked Example 11.02.",
+      reference: "Textbook pp. 165–166 · Worked Example 11.02",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Give each field one value</h2>
+          <p><b>First normal form (1NF)</b> requires one atomic value per field and no repeating groups.</p>
+          <RepeatingGroup />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Build the composite primary key from business rules.",
+      prompt: "Unlike placements, each band appears at most once in a particular booking. The rule guarantees uniqueness. Ask why the two single fields fail.",
+      source: "Coursebook Chapter 11. Textbook pp. 165–166 · Table 11.04.",
+      reference: "Textbook pp. 165–166 · Table 11.04",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Which fields identify one appearance?</h2>
+          <p>Each band appears at most once per booking. We now record whether the band headlines that event.</p>
+          <CompositeKey />
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 28", core: true,
+      focus: "Find a partial dependency using a contrasting non-key attribute.",
+      prompt: "Assume the agency stores a single current member count per band. A snapshot alone does not establish the dependency. Change to Headlining and ask for two counterexamples.",
+      source: "Coursebook Chapter 11. Textbook p. 166 · Step 2.",
+      reference: "Textbook p. 166 · Step 2",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Does the fact need the whole key?</h2>
+          <p>Our key is <b>(BookingID, BandName)</b>. Each band has one current member count, but it can headline at some events and not others.</p>
+          <PartialDependency />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 32", core: true,
+      focus: "Complete the split and mark both keys in the link table.",
+      prompt: "Read each field aloud. Ask where to change a member count, then where to change headlining for just one event. Venue and date details are abbreviated.",
+      source: "Coursebook Chapter 11. Textbook p. 166 · Second normal form.",
+      reference: "Textbook p. 166 · Second normal form",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Move Members to BAND</h2>
+          <p><b>Second normal form (2NF)</b> requires 1NF and no partial dependencies. Each non-key field must depend on the whole key.</p>
+          <div className="db8-schema">
+            <p><b>BOOKING</b> (<u>BookingID</u>, VenueName)</p>
+            <p><b>BAND</b> (<u>BandName</u>, Members)</p>
+            <p><b>BAND_BOOKING</b> (<u>BookingID</u> <i>FK</i>, <u>BandName</u> <i>FK</i>, Headlining)</p>
+          </div>
+          <p className="reading-note">An underline marks a primary key. FK marks a foreign key. The last table has one two-field primary key.</p>
+          <p>Orbit’s size is stored once in BAND. Its role in each event stays in BAND_BOOKING.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 36", core: true,
+      focus: "Apply a referential integrity rule to the specific fields in the question.",
+      prompt: "For three marks include both a general rule and a concrete example. The published scheme caps purely generic responses at two.",
+      source: "Adapted from 9618/11 O/N 2025 · Q2(d). Published question paper and mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2025 · Q2(d)",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Could a placement refer to a missing company?</h2>
+          <p>COMPANY uses CompanyID as its primary key. PLACEMENT stores CompanyID as a foreign key.</p>
+          <p className="reading-question">Explain referential integrity and how it applies to this design. <strong>[3]</strong></p>
+          <Reveal id="integrity" visible={revealed.has("integrity")} onToggle={toggleReveal} label="sample response">
+            <ol>
+              <li>Each non-null foreign key must match an existing referenced key.</li>
+              <li>PLACEMENT.CompanyID must refer to a CompanyID in COMPANY.</li>
+              <li>Deleting a company can be blocked while placements reference it, preventing orphan records.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Retrieve the 2NF test in a new situation.",
+      prompt: "Ask students to underline the two key fields, circle the partial dependency and write two relations.",
+      source: "Coursebook Chapter 11. Textbook p. 166 · Original practice.",
+      reference: "Textbook p. 166 · Original practice",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Which fact is in the wrong table?</h2>
+          <p>A student can join each club once. A club has one name. The join date depends on the student and club together.</p>
+          <div className="db8-schema">
+            <p><b>MEMBERSHIP</b> (<u>StudentID</u>, <u>ClubID</u>, ClubName, JoinedDate)</p>
+          </div>
+          <p className="reading-question">Which field breaks 2NF? Show a repair.</p>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answer">
+            <p>ClubID alone determines ClubName. Keep JoinedDate with the pair.</p>
+            <div className="db8-schema">
+              <p><b>CLUB</b> (<u>ClubID</u>, ClubName)</p>
+              <p><b>MEMBERSHIP</b> (<u>StudentID</u> <i>FK</i>, <u>ClubID</u> <i>FK</i>, JoinedDate)</p>
+            </div>
+          </Reveal>
+          <p className="reading-note">Homework 37 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Distinguish a relationship that can recur from one that cannot.",
+      prompt: "The data here are simplified. Have students write a uniqueness rule before choosing the key.",
+      source: "Classroom example based on 9618/11 O/N 2025 Q2. The identifiers are simplified.",
+      reference: "9618/11 O/N 2025 · Q2 scenario",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Can we use the same key for placements?</h2>
+          <Relation title="PLACEMENT" columns={["ID", "Student", "Company", "Year"]} rows={[["P1", "S3", "C2", "2023"], ["P2", "S3", "C2", "2024"]]} />
+          <p className="reading-question">Why does the pair (StudentID, CompanyID) fail as the primary key?</p>
+          <Reveal id="repeat" visible={revealed.has("repeat")} onToggle={toggleReveal} label="answer">
+            <p>The same student can return to the same company. Give each placement a unique PlacementID and keep the other two IDs as foreign keys.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Show the consequence of leaving a partial dependency.",
+      prompt: "Ask students to count the stale values if the agency only edits the first row.",
+      source: "Coursebook Chapter 11. Textbook p. 166 · Original practice.",
+      reference: "Textbook p. 166 · Original practice",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>Which column would you update twice?</h2>
+          <p>The agency keeps one current member count for each band. Orbit gains a sixth member.</p>
+          <Relation title="Before the 2NF split" columns={["BookingID","BandName","Members"]} rows={[["B1","Orbit","5"],["B2","Orbit","5"]]} />
+          <Reveal id="duplicate" visible={revealed.has("duplicate")} onToggle={toggleReveal} label="effect">
+            <p>Two copies of Members must change. Editing only one leaves conflicting counts. A separate BAND row makes one update sufficient.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Preview two points accepted in the 3NF question.",
+      prompt: "These two observations earn marks in this question but do not prove 3NF by themselves. Lesson 38 checks transitive dependencies.",
+      source: "Adapted from 9618/11 O/N 2025 · Q2(b). Published question paper and mark scheme.",
+      reference: "Adapted from 9618/11 O/N 2025 · Q2(b)",
+      content: (
+        <article className="reading-slide reading-compact db8">
+          <h2>How far can we check the placement design?</h2>
+          <p>The placement database uses one unique ID per table. Each field holds a single value. A separate row records each placement.</p>
+          <p className="reading-question">Give two features of this design consistent with third normal form. <strong>[2]</strong></p>
+          <Reveal id="preview" visible={revealed.has("preview")} onToggle={toggleReveal} label="two accepted points">
+            <p>There are no repeating groups. The link table resolves the many-to-many relationship between students and companies.</p>
+          </Reveal>
+          <p className="reading-note">Lesson 38 preview · A full check for 3NF must also consider transitive dependencies.</p>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="37" slides={slides} homework={<HomeworkSheet lessonNumber="37" title="Relationships, E-R Diagrams and Normalisation to 2NF" marks={30} minutes={45} syllabusLabel="SYLLABUS 8.1" sourceLabel="TEXTBOOK CH.11 · pp.162-166 + PAPER 1" instructions="Read every relationship in both directions. In normalisation, name the current normal form, identify the exact dependency and show keys clearly in the repaired relations." sections={homeworkSections} challenge={{ id: "l37-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why replacing a many-to-many relationship with a link entity can preserve extra facts about the relationship itself.</p>, answer: <p>The link entity represents each participation as its own row, so attributes such as JoinedDate, Role or Grade can describe that specific Student–Club or Student–Course pairing without belonging incorrectly to either parent entity.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 8.1, Coursebook Chapter 11 printed pp.162-166 (PDF pp.169-173) and published 2025 Paper 1 questions/mark scheme." sourceDetail="Core: 1:1, 1:M and M:M relationships, associative entities, E-R diagrams, referential integrity, 1NF and 2NF. Authentic anchors: 9618/11 O/N 2025 Q2(a) [2], Q2(b) [2] and Q2(d) [3]. 3NF and full database designs continue in Lesson 38." />;
+  return (
+    <LessonShell
+      lessonNumber="37" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-8"
+      textbookHref="../textbook/lesson-37/" textbookLabel="Textbook pp.162–166"
+      chapterNoteHref="../notes/chapters/#as-8" chapterNoteLabel="Chapter 8 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 8.1, p. 25 · Coursebook Chapter 11 pp. 162–166 · Chapter 8 ZNotes · Paper 1 questions and published mark schemes."
+      sourceDetail="The agency model simplifies Worked Examples 11.01 and 11.02. Each band has a unique name and appears at most once per booking. Practice adapts 9618/11 O/N 2025 Q2(a), Q2(b) and Q2(d). Third normal form is previewed on optional slide 13 and taught in Lesson 38."
+    />
+  );
 }

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import "../../a2-lessons.css";
-import "../a2-data-representation.css";
-import "../a2-advanced-theory.css";
 import A2Lesson26Client from "./a2-lesson-26-client";
 
 const title = "A2 Computer Science · Lesson 26";
-const description = "A 90-minute Cambridge 9618 Paper 3 lesson on stacks, queues, linked lists, dictionaries, binary trees, graphs and ADT implementation.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "Cambridge 9618 Paper 3 and Paper 4 practice on stacks, queues, linked lists, dictionaries, binary trees, graphs and ADT implementation.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("a2/lesson-26/", siteUrl).toString();
 export const dynamic = "force-static";

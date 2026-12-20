@@ -1,0 +1,15 @@
+.algorithm-map { display: grid; grid-template-columns: 50% 45%; gap: 5%; align-items: center; }
+.algorithm-map svg { width: 100%; max-height: 44vh; font: 500 17px Inter, sans-serif; }
+.algorithm-map svg text { fill: var(--heading); text-anchor: middle; }
+.algorithm-map .route-cost { stroke: white; stroke-width: 9; paint-order: stroke; }
+.algorithm-map :is(line, .flow-edge) { stroke: #8999af; stroke-width: 1.8; fill: none; }
+.algorithm-map :is(rect,polygon) { stroke: var(--heading); stroke-width: 1.5; fill: white; }
+.algorithm-map .route-on { stroke: var(--teal); stroke-width: 3; }
+.algorithm-map .selected-output { stroke: var(--teal); fill: #e8f6f0; stroke-width: 2.5; }
+.algorithm-map p + p, .algorithm-map pre + p, .refine-list pre + p { margin-top: .85em; }
+.algorithm-map.quantity-flow { display: block; }
+.algorithm-map.quantity-flow svg { display: block; max-height: 49dvh; font-size: 19px; }
+@media (max-width: 720px) {
+  .algorithm-map { grid-template-columns: minmax(0,1fr); gap: 1em; }
+  .algorithm-map svg { font-size: 19px; max-height: none; }
+}

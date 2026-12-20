@@ -1,31 +1,81 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
 
-function Reveal({ id, visible, onToggle, children }: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
-  const panelId = `l7-reveal-${id}`;
+import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
+
+function Branch({ city }: { city: string }) {
   return (
-    <div className="lesson-reveal l7-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>
-        {visible ? "Hide mark scheme" : "Reveal mark scheme"}
-      </button>
-      <div id={panelId} className={visible ? "lesson-reveal__panel visible" : "lesson-reveal__panel"} hidden={!visible}>
-        {children}
-      </div>
+    <div className="l7-branch">
+      <strong>{city} <span>LAN</span></strong>
+      <svg viewBox="0 0 212 110" aria-hidden="true">
+        {[4, 66].map((y) => (
+          <g key={y} transform={`translate(3 ${y})`}>
+            <rect width="46" height="30" rx="3" />
+            <path d="M23 30v8m-11 0h22" />
+          </g>
+        ))}
+        <path d="M49 19h24v30h21M49 81h24V61h21" />
+        <rect x="94" y="44" width="44" height="22" rx="3" />
+        <path d="M102 55h1m6 0h1m6 0h1m6 0h5m10 0h25" />
+        <circle cx="184" cy="55" r="21" />
+        <path d="M173 50h21l-4-4m5 14h-21l4 4" />
+        <path className="l7-wan-port" d="M205 55h7" />
+      </svg>
     </div>
+  );
+}
+
+function BranchNetwork() {
+  return (
+    <figure className="l7-branches" aria-label="Computers share a LAN within each bank branch. A wide area link connects the two LANs in Shanghai and Beijing.">
+      <Branch city="Shanghai" />
+      <div className="l7-wan"><strong>WAN link</strong></div>
+      <Branch city="Beijing" />
+    </figure>
+  );
+}
+
+function Peer({ name, provides }: { name: string; provides: boolean }) {
+  return (
+    <div className={provides ? "reading-device reading-second" : "reading-device"}>
+      <svg aria-hidden="true" viewBox="0 0 60 46">
+        <rect x="7" y="3" width="46" height="33" rx="3" />
+        <path d="M7 36H3l3 6h48l3-6h-4m-28 0h10" />
+      </svg>
+      <strong>{name}</strong><span>{provides ? "Server" : "Client"}</span>
+    </div>
+  );
+}
+
+function PeerExchange() {
+  const [reversed, setReversed] = useState(false);
+  return (
+    <figure className="l7-peers" aria-label="File sharing between two peers">
+      <div className="reading-exchange" aria-live="polite" aria-atomic="true">
+        <Peer name="Mei" provides={reversed} />
+        <div className="reading-messages" data-reversed={reversed}>
+          <div><b>Request</b>{reversed ? "Send me the video" : "Send me the photo"}</div>
+          <div><b>Response</b>{reversed ? "Video file" : "Photo file"}</div>
+        </div>
+        <Peer name="Sam" provides={!reversed} />
+      </div>
+      <figcaption>
+        <button type="button" onClick={() => setReversed(!reversed)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4" /></svg>
+          Swap roles
+        </button>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -113,12 +163,7 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson07Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
@@ -126,95 +171,278 @@ export default function Lesson07Client() {
       focus: "Introduce one clear lesson question: how should computers share resources?",
       prompt: "Ask students to name one thing that becomes easier after two computers are connected.",
       source: "2027–2029 syllabus 2.1 p.16; Coursebook Chapter 2, printed pp.26–29.",
-      content: <Slide number="01" eyebrow="CHAPTER 2 · COMMUNICATION" sourceLabel="TEXTBOOK pp.26–29" syllabusLabel="SYLLABUS 2.1 · p.16" className="l7-readable l7-clean-title"><section className="l7-clean-title__grid"><div><span>LESSON 07 · 40-MINUTE CORE</span><h1>Network foundations<br />and models</h1><p>Purpose · LAN and WAN · client-server · peer-to-peer · thin and thick clients</p></div><div className="l7-clean-question"><span>TODAY&apos;S QUESTION</span><strong>Who provides the data and processing?</strong><p>The answer determines the network model and the role of each computer.</p></div></section></Slide>,
+      reference: "Textbook pp. 26–29",
+      content: (
+        <article className="reading-slide reading-cover">
+          <h1>Network foundations and models</h1>
+          <p>When you check your bank balance, which computer does the work?</p>
+          <SyllabusExtract lesson="07" width={1065} height={510} />
+        </article>
+      ),
     },
     {
       time: "3 min · cumulative 05", core: true,
-      focus: "Show the exact syllabus slice for this lesson and make the boundary visible.",
-      prompt: "Students underline the four actions: understand, explain, justify and distinguish.",
+      focus: "Connect the four questions to the official syllabus extract on the opening slide.",
+      prompt: "Ask how a network’s geographical scope differs from the roles of its computers.",
       source: "Official Cambridge 9618 syllabus 2027–2029, section 2.1, p.16.",
-      content: <Slide number="02" eyebrow="EXACT SYLLABUS SLICE" sourceLabel="OFFICIAL SYLLABUS p.16" syllabusLabel="2.1 · NETWORK FOUNDATIONS" title="What must you be able to do?" className="l7-readable l7-syllabus-slice"><section className="l7-outcome-list"><article><b>01</b><div><strong>Purpose and benefits</strong><p>Explain why devices are networked.</p></div></article><article><b>02</b><div><strong>LAN and WAN</strong><p>Understand their characteristics and differences.</p></div></article><article><b>03</b><div><strong>Client-server and peer-to-peer</strong><p>Explain roles, benefits and drawbacks; justify a model for a situation.</p></div></article><article><b>04</b><div><strong>Thin and thick clients</strong><p>Understand how they differ.</p></div></article></section><p className="l7-boundary"><b>NEXT LESSON</b><span>Topologies, packet paths and cloud computing begin in Lesson 08.</span></p></Slide>,
+      reference: "Cambridge p. 16",
+      content: (
+        <article className="reading-slide">
+          <h2>Four questions about a network</h2>
+          <dl className="reading-list">
+            <div><dt>Purpose</dt><dd>What can people share when their devices are connected?</dd></div>
+            <div><dt>Scope</dt><dd>Does the network cover one site or connect distant sites?</dd></div>
+            <div><dt>Roles</dt><dd>Who requests a resource and who provides it? Why does that model suit the users?</dd></div>
+            <div><dt>Processing</dt><dd>Does the client or the server do most of the work?</dd></div>
+          </dl>
+          <p className="reading-note">Lesson 08 covers network topologies, packet paths and cloud computing.</p>
+        </article>
+      ),
     },
     {
       time: "5 min · cumulative 10", core: true,
       focus: "Link concrete benefits to the LAN/WAN distinction.",
       prompt: "Classify a school building and three offices in different cities, then give one networking benefit.",
       source: "Coursebook 2.01, printed pp.27–28; 9618/12 M/J 2023 Q1(a)–(b).",
-      content: <Slide number="03" eyebrow="FOUNDATION 1 · WHY AND HOW LARGE?" sourceLabel="TEXTBOOK pp.27–28" syllabusLabel="2.1 · PURPOSE · LAN · WAN" title="Purpose answers why; LAN or WAN describes scope." className="l7-readable l7-foundation"><section className="l7-two-column"><article><span>LAN · LOCAL AREA NETWORK</span><h3>One limited site or area</h3><ul><li>small geographical area</li><li>infrastructure normally privately owned</li><li>may use wired or wireless links</li></ul></article><article><span>WAN · WIDE AREA NETWORK</span><h3>Connects distant sites</h3><ul><li>large geographical area</li><li>often uses leased or public infrastructure</li><li>links separate LANs or branches</li></ul></article></section><p className="l7-keyline"><b>Why connect?</b><span>Share data, hardware or software; communicate; manage users, security and backups centrally.</span></p></Slide>,
+      reference: "Textbook pp. 27–28",
+      content: (
+        <article className="reading-slide l7-scope">
+          <h2>LAN and WAN</h2>
+          <p>Staff share files and printers on a branch’s <strong>LAN</strong>. A <strong className="reading-second">WAN</strong> connects the branches.</p>
+          <BranchNetwork />
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Feature</th><th scope="col">Local area network (LAN)</th><th scope="col">Wide area network (WAN)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Coverage</th><td>A small area, such as one office.</td><td>A large area, often across cities.</td></tr>
+              <tr><th scope="row">Infrastructure</th><td>Usually owned by the organisation.</td><td>Often uses public or leased links.</td></tr>
+            </tbody>
+          </table>
+        </article>
+      ),
     },
     {
       time: "3 min · cumulative 13", core: true,
       focus: "Check that students can form paired differences rather than isolated facts.",
       prompt: "Students answer aloud using the sentence frame before the reveal.",
       source: "9618/13 M/J 2023 Q2(a), verified against the published mark scheme.",
-      content: <Slide number="04" eyebrow="RETRIEVAL · 2 MARKS" sourceLabel="9618/13 M/J 2023 · Q2(a)" syllabusLabel="AUTHENTIC PAST PAPER" title="Identify two differences between a WAN and a LAN." className="l7-readable l7-paper-clean"><div className="l7-answer-frame"><b>Write paired comparisons</b><span>“A LAN …, whereas a WAN …”</span></div><Reveal id="lan-wan" visible={revealed.has("lan-wan")} onToggle={toggleReveal}><p>Use two paired differences: <b>small area vs large area</b>; <b>normally privately owned infrastructure vs public/leased infrastructure</b>. The published scheme also allows valid comparisons involving speed, security or connections. <em>[2]</em></p></Reveal></Slide>,
+      reference: "9618/13 M/J 2023 · Q2(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Comparing networks</h2>
+          <p className="reading-question"><b>Identify two differences</b> between a WAN and a LAN (local area network). <strong>[2]</strong></p>
+          <p className="reading-note">Compare the same feature in each sentence. “A LAN …, whereas a WAN …”</p>
+          <Reveal id="lan-wan" visible={revealed.has("lan-wan")} onToggle={toggleReveal}>
+            <ol>
+              <li>A LAN covers a <strong>small area</strong>, whereas a WAN covers a <strong className="reading-second">large area</strong>.</li>
+              <li>A LAN usually uses <strong>privately owned infrastructure</strong>, whereas a WAN often uses <strong className="reading-second">public or leased links</strong>.</li>
+            </ol>
+            <p className="reading-note">Other valid comparisons include speed, security exposure and connection types.</p>
+          </Reveal>
+        </article>
+      ),
     },
     {
       time: "5 min · cumulative 18", core: true,
       focus: "Teach client-server through a visible request-response sequence.",
-      prompt: "Trace: browser requests login → server checks data → server returns result.",
+      prompt: "Trace the balance request from the app to the bank. Ask what the app displays when the bank replies. Discuss the costs of running and maintaining the server.",
       source: "Coursebook 2.01, printed pp.28–29; 9618/11 M/J 2024 Q5(a).",
-      content: <Slide number="05" eyebrow="FOUNDATION 2 · CLIENT-SERVER" sourceLabel="TEXTBOOK pp.28–29" syllabusLabel="2.1 · ROLES AND MODEL" title="The client requests. The server provides and controls." className="l7-readable l7-model-flow"><section className="l7-flow"><article><span>CLIENT</span><strong>1 · sends request</strong><p>login, file, webpage or database query</p></article><i>→</i><article><span>SERVER</span><strong>2 · processes</strong><p>authenticates, stores data and applies access rules</p></article><i>→</i><article><span>CLIENT</span><strong>3 · receives result</strong><p>displays the returned data or service</p></article></section><div className="l7-pro-con"><p><b>Benefits:</b> central security, backup and consistent data</p><p><b>Drawbacks:</b> server cost, administration and dependence</p></div></Slide>,
+      reference: "Textbook pp. 28–29",
+      content: (
+        <IllustratedSlide
+          title="The client–server model"
+          showLabel="Server photo"
+          backLabel="Back to diagram"
+          illustration={
+            <figure className="reading-photo">
+              <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/networking/server-racks.jpg`}
+                width={4288} height={2848} alt="Rows of server racks in a computing facility." />
+              <figcaption>
+                <h3>Server racks</h3>
+                <p>One rack can hold many computers. A computer acts as a <strong className="reading-second">server</strong> when it provides a service to a client.</p>
+                <p>Could a laptop do the same job?</p>
+                <small><a href="https://commons.wikimedia.org/wiki/File:Front_of_server_racks_at_NERSC.jpg" target="_blank" rel="noreferrer">NERSC · Photo by Derrick Coetzee</a> · CC0</small>
+              </figcaption>
+            </figure>
+          }
+        >
+          <p>The <strong>client</strong> requests a service. The <strong className="reading-second">server</strong> processes the request and sends back a response.</p>
+          <figure className="reading-exchange" aria-label="The banking app asks for the balance. The bank checks access and sends the balance back to the same app.">
+            <div className="reading-device">
+              <svg aria-hidden="true" viewBox="0 0 56 56"><rect x="14" y="3" width="28" height="50" rx="5" /><path d="M24 8h8M25 47h6" /></svg>
+              <strong>Client</strong><span>Banking app</span>
+            </div>
+            <div className="reading-messages">
+              <div><b>Request</b>Check my balance</div>
+              <div><b>Response</b>Your balance is £250</div>
+            </div>
+            <div className="reading-device reading-second">
+              <svg aria-hidden="true" viewBox="0 0 56 56"><rect x="4" y="7" width="48" height="18" rx="3" /><rect x="4" y="31" width="48" height="18" rx="3" /><path d="M11 16h1m6 0h1m14 0h11M11 40h1m6 0h1m14 0h11" /></svg>
+              <strong>Server</strong><span>Bank’s system</span>
+            </div>
+          </figure>
+          <dl className="reading-list reading-tradeoffs">
+            <div><dt>Benefit</dt><dd>The bank can control access to one set of records and back them up centrally.</dd></div>
+            <div><dt>Drawback</dt><dd>If the server is unavailable, the app cannot display the latest balance.</dd></div>
+          </dl>
+        </IllustratedSlide>
+      ),
     },
     {
       time: "5 min · cumulative 23", core: true,
       focus: "Make the equal status and dual role of peers explicit.",
-      prompt: "Ask which computer is the server. Expected answer: no dedicated server; each peer may provide and request.",
+      prompt: "Ask who has the photo. Before swapping roles, ask which way the request and the video will travel. Both laptops can act as client or server.",
       source: "Coursebook p.29; 9618/11 M/J 2021 Q4(a)–(b).",
-      content: <Slide number="06" eyebrow="FOUNDATION 3 · PEER-TO-PEER" sourceLabel="TEXTBOOK p.29" syllabusLabel="2.1 · ROLES AND MODEL" title="Every peer can request and provide resources." className="l7-readable l7-peer-model"><section className="l7-peer-row"><article><b>PEER A</b><span>requests B</span></article><i>⇄</i><article><b>PEER B</b><span>serves A · requests C</span></article><i>⇄</i><article><b>PEER C</b><span>serves B</span></article></section><div className="l7-pro-con"><p><b>Benefits:</b> low setup cost; no dedicated server</p><p><b>Drawbacks:</b> no central security, backup or file management</p></div></Slide>,
+      reference: "Textbook p. 29",
+      content: (
+        <article className="reading-slide">
+          <h2>The peer-to-peer model</h2>
+          <p>Peers have equal status. Either laptop can request a file as a <strong>client</strong> or share one as a <strong className="reading-second">server</strong>.</p>
+          <PeerExchange />
+          <dl className="reading-list reading-tradeoffs">
+            <div><dt>Benefit</dt><dd>Setup costs are low because the friends need no dedicated server.</dd></div>
+            <div><dt>Drawback</dt><dd>Each friend manages security and backups. Files on an offline laptop are unavailable.</dd></div>
+          </dl>
+        </article>
+      ),
     },
     {
       time: "5 min · cumulative 28", core: true,
       focus: "Turn feature recall into justified model selection.",
-      prompt: "Students choose a model for each scenario and complete the because/therefore chain.",
+      prompt: "Ask which requirement makes each model a good choice.",
       source: "Syllabus 2.1: justify the use of a model for a given situation; Coursebook pp.28–29.",
-      content: <Slide number="07" eyebrow="APPLY · CHOOSE AND JUSTIFY" sourceLabel="TEXTBOOK pp.28–29" syllabusLabel="2.1 · GIVEN SITUATION" title="A model is correct only when the reason fits the situation." className="l7-readable l7-scenarios"><section className="l7-two-column"><article><span>HOSPITAL RECORDS</span><h3>Client-server</h3><p>Central authentication and permissions keep confidential records consistent and controlled.</p></article><article><span>THREE FRIENDS AT HOME</span><h3>Peer-to-peer</h3><p>Direct file sharing is inexpensive and does not require a dedicated server.</p></article></section><div className="l7-answer-frame"><b>Exam sentence</b><span>Use ___ because ___; therefore ___ in this situation.</span></div></Slide>,
+      reference: "Textbook pp. 28–29",
+      content: (
+        <article className="reading-slide">
+          <h2>Which model fits the situation?</h2>
+          <div className="reading-cases">
+            <section><h3>A hospital needs to protect patient records.</h3>
+              <p>Choose <strong>client–server</strong>. A central server checks staff permissions so that only authorised people can access each record.</p></section>
+            <section><h3>Three friends want to share photos at home.</h3>
+              <p>Choose <strong className="reading-second">peer-to-peer</strong>. They can share files directly and avoid paying for a dedicated server.</p></section>
+          </div>
+          <p className="reading-note">To justify a choice, link a feature of the model to a specific need.</p>
+        </article>
+      ),
     },
     {
       time: "4 min · cumulative 32", core: true,
       focus: "Distinguish clients by where processing and resources reside.",
       prompt: "Ask where the program runs and what happens when the server or connection fails.",
       source: "Coursebook pp.28–29; syllabus 2.1 thin/thick clients; 9618/12 M/J 2023 Q1(e).",
-      content: <Slide number="08" eyebrow="FOUNDATION 4 · CLIENT WORKLOAD" sourceLabel="TEXTBOOK pp.28–29" syllabusLabel="2.1 · THIN / THICK CLIENT" title="Thin and thick describe workload, not physical size." className="l7-readable l7-client-types"><section className="l7-two-column"><article><span>THIN CLIENT</span><h3>Server does most processing</h3><ul><li>client mainly sends input and displays output</li><li>easy central updates</li><li>strong dependence on server/network</li></ul></article><article><span>THICK CLIENT</span><h3>Client does most processing</h3><ul><li>software/resources installed locally</li><li>can work more independently</li><li>updates and security are harder to centralise</li></ul></article></section></Slide>,
+      reference: "Textbook pp. 28–29",
+      content: (
+        <article className="reading-slide">
+          <h2>Thin and thick clients</h2>
+          <p>The key question is <strong>where the processing happens</strong>.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Feature</th><th scope="col">Thin client</th><th scope="col">Thick client</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Processing</th><td>The server does most of the work. The client sends input and displays output.</td><td>The client runs most of the software locally.</td></tr>
+              <tr><th scope="row">Connection</th><td>Most work stops if the connection fails.</td><td>Local tasks can often continue offline.</td></tr>
+              <tr><th scope="row">Maintenance</th><td>Software updates can be applied centrally.</td><td>Each client needs local updates and security.</td></tr>
+            </tbody>
+          </table>
+        </article>
+      ),
     },
     {
       time: "5 min · cumulative 37", core: true,
-      focus: "Use an authentic four-mark scenario to combine roles and request-response language.",
+      focus: "Use an authentic past paper scenario to combine roles and request-response language.",
       prompt: "Students write four separate marking points before revealing the scheme.",
       source: "9618/11 M/J 2024 Q5(a), verified against the published mark scheme.",
-      content: <Slide number="09" eyebrow="GUIDED EXAM PRACTICE · 4 MARKS" sourceLabel="9618/11 M/J 2024 · Q5(a)" syllabusLabel="AUTHENTIC PAST PAPER" title="Describe the roles in a banking client-server model." className="l7-readable l7-paper-clean"><section className="l7-question-box"><p>A bank lets customers access accounts using an application downloaded to a smartphone.</p><strong>Describe the roles of the different devices in this client-server model. [4]</strong></section><Reveal id="bank-model" visible={revealed.has("bank-model")} onToggle={toggleReveal}><ol><li>Identify the bank system as the server.</li><li>The server receives and processes requests.</li><li>Identify the smartphone/application as the client.</li><li>The client sends a request, waits, and displays the response.</li></ol></Reveal></Slide>,
+      reference: "Adapted from 9618/11 M/J 2024 · Q5(a)",
+      content: (
+        <article className="reading-slide">
+          <h2>Banking on a smartphone</h2>
+          <p>A customer uses a smartphone app to access a bank account. The system uses the client–server model.</p>
+          <p className="reading-question"><b>Describe the roles</b> of the different devices in this model. <strong>[4]</strong></p>
+          <Reveal id="bank-model" visible={revealed.has("bank-model")} onToggle={toggleReveal}>
+            <ol>
+              <li>The smartphone app is the <strong>client</strong>.</li>
+              <li>It sends a request, waits for the response and displays the result.</li>
+              <li>The bank’s system is the <strong className="reading-second">server</strong>.</li>
+              <li>It receives and processes the request and returns the result.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
     },
     {
       time: "3 min · cumulative 40", core: true,
       focus: "Close with a compact decision sequence students can retrieve next lesson.",
-      prompt: "Students explain each line without looking back, then complete Homework 07.",
+      prompt: "Look for one shared version, WAN, client–server and thin clients. Ask for evidence from the scenario.",
       source: "Syllabus 2.1 synthesis; Coursebook pp.26–29.",
-      content: <Slide number="10" eyebrow="EXIT · FOUR DECISIONS" sourceLabel="TEXTBOOK pp.26–29" syllabusLabel="2.1 · CHECKPOINT" title="Name the scope, model, roles and workload." className="l7-readable l7-exit-clean"><section className="l7-exit-list"><p><b>1 · SCOPE</b><span>LAN or WAN?</span></p><p><b>2 · MODEL</b><span>Client-server or peer-to-peer?</span></p><p><b>3 · ROLES</b><span>Who requests? Who provides?</span></p><p><b>4 · WORKLOAD</b><span>Thin or thick client?</span></p></section><div className="l7-homework"><b>HOMEWORK 07</b><span>22 marks · 8 authentic Paper 1 questions · inline mark schemes</span><strong>HOMEWORK TAB ↑</strong></div></Slide>,
+      reference: "Textbook pp. 26–29",
+      content: (
+        <article className="reading-slide">
+          <h2>Can you explain this network?</h2>
+          <p>A school connects two campuses in different cities. Staff use a central server to run the timetable software. Their terminals send input and display the results.</p>
+          <ol className="reading-prompts">
+            <li>What do staff gain by sharing one timetable?</li>
+            <li>Is the link between the campuses a <strong>LAN</strong> or a <strong className="reading-second">WAN</strong>? Why?</li>
+            <li>Which device requests the timetable? Which provides it?</li>
+            <li>Are the terminals <strong>thin</strong> or <strong className="reading-second">thick</strong> clients? What tells you?</li>
+          </ol>
+          <p className="reading-note">Homework 07 · 8 Paper 1 questions · 22 marks</p>
+        </article>
+      ),
     },
     {
       time: "6 min", core: false,
       focus: "Provide a slower worked example for students who need more concrete network benefits.",
       prompt: "For each benefit, ask what is shared and who gains.",
       source: "Coursebook pp.27–28; syllabus 2.1 purpose and benefits.",
-      content: <Slide number="E1" eyebrow="OPTIONAL SUPPORT · SYLLABUS CONTENT" sourceLabel="TEXTBOOK pp.27–28" syllabusLabel="2.1 · PURPOSE" title="Replace vague benefits with named actions." className="l7-readable l7-support"><section className="l7-benefit-list"><article><b>SHARE DATA</b><p>Authorised users work with common files.</p></article><article><b>SHARE RESOURCES</b><p>Many users access printers, storage or software.</p></article><article><b>COMMUNICATE</b><p>Users and devices exchange messages.</p></article><article><b>MANAGE CENTRALLY</b><p>Accounts, security and backups are controlled together.</p></article></section><p className="l7-keyline"><b>Exam warning</b><span>“It is easier” is not a complete benefit. Name what becomes possible.</span></p></Slide>,
+      reference: "Textbook pp. 27–28",
+      content: (
+        <article className="reading-slide">
+          <h2>Why connect computers?</h2>
+          <dl className="reading-list">
+            <div><dt>Share data</dt><dd>Teachers open the same up-to-date timetable.</dd></div>
+            <div><dt>Share resources</dt><dd>A whole class can use a single printer.</dd></div>
+            <div><dt>Communicate</dt><dd>Staff send messages between campuses.</dd></div>
+            <div><dt>Manage access</dt><dd>One administrator can set permissions and schedule backups.</dd></div>
+          </dl>
+          <p className="reading-note">When you give a benefit, name the task that becomes easier and who benefits.</p>
+        </article>
+      ),
     },
     {
       time: "7 min", core: false,
       focus: "Offer additional model-selection practice without adding new syllabus content.",
       prompt: "Students complete both justification chains orally or in writing.",
       source: "Syllabus-style original practice based on 2.1 model justification.",
-      content: <Slide number="E2" eyebrow="OPTIONAL SUPPORT · SYLLABUS CONTENT" sourceLabel="ORIGINAL PRACTICE" syllabusLabel="2.1 · JUSTIFY" title="Choose the model from the requirement, not from habit." className="l7-readable l7-support"><section className="l7-two-column"><article><span>ONLINE SHOP</span><h3>What matters?</h3><p>One consistent stock database, secure customer accounts and continuous availability.</p></article><article><span>SMALL TEMPORARY TEAM</span><h3>What matters?</h3><p>Quick setup, direct sharing and very low cost; no specialist administrator.</p></article></section><div className="l7-answer-frame"><b>Your turn</b><span>Choose a model and give one linked reason for each scenario.</span></div></Slide>,
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide">
+          <h2>Choose a network model</h2>
+          <p>For each situation, choose <strong>client–server</strong> or <strong className="reading-second">peer-to-peer</strong>. Explain how one feature meets a specific need.</p>
+          <div className="reading-cases">
+            <section><h3>An online shop</h3><p>Customers need secure accounts. Every order must update the same stock records immediately.</p></section>
+            <section><h3>A temporary project team</h3><p>Four people need to share files for one afternoon. They have no budget for a dedicated server.</p></section>
+          </div>
+        </article>
+      ),
     },
     {
       time: "5 min", core: false,
       focus: "Repair three common misconceptions explicitly.",
       prompt: "Students correct every statement using one precise sentence.",
       source: "Misconception check derived from syllabus 2.1 and Coursebook pp.27–29.",
-      content: <Slide number="E3" eyebrow="OPTIONAL SUPPORT · MISCONCEPTION CHECK" sourceLabel="TEXTBOOK pp.27–29" syllabusLabel="2.1 · PRECISION" title="Three statements that lose marks." className="l7-readable l7-support"><section className="l7-misconceptions"><article><b>“A WAN is the internet.”</b><p>No. A WAN connects a large geographical area; the internet is a global network of networks.</p></article><article><b>“A server is always a powerful computer.”</b><p>Server describes a role: it provides a service or resource to clients.</p></article><article><b>“Thin client means a small computer.”</b><p>Thin describes dependence on server-side processing and resources.</p></article></section></Slide>,
+      reference: "Textbook pp. 27–29",
+      content: (
+        <article className="reading-slide">
+          <h2>Correct these three statements</h2>
+          <div className="reading-cases reading-corrections">
+            <section><h3>“A WAN is the internet.”</h3><p>A WAN links distant sites. A bank can operate a private WAN.</p></section>
+            <section><h3>“A server must be a powerful computer.”</h3><p>Any computer that provides a service to a client can act as a server.</p></section>
+            <section><h3>“A thin client is a small computer.”</h3><p>A thin client relies on the server for most processing, whatever its size.</p></section>
+          </div>
+        </article>
+      ),
     },
   ];
 
   const homework = <HomeworkSheet lessonNumber="07" title="Network Foundations and Models" marks={22} minutes={35} syllabusLabel="SYLLABUS 2.1 · p.16" sourceLabel="8 AUTHENTIC PAPER 1 QUESTIONS" instructions="Answer every question. All wording is taken from Cambridge 9618 question papers; the answer toggle gives a concise version of the corresponding published mark scheme. Write one distinct point for each mark." sections={homeworkSections} />;
 
-  return <LessonShell lessonNumber="07" defaultCoreOnly textbookHref="../textbook/lesson-07/" textbookLabel="Coursebook reading · pp.26–29" chapterNoteHref="../notes/chapters/#as-2" chapterNoteLabel="Chapter 2 ZNotes" slides={slides} homework={homework} courseMapHref="../?view=roadmap" additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]} sourceSummary="Official 2027–2029 syllabus 2.1 p.16 · Coursebook Chapter 2 printed pp.26–29 · Chapter 2 ZNotes · original 2021 and 2023–2025 Paper 1 question papers and published mark schemes." sourceDetail="This sample deliberately limits Lesson 07 to network purpose, LAN/WAN, client-server, peer-to-peer, and thin/thick clients. Topologies and packet paths move to Lesson 08 so the core route remains teachable in 40 minutes. Homework sources: 9618/11 M/J 2021 Q4(a)–(b), 9618/12 M/J 2023 Q1(a),(b),(e), 9618/13 M/J 2023 Q2(a), 9618/11 M/J 2024 Q5(a), and 9618/13 M/J 2025 Q3(c)." />;
+  return <LessonShell lessonNumber="07" minimal defaultCoreOnly textbookHref="../textbook/lesson-07/" textbookLabel="Coursebook reading · pp.26–29" chapterNoteHref="../notes/chapters/#as-2" chapterNoteLabel="Chapter 2 ZNotes" slides={slides} homework={homework} courseMapHref="../#as-2" additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]} sourceSummary="Official 2027–2029 syllabus 2.1 p.16 · Coursebook Chapter 2 printed pp.26–29 · Chapter 2 ZNotes · original 2021 and 2023–2025 Paper 1 question papers and published mark schemes." sourceDetail="Homework questions come from 9618/11 M/J 2021 Q4(a)–(b), 9618/12 M/J 2023 Q1(a),(b),(e), 9618/13 M/J 2023 Q2(a), 9618/11 M/J 2024 Q5(a), and 9618/13 M/J 2025 Q3(c)." />;
 }

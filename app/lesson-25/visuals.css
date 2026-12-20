@@ -1,0 +1,14 @@
+.os-memory, .os-cpu { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.os-memory small, .os-cpu small { display: block; margin-bottom: .35em; color: var(--subtle); font-size: .8em; }
+.os-memory span, .os-cpu > span { display: block; padding: .75em 0; font-size: .88em; font-weight: 600; color: var(--heading); background: #eef1f6; }
+.os-memory [data-owner="Free"] span { background: white; color: var(--subtle); outline: 1px dashed #a8b4c2; outline-offset: -1px; font-weight: 400; }
+.os-memory [data-owner="Editor"] span, .os-cpu > span[aria-current] { color: var(--accent); background: #e8edff; }
+.os-memory [data-owner="Player"] span { color: var(--teal); background: #e3f5f0; }
+.os-memory [data-owner="Browser"] span { color: var(--warm); background: #fff2e7; }
+.os-memory figcaption { grid-column: 1 / -1; margin-top: .5em; color: var(--subtle); font-size: .9em; }
+.os-cpu { grid-template-columns: repeat(6,1fr); }
+.os-cpu > span[aria-current] { box-shadow: inset 0 -3px var(--accent); }
+@media (max-width: 800px) {
+  .os-memory { grid-template-columns: repeat(4,1fr); row-gap: .6em; font-size: min(5.4cqi, 18px); }
+  .os-cpu { grid-template-columns: repeat(3,1fr); }
+}

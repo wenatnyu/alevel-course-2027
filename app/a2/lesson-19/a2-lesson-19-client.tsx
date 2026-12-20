@@ -1,54 +1,193 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip, WorkedBoard } from "../../_components/a2-theory-lesson";
-import { PageFrameMap } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Paging and address translation", subtitle: "Keep pages logical and frames physical", marks: 10,
-    questions: [
-      { id: "a2-19-1", marks: 3, lines: 5, prompt: <><b>Define a page, a frame and a page table.</b></>, answer: <p>A page is a fixed-size block of a process&apos;s logical address space <em>[1]</em>. A frame is an equal-sized block of physical RAM <em>[1]</em>. A page table maps page numbers to frame numbers/presence information <em>[1]</em>.</p> },
-      { id: "a2-19-2", marks: 3, lines: 6, prompt: <><b>Explain how the logical address (page 3, offset 120)</b> is translated when page table entry 3 contains frame 8.</>, answer: <p>The page number 3 indexes the page table <em>[1]</em>; the entry supplies physical frame 8 <em>[1]</em>; the offset remains 120, giving physical location frame 8, offset 120 <em>[1]</em>.</p> },
-      { id: "a2-19-3", marks: 4, lines: 7, prompt: <><b>Explain what happens after a page fault</b> when no free frame exists.</>, answer: <p>The OS detects that the required page is not resident in RAM <em>[1]</em>; selects a victim page/frame using a replacement method <em>[1]</em>; writes the victim back if modified and loads the required page from secondary storage <em>[1]</em>; updates the page table and restarts/resumes the instruction <em>[1]</em>.</p> },
+const spec = {
+  lessonNumber: "19",
+  chapter: "16",
+  chapterTitle: "System Software",
+  title: "Paging, virtual memory and segmentation",
+  tagline: "Follow a memory request from its logical address to the correct frame in RAM.",
+  syllabus: "16.1",
+  textbook: "TEXTBOOK CH.20 · pp.372–375",
+  objectives: [
+    "Explain why a process can use a larger address space than the available RAM.",
+    "Use a page table and distinguish paging from segmentation.",
+    "Explain page replacement and how repeated faults can cause disk thrashing.",
+  ],
+  starter: {
+    prompt: "A program has three pages of code. Can it run with space in RAM for just two?",
+    answer: "Yes. Only the pages it currently needs must be resident. The OS can bring in a missing page from storage when needed.",
+  },
+  conceptTitle: "What actually sits in RAM?",
+  concepts: [
+    { label: "Virtual memory", text: "Each process uses logical addresses. The OS can keep inactive data on secondary storage, allowing a larger address space than the RAM available." },
+    { label: "Pages and frames", text: "Paging divides the logical space into equal-sized pages. Each resident page fits into one same-sized frame in physical memory." },
+    { label: "Page table", text: "Use the page number to find its entry. The presence flag says whether the page is in RAM. If present, the entry gives its frame number." },
+    { label: "Page fault", text: "A valid page is absent. The process must wait while the OS obtains the page from storage. Another ready process can run." },
+    { label: "Page replacement", text: "With no free frame, evict a page. First in first out (FIFO) removes the oldest arrival. Least recently used (LRU) checks last access. Save any changes first." },
+    { label: "Disk thrashing", text: "Active pages keep replacing each other. The system spends more time transferring pages between RAM and disk than doing useful work." },
+  ],
+  model: {
+    title: "A page number can change into a frame number",
+    code: "Logical page   Present   Frame\n     0            1        1\n     1            1        3\n     2            0        —\n\nOne page = 16 locations\nFrame 1 holds addresses 16–31\nFrame 3 holds addresses 48–63",
+    caption: "Pages of 16 locations. Page 0 is in frame 1, page 1 in frame 3 and page 2 is absent.",
+    note: "Read across row 1. The process sees page 1, but RAM holds it in frame 3. Keep the position within the page, called the offset. Figure 20.06 starts counting at 0.",
+  },
+  worked: {
+    title: "Where is logical address 19?",
+    prompt: "A page holds 16 locations. Page 0 maps to frame 1. Page 1 maps to frame 3. Page 2 is absent.",
+    steps: [
+      "Split 19 into a page number and an offset.",
+      "Look up that page’s frame.",
+      "Start at the frame’s first address and add the same offset.",
+    ],
+    answer: "19 = 1 × 16 + 3. Page 1 is in frame 3, so the physical address is 3 × 16 + 3 = 51. A request for address 32 would instead cause a page fault.",
+  },
+  comparison: {
+    title: "Paging vs segmentation",
+    rows: [
+      { term: "Division", distinction: "Pages have a fixed size. Segments can vary in size.", example: "One logical segment may hold code and another the data." },
+      { term: "Address", distinction: "A page number selects a frame. A segment number selects a base address and size.", example: "An offset measures the position from the start of either block." },
+      { term: "Placement", distinction: "Any free frame fits a page. A segment needs a large enough continuous space in simple segmentation.", example: "Separate gaps of 2 and 3 units cannot hold a single 4-unit segment." },
     ],
   },
-  {
-    code: "B", title: "Virtual memory and replacement", subtitle: "Explain the mechanism and its cost", marks: 10,
-    questions: [
-      { id: "a2-19-4", marks: 3, lines: 6, prompt: <><b>Explain how virtual memory allows a process to use more memory than its current RAM allocation.</b></>, answer: <p>Only currently needed pages are kept in RAM <em>[1]</em>; other pages are stored on secondary storage/backing store <em>[1]</em>; the OS swaps/pages data in and out on demand, presenting a larger logical address space <em>[1]</em>.</p> },
-      { id: "a2-19-5", marks: 3, lines: 5, prompt: <><b>Distinguish FIFO and LRU page replacement.</b></>, answer: <p>FIFO replaces the page that entered RAM earliest/has been resident longest <em>[1]</em>. LRU replaces the page that has not been referenced for the longest time <em>[1]</em>; therefore the two algorithms use different histories and can choose different victims <em>[1]</em>.</p> },
-      { id: "a2-19-6", marks: 4, lines: 7, prompt: <><b>Explain disk thrashing and its effect on performance.</b></>, answer: <p>Too few frames/too many active working sets cause frequent page faults <em>[1]</em>; pages are repeatedly transferred between RAM and secondary storage <em>[1]</em>; disk access is much slower than RAM <em>[1]</em>, so the system spends more time swapping than executing useful instructions and performance collapses <em>[1]</em>.</p> },
+  practice: {
+    title: "What if the blocks have different sizes?",
+    prompt: "Segmentation gives a program variable-sized logical blocks, such as code and data. A segment table lists each block’s start and length. Segment 2 starts at 400 and has length 60. Which offsets are valid? How does this differ from paging?",
+    cues: [
+      "Start the offset at 0.",
+      "Think about whether every block must have the same length.",
     ],
+    answer: "Offsets 0–59 are valid, giving addresses 400–459. Other segments can have different lengths. In paging every page has the same length and can fit in any free frame.",
   },
-  {
-    code: "C", title: "Segmentation and comparison", subtitle: "Use logical units, variable sizes and tables", marks: 10,
-    questions: [
-      { id: "a2-19-7", marks: 3, lines: 6, prompt: <><b>Describe segmentation for memory management.</b></>, answer: <p>A program is divided into variable-sized logical units such as code, data or procedures <em>[1]</em>. A logical address contains a segment identifier and an offset <em>[1]</em>; a segment table maps each segment to its base/limit in physical memory <em>[1]</em>.</p> },
-      { id: "a2-19-8", marks: 3, lines: 6, prompt: <><b>Give three differences between paging and segmentation.</b></>, answer: <p>Pages are fixed size whereas segments are variable size <em>[1]</em>; pages are implementation blocks whereas segments match logical program units <em>[1]</em>; paging can cause internal fragmentation whereas segmentation can cause external fragmentation <em>[1]</em>.</p> },
-      { id: "a2-19-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Describe segmentation and explain how disk thrashing can occur.</b></p><p>Adapted from 9618/31 O/N 2024 Q8. [4 adapted marks]</p></>, answer: <p>Segmentation creates variable-sized, named/logical program sections <em>[1]</em>, mapped through a segment table using segment identifier plus offset <em>[1]</em>. Thrashing occurs when repeated page faults cause excessive transfers between RAM and secondary storage <em>[1]</em>, leaving little time for useful processing and greatly reducing performance <em>[1]</em>.</p> },
+  pitfalls: [
+    "A page belongs to logical memory. A frame is a slot in physical RAM.",
+    "A page fault needs a replacement only if no suitable free frame exists.",
+    "One fault is normal. Thrashing describes repeated transfers that dominate processing time.",
+  ],
+  examMethod: [
+    "Identify the missing page and the frame to use.",
+    "Explain what happens to the old page, then the new one.",
+    "Update both page-table entries before retrying the interrupted instruction.",
+  ],
+  papers: [
+    {
+      source: "9618/31 O/N 2024 · Q8(a)",
+      marks: "4 MARKS",
+      prompt: "Describe how an OS can use segmentation to manage a program’s memory. Include how a logical address locates data.",
+      cues: [
+        { label: "Division", text: "What gives each logical unit its size?" },
+        { label: "Lookup", text: "Which part of the address selects a table entry?" },
+      ],
+      answer: "Divide the logical space into variable-sized segments. Give each a number and length. Load the required segments into RAM. The segment number indexes a table giving the base and length. Add a valid offset to the base.",
+    },
+    {
+      source: "9618/32 O/N 2023 · Q5(a–b)",
+      marks: "5 MARKS",
+      prompt: "Why might an OS need virtual memory? Explain the circumstances under which disk thrashing can occur.",
+      cues: [
+        { label: "Capacity", text: "What if several running programs need more than the available RAM?" },
+        { label: "Pattern", text: "What if the next instruction needs the page just removed?" },
+      ],
+      answer: "Several programs may need more memory than the available RAM. Inactive pages can stay on disk. If the active pages cannot fit, a process may repeatedly need pages it just evicted. Faults and disk transfers then consume more time than execution.",
+    },
+  ],
+  exit: [
+    "Does a presence flag of 0 mean the page contains zeros?",
+    "What does FIFO evict?",
+    "Why can a segment be larger than another segment?",
+  ],
+  exitAnswers: [
+    "No. In this table the page is absent from RAM.",
+    "The page that entered the replacement pool earliest.",
+    "Segment sizes can follow the sizes of logical units such as code or data.",
+  ],
+  retrieval: [
+    "Why can the process still run if its frames are separated?",
+    "A was loaded before B, but A was just read. Which page does LRU evict?",
+    "What happens to a process waiting for its missing page to arrive?",
+  ],
+  retrievalAnswers: [
+    "The page table maps each page independently to its own frame.",
+    "B, if only A and B are eligible and B was used less recently.",
+    "It blocks during the read and becomes ready when the page is available.",
+  ],
+  homework: {
+    instructions: "Number pages, frames and offsets from 0. Give the reason for each replacement decision.",
+    sections: [
+      {
+        code: "A", title: "Logical and physical memory", subtitle: "Use the correct unit for each address.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "Explain what virtual memory is and how secondary storage makes it possible.",
+            answer: "The logical address space can exceed physical RAM. Secondary storage holds inactive pages. The OS moves pages into RAM as they are required.",
+            source: "9618/31 O/N 2022 Q8(a)",
+          },
+          {
+            marks: 1, lines: 2,
+            prompt: "State how the sizes of blocks in paging and segmentation differ.",
+            answer: "Pages have a fixed size. Segments can have different sizes.",
+            source: "9618/31 O/N 2022 Q8(b)",
+          },
+          {
+            marks: 6,
+            prompt: "Each page holds 8 locations. Page 0 is in frame 3, page 1 in frame 2 and page 2 on disk. For logical addresses 5, 11 and 17, give the page and offset, then the physical address or event.",
+            answer: "5 is page 0, offset 5, giving 3 × 8 + 5 = 29. 11 is page 1, offset 3, giving 2 × 8 + 3 = 19. 17 is page 2, offset 1. Access causes a page fault.",
+          },
+        ],
+      },
+      {
+        code: "B", title: "When RAM fills up", subtitle: "Trace the page, the frame and the table.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "Only A and B are resident. A arrived first, B arrived second, then A was read again. C is requested. Compare FIFO and LRU.",
+            answer: "FIFO evicts A because it was loaded first. LRU evicts B because A was accessed more recently. Reading A changes recency but leaves load order unchanged.",
+          },
+          {
+            marks: 4,
+            prompt: "A page fault occurs with no free frame. The chosen page has been modified. Outline how the OS handles the fault and resumes the process.",
+            answer: "Write the changed page back to storage. Mark it absent and load the needed page into its frame. Set the new page’s frame and presence flag. When scheduled, the process retries the instruction.",
+          },
+          {
+            marks: 3,
+            prompt: "Explain disk thrashing and its effect on performance.",
+            answer: "When active pages cannot all fit, processes repeatedly replace pages that they soon need again. Frequent page transfers involve slow disk access. More time goes on moving pages than executing useful instructions.",
+            source: "9618/31 O/N 2024 Q8(b)",
+          },
+        ],
+      },
+      {
+        code: "C", title: "Connect the OS concepts", subtitle: "Apply the rules to new examples.",
+        questions: [
+          {
+            marks: 5,
+            prompt: "Name the OS concept for each action in order. Give programs the appearance of running together, select the next ready process, respond to a device signal, manage fixed-size pages, and use disk space to extend available memory.",
+            answer: "Multi-tasking, scheduling, interrupt handling, paging and virtual memory.",
+            source: "9618/32 M/J 2021 Q3(a)",
+          },
+          {
+            marks: 3,
+            prompt: "A segment starts at 1200 and has length 80. Explain how the segment table is used for offsets 75 and 80.",
+            answer: "Use the segment number to find its base and length. Offset 75 gives 1275. Offset 80 is outside the valid range 0–79.",
+          },
+          {
+            marks: 2,
+            prompt: "A process repeatedly reads pages A, B and C in order. With two frames and FIFO replacement, why can a third frame improve performance so much?",
+            answer: "With two frames each page is evicted just before it is needed again. Three frames hold the entire sequence, so after the initial loads the reads hit in RAM.",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "Two frames start empty. For A, B, A, C, A, B, count the page faults under FIFO and LRU.",
+      answer: "FIFO gives five faults, on requests 1, 2, 4, 5 and 6. LRU gives four, on 1, 2, 4 and 6. The third request keeps A recent under LRU.",
+    },
   },
-];
+  sourceSummary: "Syllabus 16.1 · Coursebook Chapter 20, pp.372–375 · Paper 3",
+  sourceDetail: "Section 20.04 and Figure 20.06 supply the page table. The numeric trace illustrates address translation. FIFO and LRU are examples of replacement policies. Cited items adapt Paper 3. Other exercises are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson19Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Introduce memory management as a mapping problem.", prompt: "How can one process see a large continuous space when RAM is small and fragmented?", source: "2027–2029 syllabus 16.1; coursebook Chapter 20 printed pp.372–375.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch20" syllabusLabel="SYLLABUS 16.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 19 · 2-HOUR SESSION</span><h1>Logical space.<br /><em>Physical limits.</em></h1><p>paging · virtual memory · segmentation · replacement · thrashing</p></div><div className="a2-at-hero" role="img" aria-label="Logical pages map onto physical memory frames"><strong>MEMORY MANAGER</strong><span>PAGE</span><span>FRAME</span><span>TABLE</span><span>DISK</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every current memory-management objective.", prompt: "Which requirement asks for a direct comparison?", source: "Official 2027–2029 syllabus p.35.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · REQUIRED" title="Know the structures, trace a miss, compare methods and explain failure." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "FIXED", title: "Paging", body: "Pages map to equal-sized frames." }, { eyebrow: "LOGICAL", title: "Segmentation", body: "Variable-sized program units." }, { eyebrow: "EXTEND", title: "Virtual memory", body: "Disk supports a larger logical space." }, { eyebrow: "COST", title: "Thrashing", body: "Excessive swapping destroys performance." }]} /></Slide> },
-    { time: "5 min", focus: "Define paging without confusing a page with a frame.", prompt: "Which object belongs to the process, and which belongs to RAM?", source: "Coursebook §20.04 pp.372–373.", content: <Slide number="03" eyebrow="PAGES AND FRAMES" sourceLabel="TEXTBOOK pp.372–373" syllabusLabel="16.1 · PAGING" title="Fixed-size logical pages fit fixed-size physical frames." className="a2-slide a2-at-slide"><CompareTable headers={["Page", "Frame"]} rows={[["block of logical/process address space", "block of physical main memory"], ["identified by page number", "identified by frame number"], ["may currently be on disk", "exists in RAM"], ["fixed size", "same fixed size as a page"]]} /></Slide> },
-    { time: "6 min", focus: "Show non-contiguous allocation through a page table.", prompt: "Where is P1, and what will accessing it cause?", source: "Coursebook §20.04 pp.372–373.", content: <Slide number="04" eyebrow="PAGE TABLE MAP" sourceLabel="TEXTBOOK pp.372–373" syllabusLabel="16.1 · PAGING" title="Consecutive logical pages do not need consecutive frames." className="a2-slide a2-at-slide"><PageFrameMap /></Slide> },
-    { time: "6 min", focus: "Translate a logical address into a physical location.", prompt: "Which part changes and which part is preserved?", source: "Coursebook §20.04 pp.372–373.", content: <Slide number="05" eyebrow="ADDRESS TRANSLATION" sourceLabel="TEXTBOOK pp.372–373" syllabusLabel="16.1 · PAGING" title="Translate the page number; keep the offset." className="a2-slide a2-at-slide"><WorkedBoard label="Logical address = page 3, offset 120"><p>Use page number <code>3</code> to index the page table. If <code>P3 → frame 8</code>, the physical location is <code>frame 8, offset 120</code>.</p></WorkedBoard></Slide> },
-    { time: "6 min", focus: "Explain virtual memory as an illusion backed by disk.", prompt: "Does virtual memory increase physical RAM?", source: "Coursebook §20.04 pp.373–374; 9618/31 O/N 2022 Q8.", content: <Slide number="06" eyebrow="VIRTUAL MEMORY" sourceLabel="9618/31 O/N 2022 · Q8" syllabusLabel="16.1 · VIRTUAL MEMORY" title="Only the current working pages need to occupy RAM." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "LOGICAL SPACE", title: "Process addresses many pages" }, { eyebrow: "RAM", title: "Keeps active pages" }, { eyebrow: "BACKING STORE", title: "Holds absent pages" }, { eyebrow: "OS", title: "Moves pages on demand" }]} /></Slide> },
-    { time: "6 min", focus: "Trace the complete page-fault path.", prompt: "Why is a page fault not the same as a program error?", source: "Coursebook pp.373–374.", content: <Slide number="07" eyebrow="PAGE FAULT" sourceLabel="TEXTBOOK pp.373–374" syllabusLabel="16.1 · PAGE REPLACEMENT" title="An absent page triggers operating-system recovery." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "REFERENCE", title: "CPU requests absent page" }, { eyebrow: "TRAP", title: "OS handles page fault" }, { eyebrow: "LOAD", title: "Page moves disk → frame" }, { eyebrow: "RESUME", title: "Table updated; instruction retried" }]} /></Slide> },
-    { time: "6 min", focus: "Explain why a victim page may be required.", prompt: "What extra action is needed if the chosen page was modified?", source: "Syllabus asks how pages can be replaced; coursebook pp.373–374.", content: <Slide number="08" eyebrow="MAKE SPACE" sourceLabel="TEXTBOOK pp.373–374" syllabusLabel="16.1 · REPLACE PAGES" title="With no free frame, the OS evicts a resident page." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "SELECT", title: "Victim page", body: "Use a replacement policy." }, { eyebrow: "WRITE BACK", title: "If modified", body: "Preserve its changed data on disk." }, { eyebrow: "UPDATE", title: "Page table", body: "Mark victim absent; new page present." }]} /></Slide> },
-    { time: "6 min", focus: "Compare two concrete page-replacement approaches.", prompt: "Oldest resident and least recently accessed: are they always the same page?", source: "Coursebook §20.04 page-replacement discussion.", content: <Slide number="09" eyebrow="REPLACEMENT EXAMPLES" sourceLabel="TEXTBOOK pp.373–374" syllabusLabel="16.1 · HOW PAGES ARE REPLACED" title="FIFO remembers arrival; LRU remembers access." className="a2-slide a2-at-slide"><CompareTable headers={["Method", "Victim chosen", "Strength", "Cost / risk"]} rows={[["FIFO", "page loaded earliest", "simple queue", "may remove a frequently used page"], ["LRU", "page unused for longest", "uses recent locality", "must track/approximate references"]]} /></Slide> },
-    { time: "6 min", focus: "Define segmentation through program meaning.", prompt: "Why might code, data and procedures need different sizes?", source: "Coursebook §20.04 pp.374–375; 9618/31 O/N 2024 Q8.", content: <Slide number="10" eyebrow="SEGMENTATION" sourceLabel="9618/31 O/N 2024 · Q8" syllabusLabel="16.1 · SEGMENTATION" title="A segment is a variable-sized logical section of a program." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "SEGMENT 0", title: "Code", body: "Executable instructions." }, { eyebrow: "SEGMENT 1", title: "Data", body: "Global/static values." }, { eyebrow: "SEGMENT 2", title: "Procedure", body: "A meaningful module with its own length." }]} /></Slide> },
-    { time: "7 min", focus: "Translate a segmented logical address safely.", prompt: "What does the offset mean, and what does the limit protect?", source: "Coursebook pp.374–375; 2024 Paper 31 mark scheme interpreted consistently.", content: <Slide number="11" eyebrow="SEGMENT TABLE" sourceLabel="TEXTBOOK pp.374–375" syllabusLabel="16.1 · SEGMENTATION" title="Segment identifier selects base and limit; offset selects a location inside it." className="a2-slide a2-at-slide"><WorkedBoard label="Logical address = segment 2, offset 40"><p>Read segment 2&apos;s <strong>base address</strong> and <strong>limit/length</strong>. Check <code>40 &lt; limit</code>; then physical address = <code>base + 40</code>.</p></WorkedBoard></Slide> },
-    { time: "7 min", focus: "Compare paging and segmentation on fixed versus logical organisation.", prompt: "Which method is more exposed to external fragmentation?", source: "Syllabus p.35; coursebook pp.372–375.", content: <Slide number="12" eyebrow="PAGING VS SEGMENTATION" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · DIFFERENCE" title="One divides by equal size; the other divides by program meaning." className="a2-slide a2-at-slide"><CompareTable headers={["Paging", "Segmentation"]} rows={[["fixed-size pages", "variable-size segments"], ["implementation/memory blocks", "logical units: code, data, procedures"], ["page number + offset", "segment identifier + offset"], ["internal fragmentation possible", "external fragmentation possible"], ["page table", "segment table with base + limit"]]} /></Slide> },
-    { time: "7 min", focus: "Explain disk thrashing as a feedback loop.", prompt: "Why does adding more active processes sometimes reduce throughput?", source: "Coursebook §20.04 pp.373–374; 9618/31 O/N 2024 Q8(b).", content: <Slide number="13" eyebrow="DISK THRASHING" sourceLabel="9618/31 O/N 2024 · Q8(b)" syllabusLabel="16.1 · THRASHING" title="Too few resident working pages cause page fault after page fault." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "PRESSURE", title: "Too few frames" }, { eyebrow: "FAULT", title: "Needed page absent" }, { eyebrow: "SWAP", title: "Slow disk transfer" }, { eyebrow: "COLLAPSE", title: "More swapping than execution" }]} /></Slide> },
-    { time: "8 min", focus: "Answer segmentation and thrashing in an authentic exam format.", prompt: "Keep segment length separate from offset.", source: "Adapted from Cambridge 9618/31 O/N 2024 Q8.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 O/N 2024 · Q8" syllabusLabel="16.1 · 7 MARKS" title="Describe the structure, then explain the performance failure." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/31 O/N 2024 · Q8 · ADAPTED" marks={7} prompt={<p>Describe segmentation for memory management. Then explain what disk thrashing means and why it reduces performance. [7]</p>} answer={<ul><li>Program divided into named/logical, variable-sized segments such as code or data. [2]</li><li>Logical address uses segment identifier plus offset; segment table maps to a physical base and checks a limit. [2]</li><li>Frequent page faults cause repeated RAM↔disk transfers. [2]</li><li>Disk is slow, so little useful execution occurs. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve every memory-management distinction.", prompt: "Students complete: page is to frame as segment is to…", source: "Syllabus 16.1 synthesis; coursebook Chapter 20 pp.372–375.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch20 · SYLLABUS p.35" syllabusLabel="16.1 · CHECKPOINT" title="Map, load, replace—and recognise when swapping takes over." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>PAGE</span><p>Fixed logical block.</p></article><article><span>FRAME</span><p>Equal-sized RAM block.</p></article><article><span>SEGMENT</span><p>Variable logical unit.</p></article><article><span>THRASH</span><p>Excessive page swapping.</p></article></section><div className="homework-callout"><b>HOMEWORK 19</b><span>30 marks · paging, segmentation and virtual memory</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="19" title="Paging, virtual memory and segmentation" syllabusLabel="SYLLABUS 16.1" sourceLabel="TEXTBOOK Ch20 · pp.372–375" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 16.1 p.35 · endorsed coursebook Chapter 20 printed pp.372–375 · verified 2022–2024 Paper 3 questions and mark schemes" sourceDetail="The lesson keeps logical pages distinct from physical frames, traces address translation and page faults, compares paging with segmentation, and explains replacement and disk thrashing without treating virtual memory as extra RAM." />;
+  return <PaperThreeLesson spec={spec} />;
 }

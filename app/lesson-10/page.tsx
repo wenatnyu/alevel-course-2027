@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import "../chapter2-lessons.css";
 import Lesson10Client from "./lesson-10-client";
 
 const title = "AS Computer Science · Lesson 10";
-const description = "A 40-minute Cambridge 9618 core lesson with optional extension on IPv4, IPv6, subnetting, public and private addressing, URLs and DNS.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "Compare IPv4 and IPv6, explore a school network and follow a URL through DNS to a web server in Cambridge 9618 section 2.1.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("lesson-10/", siteUrl).toString();
 

@@ -1,144 +1,103 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import {
-  A2TheoryLesson,
-  BinaryPointScale,
-  BitRegister,
-  ConceptCards,
-  ExamPractice,
-  FlowStrip,
-  WorkedBoard,
-} from "../../_components/a2-theory-lesson";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Encode real values", subtitle: "Convert, normalise, fit both fields and decode-check", marks: 10,
-    questions: [
-      {
-        id: "a2-05-1", marks: 3, lines: 6,
-        prompt: <><b>Encode +18.75</b> using a 10-bit mantissa and 6-bit exponent. Show working.</>,
-        answer: <p><code>18.75 = 10010.11₂</code> <em>[1]</em>; normalised form is <code>0.1001011 × 2⁵</code> <em>[1]</em>; final answer <code>0100101100 │ 000101</code> <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-05-2", marks: 3, lines: 6,
-        prompt: <><b>Encode −18.75</b> in the same 10/6 format.</>,
-        answer: <p>The positive fixed-width mantissa is <code>0100101100</code> <em>[1]</em>. Its two&apos;s complement is <code>1011010100</code> <em>[1]</em>. The exponent remains +5, so the answer is <code>1011010100 │ 000101</code> <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-05-3", marks: 4, lines: 7,
-        prompt: <><b>Encode +0.15625 and −0.15625</b> using an 8-bit mantissa and 4-bit exponent.</>,
-        answer: <p><code>0.15625 = 0.00101₂ = 0.101 × 2⁻²</code> <em>[1]</em>. Positive: <code>01010000 │ 1110</code> <em>[1]</em>. Two&apos;s-complement the mantissa <em>[1]</em> to obtain negative: <code>10110000 │ 1110</code> <em>[1]</em>.</p>,
-      },
+const spec = {
+  lessonNumber: "05",
+  chapter: "13",
+  chapterTitle: "Data Representation",
+  title: "Conversion, normalisation and bit allocation",
+  syllabus: "13.3",
+  textbook: "TEXTBOOK CH.16 · pp.322–324",
+  tagline: "Encode a denary number, make full use of the mantissa and check the result by decoding.",
+  objectives: ["Convert positive and negative values to two’s-complement floating point.", "Normalise without changing the value and explain why this matters.", "Relate the mantissa and exponent widths to precision and range."],
+  starter: { prompt: "Both 0.0011₂ × 16 and 0.11₂ × 4 equal 3. Which form leaves more room for significant bits?", answer: "0.11₂ × 4. With a fixed field width, the first 1 follows the sign bit and more low-order information can fit." },
+  conceptTitle: "When can we stop shifting?",
+  concepts: [
+    { label: "Positive M", text: "For a normalised positive value, M starts with 01. Its value is at least ½ and below 1." },
+    { label: "Negative M", text: "A normalised negative mantissa starts with 10. Its value is at least −1 and strictly below −½." },
+    { label: "Normalisation", text: "For a non-zero mantissa with equal leading bits, shift left and append 0. Subtract 1 from E each time, provided it still fits." },
+    { label: "Significant bits", text: "Removing redundant sign bits makes room for useful low-order bits. Normalisation cannot restore bits lost earlier." },
+    { label: "Precision", text: "More mantissa bits allow more significant digits. At the same exponent, adding one mantissa bit halves the spacing between values." },
+    { label: "Range", text: "More exponent bits allow a wider range of scales. With a fixed total width, this leaves fewer bits for the mantissa." },
+  ],
+  model: {
+    title: "Encode +8.75 with 10 + 4 bits",
+    code: "8 = 1000₂     0.75 = 0.11₂\n\n8.75 = 1000.11₂\n     = 0.100011₂ × 2⁴\n\nM = 0100011000\nE = 0100\n\nStored     0100011000 | 0100",
+    note: "Move the point four places left. Compensate by multiplying by 16. Pad the mantissa on the right. Check that 0.546875 × 16 = 8.75.",
+  },
+  worked: {
+    title: "Encode −7.75 with 10 + 4 bits",
+    prompt: "Use two’s complement. Find a suitable scale, form the negative fraction and check both leading bits.",
+    steps: [
+      "7.75 = 111.11₂. Scale by 2³ so the positive mantissa is 0111110000.",
+      "Invert all ten mantissa bits to get 1000001111. Add 1.",
+      "Check prefix 10. The exponent still represents +3.",
+    ],
+    answer: "1000010000 | 0011. The mantissa is −1 + 1/32. Multiply by 8 to obtain −7.75.",
+  },
+  comparison: {
+    title: "Why does −4 need a different scale?",
+    rows: [
+      { term: "+4", distinction: "M = ½, E = 3. The prefix is 01.", example: "01000000 | 0011" },
+      { term: "−4 first try", distinction: "M = −½, E = 3. The prefix 11 repeats the sign.", example: "11000000 | 0011" },
+      { term: "−4 normalised", distinction: "Shift M left once and decrease E. Now M = −1 and E = 2.", example: "10000000 | 0010" },
+      { term: "Zero", distinction: "M is all zeros. Stop before testing for a non-zero prefix.", example: "00000000 | 0000 represents zero." },
     ],
   },
-  {
-    code: "B", title: "Normalise and allocate", subtitle: "Preserve the value, then explain the precision-range trade-off", marks: 10,
-    questions: [
-      {
-        id: "a2-05-4", marks: 3, lines: 5,
-        prompt: <><b>Normalise <code>00001101 │ 00110</code>.</b></>,
-        answer: <p>Shift the mantissa left three places <em>[1]</em> to <code>01101000</code> <em>[1]</em>; reduce the exponent from +6 to +3, giving <code>01101000 │ 00011</code> <em>[1]</em>. Both forms represent 6.5.</p>,
-      },
-      {
-        id: "a2-05-5", marks: 3, lines: 5,
-        prompt: <><b>Normalise <code>11100100 │ 00101</code>.</b></>,
-        answer: <p>Shift the mantissa left twice <em>[1]</em> to <code>10010000</code> <em>[1]</em>; reduce the exponent from +5 to +3, giving <code>10010000 │ 00011</code> <em>[1]</em>. Both forms represent −7.</p>,
-      },
-      {
-        id: "a2-05-6", marks: 4, lines: 5,
-        prompt: <><b>A 16-bit system changes from 12 mantissa / 4 exponent bits to 10 / 6.</b><p>Explain the two effects.</p></>,
-        answer: <p>The mantissa loses two bits <em>[1]</em>, so precision/accuracy decreases and spacing between stored values grows <em>[1]</em>. The exponent gains two bits <em>[1]</em>, so a larger range of magnitudes can be represented <em>[1]</em>.</p>,
-      },
-    ],
+  practice: {
+    title: "Keep the value while changing the fields",
+    prompt: "Normalise 11100100 | 0011 using an eight-bit mantissa and a four-bit exponent. Check the result in denary.",
+    cues: ["Count the shifts needed to reach 10.", "What cancels each doubling of the signed mantissa?"],
+    answer: "Shift once to 11001000 | 0010. Shift again to 10010000 | 0001. The original gives −0.21875 × 8 = −1.75. The new form gives −0.875 × 2 = −1.75.",
   },
-  {
-    code: "C", title: "Approximation and paper practice", subtitle: "Recognise when a finite mantissa cannot keep the exact value", marks: 10,
-    questions: [
-      {
-        id: "a2-05-7", marks: 4, lines: 7,
-        prompt: <><b>Store 0.1</b> using an 8-bit mantissa, 5-bit exponent and truncation. Give the stored denary value.</>,
-        answer: <p><code>0.1₁₀ = 0.000110011…₂ = 0.110011… × 2⁻³</code> <em>[1]</em>. Stored fields: <code>01100110 │ 11101</code> <em>[1]</em>. Stored value is <code>51/512 = 0.099609375</code> <em>[1]</em>, so it is an approximation <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-05-8", marks: 3, lines: 6,
-        prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Store +201.125</b> using a 10-bit mantissa and 6-bit exponent. State the stored denary value.</p><p>Adapted from 9618/31 O/N 2024 Q1(a). [3]</p></>,
-        answer: <p><code>201.125 = 11001001.001₂ = 0.11001001001 × 2⁸</code> <em>[1]</em>. Only nine fractional mantissa bits fit, giving <code>0110010010 │ 001000</code> <em>[1]</em>. This stores 201.0, losing 0.125 <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-05-9", marks: 3, lines: 6,
-        prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Encode +54.8125</b> using a 12-bit mantissa and 4-bit exponent.</p><p>Adapted from 9618/32 M/J 2024 Q1(b). [3]</p></>,
-        answer: <p><code>54.8125 = 110110.1101₂</code> <em>[1]</em>; normalise with exponent +6 <em>[1]</em>; final answer <code>011011011010 │ 0110</code> <em>[1]</em>.</p>,
-      },
+  pitfalls: [
+    "Count the sign bit inside the mantissa width. Place the implied point immediately after that bit.",
+    "When forming a negative value, take the two’s complement of the mantissa at its full width. Recheck its prefix.",
+    "For a left shift of M, reduce E. For zero, skip the shift loop.",
+  ],
+  examMethod: ["Show the whole and fractional parts in binary.", "Give the shift count and the signed exponent bits.", "Check the two fields separately and decode once."],
+  papers: [
+    {
+      source: "9618/32 M/J 2024 Q1(b)", marks: "3 MARKS",
+      prompt: "Encode +54.8125 using a normalised 12-bit mantissa and a four-bit exponent. Both fields use two’s complement. Show your working.",
+      cues: [{ label: "Fraction", text: "Use ½, ¼ and 1/16." }, { label: "Scale", text: "How many digits are before the point in 110110.1101₂?" }],
+      answer: "54.8125 = 110110.1101₂ = 0.1101101101₂ × 2⁶. E = 6 gives 0110. Pad the mantissa to twelve bits. The stored word is 011011011010 | 0110.",
+    },
+    {
+      source: "9618/31 O/N 2025 Q2(b)", marks: "4 MARKS",
+      prompt: "Encode −76.1875 using a normalised 12-bit mantissa and a four-bit exponent in two’s complement. Show how you form the negative value.",
+      cues: [{ label: "Magnitude", text: "76 = 64 + 8 + 4. The fractional part is ⅛ + 1/16." }, { label: "Negative", text: "Invert the twelve mantissa bits and add 1." }],
+      answer: "+76.1875 = 1001100.0011₂. At E = 7 its positive mantissa is 010011000011. Invert to 101100111100 and add 1. The stored word is 101100111101 | 0111.",
+    },
+  ],
+  exit: ["Why normalise a non-zero number?", "What happens to E after three left shifts?", "Which prefix should −½ have after normalisation?"],
+  exitAnswers: ["Remove redundant sign bits to maximise available precision.", "Subtract three.", "10. Use M = −1 and E = −1."],
+  retrieval: ["How is 0.375 written in binary?", "Which field controls precision?", "Can an all-zero mantissa start with 01 or 10?"],
+  retrievalAnswers: ["0.011₂ because ¼ + ⅛ = 0.375.", "The mantissa.", "No. Zero needs a separate case."],
+  homework: {
+    instructions: "Use two’s complement for both fields throughout. Show the binary conversion and the exponent. Retain the specified widths.",
+    sections: [
+      { code: "A", title: "Normalisation", subtitle: "", questions: [
+        { prompt: "Give the normalised prefixes for both signs. Explain why normalisation helps precision.", answer: "01 for positive, 10 for negative. Removing repeated sign bits gives the available positions to significant bits.", marks: 3 },
+        { prompt: "Explain why 00011110 | 00011000 is unnormalised. Normalise this 8 + 8 word.", answer: "The prefix is 00. Shift left twice and change E from 24 to 22. The result is 01111000 | 00010110.", source: "9618/31 O/N 2022 Q1(c)", marks: 3 },
+        { prompt: "Normalise 11110000 | 0100. Give the shift count, both new fields and the denary check.", answer: "Three shifts give 10000000 | 0001. E falls from 4 to 1. Both −0.125 × 16 and −1 × 2 give −2.", marks: 4 },
+      ] },
+      { code: "B", title: "Encode in normalised two’s complement", subtitle: "", questions: [
+        { prompt: "Encode +124.4375 using 12 mantissa bits and 4 exponent bits.", source: "9618/32 M/J 2025 Q2(a)", answer: "1111100.0111₂ = 0.11111000111₂ × 2⁷. Store 011111000111 | 0111.", marks: 3 },
+        { prompt: "Encode −25.3125 with a 10-bit mantissa and a 6-bit exponent.", source: "9618/31 M/J 2025 Q2(b)", answer: "25.3125 = 11001.0101₂. E = 5. Negate 0110010101 by inverting and adding 1. Store 1001101011 | 000101.", marks: 4 },
+        { prompt: "Give the normalised 8 + 4 representations of +8 and −8. Explain the different exponents.", answer: "+8 is 01000000 | 0100. −8 is 10000000 | 0011. The negative mantissa can equal −1, whereas the positive one cannot reach +1.", marks: 3 },
+      ] },
+      { code: "C", title: "Signed conversions", subtitle: "", questions: [
+        { prompt: "Encode +202 with an 8-bit mantissa and an 8-bit exponent. Show working.", source: "9618/31 O/N 2022 Q1(a)", answer: "202 = 11001010₂. Use E = 8. Store 01100101 | 00001000.", marks: 3, lines: 4 },
+        { prompt: "Now encode −202 in the same format. Show working.", source: "9618/31 O/N 2022 Q1(b)", answer: "Invert 01100101 to 10011010 and add 1. The prefix is 10. Keep E = 8 and store 10011011 | 00001000.", marks: 3, lines: 4 },
+        { prompt: "Encode −49.1875 with a 12-bit mantissa and a 4-bit exponent. Give working.", source: "9618/32 O/N 2024 Q4(b)", answer: "49.1875 = 110001.0011₂. At E = 6 the positive mantissa is 011000100110. Invert and add 1 to give 100111011010 | 0110.", marks: 4, lines: 5 },
+      ] },
     ],
+    challenge: { prompt: "A student keeps shifting 00000000 | 0011 left until its first two mantissa bits differ. Explain what goes wrong and how to handle the input.", answer: "Zero stays zero on every shift, so the stopping test will never succeed. Check for an all-zero mantissa before shifting and return a zero word." },
   },
-];
+  sourceDetail: "Coursebook pp. 322–324, including Worked Example 16.01 and Task 16.01. The 8 + 4 notation gives the mantissa width first. Paper references identify adaptations. Other examples are classroom exercises.",
+  sourceSummary: "Syllabus 13.3 · Coursebook Chapter 16, pp. 322–324 · Paper 3.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson05Client() {
-  const slides: SlideData[] = [
-    {
-      time: "5 min", focus: "Frame encoding as a reversible process, not pattern copying.", prompt: "What evidence would prove an encoded result is correct?", source: "Syllabus 13.3; coursebook Chapter 16 §16.03 printed pp.322–324.",
-      content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch16 §16.03" syllabusLabel="SYLLABUS 13.3" className="a2-slide a2-title a2-dr-slide"><section className="a2-title-grid"><div><span>LESSON 05 · 2-HOUR SESSION</span><h1>Convert. Normalise.<br /><em>Fit. Check.</em></h1><p>Denary to binary · negative mantissas · exponent scale · bit allocation · approximation</p></div><div className="a2-dr-hero-graphic" role="img" aria-label="A denary real number converted into mantissa and exponent fields"><strong>ENCODE</strong><span>13.25</span><span>1101.01</span><span>01101010</span><span>0100</span></div></section></Slide>,
-    },
-    {
-      time: "7 min", focus: "Retrieve binary fractions and give two conversion routes.", prompt: "Build 0.6875 from place values, then verify by repeated multiplication by two.", source: "Coursebook p.323 conversion of representations; AS binary fraction retrieval.",
-      content: <Slide number="02" eyebrow="DENARY FRACTION → BINARY" sourceLabel="TEXTBOOK p.323" syllabusLabel="13.3 · CONVERT" title="Use fractional place values—or multiply the remainder by two." className="a2-slide a2-dr-slide"><BinaryPointScale labels={["½", "¼", "⅛", "¹⁄₁₆", "¹⁄₃₂", "¹⁄₆₄", "¹⁄₁₂₈"]} /><WorkedBoard label="0.6875" result="0.1011₂"><code>0.5 + 0.125 + 0.0625 = 0.6875</code><br /><code>½ + ⅛ + ¹⁄₁₆ → .1011</code></WorkedBoard></Slide>,
-    },
-    {
-      time: "5 min", focus: "Provide a six-step positive encoding workflow.", prompt: "Students identify the step most likely to catch an exponent error.", source: "Coursebook pp.323–324; recent Paper 3 mark-scheme working points.",
-      content: <Slide number="03" eyebrow="POSITIVE ENCODING WORKFLOW" sourceLabel="TEXTBOOK pp.323–324" syllabusLabel="13.3 · CONVERT" title="Make every transformation visible, then decode-check." className="a2-slide a2-dr-slide"><FlowStrip steps={[{ eyebrow: "01", title: "convert", body: "whole + fraction" }, { eyebrow: "02", title: "add sign", body: "positive starts 0" }, { eyebrow: "03", title: "normalise", body: "first bits 01" }, { eyebrow: "04", title: "fit fields", body: "pad or truncate" }, { eyebrow: "05", title: "encode E" }, { eyebrow: "06", title: "decode-check" }]} /></Slide>,
-    },
-    {
-      time: "8 min", focus: "Work a complete exact positive encoding.", prompt: "Students narrate the origin of each stored bit and the exponent 4.", source: "Coursebook Worked Example 16.01 method; independently verified example.",
-      content: <Slide number="04" eyebrow="WORKED ENCODE · +13.25" sourceLabel="TEXTBOOK WE16.01 METHOD" syllabusLabel="13.3 · CONVERT" title="Move the point four places to obtain a normalised mantissa." className="a2-slide a2-dr-slide"><FlowStrip steps={[{ eyebrow: "DENARY", title: "13.25" }, { eyebrow: "BINARY", title: <code>1101.01</code> }, { eyebrow: "NORMALISE", title: <code>0.1101010 × 2⁴</code> }, { eyebrow: "STORE", title: <code>01101010 │ 0100</code> }]} /><BitRegister mantissa="01101010" exponent="0100" /></Slide>,
-    },
-    {
-      time: "6 min", focus: "Teach negative encoding at a fixed mantissa width.", prompt: "Why is only the mantissa complemented, while the exponent stays +4?", source: "Coursebook pp.323–324; two's-complement convention in syllabus 13.3.",
-      content: <Slide number="05" eyebrow="NEGATIVE VALUES" sourceLabel="TEXTBOOK pp.323–324" syllabusLabel="13.3 · TWO'S COMPLEMENT" title="Choose the scale first; two's-complement the fixed-width mantissa only." className="a2-slide a2-dr-slide"><ConceptCards items={[{ eyebrow: "1 · MAGNITUDE", title: <code>01101010</code>, body: "+13.25 at exponent +4" }, { eyebrow: "2 · INVERT", title: <code>10010101</code>, body: "flip all 8 mantissa bits" }, { eyebrow: "3 · ADD ONE", title: <code>10010110</code>, body: "the mantissa for −13.25" }]} /><p className="a2-alert"><b>Exponent</b><span>The exponent controls scale, not sign. Keep <code>0100</code> for both +13.25 and −13.25.</span></p></Slide>,
-    },
-    {
-      time: "8 min", focus: "Complete and verify a negative encoding.", prompt: "Decode the final mantissa from −1 plus its set fractional weights.", source: "Coursebook negative conversion method p.324.",
-      content: <Slide number="06" eyebrow="WORKED ENCODE · −13.25" sourceLabel="TEXTBOOK p.324" syllabusLabel="13.3 · CONVERT" title="The final check should reconstruct the original negative value." className="a2-slide a2-dr-slide"><BitRegister mantissa="10010110" exponent="0100" /><WorkedBoard label="DECODE-CHECK" result="−13.25"><code>M = −1 + ⅛ + ¹⁄₃₂ + ¹⁄₆₄ = −0.828125</code><br /><code>E = +4</code><br /><code>−0.828125 × 2⁴ = −13.25</code></WorkedBoard></Slide>,
-    },
-    {
-      time: "5 min", focus: "Detach number sign from exponent sign.", prompt: "Predict which fields change when +202 becomes −202.", source: "9618/31 O/N 2022 Q1(a)–(b) published mark scheme.",
-      content: <Slide number="07" eyebrow="SCALE ≠ SIGN" sourceLabel="9618/31 O/N 2022 · Q1" syllabusLabel="13.3 · CONVERT" title="Positive and negative values of equal magnitude use the same exponent." className="a2-slide a2-dr-slide"><section className="a2-dr-split"><article><span>+202</span><b>positive mantissa</b><p>Normalised magnitude sets the exponent.</p></article><article><span>−202</span><b>two&apos;s-complement mantissa</b><p>The binary-point movement—and exponent—remain the same.</p></article></section></Slide>,
-    },
-    {
-      time: "8 min", focus: "Encode a recent Paper 3 positive value under time pressure.", prompt: "Four minutes, then reveal and annotate conversion, exponent and final fields.", source: "Adapted from Cambridge 9618/32 M/J 2024 Q1(b).",
-      content: <Slide number="08" eyebrow="PAST PAPER WORKSHOP" sourceLabel="9618/32 M/J 2024 · Q1(b)" syllabusLabel="13.3 · 3 MARKS" title="Encode +54.8125 in a 12/4 system." className="a2-slide a2-paper a2-dr-slide"><ExamPractice reference="9618/32 M/J 2024 · Q1(b) · ADAPTED" marks={3} prompt={<p>Both fields use two&apos;s complement. Show the binary conversion and normalisation.</p>} answer={<ul><li><code>54.8125 = 110110.1101₂</code>. [1]</li><li>Move the point six places; exponent <code>0110</code>. [1]</li><li>Final answer: <code>011011011010 │ 0110</code>. [1]</li></ul>} /></Slide>,
-    },
-    {
-      time: "8 min", focus: "Encode a negative recent Paper 3 value and verify its two's complement.", prompt: "Students compare the positive magnitude and negative mantissa bit by bit.", source: "Adapted from Cambridge 9618/32 O/N 2024 Q4(b).",
-      content: <Slide number="09" eyebrow="PAST PAPER WORKSHOP" sourceLabel="9618/32 O/N 2024 · Q4(b)" syllabusLabel="13.3 · 4 MARKS" title="Encode −49.1875 in a 12/4 system." className="a2-slide a2-paper a2-dr-slide"><ExamPractice reference="9618/32 O/N 2024 · Q4(b) · ADAPTED" marks={4} prompt={<p>Show the magnitude conversion, two&apos;s-complement mantissa and exponent.</p>} answer={<ul><li><code>49.1875 = 110001.0011₂</code>. [1]</li><li>At exponent +6, two&apos;s-complement the 12-bit mantissa. [1]</li><li>Exact mantissa <code>100111011010</code>. [1]</li><li>Final answer: <code>100111011010 │ 0110</code>. [1]</li></ul>} /></Slide>,
-    },
-    {
-      time: "7 min", focus: "Apply normalisation to positive and negative non-zero values.", prompt: "Pairs mark repeated sign bits, count shifts, and prove each value is preserved.", source: "Coursebook pp.322–323.",
-      content: <Slide number="10" eyebrow="NORMALISATION CLINIC" sourceLabel="TEXTBOOK pp.322–323" syllabusLabel="13.3 · NORMALISE" title="Shift until the first two mantissa bits differ." className="a2-slide a2-dr-slide"><section className="a2-dr-split"><article><span>POSITIVE</span><b><code>00001101 │ 00110</code></b><p>Three left shifts → <code>01101000 │ 00011</code> → 6.5.</p></article><article><span>NEGATIVE</span><b><code>11100100 │ 00101</code></b><p>Two left shifts → <code>10010000 │ 00011</code> → −7.</p></article></section><p className="a2-answer-band"><b>RULE</b>one mantissa left shift → exponent decreases by one</p></Slide>,
-    },
-    {
-      time: "5 min", focus: "Introduce the fixed-word precision versus range trade-off.", prompt: "If two bits move from exponent to mantissa, what improves and what shrinks?",
-      source: "Coursebook p.322; 9618/32 M/J 2024 Q1(a).",
-      content: <Slide number="11" eyebrow="BIT ALLOCATION" sourceLabel="TEXTBOOK p.322 · M/J 2024 Q1(a)" syllabusLabel="13.3 · EFFECTS" title="With a fixed word, precision and range compete for bits." className="a2-slide a2-dr-slide"><section className="a2-dr-balance"><article><span>MORE MANTISSA BITS</span><b>greater precision</b><p>More significant binary digits; smaller gaps between representable values.</p></article><i>↔</i><article><span>MORE EXPONENT BITS</span><b>greater range</b><p>Larger positive and negative exponents; more extreme magnitudes.</p></article></section></Slide>,
-    },
-    {
-      time: "6 min", focus: "Classify finite and recurring binary fractions.", prompt: "Students justify each card by the denominator after reducing the fraction.", source: "Coursebook p.323; syllabus approximation requirement.",
-      content: <Slide number="12" eyebrow="EXACT OR RECURRING?" sourceLabel="TEXTBOOK p.323" syllabusLabel="13.3 · APPROXIMATION" title="A finite word cannot store every real value exactly." className="a2-slide a2-dr-slide"><ConceptCards columns={4} items={[{ eyebrow: "0.25", title: "exact", body: "1/4; denominator is 2²" }, { eyebrow: "0.125", title: "exact", body: "1/8; denominator is 2³" }, { eyebrow: "0.1", title: "recurring", body: "1/10 includes factor 5" }, { eyebrow: "0.2", title: "recurring", body: "1/5 cannot terminate in base 2" }]} /></Slide>,
-    },
-    {
-      time: "5 min", focus: "State the course's safe truncation and rounding convention.", prompt: "Why should students not invent IEEE round-to-nearest-even?",
-      source: "Recent Cambridge Paper 3 mark schemes; coursebook pp.323–325.",
-      content: <Slide number="13" eyebrow="WHEN BITS RUN OUT" sourceLabel="TEXTBOOK pp.323–325" syllabusLabel="13.3 · ROUNDING" title="Keep only what fits unless the question supplies a rounding rule." className="a2-slide a2-dr-slide"><ConceptCards items={[{ eyebrow: "SOURCE", title: "0.11001001001…", body: "more digits than the mantissa can hold" }, { eyebrow: "TRUNCATE", title: "0.110010010", body: "discard least-significant extra bits" }, { eyebrow: "CONSEQUENCE", title: "stored value differs", body: "loss of precision / rounding error" }]} /><p className="a2-alert"><b>Exam convention</b><span>Recent mark schemes truncate when space runs out; do not assume an IEEE rounding mode unless stated.</span></p></Slide>,
-    },
-    {
-      time: "5 min", focus: "Show an exact input losing precision because the mantissa is too short.", prompt: "Identify the first source bit that cannot be stored and calculate the denary error.", source: "Adapted from Cambridge 9618/31 O/N 2024 Q1(a).",
-      content: <Slide number="14" eyebrow="PAST PAPER PRECISION CHECK" sourceLabel="9618/31 O/N 2024 · Q1(a)" syllabusLabel="13.3 · APPROXIMATION" title="201.125 needs more mantissa bits than the format provides." className="a2-slide a2-paper a2-dr-slide"><ExamPractice reference="9618/31 O/N 2024 · Q1(a) · ADAPTED" marks={3} prompt={<p>Encode +201.125 using a 10-bit mantissa and 6-bit exponent. State any loss.</p>} answer={<ul><li><code>201.125 = 11001001.001₂ = 0.11001001001 × 2⁸</code>. [1]</li><li><code>0110010010 │ 001000</code>. [1]</li><li>The stored value is 201.0: precision loss / error of 0.125. [1]</li></ul>} /></Slide>,
-    },
-    {
-      time: "2 min", focus: "Check the complete encoding routine before homework.", prompt: "Students encode +5.5 in an 8/4 system and state whether it is exact.", source: "Lesson synthesis aligned to syllabus 13.3 conversion, normalisation and bit allocation.",
-      content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK §16.03" syllabusLabel="SYLLABUS 13.3" title="Can you encode—and prove the stored value?" className="a2-slide a2-exit a2-dr-slide"><section className="a2-exit-grid"><article><span>01</span><p>Convert +5.5 to binary.</p></article><article><span>02</span><p>Normalise and fit an 8/4 word.</p></article><article><span>03</span><p>Decode-check and state whether it is exact.</p></article></section><div className="homework-callout"><b>HOMEWORK 05</b><span>30 marks · encode + normalise + precision · inline answers</span><strong>45 min</strong></div></Slide>,
-    },
-  ];
-
-  return <A2TheoryLesson lessonNumber="05" title="Conversion, normalisation and bit allocation" syllabusLabel="SYLLABUS 13.3" sourceLabel="TEXTBOOK Ch16 §16.03 · pp.322–324" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus §13.3 · endorsed coursebook Chapter 16 §16.03 printed pp.322–324 · verified 2022 and 2024 Paper 3 questions and mark schemes" sourceDetail="Examples use the Cambridge two's-complement mantissa/exponent format. Where a finite mantissa cannot hold every source bit, the lesson follows recent Paper 3 mark-scheme truncation rather than assuming an IEEE rounding mode." />;
+  return <PaperThreeLesson spec={spec} />;
 }

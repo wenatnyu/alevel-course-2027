@@ -1,0 +1,98 @@
+.ip-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em 1.3em;
+  font-size: .93em;
+}
+.ip-choices button, .ip-action, .ip-version button {
+  color: var(--accent);
+  padding-block: .2em;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+.ip-choices button { color: var(--subtle); text-decoration: none; border-bottom: 2px solid transparent; }
+.ip-choices button[aria-pressed=true] { color: var(--accent); border-color: currentColor; font-weight: 600; }
+.ip-choices button:hover { color: var(--teal); }
+.ip-lease, .ip-version, .ip-route > div { display: grid; gap: .3em; text-align: center; }
+.ip-lease span, .ip-route-link span { font-size: .9em; color: var(--subtle); }
+.ip-lease code { font-size: 1.25em; color: var(--accent); }
+.ip-version { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .5em; padding-block: .5em; }
+.ip-version > code, .ip-url code { font-size: min(3.45cqi, 1.6em); color: var(--heading); }
+.ip-version strong, .ip-url em, .ip-parts > div:last-child dt { color: var(--teal); font-style: normal; }
+.ip-version button, .ip-action { font-size: .9em; align-self: flex-start; }
+.ip-bytes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .4em 1.25cqi;
+  text-align: center;
+  padding: .45em 0;
+  font-variant-numeric: tabular-nums;
+}
+.ip-bytes div { display: grid; gap: .25em; color: var(--accent); }
+.ip-bytes code { font-size: 1.2em; letter-spacing: .04em; }
+.ip-bytes b { color: var(--teal); font-size: 1.25em; font-weight: 600; }
+.ip-prefix div:nth-child(4), .ip-prefix span:last-child { color: var(--teal); }
+.ip-prefix b { color: inherit; }
+.ip-prefix span { color: var(--accent); font-size: .87em; border-top: 1px solid; padding-top: .4em; }
+.ip-prefix span:first-of-type { grid-column: span 3; }
+.ip-route {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.4em;
+  align-items: center;
+  padding: .8em 0;
+}
+.ip-route b { font-weight: 600; color: var(--heading); }
+.ip-route code { color: var(--teal); font-size: 1.18em; }
+.ip-route code strong, .ip-types td:first-of-type strong { color: var(--accent); }
+.ip-route-link { color: var(--accent); }
+.ip-route-link span { color: inherit; overflow-wrap: anywhere; }
+.ip-route-link i { position: relative; height: 2px; background: currentColor; }
+.ip-route-link i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: .5em;
+  height: .5em;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: translateY(-50%) rotate(45deg);
+}
+.ip-route-link[data-reply=true], .ip-types td:last-child strong, .ip-fill strong { color: var(--teal); }
+.ip-route-link[data-reply=true] i { transform: rotate(180deg); }
+.ip-url { text-align: center; padding: .65em 0; }
+.ip-url span, .ip-parts > div:first-child dt { color: var(--warm); }
+.ip-url strong { color: var(--accent); font-weight: 600; }
+.ip-fill { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: .95em; }
+.ip-fill tr { border-bottom: 1px solid var(--hairline); }
+.ip-fill th, .ip-fill td { padding: .46em .5em .46em 0; text-align: left; overflow-wrap: anywhere; }
+.ip-fill th { color: var(--heading); }
+.ip-fill th:first-child { width: 32%; }
+.ip-exit { gap: min(2cqi, 1em); }
+.reading-lesson .homework-page code { overflow-wrap: anywhere; }
+@container (max-width: 720px) {
+  .ip-lease code { font-size: min(4cqi, 1.1em); }
+  .ip-lease span { font-size: .85em; }
+  .ip-interface .reading-device span { display: none; }
+  .ip-bytes code { font-size: min(4.3cqi, 1.1em); letter-spacing: 0; }
+  .ip-bytes b { font-size: 1.08em; }
+  .ip-prefix span { font-size: .8em; }
+  .ip-version > code, .ip-url code { font-size: 1em; overflow-wrap: anywhere; }
+  .ip-version > code { font-size: min(1em, 7.8cqi); text-wrap: balance; }
+  .ip-url code > * { display: inline-block; }
+  .ip-route { grid-template-columns: 1fr; justify-items: center; gap: .7em; padding: .3em 0; }
+  .ip-route > div { gap: 0; }
+  .ip-route .ip-route-link { width: 100%; display: flex; align-items: center; justify-content: center; gap: .8em; }
+  .ip-route-link span { max-width: 80%; }
+  .ip-route-link i { height: 2em; width: 2px; }
+  .ip-route-link i::after { top: auto; right: 50%; bottom: 0; transform: translateX(50%) rotate(135deg); }
+  .ip-fill { font-size: .9em; }
+  .ip-fill th:first-child { width: 37%; }
+}
+@media print {
+  .ip-fill tr { border-color: #444; }
+  .ip-fill th, .ip-fill td, .ip-fill strong { color: #000; }
+}

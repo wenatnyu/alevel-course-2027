@@ -1,0 +1,34 @@
+.asm-run {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  align-items: start;
+  gap: 5%;
+}
+.asm-run .asm-listing { font-size: .92em; line-height: 1.38; font-variant-numeric: tabular-nums; }
+.asm-run .asm-listing [aria-current=step] { background: #eff3ff; }
+.asm-state { display: grid; gap: .52em; }
+.asm-state h3 { color: var(--accent); }
+.asm-state .asm-memory { font-size: .94em; }
+.asm-state .asm-memory td { padding-block: .28em; }
+.asm-registers { display: flex; flex-wrap: wrap; gap: .45em 1.4em; }
+.asm-registers [data-new=true] { color: var(--teal); }
+.asm-state .reading-note { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .asm-run { grid-template-columns: minmax(0, 1fr); gap: 1em; }
+  .asm-run .asm-listing { gap: .03em .65em; font-size: min(4.25vw, 17px); grid-template-columns: repeat(2, max-content minmax(0, 1fr)); }
+  .asm-state { gap: .32em; }
+}
+.asm-lesson .asm-memory thead th:not(:first-child) { text-align: center; }
+.asm-lesson .asm-memory thead tr { border-bottom: 1px solid var(--hairline); }
+@media (max-width: 400px) {
+  .asm-lesson .asm-memory:has(thead) { font-size: .84em; }
+}
+
+/* Keep each trace beside its writing space on paper. */
+@media print {
+  .question-list > li:has(.asm-source)::after { content: ""; display: block; clear: both; }
+  .question-list .question-copy:has(.asm-source) > b { display: block; margin-bottom: 1mm; }
+  .question-list .question-copy .asm-source { float: left; width: 41mm; margin: 0 3mm 0 0; font: 10pt/1.24 monospace; }
+  .question-list > li:has(.asm-source) .writing-lines { margin-left: 44mm; }
+  .question-list > li:has(.asm-source) .inline-answer-wrap { clear: both; }
+}

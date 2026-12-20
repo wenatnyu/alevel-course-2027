@@ -1,0 +1,54 @@
+.asm-options, .asm-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .24em 1.25em;
+  font-size: .94em;
+  color: var(--subtle);
+}
+.asm-options button, .asm-steps button {
+  min-height: 42px;
+  padding-block: .18em;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.asm-options button[aria-pressed=true] { border-color: currentColor; font-weight: 600; }
+.asm-steps button { text-decoration: underline; text-underline-offset: .22em; color: var(--accent); }
+.asm-steps button:disabled { color: var(--subtle); opacity: .55; text-decoration: none; cursor: auto; }
+.asm-steps span { font-variant-numeric: tabular-nums; }
+.asm-steps button:enabled:hover, .asm-options button:hover { color: var(--teal); }
+.asm-path { display: flex; padding: .4em 0; }
+.asm-path div { position: relative; flex: 1; display: grid; gap: .28em; text-align: center; justify-items: center; }
+.asm-path div + div::before { position: absolute; left: 0; bottom: .02em; transform: translateX(-50%); content: "→"; font-size: 1.4em; color: var(--subtle); }
+.asm-path span { color: var(--subtle); font-size: .89em; }
+.asm-path code { font-size: 1.28em; color: var(--heading); }
+.asm-path div:first-child code, .asm-lesson .asm-listing [aria-current] { color: var(--accent); }
+.asm-path div:last-child code { color: var(--teal); }
+.asm-lesson code, .asm-lesson pre, .asm-source { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.asm-lesson .asm-listing { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; }
+.asm-listing code { white-space: pre; }
+.asm-listing span { color: var(--subtle); text-align: right; }
+.asm-listing [aria-current] { font-weight: 700; }
+.asm-lesson .asm-grid { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 3%; align-items: start; }
+.asm-grid > div { display: grid; gap: .6em; }
+.asm-lesson pre { margin: 0; font-size: 1em; color: var(--heading); white-space: pre-wrap; }
+.asm-lesson .asm-rows > div { grid-template-columns: 25% 1fr; padding-block: .45em; }
+.asm-source { margin: .45em 0; font-size: .93em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reading-lesson .homework-page:has(.asm-source) .inline-answer { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .asm-path { flex-direction: column; gap: .45em; padding: 0; }
+  .asm-path div { grid-template-columns: 45% 1fr; align-items: center; text-align: left; justify-items: start; }
+  .asm-path div + div::before { content: none; }
+  .asm-path code { font-size: 1.1em; }
+  .asm-lesson .asm-grid { grid-template-columns: 1fr; gap: .8em; }
+  .asm-lesson .asm-listing { font-size: .93em; }
+  .asm-steps { gap: .3em .85em; }
+  .asm-lesson .asm-rows > div { padding-block: .55em; }
+  .asm-source { font-size: .87em; }
+}
+.asm-memory { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.asm-memory tr + tr { border-top: 1px solid var(--hairline); }
+.asm-memory th { text-align: left; color: var(--heading); }
+.asm-memory td { text-align: center; padding: .44em .1em; }
+.asm-memory [data-selected=true] { color: var(--teal); background: #eef9f6; font-weight: 600; }
+.asm-memory [data-pointer=true] { color: var(--accent); background: #f0f4ff; font-weight: 600; }

@@ -1,53 +1,421 @@
 "use client";
 
-import { ExamReveal } from "../_components/exam-reveal";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices } from "../_components/software-tools";
+import { BandTable, Rows, Sql, bands } from "../_components/sql-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "../_components/sql-reading.css";
+
+function BandDefinition() {
+  const [part, setPart] = useState(0);
+  const commands = [
+    "CREATE DATABASE BandBooking;",
+    "CREATE TABLE BAND (\n  BandName VARCHAR(25),\n  NumberOfMembers INTEGER\n);",
+    "ALTER TABLE BAND\nADD PRIMARY KEY (BandName);",
+  ];
+  return (
+    <>
+      <Choices label="DDL step" options={["1 Database", "2 Table", "3 Primary key"]} selected={part} onChange={setPart} />
+      <div className="db-split">
+        <Sql>{commands[part]}</Sql>
+        <div aria-live="polite">
+          <p><strong>{["Create the database", "Define two fields", "Make the name unique"][part]}</strong></p>
+          <p>{[
+            "Create an empty database. Select BandBooking in the DBMS before running the next statement.",
+            "Each field has a name and a type. A comma separates the definitions. The table has no rows yet.",
+            "In this agency, every band name is unique. The DBMS now rejects a duplicate or missing name.",
+          ][part]}</p>
+        </div>
+      </div>
+      <p className="reading-note">The field called Members in Lesson 38 is NumberOfMembers in the textbook SQL.</p>
+    </>
+  );
+}
+
+function KeyCheck() {
+  const [trial, setTrial] = useState(0);
+  const name = ["Pulse", "Orbit", "Drift"][trial];
+  const exists = bands.some(b => b.name === name);
+  const repeated = name === "Orbit";
+  return (
+    <>
+      <p>The link table already contains <b>(Orbit, B1)</b>. Its primary key is the pair (BandName, BookingID). Booking B1 exists.</p>
+      <Choices label="Add a performance at B1" options={["Pulse", "Orbit", "Drift"]} selected={trial} onChange={setTrial} />
+      <div className="db-split">
+        <BandTable highlights={bands.flatMap((b, i) => b.name === name ? [i] : [])} />
+        <div aria-live="polite">
+          <p>Try to add <b>({name}, B1)</b>.</p>
+          <p><strong>{!exists ? "Foreign key fails." : repeated ? "Primary key fails." : "Both checks pass."}</strong></p>
+          <p>{!exists ? "There is no Drift row in BAND." : repeated ? "This band is already booked for B1. The pair would be duplicated." : "Pulse exists in BAND. This pair of values is new."}</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function SingleTableQuery() {
+  const [step, setStep] = useState(0);
+  const hits = bands.filter(b => !step || b.size > 2);
+  if (step === 2) hits.sort((a, b) => a.name.localeCompare(b.name));
+  const query = "SELECT BandName\nFROM BAND" + (step ? "\nWHERE NumberOfMembers > 2" : "") + (step === 2 ? "\nORDER BY BandName" : "") + ";";
+  return (
+    <>
+      <Choices label="Query clauses" options={["Select names", "Filter rows", "Sort names"]} selected={step} onChange={setStep} />
+      <div className="db-tables">
+        <BandTable highlights={bands.flatMap((b, i) => hits.includes(b) ? [i] : [])} />
+        <Sql>{query}</Sql>
+        <div aria-live="polite">
+          <Rows label={"Result · " + hits.length + " rows"} fields={["BandName"]} rows={hits.map(b => [b.name])} />
+        </div>
+      </div>
+      <p>{[
+        "SELECT chooses the output columns. FROM names the source table. Without ORDER BY the row order is not guaranteed.",
+        "WHERE keeps only bands with more than two members. We can test a field without displaying it.",
+        "ORDER BY sorts the result in ascending order by default. Add DESC after BandName to reverse it.",
+      ][step]}</p>
+    </>
+  );
+}
 
 const homeworkSections: HomeworkSection[] = [
   {
-    code: "A", title: "Read SQL precisely", subtitle: "DDL, DML and the seven syllabus data types", marks: 10,
+    code: "A", title: "Choosing fields", subtitle: "Match the storage type to the values", marks: 10,
     questions: [
-      { id: "l39-1", marks: 3, lines: 3, prompt: <><b>Distinguish DDL, DML and SQL.</b></>, answer: <p>DDL creates or changes database structure, such as databases, tables and constraints. DML queries or maintains the rows stored in those structures. SQL is the industry-standard language containing both DDL and DML statements. <em>[3]</em></p> },
-      { id: "l39-2", marks: 4, lines: 4, prompt: <><b>Select a suitable SQL data type for IsActive, BirthDate, Score and FamilyName (maximum 40 characters).</b></>, answer: <p>IsActive: BOOLEAN; BirthDate: DATE; Score: INTEGER if whole numbers or REAL if fractions are permitted; FamilyName: VARCHAR(40). Award Score only with a reasonable stated assumption. <em>[4]</em></p> },
-      { id: "l39-3", marks: 3, lines: 3, prompt: <><b>Explain the purpose of PRIMARY KEY and FOREIGN KEY constraints.</b></>, answer: <p>PRIMARY KEY makes the selected field/set unique and non-null so each row is identifiable. FOREIGN KEY identifies the referencing field and referenced table/key, allowing the DBMS to enforce valid relationships/referential integrity. <em>[3]</em></p> },
+      {
+        id: "l39-1", marks: 3, lines: 3,
+        prompt: <><b>Distinguish DDL, DML and SQL.</b></>,
+        answer: <p>DDL defines or changes the structure. DML reads or changes rows. SQL is the standard language that includes both sets of statements. <em>[1 each]</em></p>,
+      },
+      {
+        id: "l39-2", marks: 4, lines: 4,
+        prompt: <><b>Choose one SQL type for each field.</b> IsActive is yes or no. BirthDate is a calendar date. Score can include fractions. FamilyName holds up to 40 characters.</>,
+        answer: <p>IsActive uses BOOLEAN, BirthDate uses DATE, Score uses REAL and FamilyName uses VARCHAR(40). <em>[1 each]</em></p>,
+      },
+      {
+        id: "l39-3", marks: 3, lines: 3,
+        prompt: <><b>Explain how primary and foreign keys protect data integrity.</b></>,
+        answer: <p>A primary key is unique and cannot be null, so every row is identifiable. A foreign key links to another key. Each non-null foreign-key value must match a referenced row. <em>[3]</em></p>,
+      },
     ],
   },
   {
-    code: "B", title: "Define the structure", subtitle: "CREATE and ALTER scripts", marks: 10,
+    code: "B", title: "Defining tables", subtitle: "Use the same identifiers in each statement", marks: 10,
     questions: [
-      { id: "l39-4", marks: 2, lines: 2, prompt: <><b>Write SQL to create a database called LibraryDB.</b></>, answer: <pre>CREATE DATABASE LibraryDB;</pre> },
-      { id: "l39-5", marks: 6, lines: 5, prompt: <><b>Write SQL to create AUTHOR(AuthorID, AuthorName, BirthDate). AuthorID is the primary key and AuthorName allows up to 60 characters.</b></>, answer: <pre>CREATE TABLE AUTHOR ({"\n"}   AuthorID INTEGER,{"\n"}   AuthorName VARCHAR(60),{"\n"}   BirthDate DATE,{"\n"}   PRIMARY KEY (AuthorID){"\n"});</pre> },
-      { id: "l39-6", marks: 2, lines: 3, prompt: <><b>BOOK already contains AuthorID. Write SQL to add a foreign-key constraint that references AUTHOR.AuthorID.</b></>, answer: <pre>ALTER TABLE BOOK{"\n"}ADD FOREIGN KEY (AuthorID){"\n"}REFERENCES AUTHOR (AuthorID);</pre> },
+      {
+        id: "l39-4", marks: 2, lines: 2,
+        prompt: <><b>Write SQL to create a database called LibraryDB.</b></>,
+        answer: <pre className="db-code">{"CREATE DATABASE LibraryDB;"}</pre>,
+      },
+      {
+        id: "l39-5", marks: 6, lines: 6,
+        prompt: <><b>Create the AUTHOR table.</b> AuthorID is its integer primary key. AuthorName has up to 60 characters. BirthDate stores a calendar date.</>,
+        answer: <pre className="db-code">{"CREATE TABLE AUTHOR (\n  AuthorID INTEGER,\n  AuthorName VARCHAR(60),\n  BirthDate DATE,\n  PRIMARY KEY (AuthorID)\n);"}</pre>,
+      },
+      {
+        id: "l39-6", marks: 2, lines: 3,
+        prompt: <><b>BOOK already contains AuthorID.</b> Add a foreign key that links it to AUTHOR.AuthorID.</>,
+        answer: <pre className="db-code">{"ALTER TABLE BOOK\nADD FOREIGN KEY (AuthorID)\nREFERENCES AUTHOR (AuthorID);"}</pre>,
+      },
     ],
   },
   {
-    code: "C", title: "Published DDL practice", subtitle: "CREATE TABLE and ALTER TABLE", marks: 10,
+    code: "C", title: "Paper 1 and query practice", subtitle: "Read field names and constraints before writing", marks: 10,
     questions: [
-      { id: "l39-7", marks: 4, lines: 6, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write CREATE TABLE for STAFF with StaffID, StaffName, Department, JobTitle and RemoteWorker, choosing suitable types and a primary key.</b><p>Adapted from 9618/13 O/N 2025 Q5(b). [4]</p></>, answer: <pre>CREATE TABLE STAFF ({"\n"}   StaffID INTEGER,{"\n"}   StaffName VARCHAR(60),{"\n"}   Department VARCHAR(40),{"\n"}   JobTitle VARCHAR(50),{"\n"}   RemoteWorker BOOLEAN,{"\n"}   PRIMARY KEY (StaffID){"\n"});</pre> },
-      { id: "l39-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Add ExamID in EXAM_QUESTION as a foreign key referencing EXAM.</b><p>Adapted from 9618/12 M/J 2024 Q4(c). [2]</p></>, answer: <pre>ALTER TABLE EXAM_QUESTION{"\n"}ADD FOREIGN KEY (ExamID){"\n"}REFERENCES EXAM (ExamID);</pre> },
-      { id: "l39-9", marks: 4, lines: 4, prompt: <><b>Explain what this statement returns:</b><pre>SELECT StaffName FROM STAFF{"\n"}WHERE RemoteWorker = TRUE{"\n"}ORDER BY StaffName;</pre></>, answer: <p>It reads rows in STAFF, keeps only rows whose RemoteWorker value is TRUE, returns only StaffName, and sorts the result in ascending alphabetical order because no DESC is specified. <em>[4]</em></p> },
+      {
+        id: "l39-7", marks: 4, lines: 7,
+        prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Define STAFF using SQL.</b> Use the integer key StaffID, text fields StaffFirstName and StaffLastName, a one-letter Department and a yes/no flag RemoteWorker.<p className="question-source">Adapted from 9618/13 O/N 2025 Q5(b)</p></>,
+        answer: <pre className="db-code">{"CREATE TABLE STAFF (\n  StaffID INTEGER,\n  StaffFirstName VARCHAR(40),\n  StaffLastName VARCHAR(40),\n  Department CHARACTER,\n  RemoteWorker BOOLEAN,\n  PRIMARY KEY (StaffID)\n);"}</pre>,
+      },
+      {
+        id: "l39-8", marks: 2, lines: 3,
+        prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>EXAM_QUESTION has an ExamID field.</b> Use SQL to link it to the existing primary key ExamID in EXAM.<p className="question-source">Adapted from 9618/12 M/J 2024 Q4(c)</p></>,
+        answer: <pre className="db-code">{"ALTER TABLE EXAM_QUESTION\nADD FOREIGN KEY (ExamID)\nREFERENCES EXAM (ExamID);"}</pre>,
+      },
+      {
+        id: "l39-9", marks: 4, lines: 4,
+        prompt: <><b>Describe the result of this query.</b><pre className="db-code">{"SELECT StaffLastName FROM STAFF\nWHERE RemoteWorker = TRUE\nORDER BY StaffLastName;"}</pre></>,
+        answer: <p>It reads STAFF, keeps rows where RemoteWorker is true, returns only the last names and sorts them in ascending order. <em>[1 each]</em></p>,
+      },
     ],
   },
 ];
 
 export default function Lesson39Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Separate structure from stored rows using one database change and one query.", prompt: "Ask: which command changes the blueprint, and which reads the contents?", source: "Coursebook 11.07 printed pp.170-172; syllabus 8.3.", content: <Slide number="01" eyebrow="CHAPTER 8 · SQL DDL" sourceLabel="TEXTBOOK CH.11 · pp.170-172" syllabusLabel="SYLLABUS 8.3" className="da-title"><section className="da-title-grid"><div className="da-title-copy"><span>LESSON 39 · 40-MINUTE CORE</span><h1>Write the database<br /><em>blueprint.</em></h1><p>Distinguish DDL from DML, choose syllabus data types and write valid CREATE and ALTER statements with primary and foreign keys.</p></div><div className="da-title-map"><div><b>DDL</b><span>DEFINE OR CHANGE STRUCTURE</span></div><div><b>DML</b><span>QUERY OR MAINTAIN DATA</span></div><div><b>PK</b><span>IDENTIFY EACH ROW</span></div><div><b>FK</b><span>ENFORCE THE LINK</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Map every examinable DDL element and the small DML bridge.", prompt: "Students highlight the seven data types from the syllabus badge.", source: "Syllabus 8.3 pp.26-27; Coursebook 11.07 printed pp.170-172.", content: <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK §11.07 · pp.170-172" syllabusLabel="SYLLABUS 8.3" title="DDL creates structure; core DML reads rows."><section className="da-grid four"><article className="da-card"><span>CREATE</span><p>CREATE DATABASE and CREATE TABLE</p></article><article className="da-card"><span>DATA TYPES</span><p>CHARACTER, VARCHAR(n), BOOLEAN, INTEGER, REAL, DATE, TIME</p></article><article className="da-card"><span>CONSTRAINTS</span><p>PRIMARY KEY and FOREIGN KEY … REFERENCES</p></article><article className="da-card"><span>ALTER + READ</span><p>ALTER TABLE; SELECT/FROM/WHERE/ORDER BY</p></article></section><p className="da-note">Aggregates, GROUP BY, INNER JOIN and data maintenance are Lesson 40.</p></Slide> },
-    { time: "6 min", focus: "Define DDL, DML and SQL with examples.", prompt: "Students classify six statement starters without completing the syntax.", source: "Coursebook 11.07 printed pp.170-173; syllabus 8.3.", content: <Slide number="03" eyebrow="ONE LANGUAGE · TWO PURPOSES" sourceLabel="TEXTBOOK §11.07 · pp.170-173" syllabusLabel="SYLLABUS 8.3" title="SQL includes both definition and manipulation statements."><section className="da-grid two"><article className="da-card"><span>DDL · DATA DEFINITION LANGUAGE</span><h3>Changes the schema</h3><p>CREATE DATABASE, CREATE TABLE, ALTER TABLE, PRIMARY KEY and FOREIGN KEY constraints.</p></article><article className="da-card"><span>DML · DATA MANIPULATION LANGUAGE</span><h3>Works with stored rows</h3><p>SELECT queries data; INSERT, UPDATE and DELETE maintain it.</p></article></section><p className="da-warning">A DBMS carries out the command. SQL is the standard language used to express the request.</p></Slide> },
-    { time: "6 min", focus: "Choose only the data types named in the 2027 syllabus.", prompt: "Give one plausible field for each type; discuss INTEGER versus REAL.", source: "Syllabus 8.3 specified types; Coursebook 11.07 updated.", content: <Slide number="04" eyebrow="SEVEN EXAMINABLE DATA TYPES" sourceLabel="TEXTBOOK §11.07 · SYLLABUS UPDATED" syllabusLabel="SYLLABUS 8.3" title="Match the domain, not the appearance of the sample."><table className="da-table"><thead><tr><th>TYPE</th><th>USE</th><th>EXAMPLE FIELD</th></tr></thead><tbody><tr><td><strong>CHARACTER</strong></td><td>fixed/single character in this course context</td><td>Grade</td></tr><tr><td><strong>VARCHAR(n)</strong></td><td>variable-length text up to n</td><td>FamilyName VARCHAR(40)</td></tr><tr><td><strong>BOOLEAN</strong></td><td>TRUE/FALSE</td><td>Returned</td></tr><tr><td><strong>INTEGER / REAL</strong></td><td>whole / fractional number</td><td>Quantity / Mass</td></tr><tr><td><strong>DATE / TIME</strong></td><td>calendar date / time of day</td><td>LoanDate / StartTime</td></tr></tbody></table></Slide> },
-    { time: "6 min", focus: "Build correct CREATE DATABASE and CREATE TABLE skeletons.", prompt: "Students supply commas, brackets and the final semicolon.", source: "Coursebook 11.07 printed pp.170-171, syntax corrected; syllabus 8.3.", content: <Slide number="05" eyebrow="CREATE THE STRUCTURE" sourceLabel="TEXTBOOK §11.07 · pp.170-171" syllabusLabel="SYLLABUS 8.3" title="A table definition lists fields, types and constraints."><pre className="da-code"><strong>CREATE DATABASE</strong> ClubDB;{"\n\n"}<strong>CREATE TABLE</strong> CLUB ({"\n"}   ClubID INTEGER,{"\n"}   ClubName VARCHAR(50),{"\n"}   MeetingDay CHARACTER,{"\n"}   Active BOOLEAN,{"\n"}   PRIMARY KEY (ClubID){"\n"});</pre><p className="da-note">Use commas between definitions, parentheses around the table body and a semicolon to terminate the statement.</p></Slide> },
-    { time: "6 min", focus: "Write primary and foreign key constraints with valid references.", prompt: "Ask why StudentID may repeat in MEMBERSHIP even though it is a foreign key.", source: "Coursebook 11.07 printed pp.170-171, corrected; syllabus 8.3.", content: <Slide number="06" eyebrow="DECLARE THE KEYS" sourceLabel="TEXTBOOK §11.07 · CORRECTED" syllabusLabel="SYLLABUS 8.3" title="Constraints make identity and relationships executable."><pre className="da-code">CREATE TABLE MEMBERSHIP ({"\n"}   StudentID INTEGER,{"\n"}   ClubID INTEGER,{"\n"}   JoinedDate DATE,{"\n"}   <strong>PRIMARY KEY (StudentID, ClubID)</strong>,{"\n"}   <span className="accent">FOREIGN KEY (StudentID) REFERENCES STUDENT (StudentID)</span>,{"\n"}   <span className="accent">FOREIGN KEY (ClubID) REFERENCES CLUB (ClubID)</span>{"\n"});</pre></Slide> },
-    { time: "6 min", focus: "Introduce ALTER TABLE and the readable core of single-table DML.", prompt: "Students identify clause order and execution meaning.", source: "Coursebook 11.07 printed pp.170-172; syllabus 8.3.", content: <Slide number="07" eyebrow="CHANGE THE BLUEPRINT · READ THE ROWS" sourceLabel="TEXTBOOK §11.07 · pp.170-172" syllabusLabel="SYLLABUS 8.3" title="ALTER changes structure; SELECT states the required result."><section className="da-grid two"><article className="da-card"><span>DDL</span><pre className="da-code">ALTER TABLE BOOK{"\n"}ADD FOREIGN KEY (AuthorID){"\n"}REFERENCES AUTHOR (AuthorID);</pre></article><article className="da-card"><span>DML</span><pre className="da-code">SELECT Title{"\n"}FROM BOOK{"\n"}WHERE InStock = TRUE{"\n"}ORDER BY Title;</pre></article></section></Slide> },
-    { time: "7 min", focus: "Construct two linked tables from a clean schema.", prompt: "Students verify types, commas, PKs and the FK reference line by line.", source: "Coursebook 11.07 method; syllabus 8.3 DDL.", content: <Slide number="08" eyebrow="WORKED DDL · AUTHOR + BOOK" sourceLabel="TEXTBOOK §11.07 · APPLICATION" syllabusLabel="SYLLABUS 8.3" title="Turn the logical schema into executable definitions."><pre className="da-code">CREATE TABLE AUTHOR (AuthorID INTEGER, AuthorName VARCHAR(60), PRIMARY KEY (AuthorID));{"\n\n"}CREATE TABLE BOOK ({"\n"}   BookID INTEGER, Title VARCHAR(100), Price REAL, Published DATE,{"\n"}   AuthorID INTEGER, PRIMARY KEY (BookID),{"\n"}   FOREIGN KEY (AuthorID) REFERENCES AUTHOR (AuthorID){"\n"});</pre><p className="da-note">Define the referenced parent table before the child table that uses its key.</p></Slide> },
-    { time: "6 min", focus: "Correct high-risk syntax and semantics in the older textbook examples.", prompt: "Students repair each red fragment aloud.", source: "Coursebook 11.07 printed pp.170-173, corrected to syllabus SQL subset.", content: <Slide number="09" eyebrow="TEXTBOOK SQL · REQUIRED CORRECTIONS" sourceLabel="TEXTBOOK §11.07 · UPDATED" syllabusLabel="SYLLABUS 8.3" title="Use the current syllabus subset and valid SQL form."><section className="da-compare"><div><span>AVOID</span><span>USE</span><span>WHY</span></div><div><b>Band-Booking</b><span>BandBooking or Band_Booking</span><span>hyphen is an operator unless the identifier is quoted</span></div><div><b>VARCHAR2</b><span>VARCHAR(n)</span><span>2027 syllabus specifies VARCHAR(n)</span></div><div><b>FOREIGN KEY Name) REFERENCES…</b><span>FOREIGN KEY (Name) REFERENCES Table (Name)</span><span>parentheses must be balanced</span></div><div><b>SQL is never case-sensitive</b><span>uppercase keywords; quote string literals</span><span>identifier/string behaviour depends on DBMS and collation</span></div></section></Slide> },
-    { time: "6 min", focus: "Guide students through a DDL construction checklist.", prompt: "Pairs write EVENT and BOOKING definitions from the displayed attribute list.", source: "Syllabus 8.3 write simple DDL; Coursebook 11.07.", content: <Slide number="10" eyebrow="GUIDED CONSTRUCTION" sourceLabel="TEXTBOOK §11.07 · APPLICATION" syllabusLabel="SYLLABUS 8.3" title="From schema notation to SQL without losing a constraint."><section className="da-flow"><span>NAME TABLE<br />+ FIELDS</span><i>→</i><span>CHOOSE EACH<br />DATA TYPE</span><i>→</i><span>ADD PRIMARY<br />KEY</span><i>→</i><span>ADD FOREIGN KEY<br />+ REFERENCES</span></section><pre className="da-code">EVENT(<strong>EventID</strong>, EventName, EventDate){"\n"}BOOKING(<strong>BookingID</strong>, <span className="accent">EventID</span>, Seats, Paid)</pre></Slide> },
-    { time: "7 min", focus: "Teach a fast DDL accuracy audit.", prompt: "Students annotate a model answer using the four audit headings.", source: "9618/13 O/N 2025 Q5(b) mark scheme; syllabus 8.3.", content: <Slide number="11" eyebrow="EXAM METHOD · FOUR-PASS AUDIT" sourceLabel="9618/13 O/N 2025 · Q5(b)" syllabusLabel="SYLLABUS 8.3 — PAPER 1" title="Structure · fields · types · constraints."><section className="da-grid four"><article className="da-card"><span>1 · STRUCTURE</span><p>CREATE TABLE, parentheses, commas, semicolon</p></article><article className="da-card"><span>2 · FIELDS</span><p>every required identifier exactly once</p></article><article className="da-card"><span>3 · TYPES</span><p>text length, Boolean, numeric/date/time domain</p></article><article className="da-card"><span>4 · KEYS</span><p>correct PK and any FK reference</p></article></section></Slide> },
-    { time: "8 min", focus: "Attempt a published CREATE TABLE item.", prompt: "Students write the complete statement in five minutes, then self-mark one point per category.", source: "Adapted from 9618/13 O/N 2025 Q5(b), checked against published mark scheme.", content: <Slide number="12" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/13 O/N 2025 · Q5(b)" syllabusLabel="SYLLABUS 8.3 — PAPER 1" title="Create STAFF with suitable fields, types and primary key." className="slide--da-paper"><section className="da-paper-grid three"><article><span>TEXT FIELDS</span><p>name, department and job title</p></article><article><span>ID + BOOLEAN</span><p>StaffID and RemoteWorker</p></article><article><span>CONSTRAINT</span><p>StaffID is the primary key</p></article></section><ExamReveal><p>One valid answer: CREATE TABLE STAFF (StaffID INTEGER, StaffName VARCHAR(60), Department VARCHAR(40), JobTitle VARCHAR(50), RemoteWorker BOOLEAN, PRIMARY KEY (StaffID)); Marks reward overall syntax, suitable text types, suitable ID/Boolean types and the correct primary key.</p></ExamReveal><small className="da-source-line">Concise adaptation; original allocation [4].</small></Slide> },
-    { time: "8 min", focus: "Attempt a published ALTER TABLE foreign-key item.", prompt: "Students identify the table being altered, then the referencing and referenced fields.", source: "Adapted from 9618/12 M/J 2024 Q4(c), checked against published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 2 MARKS" sourceLabel="9618/12 M/J 2024 · Q4(c)" syllabusLabel="SYLLABUS 8.3 — PAPER 1" title="Add ExamID as a foreign key in EXAM_QUESTION." className="slide--da-paper"><pre className="da-code">ALTER TABLE EXAM_QUESTION{"\n"}ADD ____________________________________{"\n"}________________________________________;</pre><ExamReveal><p>ALTER TABLE EXAM_QUESTION ADD FOREIGN KEY (ExamID) REFERENCES EXAM (ExamID); One mark identifies the correct table/ALTER form; one correctly defines the foreign-key reference.</p></ExamReveal><small className="da-source-line">Concise adaptation; original allocation [2].</small></Slide> },
-    { time: "5 min", focus: "Retrieve the full DDL grammar and read one DML statement.", prompt: "Students fill the missing tokens without notes.", source: "Syllabus 8.3 synthesis; Coursebook 11.07.", content: <Slide number="14" eyebrow="MIXED RETRIEVAL" sourceLabel="TEXTBOOK §11.07 · REVIEW" syllabusLabel="SYLLABUS 8.3" title="Can you reconstruct each statement family?"><section className="da-flow"><span>CREATE DATABASE<br />name ;</span><i>→</i><span>CREATE TABLE<br />(fields + types)</span><i>→</i><span>PRIMARY / FOREIGN<br />KEY CONSTRAINTS</span><i>→</i><span>SELECT · FROM<br />WHERE · ORDER BY</span></section></Slide> },
-    { time: "4 min", focus: "Close with a classification, type and syntax check.", prompt: "Collect one response per card before Lesson 40.", source: "Syllabus 8.3 checkpoint; Coursebook Chapter 11 sequence.", content: <Slide number="15" eyebrow="EXIT TICKET · NEXT: DML" sourceLabel="TEXTBOOK CH.11 · pp.170-172" syllabusLabel="SYLLABUS 8.3" title="Three checks before querying two tables."><section className="da-exit"><article><span>CLASSIFY</span><p>Is CREATE TABLE DDL or DML—and why?</p></article><article><span>CHOOSE</span><p>Which type stores a fractional measurement?</p></article><article><span>WRITE</span><p>Give the complete FOREIGN KEY … REFERENCES form.</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect normalisation to the statements that implement a design.",
+      prompt: "Ask students which of the two tasks needs existing rows. The final query uses the first part of the DML list on page 27.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 8.3, pp. 26–27. Coursebook Chapter 11, pp. 170–172.",
+      reference: "Textbook pp. 170–172",
+      content: (
+        <article className="reading-slide db-lesson reading-compact reading-cover reading-cover-tall">
+          <h1>SQL · Defining tables and reading rows</h1>
+          <p>The agency has designed its band tables. How do we create them and find bands with more than two members?</p>
+          <SyllabusExtract lesson="39" width={1467} height={1359} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Identify SQL as the language used by the DBMS for both DDL and DML.",
+      prompt: "Show the two statements and ask which could run on an empty database. The course follows the syllabus convention of treating SELECT as DML.",
+      source: "Coursebook section 11.07. Textbook pp. 170–171 · §11.07.",
+      reference: "Textbook pp. 170–171 · §11.07",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Are we changing the table or using its rows?</h2>
+          <p><strong>Structured Query Language (SQL)</strong> is the standard language we use to give instructions to a relational DBMS.</p>
+          <dl className="reading-list sw-notes">
+            <div><dt>DDL</dt><dd><b>Data Definition Language</b> creates or alters the structure. For example, create BAND with two fields.</dd></div>
+            <div><dt>DML</dt><dd><b>Data Manipulation Language</b> reads or changes stored data. For example, list band names or change one band’s size.</dd></div>
+          </dl>
+          <p className="reading-question">Add a field for the manager’s name. Then enter a name. Which is which?</p>
+          <Reveal id="classify" visible={revealed.has("classify")} onToggle={toggleReveal} label="answer">
+            <p>Adding the field is DDL. Storing a value in it is DML.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Select all seven named types and preserve identifiers with leading zeros.",
+      prompt: "Ask students to point to a field for each example. The date and time shown are sample values, not SQL literals.",
+      source: "Coursebook section 11.07. Textbook pp. 170–171 · Syllabus p. 26.",
+      reference: "Textbook pp. 170–171 · Syllabus p. 26",
+      content: (
+        <article className="reading-slide db-lesson reading-compact db-types">
+          <h2>Which data type keeps the value intact?</h2>
+          <Rows label="Example fields for an agency" fields={["Value", "SQL type", "Reason"]} rows={[
+            ["Y", "CHARACTER", "One character"],
+            ["0047", "VARCHAR(8)", "A code of up to eight characters"],
+            ["TRUE", "BOOLEAN", "A yes or no flag"],
+            ["5", "INTEGER", "A whole number of members"],
+            ["2.5", "REAL", "A duration in hours with a fraction"],
+            ["2027-04-16", "DATE", "A calendar date"],
+            ["19:30", "TIME", "A time of day"],
+          ]} />
+          <p className="reading-note">An integer stores 0047 as 47. Use text when the leading zeros are part of the identifier.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 15", core: true,
+      focus: "Read and write CREATE DATABASE, CREATE TABLE and ALTER TABLE.",
+      prompt: "Select the three steps in order. The agency assumes that no two bands use the same name. Ask what changes after each statement.",
+      source: "Coursebook section 11.07. Textbook p. 170 · BandBooking.",
+      reference: "Textbook p. 170 · BandBooking",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Build the BAND table in three steps</h2>
+          <BandDefinition />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 19", core: true,
+      focus: "Reference the parent key from an existing child field.",
+      prompt: "The original book uses a hyphen in the link name. We use BAND_BOOKING as a simple SQL identifier. BOOKING and its key already exist.",
+      source: "Coursebook section 11.07. Textbook pp. 167, 170 · Linked tables.",
+      reference: "Textbook pp. 167, 170 · Linked tables",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Where does the foreign key go?</h2>
+          <p>One band can appear at many bookings. Each row of <b>BAND_BOOKING</b> records one appearance. Both tables already contain BandName.</p>
+          <div className="db-split">
+            <Sql>{"ALTER TABLE BAND_BOOKING\nADD FOREIGN KEY (BandName)\nREFERENCES BAND (BandName);"}</Sql>
+            <div>
+              <p><strong>ALTER TABLE</strong> names the table that holds the link.</p>
+              <p><strong>REFERENCES</strong> names the table and key that supply valid values.</p>
+            </div>
+          </div>
+          <p className="reading-question">Which table would you alter to link BookingID to BOOKING?</p>
+          <Reveal id="fk" visible={revealed.has("fk")} onToggle={toggleReveal} label="SQL">
+            <Sql>{"ALTER TABLE BAND_BOOKING\nADD FOREIGN KEY (BookingID) REFERENCES BOOKING (BookingID);"}</Sql>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Test duplicate pairs separately from a missing parent row.",
+      prompt: "Ask the class to predict each outcome before choosing a band. The trials are independent and do not change the source table.",
+      source: "Coursebook section 11.07. Textbook pp. 167, 170 · Key constraints.",
+      reference: "Textbook pp. 167, 170 · Key constraints",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Which booking will be accepted?</h2>
+          <KeyCheck />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 27", core: true,
+      focus: "Differentiate columns, filtering and order in a SELECT query.",
+      prompt: "At each step ask the class to name the rows that remain. Predict the effect of >= 2 instead of > 2.",
+      source: "Coursebook section 11.07. Textbook pp. 171–172 · Query.",
+      reference: "Textbook pp. 171–172 · Query",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>How do four bands become two names?</h2>
+          <SingleTableQuery />
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 32", core: true,
+      focus: "Write a complete CREATE TABLE statement with an appropriate primary key.",
+      prompt: "The abbreviated layout uses the five original fields. Award structure, text types, numeric and Boolean types, and the primary key. Accept suitable lengths.",
+      source: "Adapted from 9618/13 O/N 2025 · Q5(b). Paper 1 question paper and published mark scheme.",
+      reference: "Adapted from 9618/13 O/N 2025 · Q5(b)",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Can you define STAFF from one record?</h2>
+          <p className="reading-question">Define <b>STAFF</b>. StaffID is a unique whole number. StaffFirstName and StaffLastName are text. Department is one letter. RemoteWorker is yes or no. <strong>[4]</strong></p>
+          <Reveal id="staff" visible={revealed.has("staff")} onToggle={toggleReveal} label="model SQL and marks">
+            <div className="db-split">
+              <Sql>{"CREATE TABLE STAFF (\n  StaffID INTEGER,\n  StaffFirstName VARCHAR(40),\n  StaffLastName VARCHAR(40),\n  Department CHARACTER,\n  RemoteWorker BOOLEAN,\n  PRIMARY KEY (StaffID)\n);"}</Sql>
+              <ol>
+                <li>Table name, brackets and commas.</li>
+                <li>Suitable types for both names and Department.</li>
+                <li>Suitable types for StaffID and RemoteWorker.</li>
+                <li>StaffID as primary key.</li>
+              </ol>
+            </div>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 36", core: true,
+      focus: "Choose ALTER rather than creating another table.",
+      prompt: "One mark for changing the correct table, one for a correct foreign key and reference. ExamID is already a field in EXAM_QUESTION.",
+      source: "Adapted from 9618/12 M/J 2024 · Q4(c). Paper 1 question paper and published mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2024 · Q4(c)",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>How do we link an existing exam question?</h2>
+          <p><b>EXAM</b> has primary key ExamID. Each <b>EXAM_QUESTION</b> row already has an ExamID, but the link has not been defined.</p>
+          <p className="reading-question">Write SQL to enforce this relationship. <strong>[2]</strong></p>
+          <Reveal id="exam" visible={revealed.has("exam")} onToggle={toggleReveal} label="model SQL">
+            <Sql>{"ALTER TABLE EXAM_QUESTION\nADD FOREIGN KEY (ExamID)\nREFERENCES EXAM (ExamID);"}</Sql>
+            <p>Alter the child table. Reference the existing key in EXAM.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Predict the output and describe its order without showing the field used for filtering.",
+      prompt: "Ask for the number of output columns, the effect of the condition and the order. Refer back to the agency’s opening question.",
+      source: "Coursebook section 11.07. Textbook p. 172 · Original practice.",
+      reference: "Textbook p. 172 · Original practice",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Read this query without running it</h2>
+          <div className="db-split">
+            <BandTable />
+            <div>
+              <Sql>{"SELECT BandName\nFROM BAND\nWHERE NumberOfMembers > 2\nORDER BY BandName DESC;"}</Sql>
+              <p>Which column and which rows appear, in what order?</p>
+            </div>
+          </div>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="result">
+            <p>Only BandName appears. Pulse comes first, then Orbit. Kite and Nova have exactly two members, so they fail the condition.</p>
+          </Reveal>
+          <p className="reading-note">Homework 39 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Design fields from sample values rather than their apparent numeric appearance.",
+      prompt: "An example ExamID starts with 00. Use a character type. Accept other appropriate lengths. The question uses Level as the field name.",
+      source: "Adapted from 9618/12 M/J 2024 · Q4(b). Paper 1 question paper and published mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2024 · Q4(b)",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>What happens to the zeros in ExamID?</h2>
+          <p className="reading-question">Define <b>EXAM</b> from these values. ExamID uniquely identifies an exam and must retain its leading zeros. <strong>[3]</strong></p>
+          <dl className="db-record" aria-label="EXAM sample row">
+            <div><dt>ExamID</dt><dd>00956124</dd></div>
+            <div><dt>Subject</dt><dd>Computer Science</dd></div>
+            <div><dt>Level</dt><dd>2</dd></div>
+            <div><dt>TotalMarks</dt><dd>75</dd></div>
+          </dl>
+          <Reveal id="examcreate" visible={revealed.has("examcreate")} onToggle={toggleReveal} label="model SQL">
+            <Sql>{"CREATE TABLE EXAM (\n  ExamID VARCHAR(8), Subject VARCHAR(40),\n  Level INTEGER, TotalMarks INTEGER,\n  PRIMARY KEY (ExamID)\n);"}</Sql>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Find a missing comma and an invalid primary key reference.",
+      prompt: "Ask students to separate the punctuation error from the undefined field. Band names are unique in this model.",
+      source: "Coursebook section 11.07. Textbook p. 170 · Original practice.",
+      reference: "Textbook p. 170 · Original practice",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Find the two mistakes</h2>
+          <div className="db-split">
+            <Sql>{"CREATE TABLE BAND (\n  BandName VARCHAR(25)\n  NumberOfMembers INTEGER,\n  PRIMARY KEY (BandID)\n);"}</Sql>
+            <p>The agency uses the name of the band as its unique identifier. Which two edits will make this statement match the design?</p>
+          </div>
+          <Reveal id="repair" visible={revealed.has("repair")} onToggle={toggleReveal} label="corrections">
+            <p>Insert a comma after <code>VARCHAR(25)</code>. Replace <code>BandID</code> with <code>BandName</code> because that is the key field defined in the table.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Recognise the difference between a schema change and a query.",
+      prompt: "Keep the focus on choosing the operation. Row changes are covered in Lesson 40.",
+      source: "Coursebook section 11.07. Textbook pp. 170–172 · Original practice.",
+      reference: "Textbook pp. 170–172 · Original practice",
+      content: (
+        <article className="reading-slide db-lesson reading-compact">
+          <h2>Is it a new field or a new value?</h2>
+          <ol>
+            <li>Add a field to store a band’s rehearsal time.</li>
+            <li>Store 18:30 for Orbit in the new field.</li>
+            <li>Display every field for all bands in name order.</li>
+          </ol>
+          <Reveal id="next" visible={revealed.has("next")} onToggle={toggleReveal} label="classification and query">
+            <p>The first change needs DDL and a TIME field. The second uses DML to update Orbit’s row. The third is a DML query.</p>
+            <Sql>{"SELECT * FROM BAND\nORDER BY BandName;"}</Sql>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="39" slides={slides} homework={<HomeworkSheet lessonNumber="39" title="SQL DDL and Core Single-Table DML" marks={30} minutes={45} syllabusLabel="SYLLABUS 8.3" sourceLabel="TEXTBOOK CH.11 · pp.170-172 + PAPER 1" instructions="Write uppercase SQL keywords, one definition per line and a semicolon at the end. Audit brackets, commas, field names, syllabus data types and key constraints before checking the answer." sections={homeworkSections} challenge={{ id: "l39-challenge", prompt: <p><Mark>CHALLENGE</Mark> Write linked CREATE TABLE statements for TEAM and PLAYER, then explain why TEAM should be created first.</p>, answer: <p>TEAM(TeamID PK, TeamName) is the referenced parent. PLAYER(PlayerID PK, PlayerName, TeamID FK) references TEAM(TeamID). Creating TEAM first ensures the referenced table/key exists when PLAYER&apos;s foreign-key constraint is defined.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 8.3, Coursebook Chapter 11 printed pp.170-172 (PDF pp.177-179), published Paper 1 questions/mark schemes and the current syllabus SQL subset." sourceDetail="Core: SQL as DDL and DML, CREATE DATABASE, CREATE TABLE, CHARACTER/VARCHAR(n)/BOOLEAN/INTEGER/REAL/DATE/TIME, ALTER TABLE, PRIMARY KEY, FOREIGN KEY REFERENCES, plus SELECT/FROM/WHERE/ORDER BY reading. Authentic anchors: 9618/13 O/N 2025 Q5(b) [4] and 9618/12 M/J 2024 Q4(c) [2]." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="39" title="SQL · Defining tables and reading rows" marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 8.3" sourceLabel="TEXTBOOK CH.11 · pp.170–172 + PAPER 1"
+      instructions="Use the field names given. Check the type of each field and the table that owns each key."
+      sections={homeworkSections}
+      challenge={{
+        id: "l39-challenge",
+        prompt: <p>Write SQL to create TEAM(TeamID, TeamName) and PLAYER(PlayerID, PlayerName, TeamID). Use integer IDs and a foreign key. Why create TEAM first?</p>,
+        answer: <><pre className="db-code">{"CREATE TABLE TEAM (\n  TeamID INTEGER PRIMARY KEY, TeamName VARCHAR(40)\n);\nCREATE TABLE PLAYER (\n  PlayerID INTEGER PRIMARY KEY, PlayerName VARCHAR(40),\n  TeamID INTEGER, FOREIGN KEY (TeamID) REFERENCES TEAM (TeamID)\n);"}</pre><p>The referenced TEAM key must exist before we define the link in PLAYER.</p></>,
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="39" minimal defaultCoreOnly slides={slides} homework={homework}
+      courseMapHref="../#as-8" textbookHref="../textbook/lesson-39/" textbookLabel="Textbook pp.170–172"
+      chapterNoteHref="../notes/chapters/#as-8" chapterNoteLabel="Chapter 8 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 8.3 · Coursebook 11.07 pp.170–172 · Chapter 8 ZNotes · Paper 1 questions and mark schemes."
+      sourceDetail="Practice adapts 9618/13 O/N 2025 Q5(b) and 9618/12 M/J 2024 Q4(b)–(c). The agency examples follow Worked example 11.02 with classroom records. BAND_BOOKING uses an underscore for the link table."
+    />
+  );
 }

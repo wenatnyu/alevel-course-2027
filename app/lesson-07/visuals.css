@@ -1,0 +1,64 @@
+/* The outside of each LAN is its router. The centre line joins the routers. */
+.l7-scope { gap: clamp(16px, 1.9cqi, 26px); }
+.l7-branches {
+  display: grid;
+  grid-template-columns: 29% 1fr 29%;
+  width: min(94%, 34em);
+  align-self: center;
+  align-items: end;
+  color: var(--accent);
+}
+.l7-branch { display: grid; justify-items: center; gap: .3em; font-size: .92em; }
+.l7-branch svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.l7-wan-port { stroke: var(--teal); }
+.l7-branch:last-child svg { transform: scaleX(-1); }
+.l7-wan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 307/110;
+  color: var(--teal);
+  font-size: .92em;
+}
+.l7-wan::before { content: ""; position: absolute; width: 100%; height: 2px; background: currentColor; }
+.l7-wan strong { position: relative; background: white; padding-inline: .6em; }
+.l7-peers .reading-exchange { padding-block: .4em; }
+.l7-peers .reading-device svg { width: 2.75em; }
+.l7-peers .reading-messages[data-reversed="true"] div:first-child::after { left: 0; right: auto; transform: translateY(50%) rotate(-135deg); }
+.l7-peers .reading-messages[data-reversed="true"] div + div::after { left: auto; right: 0; transform: translateY(50%) rotate(45deg); }
+.l7-peers figcaption { display: flex; justify-content: center; }
+.l7-peers button {
+  display: inline-flex;
+  gap: .45em;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .5em;
+  font-size: .9em;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+.l7-peers button:hover { text-decoration: underline; text-underline-offset: .25em; }
+.l7-peers button svg { width: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+@media (max-width: 720px) {
+  .l7-branches { width: 100%; font-size: 17px; }
+  .l7-branch { text-align: center; text-wrap: balance; }
+  .l7-branch svg { stroke-width: 3.5; }
+  .l7-wan strong { padding-inline: .35em; }
+  .l7-peers .reading-exchange { padding-inline: 0; }
+  .l7-peers figcaption { margin-top: .4em; }
+}
+@media (max-width: 450px) {
+  .l7-branch strong span { display: block; }
+}
+@media print {
+  .l7-peers figcaption { display: none; }
+}

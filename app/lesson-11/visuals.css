@@ -1,0 +1,6 @@
+.printer-queue { display: grid; justify-items: center; gap: .5em; }
+.printer-queue > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35em; width: min(100%, 25em); }
+.printer-queue span { padding: .42em 0; border: 1px solid var(--hairline); color: var(--subtle); font-variant-numeric: tabular-nums; text-align: center; }
+.printer-queue span[data-used=true] { color: var(--accent); background: #eef2ff; border-color: var(--accent); }
+.printer-queue span[data-used=true]:first-child { color: var(--teal); background: #eff8f6; border-color: var(--teal); font-weight: 600; }
+.printer-queue figcaption { color: var(--subtle); font-size: .91em; }

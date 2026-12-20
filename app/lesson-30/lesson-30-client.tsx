@@ -1,7 +1,63 @@
 "use client";
 
-import { ExamReveal } from "../_components/exam-reveal";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { Choices, Sequence } from "../_components/software-tools";
+import "../_components/reading.css";
+import "../_components/software.css";
+import "../_components/security-reading.css";
+
+const permissions = [
+  ["Own mark only", "No", "No"],
+  ["Own class", "Own class", "No"],
+  ["All classes", "All classes", "Yes"],
+];
+function AccessRights() {
+  const [role, setRole] = useState(0);
+  const roles = ["Student", "Teacher", "Exams officer"];
+  return (
+    <>
+      <Choices label="Signed-in account" selected={role} onChange={setRole} options={roles} />
+      <table className="reading-comparison" aria-label="Permissions for the school marks file">
+        <thead><tr><th scope="col">Action</th><th scope="col">Access right</th><th scope="col">Allowed?</th></tr></thead>
+        <tbody>
+          {["Read a mark", "Edit a mark", "Delete a record"].map((action, i) => {
+            const right = permissions[role][i];
+            return (
+              <tr key={action}>
+                <th scope="row">{action}</th><td>{["Read", "Write", "Delete"][i]}</td>
+                <td className={right === "No" ? "sec-change" : "sec-valid"}>{right}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p aria-live="polite"><b>{roles[role]}</b> signed in successfully. {[
+        "Students can see their own mark but cannot change it.",
+        "Teachers can correct marks for their own class. They cannot delete a record.",
+        "This officer maintains the entire register, so the policy permits deletion.",
+      ][role]}</p>
+    </>
+  );
+}
+
+function SignatureCheck() {
+  const [changed, setChanged] = useState(0);
+  return (
+    <>
+      <Choices label="Document received with the original signature" selected={changed} onChange={setChanged} options={["Unchanged", "Changed in transit"]} />
+      <Sequence items={[
+        ["Sender", "Signs the document showing 84 using a private key."],
+        ["Received", "Document showing " + (changed ? "48" : "84") + " and original signature."],
+        ["Receiver", "Checks the signature using the sender’s trusted public key."],
+      ]} />
+      <p aria-live="polite">{changed ?
+        <><b className="sec-change">Check fails.</b> The signature does not match the received document. Ask the sender to confirm the result.</> :
+        <><b className="sec-valid">Check passes.</b> The signed content matches. The signature supports authenticity and integrity.</>}</p>
+    </>
+  );
+}
 
 const homeworkSections: HomeworkSection[] = [
   {
@@ -13,7 +69,7 @@ const homeworkSections: HomeworkSection[] = [
     ],
   },
   {
-    code: "B", title: "Layer the controls", subtitle: "Network, endpoint and data protection", marks: 10,
+    code: "B", title: "Choosing protective measures", subtitle: "Network, endpoint and data protection", marks: 10,
     questions: [
       { id: "l30-4", marks: 3, lines: 3, prompt: <><b>Describe how a firewall protects a network and state one limitation.</b></>, answer: <p>It monitors incoming/outgoing network traffic, compares packets/connections with configured rules and allows or blocks them. It cannot stop every malicious attachment, trusted insider or social-engineering attack. <em>[2 operation + 1 limitation]</em></p> },
       { id: "l30-5", marks: 3, lines: 3, prompt: <><b>Describe how anti-virus or anti-spyware software restricts risk.</b></>, answer: <p>It scans files/memory/activity for known signatures or suspicious behaviour, uses regularly updated definitions/rules, and blocks, quarantines or removes detected malware. <em>[3]</em></p> },
@@ -21,33 +77,276 @@ const homeworkSections: HomeworkSection[] = [
     ],
   },
   {
-    code: "C", title: "Published mark-scheme chain", subtitle: "Digital signatures and protection software", marks: 10,
+    code: "C", title: "Paper 1 practice", subtitle: "Digital signatures and protection software", marks: 10,
     questions: [
-      { id: "l30-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a digital signature can authenticate a transmitted document and show whether it changed.</b><p>Adapted from 9618/13 M/J 2023 Q6(a). [5]</p></>, answer: <p>The sender hashes the document to produce a digest; encrypts/signs the digest using the sender&apos;s private key; sends the document and signature. The receiver verifies/decrypts the signature using the corresponding public key, hashes the received document and compares the two digests. A match supports origin and integrity. <em>[5]</em></p> },
-      { id: "l30-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name and describe one program that protects a computer from threats.</b><p>Adapted from 9618/13 M/J 2023 Q6(b). [2]</p></>, answer: <p>Example: <strong>anti-virus</strong> scans using updated signatures/behaviour and quarantines or deletes detected malware; or <strong>firewall</strong> filters network traffic using rules and blocks unauthorised connections. <em>[1 name + 1 description]</em></p> },
+      { id: "l30-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a digital signature can authenticate a transmitted document and show whether it changed.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(a)</p></>, answer: <p>The sender hashes the document to produce a digest, signs it with the sender’s private key and sends the document and signature. The receiver verifies the signature using the corresponding public key and compares the signed digest with a fresh digest of the received document. A match supports origin and integrity. <em>[5]</em></p> },
+      { id: "l30-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name and describe two types of software that protect a computer against network threats.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(b)</p></>, answer: <p><strong>Anti-virus</strong> scans for known virus patterns and quarantines infected files. A <strong>firewall</strong> checks traffic against rules and blocks unauthorised connections. <em>[1 per correct name and action]</em></p> },
       { id: "l30-9", marks: 3, lines: 3, prompt: <><b>A school uses passwords and a firewall but pupils can still overwrite staff files.</b><p>Identify the missing control and explain two settings it needs.</p></>, answer: <p>Configure <strong>access rights/permissions</strong>. Pupil accounts should have no access or read-only access to staff areas, while authorised staff groups receive the minimum read/write rights needed; delete/admin rights should be more restricted. <em>[1 + 2]</em></p> },
     ],
   },
 ];
 
 export default function Lesson30Client() {
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame security as layered controls selected from a threat path.", prompt: "Ask why one excellent password cannot protect every part of a system.", source: "Syllabus 6.1 security measures; Coursebook 9.03–9.04 printed pp.137–140.", content: <Slide number="01" eyebrow="CHAPTER 6 · PROTECTIVE MEASURES" sourceLabel="TEXTBOOK CH.9 · pp.137–140" syllabusLabel="SYLLABUS 6.1" className="se-title"><section className="se-title-grid"><div className="se-title-copy"><span>LESSON 30 · 40-MINUTE CORE</span><h1>Build <em>layers.</em></h1><p>Authenticate people, filter traffic, protect endpoints and make stolen data unreadable—without pretending any single control is perfect.</p></div><div className="se-title-visual"><div><b>1</b><span>IDENTITY</span></div><div><b>2</b><span>PERMISSION</span></div><div><b>3</b><span>NETWORK + ENDPOINT</span></div><div><b>4</b><span>DATA</span></div></div></section></Slide> },
-    { time: "5 min", focus: "Retrieve Lesson 29 threats and require a first control hypothesis.", prompt: "For each threat, name where a control could interrupt the chain.", source: "Syllabus 6.1 threats and methods to restrict risks; Coursebook 9.02–9.04.", content: <Slide number="02" eyebrow="DO NOW · THREAT → CONTROL" sourceLabel="TEXTBOOK §§9.02–9.04" syllabusLabel="SYLLABUS 6.1" title="Start with the route, not a favourite product."><section className="se-grid five"><article className="se-card"><span>VIRUS</span><p>file execution and replication</p></article><article className="se-card"><span>SPYWARE</span><p>hidden monitoring/exfiltration</p></article><article className="se-card"><span>HACKER</span><p>unauthorised access</p></article><article className="se-card"><span>PHISHING</span><p>deceptive message/action</p></article><article className="se-card"><span>PHARMING</span><p>redirection to fake site</p></article></section><p className="se-note">Propose a control and state <strong>which step it interrupts</strong>.</p></Slide> },
-    { time: "6 min", focus: "Introduce defence in depth and the control categories required by the syllabus.", prompt: "Which layer limits damage after credentials have already been stolen?", source: "Coursebook 9.03–9.04; syllabus 6.1 system and data security measures.", content: <Slide number="03" eyebrow="DEFENCE IN DEPTH" sourceLabel="TEXTBOOK §§9.03–9.04" syllabusLabel="SYLLABUS 6.1" title="One layer can fail; the next can still prevent or limit harm."><section className="se-layer-stack"><div><b>USER + IDENTITY</b><span>accounts · passwords · biometrics · awareness</span></div><div><b>AUTHORISATION</b><span>access rights · least privilege</span></div><div><b>NETWORK</b><span>firewall · traffic rules</span></div><div><b>ENDPOINT</b><span>anti-virus · anti-spyware · updates</span></div><div><b>DATA</b><span>encryption · signatures · recovery copies</span></div></section></Slide> },
-    { time: "6 min", focus: "Separate account identification, authentication and authorisation.", prompt: "A user logs in correctly but cannot edit a file—which stage rejected the action?", source: "Coursebook 9.03–9.04 printed pp.137–140; syllabus 6.1 user accounts and access rights.", content: <Slide number="04" eyebrow="ACCOUNT → AUTHENTICATE → AUTHORISE" sourceLabel="TEXTBOOK pp.137, 139–140" syllabusLabel="SYLLABUS 6.1" title="Who are you? Prove it. What may you do?"><section className="se-flow"><span>USER ID<br />CLAIM</span><i>→</i><span>AUTHENTICATION<br />EVIDENCE</span><i>→</i><span>ACCOUNT /<br />GROUP</span><i>→</i><span>ACCESS RIGHTS<br />ALLOW / DENY</span></section><p className="se-warning"><strong>Authentication</strong> proves identity. <strong>Authorisation</strong> applies permissions after identity is accepted.</p></Slide> },
-    { time: "5 min", focus: "Update the textbook's short-password activity with current passphrase principles.", prompt: "Which improvement helps after a different website leaks the same password?", source: "Coursebook 9.03 printed p.137, updated with long unique passphrase and MFA guidance; syllabus 6.1 passwords.", content: <Slide number="05" eyebrow="PASSWORDS" sourceLabel="TEXTBOOK §9.03 · p.137" syllabusLabel="SYLLABUS 6.1" title="Long. Unique. Secret. Strengthened by another factor."><section className="se-grid four"><article className="se-card"><span>LONG</span><p>more possible guesses</p></article><article className="se-card"><span>UNIQUE</span><p>one breach does not unlock every service</p></article><article className="se-card"><span>PROTECTED</span><p>never share; store as salted hashes server-side</p></article><article className="se-card"><span>MULTI-FACTOR</span><p>stolen password alone is insufficient</p></article></section><p className="se-note">Exam focus: explain how a measure <strong>reduces a named risk</strong>; avoid claiming any password is “unhackable”.</p></Slide> },
-    { time: "6 min", focus: "Organise authentication evidence into knowledge, possession and inherence.", prompt: "Classify a password, phone token and fingerprint; design two-factor authentication.", source: "Syllabus 6.1 authentication techniques; Coursebook 9.03 printed pp.137–138.", content: <Slide number="06" eyebrow="AUTHENTICATION FACTORS" sourceLabel="TEXTBOOK §9.03 · pp.137–138" syllabusLabel="SYLLABUS 6.1" title="Two factors means two different evidence categories."><section className="se-factor-row"><article><span>1</span><h3>Something you know</h3><p>Password, PIN or passphrase.</p></article><article><span>2</span><h3>Something you have</h3><p>Security token, registered phone or smart card.</p></article><article><span>3</span><h3>Something you are</h3><p>Fingerprint, face, iris or another biometric measurement.</p></article></section></Slide> },
-    { time: "6 min", focus: "Evaluate biometric authentication rather than treating it as infallible.", prompt: "Why can a biometric template be more difficult to recover from than a password?", source: "Coursebook 9.03 printed p.138; syllabus 6.1 biometrics.", content: <Slide number="07" eyebrow="BIOMETRICS" sourceLabel="TEXTBOOK §9.03 · p.138" syllabusLabel="SYLLABUS 6.1" title="Convenient evidence—with measurement error and privacy costs."><section className="se-compare"><div><b>PROPERTY</b><b>VALUE</b><b>LIMIT / RISK</b></div><div><b>Tied to user</b><span>harder to share or forget</span><span>can sometimes be copied/spoofed</span></div><div><b>Measured match</b><span>fast local authentication</span><span>false accept / false reject</span></div><div><b>Persistent trait</b><span>no memorisation</span><span>cannot simply be changed after template theft</span></div></section></Slide> },
-    { time: "6 min", focus: "Explain a digital signature as origin/integrity evidence, not secrecy.", prompt: "Which key is used by the sender and what does the receiver compare?", source: "Syllabus 6.1 digital signatures; Coursebook 9.03 printed p.138; 9618/13 M/J 2023 Q6(a).", content: <Slide number="08" eyebrow="DIGITAL SIGNATURE" sourceLabel="TEXTBOOK p.138 + 9618/13 M/J 2023" syllabusLabel="SYLLABUS 6.1" title="Sign a digest; verify origin and change."><section className="se-signature"><article><h3>Sender</h3><ol><li>Hash document → digest.</li><li>Sign/encrypt digest with private key.</li><li>Send document + signature.</li></ol></article><i>⇄</i><article><h3>Receiver</h3><ol><li>Verify/decrypt signature with public key.</li><li>Hash received document.</li><li>Compare digests.</li></ol></article></section><p className="se-warning">A digital signature supports <strong>authenticity and integrity</strong>. It does not make the document secret.</p></Slide> },
-    { time: "6 min", focus: "Describe firewall operation and its boundary.", prompt: "Give one rule a school firewall might apply and one threat it cannot solve alone.", source: "Coursebook 9.03 printed p.138; syllabus 6.1 firewall, clarified as traffic filtering.", content: <Slide number="09" eyebrow="FIREWALL" sourceLabel="TEXTBOOK §9.03 · p.138" syllabusLabel="SYLLABUS 6.1" title="Inspect network traffic; apply rules; allow or block."><section className="se-flow"><span>INCOMING /<br />OUTGOING TRAFFIC</span><i>→</i><span>INSPECT ADDRESS,<br />PORT, PROTOCOL</span><i>→</i><span>COMPARE WITH<br />RULES / STATE</span><i>→</i><span>ALLOW, BLOCK<br />AND LOG</span></section><p className="se-warning">A firewall is a boundary control—not a cure for unsafe attachments, trusted insiders or a user who gives away credentials.</p></Slide> },
-    { time: "5 min", focus: "Describe anti-virus and anti-spyware as endpoint detection and response.", prompt: "Why must detection data and software be updated?", source: "Coursebook 9.03 printed p.138; syllabus 6.1 anti-virus and anti-spyware.", content: <Slide number="10" eyebrow="ANTI-VIRUS + ANTI-SPYWARE" sourceLabel="TEXTBOOK §9.03 · p.138" syllabusLabel="SYLLABUS 6.1" title="Detect, block, quarantine or remove."><section className="se-grid four"><article className="se-card"><span>SCAN</span><p>files, memory, downloads and behaviour</p></article><article className="se-card"><span>COMPARE</span><p>known signatures and suspicious patterns</p></article><article className="se-card"><span>RESPOND</span><p>block, isolate/quarantine or delete</p></article><article className="se-card"><span>UPDATE</span><p>recognise newly discovered threats</p></article></section></Slide> },
-    { time: "7 min", focus: "Explain encryption from plaintext through key and ciphertext to decryption.", prompt: "What exactly becomes useless to an interceptor, and under what condition?", source: "Coursebook 9.04 printed pp.139–140; syllabus 6.1 encryption; 9618/12 M/J 2024 Q3(a)(ii).", content: <Slide number="11" eyebrow="ENCRYPTION" sourceLabel="TEXTBOOK §9.04 · pp.139–140" syllabusLabel="SYLLABUS 6.1" title="Protect content when storage or transmission is exposed."><section className="se-flow"><span>PLAINTEXT<br />READABLE DATA</span><i>→</i><span>ALGORITHM<br />+ KEY</span><i>→</i><span>CIPHERTEXT<br />UNREADABLE</span><i>→</i><span>CORRECT KEY<br />DECRYPTS</span></section><p className="se-note">An interceptor may still copy the ciphertext, but without the correct key should not understand the original data. Key protection is therefore part of the control.</p></Slide> },
-    { time: "6 min", focus: "Prevent the common confusion between encryption, access rights and digital signatures.", prompt: "Choose the control for: hide content, restrict editing, detect alteration.", source: "Syllabus 6.1 encryption, access rights and digital signatures; Coursebook 9.03–9.04.", content: <Slide number="12" eyebrow="THREE CONTROLS—THREE JOBS" sourceLabel="TEXTBOOK §§9.03–9.04" syllabusLabel="SYLLABUS 6.1" title="Confidentiality, permission and evidence of change."><section className="se-compare four"><div><b>CONTROL</b><b>PRIMARY QUESTION</b><b>HOW</b><b>LIMIT</b></div><div><b>Encryption</b><span>Can an interceptor read it?</span><span>ciphertext + key</span><span>does not decide legitimate permissions</span></div><div><b>Access rights</b><span>May this account read/write?</span><span>authorisation rules</span><span>stolen privileged account can misuse rights</span></div><div><b>Digital signature</b><span>Who signed it; did it change?</span><span>hash/digest + key pair</span><span>does not provide secrecy</span></div></section></Slide> },
-    { time: "8 min", focus: "Practise the full five-mark digital-signature chain and a protection program.", prompt: "Write the sender and receiver stages in order; self-mark only after all verbs are present.", source: "Adapted from 9618/13 M/J 2023 Q6(a)–(b), checked against the published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 7 MARKS" sourceLabel="9618/13 M/J 2023 · Q6(a)–(b)" syllabusLabel="SYLLABUS 6.1 — EXAM PRACTICE" title="Authenticate a document; describe one protective program." className="slide--se-paper"><section className="se-paper-grid"><article><span>5 MARKS</span><p>Explain the sender/receiver stages of a <strong>digital signature</strong>.</p></article><article><span>2 MARKS</span><p>Name and describe one <strong>protection program</strong>.</p></article></section><ExamReveal><p>Hash document → digest; sign/encrypt digest with sender&apos;s private key; send both; receiver verifies/decrypts with public key; rehashes and compares. Program example: anti-virus scans using updated signatures/behaviour and quarantines threats, or firewall filters traffic using rules.</p></ExamReveal><small className="se-source-line">Concise adaptation of 9618/13 M/J 2023 Q6(a)–(b); original allocation [5 + 2].</small></Slide> },
-    { time: "9 min", focus: "Design a layered response for a realistic school deployment.", prompt: "Teams must assign one control to each point and state its limit.", source: "Syllabus 6.1 measures from stand-alone PC to network; Coursebook 9.03–9.04.", content: <Slide number="14" eyebrow="DESIGN CLINIC · SCHOOL NETWORK" sourceLabel="TEXTBOOK §§9.03–9.04 · APPLICATION" syllabusLabel="SYLLABUS 6.1" title="Protect a laptop, network, account and examination file."><section className="se-grid four"><article className="se-card"><span>LOGIN</span><h3>Stolen password</h3><p>Choose identity evidence and justify it.</p></article><article className="se-card"><span>NETWORK</span><h3>Unknown connection</h3><p>Write one filtering rule and limit.</p></article><article className="se-card"><span>ENDPOINT</span><h3>Malicious download</h3><p>Describe detection and response.</p></article><article className="se-card"><span>FILE</span><h3>Laptop stolen</h3><p>Protect content and editing rights.</p></article></section></Slide> },
-    { time: "5 min", focus: "Close with control selection and non-absolute language.", prompt: "Students answer all three in one minute, then compare verbs.", source: "Syllabus 6.1 lesson synthesis; Coursebook 9.03–9.04.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK §§9.03–9.04 · REVIEW" syllabusLabel="SYLLABUS 6.1" title="Choose; explain; qualify."><section className="se-exit"><article><span>1 · CHOOSE</span><p>Which control limits a pupil to read-only access?</p></article><article><span>2 · EXPLAIN</span><p>How does ciphertext protect an intercepted file?</p></article><article><span>3 · QUALIFY</span><p>Why can a firewall never be the only layer?</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect access control to the result shown in Lesson 29.",
+      prompt: "Start with the difference between proving an identity and granting permission.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 6.1, p.24. Coursebook Chapter 9 pp.137–140.",
+      reference: "Textbook pp. 137–140",
+      content: (
+        <article className="reading-slide reading-compact reading-cover">
+          <h1>Protecting systems and data</h1>
+          <p>Mia can sign in and read her result. Why can’t she edit it?</p>
+          <SyllabusExtract lesson="30" width={1467} height={513} />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 06", core: true,
+      focus: "Distinguish identification, authentication and authorisation.",
+      prompt: "Ask why knowing another user’s account name should not be enough to prove identity. Compare a shared computer with a school network.",
+      source: "Coursebook Chapter 9, pp. 137, 139 · §§9.03–9.04.",
+      reference: "Textbook pp. 137, 139 · §§9.03–9.04",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Who are you, and what may you do?</h2>
+          <dl className="reading-list sw-notes">
+            <div><dt>User account</dt><dd>A username identifies the account. Each user can have separate files, settings and permissions.</dd></div>
+            <div><dt>Authentication</dt><dd>The system checks the claimed identity, for example by checking a password.</dd></div>
+            <div><dt>Authorisation</dt><dd>The system decides whether that account may perform a particular action on a particular resource.</dd></div>
+          </dl>
+          <p>Separate accounts help on a shared PC and across a network.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 10", core: true,
+      focus: "Apply access rights to a shared marks file.",
+      prompt: "Switch from Student to Teacher to Exams officer. Ask which rights a teacher needs to amend an error without deleting a record.",
+      source: "Coursebook Chapter 9, p. 139 · Original example.",
+      reference: "Textbook p. 139 · Original example",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which account can change a mark?</h2>
+          <p>The school gives each role only the <strong>access rights</strong> it needs. Try the same file with different accounts.</p>
+          <AccessRights />
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Explain password and biometric authentication, including a limitation.",
+      prompt: "Ask why a password and a fingerprint are different kinds of evidence. Relate a failed scan to a user unable to sign in.",
+      source: "Coursebook Chapter 9, pp. 137–138 · §9.03.",
+      reference: "Textbook pp. 137–138 · §9.03",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What evidence can a user provide?</h2>
+          <dl className="reading-list sw-notes">
+            <div><dt>Password</dt><dd>Use a long, unique passphrase. Reusing one password can put several accounts at risk if it is disclosed.</dd></div>
+            <div><dt>Biometrics</dt><dd>Compare a fingerprint or facial scan with an enrolled template. Users cannot forget a fingerprint, but a sensor can reject a valid user.</dd></div>
+            <div><dt>Combined check</dt><dd>Require two different kinds of evidence, such as a password and a security token. A password alone is then insufficient.</dd></div>
+          </dl>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 18", core: true,
+      focus: "Describe firewall operation with an incoming request.",
+      prompt: "Ask for the input, the comparison and the resulting action. A firewall can be hardware or software.",
+      source: "Coursebook Chapter 9, p. 138 · §9.03.",
+      reference: "Textbook p. 138 · §9.03",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What does a firewall decide?</h2>
+          <p>A <strong>firewall</strong> controls incoming and outgoing network traffic by applying a set of rules.</p>
+          <Sequence items={[["Incoming request", "A laptop requests a connection to the school server."], ["Rule check", "The firewall checks whether the connection is permitted."], ["Decision", "It allows matching approved traffic and blocks prohibited traffic."]]} />
+          <p className="reading-question">Does an allowed connection guarantee that every downloaded file is safe?</p>
+          <Reveal id="firewall" visible={revealed.has("firewall")} onToggle={toggleReveal} label="answer">
+            <p>No. A permitted connection can still carry a harmful file. The receiving computer should check the file too.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 22", core: true,
+      focus: "Identify and describe two protective programs.",
+      prompt: "Allow one mark per suitable program with its action. A firewall with a description is another accepted choice. Link to Coursebook p.138.",
+      source: "Adapted from 9618/13 M/J 2023 · Q6(b). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/13 M/J 2023 · Q6(b)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which software checks the file?</h2>
+          <p className="reading-question">Identify and describe <b>two</b> types of software that can protect a computer from network threats. <strong>[2]</strong></p>
+          <Reveal id="software" visible={revealed.has("software")} onToggle={toggleReveal} label="sample answer">
+            <dl className="reading-list sw-notes">
+              <div><dt>Anti-virus</dt><dd>Scans files for known virus patterns and quarantines or removes infected files.</dd></div>
+              <div><dt>Anti-spyware</dt><dd>Checks for software that secretly monitors the user and blocks or removes detected spyware.</dd></div>
+            </dl>
+          </Reveal>
+          <p className="reading-note">Keep detection data up to date so the software can recognise newly identified threats.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 26", core: true,
+      focus: "Explain encryption as protection for confidentiality.",
+      prompt: "Start with the threat to an exam mark in transit. Ask what happens to the content and what the recipient needs.",
+      source: "Adapted from 9618/12 M/J 2024 · Q3(a)(ii). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2024 · Q3(a)(ii)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What if someone sees a copy in transit?</h2>
+          <p className="reading-question">An examiner sends marks to a server. Name a security measure that protects the data in transit and explain how it works. <strong>[3]</strong></p>
+          <Reveal id="encryption" visible={revealed.has("encryption")} onToggle={toggleReveal} label="sample answer">
+            <Sequence items={[["Plaintext", "The original marks are readable."], ["Encryption", "An algorithm uses a key to produce ciphertext."], ["Decryption", "The recipient uses the appropriate key to recover the marks."]]} />
+            <p>Someone who intercepts the ciphertext cannot understand the marks without the correct decryption key.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 31", core: true,
+      focus: "Separate evidence of origin and integrity from confidentiality.",
+      prompt: "Compare both copies. Verification assumes a trusted public key. The example illustrates the result without performing cryptographic operations.",
+      source: "Coursebook Chapter 9, p. 138 · Digital signatures.",
+      reference: "Textbook p. 138 · Digital signatures",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Has the signed mark changed?</h2>
+          <p>A <strong>digital signature</strong> helps the receiver check who signed a document and whether the content has changed since signing.</p>
+          <SignatureCheck />
+          <p className="reading-note">A signature alone leaves the contents readable. Encryption is needed for confidentiality.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 36", core: true,
+      focus: "Trace the published exam model of a signature from sender to receiver.",
+      prompt: "Define digest as a short value calculated from data. For this question the mark scheme describes signing as encrypting the digest. This is a simplified model.",
+      source: "Adapted from 9618/13 M/J 2023 · Q6(a). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/13 M/J 2023 · Q6(a)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How does the receiver check a signature?</h2>
+          <p className="reading-question">Explain how a digital signature authenticates a document sent over a network. <strong>[5]</strong></p>
+          <Reveal id="sign" visible={revealed.has("sign")} onToggle={toggleReveal} label="worked answer">
+            <ol>
+              <li>The sender hashes the document to produce a digest.</li>
+              <li>The sender signs that digest using their private key.</li>
+              <li>The document and signature travel together.</li>
+              <li>The receiver checks the signature with the sender’s public key and hashes the received document using the same algorithm.</li>
+              <li>A match with the signed digest supports authenticity and integrity.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 40", core: true,
+      focus: "Choose a control based on what needs protection.",
+      prompt: "Ask students to give a reason for each choice. Contrast a readable signed file with an encrypted one.",
+      source: "Original example for 9618 section 6.1. Original practice.",
+      reference: "Original practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which measure fits the risk?</h2>
+          <ol>
+            <li>A pupil signs in but must be unable to change marks.</li>
+            <li>Only the intended recipient should understand a message in transit.</li>
+            <li>The recipient needs to check who signed the document.</li>
+            <li>A network connection violates the school’s traffic rules.</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <p><b>1</b> Read-only access. <b>2</b> Encryption. <b>3</b> A digital signature. <b>4</b> A firewall to block the connection.</p>
+          </Reveal>
+          <p className="reading-note">Homework 30 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Answer a question with an excluded method.",
+      prompt: "Ask students to underline the exclusion before they select a measure.",
+      source: "Adapted from 9618/12 M/J 2024 · Q3(a)(i). Paper 1 question and published mark scheme.",
+      reference: "Adapted from 9618/12 M/J 2024 · Q3(a)(i)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How can the school protect its server?</h2>
+          <p className="reading-question">Apart from authentication, name and describe one measure that helps protect the school server against unauthorised network access. <strong>[3]</strong></p>
+          <Reveal id="server" visible={revealed.has("server")} onToggle={toggleReveal} label="sample answer">
+            <p>A <strong>firewall</strong> monitors incoming connection requests, compares them with the configured rules and blocks requests that are prohibited.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min", core: false,
+      focus: "Connect everyday precautions to the lesson on threats.",
+      prompt: "Require one specific action for each concern. Ask what the action prevents.",
+      source: "Coursebook Chapter 9, p. 138 · Good practice.",
+      reference: "Textbook p. 138 · Good practice",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How can Mia reduce the risk?</h2>
+          <ol>
+            <li>Mia is leaving a signed-in computer in a shared study area.</li>
+            <li>A message asks her to confirm her school password urgently.</li>
+            <li>Someone offers her a USB stick from an unknown source.</li>
+          </ol>
+          <Reveal id="precautions" visible={revealed.has("precautions")} onToggle={toggleReveal} label="precautions">
+            <p>Lock or sign out to prevent access. Report the suspicious request through an established school channel. Leave the unknown drive disconnected and ask school IT for help.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "4 min", core: false,
+      focus: "Relate recovery to Chapter 5 backup software.",
+      prompt: "Explain that the backup example revisits a previous lesson. Avoid treating a specific backup schedule as a section 6.1 requirement.",
+      source: "Coursebook Chapter 9, p. 139 · Recovery example.",
+      reference: "Textbook p. 139 · Recovery example",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Can access rights restore a lost file?</h2>
+          <p>An authorised officer accidentally deletes the wrong record. The access policy was working as designed.</p>
+          <p className="reading-question">How can the school recover it? Which marks might still be missing?</p>
+          <Reveal id="restore" visible={revealed.has("restore")} onToggle={toggleReveal} label="answer">
+            <p>Restore the latest intact backup. Any changes since that backup may be missing. A separate copy also helps if the original drive fails.</p>
+          </Reveal>
+          <p className="reading-note">Review of backup software from section 5.1.</p>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="30" slides={slides} homework={<HomeworkSheet lessonNumber="30" title="Layered Security: Authentication, Firewalls, Encryption and Access Rights" marks={30} minutes={45} syllabusLabel="SYLLABUS 6.1" sourceLabel="TEXTBOOK CH.9 · pp.137–140 + PAPER 1" instructions="For every protective measure, describe its action, connect that action to a named risk and avoid absolute claims. The authentic digital-signature question uses the published five-stage marking chain." sections={homeworkSections} challenge={{ id: "l30-challenge", prompt: <p><Mark>CHALLENGE</Mark> A signed document is sent without encryption. State what a successful signature check proves and what it does not prove.</p>, answer: <p>It supports that the signature was produced with the sender&apos;s corresponding private key and that the received document matches the signed digest, so origin/authenticity and integrity are supported. It does <strong>not</strong> prove confidentiality: anyone able to access the unencrypted document may read it.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 6.1, Coursebook Chapter 9 printed pp.137–140, and the published 2023–2024 Paper 1 questions and mark schemes." sourceDetail="Core: user accounts, passwords, biometrics, digital signatures, firewall, anti-virus, anti-spyware, encryption and access rights; distinguish authentication, authorisation, confidentiality and integrity. Authentic anchor: 9618/13 M/J 2023 Q6(a)–(b) [5 + 2]. Advanced PKI, certificate chains and cryptographic mathematics are outside this AS lesson." />;
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="30"
+      title="Protecting Systems and Data"
+      marks={30} minutes={45}
+      syllabusLabel="SYLLABUS 6.1"
+      sourceLabel="TEXTBOOK CH.9 · pp.137–140 + PAPER 1"
+      instructions="For every protective measure, describe its action, connect that action to a named risk and avoid absolute claims. For a signature, explain what both the sender and the receiver do."
+      sections={homeworkSections}
+      challenge={{
+        id: "l30-challenge",
+        prompt: <p><Mark>CHALLENGE</Mark> A signed document is sent without encryption. State what a successful signature check proves and what it does not prove.</p>,
+        answer: <p>It supports that the signature was produced with the sender&apos;s corresponding private key and that the received document matches the signed digest, so origin/authenticity and integrity are supported. It does <strong>not</strong> prove confidentiality: anyone able to access the unencrypted document may read it.</p>
+      }}
+    />
+  );
+
+  return (
+    <LessonShell
+      lessonNumber="30" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-6"
+      textbookHref="../textbook/lesson-30/" textbookLabel="Textbook pp.137–140"
+      chapterNoteHref="../notes/chapters/#as-6" chapterNoteLabel="Chapter 6 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029 section 6.1 p.24 · Coursebook Chapter 9 pp.137–140 · Chapter 6 ZNotes · Paper 1 and published mark schemes."
+      sourceDetail="Practice adapts 9618/13 M/J 2023 Q6(a)–(b) and 9618/12 M/J 2024 Q3(a)(i)–(ii). The school access policy is an original example."
+    />
+  );
 }

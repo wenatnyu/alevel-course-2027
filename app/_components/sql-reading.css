@@ -1,0 +1,43 @@
+.reading-slide.db-lesson { overflow-wrap: anywhere; }
+.db-split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 4%; }
+.db-split > div > * + *, .db-lesson .reading-reveal .db-sql + p { margin-top: .65em; }
+.db-lesson .db-sql {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--type);
+  font: .92em/1.5 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: -.025em;
+}
+.db-lesson .db-sql code { font: inherit; }
+.db-lesson .db-sql b { color: var(--accent); font-weight: 600; }
+.db-lesson .db-sql + .db-sql { margin-top: .8em; }
+.db-lesson .db-rows { width: 100%; border-collapse: collapse; font-size: .91em; font-variant-numeric: tabular-nums; }
+.db-rows caption { text-align: left; color: var(--subtle); padding-bottom: .28em; font-size: .91em; }
+.db-rows :is(th,td) { text-align: left; padding: .25em .38em; border-bottom: 1px solid var(--hairline); }
+.db-rows th { font-weight: 600; color: var(--heading); }
+.db-rows [data-match=true] { background: #eaf6f1; color: #075d52; }
+.db-rows [data-key=true] { color: var(--accent); font-weight: 600; }
+.db-lesson .db-tables { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 1em; align-items: start; }
+.db-tables .db-rows { font-size: .84em; }
+.db-lesson .db-mini { font-size: .87em; }
+.db-lesson .db-sentence { font-size: .95em; }
+.db-lesson .db-stack > * + * { margin-top: .5em; }
+.reading-lesson .homework-page .db-code { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; margin-block: .35em; }
+.db-group-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2em 1em; }
+.db-record { display: flex; flex-wrap: wrap; gap: .4em 1em; font-size: .95em; justify-content: space-between; }
+.db-record dt { color: var(--subtle); font-size: .94em; }
+.db-record dd { margin: 0; font-weight: 500; }
+@media (max-width: 900px) {
+  .db-types .db-rows :is(td,th):nth-child(-n+2) { white-space: nowrap; }
+  .db-record { display: grid; grid-template-columns: minmax(0,1fr); }
+  .db-record > div { display: grid; grid-template-columns: 45% 1fr; gap: .5em; }
+  .db-split, .db-lesson .db-tables { grid-template-columns: minmax(0,1fr); gap: 1em; }
+  .db-lesson .db-sql { font-size: clamp(14px, 4.1vw, 18px); }
+  .db-lesson .db-rows { font-size: clamp(15px, 4.1vw, 18px); }
+  .db-lesson .db-rows :is(td,th) { padding: .33em .18em; }
+  .reading-lesson .homework-page .db-code { font-size: .85em; }
+}
+@media print {
+  .reading-lesson .homework-page .db-code { font: 9.5pt/1.24 Menlo, monospace; }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { A2_CALENDAR_PLAN, AS_MILESTONES, AS_SPRING_PLAN } from "../_data/course-schedule";
-import { COURSE_LESSONS } from "../_components/lesson-shell";
+import { COURSE_LESSONS } from "../_data/as-lessons";
 
 const DAY = 86_400_000;
 

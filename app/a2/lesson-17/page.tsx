@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import "../../a2-lessons.css";
-import "../a2-data-representation.css";
-import "../a2-advanced-theory.css";
 import A2Lesson17Client from "./a2-lesson-17-client";
 
 const title = "A2 Computer Science · Lesson 17";
-const description = "A 90-minute Cambridge 9618 Paper 3 lesson on operating-system resources, processes, multi-tasking and process states.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "A Cambridge 9618 Paper 3 lesson on operating-system resources, processes, multi-tasking and process states.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("a2/lesson-17/", siteUrl).toString();
 export const dynamic = "force-static";

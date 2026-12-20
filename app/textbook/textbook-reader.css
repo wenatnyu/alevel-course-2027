@@ -12,3 +12,59 @@ body { margin:0; color:var(--tb-ink); background:#e5eaf2; font-family:Inter,ui-s
 .textbook-reader>footer { padding:24px max(5vw,calc((100% - 1100px)/2)); display:grid; grid-template-columns:auto 1fr; gap:22px; background:#fff8e8; border-top:1px solid #ead8aa; }.textbook-reader>footer b { color:#9a6100; font-size:11px; letter-spacing:.1em; }.textbook-reader>footer p { margin:0; color:#675b43; font-size:13px; line-height:1.55; }
 @media(max-width:700px){.textbook-bar{position:static;min-height:112px;align-items:flex-start;flex-direction:column;padding:15px 18px}.textbook-bar nav{width:100%;justify-content:space-between;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.15)}.textbook-bar nav a{font-size:11px}.textbook-hero{grid-template-columns:1fr;padding:42px 22px}.textbook-hero>a{justify-self:start}.textbook-reading-note{flex-direction:column;gap:2px}.textbook-pages{padding:10px}.textbook-pages figure{margin-bottom:13px}.textbook-reader>footer{grid-template-columns:1fr}}
 @media print{.textbook-bar,.textbook-hero,.textbook-reading-note,.textbook-pages figcaption,.textbook-reader>footer{display:none!important}.textbook-pages{padding:0;background:#fff}.textbook-pages figure{display:block!important;width:100%;margin:0;break-after:page}.textbook-pages img{width:100%;max-height:98vh;object-fit:contain;box-shadow:none}}
+
+@media screen {
+  html:has(.textbook-reader[data-compact]) { scroll-behavior: auto; }
+  .textbook-reader[data-compact] {
+    --inset: max(4vw, (100% - 980px) / 2);
+    background: #f4f6f9;
+  }
+  .textbook-reader[data-compact] .textbook-bar {
+    min-height: 52px;
+    padding: 0 var(--inset);
+    flex-direction: row;
+    align-items: center;
+    background: white;
+    border-bottom: 1px solid var(--tb-line);
+    box-shadow: none;
+  }
+  .textbook-reader[data-compact] nav { width: auto; gap: clamp(12px, 3vw, 28px); padding: 0; }
+  .textbook-reader[data-compact] a {
+    color: #235b9d;
+    text-decoration: none;
+    background: none;
+    padding: 0;
+    border: 0;
+    font: 550 clamp(14px, 2vw, 16px)/1.6 system-ui, sans-serif;
+  }
+  .textbook-reader[data-compact] a:hover { text-decoration: underline; }
+  .textbook-reader[data-compact] .textbook-hero {
+    background: white;
+    color: var(--tb-ink);
+    padding: 18px var(--inset);
+    gap: 6px 20px;
+    align-items: center;
+  }
+  .textbook-reader[data-compact] h1 {
+    margin: 0 0 5px;
+    font: 630 clamp(22px, 3vw, 28px)/1.24 system-ui, sans-serif;
+    letter-spacing: -.02em;
+  }
+  .textbook-reader[data-compact] .textbook-hero p {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    color: #4c5d73;
+    font-size: 15px;
+  }
+  .textbook-reader[data-compact] .textbook-pages { padding: 16px 1vw 30px; background: none; }
+  .textbook-reader[data-compact] figure { max-width: 980px; scroll-margin-top: 58px; }
+  .textbook-reader[data-compact] img { box-shadow: none; border: 1px solid #e0e6ee; }
+  .textbook-reader[data-compact] figcaption { font-size: 13px; background: none; border: none; }
+  .textbook-reader[data-compact] footer { background: white; border-color: var(--tb-line); }
+  .textbook-reader[data-compact] footer :is(b, p) { color: #4c5d73; }
+}
+@media screen and (max-width: 700px) {
+  .textbook-reader[data-compact] figure { scroll-margin-top: 4px; }
+}

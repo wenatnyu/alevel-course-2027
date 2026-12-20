@@ -1,39 +1,111 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function BitCode({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "positive" | "negative" | "invalid" }) {
-  return <code className={`l3-bit-code l3-bit-code--${tone}`}>{children}</code>;
+const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+
+function SignedByte() {
+  const [byte, setByte] = useState(177);
+  const negative = byte >= 128;
+  const lower = byte & 127;
+  const terms = weights.slice(1).filter((weight) => lower & weight).join(" + ") || "0";
+  const inverted = (255 - byte).toString(2).padStart(8, "0");
+  return (
+    <>
+      <div className="s3-switches" role="group" aria-label="Flip a bit of the eight-bit number">
+        {weights.map((weight, index) => (
+          <button type="button" key={weight} aria-pressed={Boolean(byte & weight)}
+            aria-label={`Bit ${7 - index}, two’s complement weight ${index === 0 ? -128 : weight}`}
+            onClick={() => setByte(byte ^ weight)}>
+            <span>{index === 0 ? "−128" : weight}</span>
+            <b>{byte & weight ? 1 : 0}</b>
+          </button>
+        ))}
+      </div>
+      <div className="s3-controls" role="group" aria-label="Example bit patterns">
+        <span>Try</span>
+        {[177, 128, 255].map((value) => (
+          <button key={value} type="button" aria-pressed={byte === value} onClick={() => setByte(value)}>
+            {value.toString(2).slice(0, 4)} {value.toString(2).slice(4)}
+          </button>
+        ))}
+      </div>
+      <dl className="s3-readings" aria-live="polite" aria-atomic="true">
+        <div><dt>Unsigned</dt><dd>{negative && "128 + "}{terms}</dd><dd>{byte}</dd></div>
+        <div><dt>One’s complement</dt>
+          <dd>{negative ? <>Invert to find the magnitude <code>{inverted.slice(0, 4)} {inverted.slice(4)}</code></> : terms}</dd>
+          <dd>{negative ? `−${255 - byte}` : byte}</dd>
+        </div>
+        <div><dt>Two’s complement</dt><dd>{negative && "−128 + "}{terms}</dd><dd>{negative ? `−${256 - byte}` : byte}</dd></div>
+      </dl>
+    </>
+  );
 }
 
-function RevealPanel({
-  id,
-  visible,
-  onToggle,
-  children,
-}: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
+const additionSteps = [
+  "Start at the units. What is 0 + 1?",
+  "0 + 1 = 1. Write 1 in the units column.",
+  "1 + 1 = 10₂. Write 0 and carry 1 into the fours.",
+  "1 + 0 + 1 = 10₂. Write 0 and carry 1 into the eights.",
+  "1 + 1 + 1 = 11₂. Write 1 and carry 1 into the sixteens.",
+  "The last carry gives the fifth bit. 11001₂ = 16 + 8 + 1 = 25.",
+];
+
+function ColumnAddition() {
+  const [step, setStep] = useState(0);
+  const rows = [
+    ["Place", ["16", "8", "4", "2", "1"]],
+    ["Carry", [step >= 4 ? "1" : "", step >= 3 ? "1" : "", step >= 2 ? "1" : "", "", ""]],
+    ["14", ["", "1", "1", "1", "0"]],
+    ["+ 11", ["", "1", "0", "1", "1"]],
+    ["Sum", [..."11001"].map((bit, index) => index >= 5 - step ? bit : "·")],
+  ] as const;
   return (
-    <div className="l3-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={`l3-reveal-${id}`}>
-        {visible ? "Hide answer" : "Reveal answer"}
-      </button>
-      <div id={`l3-reveal-${id}`} className={visible ? "l3-reveal__panel visible" : "l3-reveal__panel"} hidden={!visible}>
-        {children}
+    <>
+      <table className="s3-add" aria-label="Add 14 and 11 in binary, one column at a time">
+        <tbody>
+          {rows.map(([name, digits]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {digits.map((digit, index) => <td key={index} data-active={index === 5 - step}>{digit}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="s3-controls">
+        <button type="button" disabled={!step} onClick={() => setStep(step - 1)}>Previous column</button>
+        <button type="button" disabled={step === 5} onClick={() => setStep(step + 1)}>Next column</button>
+        <button type="button" onClick={() => setStep(0)}>Reset</button>
       </div>
-    </div>
+      <p aria-live="polite">{additionSteps[step]}</p>
+    </>
+  );
+}
+
+function BcdClock() {
+  const [later, setLater] = useState(false);
+  const digits = later ? [1, 3, 0, 0] : [1, 2, 5, 9];
+  return (
+    <figure className="s3-clock">
+      <div aria-live="polite" aria-atomic="true" role="img" aria-label={later ? "13:00 in BCD, 0001 0011 0000 0000" : "12:59 in BCD, 0001 0010 0101 1001"}>
+        {digits.map((digit, index) => (
+          <div key={index}><b>{digit}</b><code>{digit.toString(2).padStart(4, "0")}</code></div>
+        ))}
+      </div>
+      <figcaption className="reading-reveal">
+        <button type="button" onClick={() => setLater(!later)}>{later ? "Back to 12:59" : "Advance one minute"}</button>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -41,14 +113,14 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A",
     title: "Signed representations",
-    subtitle: "One’s complement, two’s complement and fixed-width ranges",
+    subtitle: "Complements and fixed-width ranges · slides 02–04",
     marks: 10,
     questions: [
       {
         id: "l3-1",
         marks: 2,
         lines: 3,
-        prompt: <><Mark>PAST PAPER · 9618/12 M/J 2023 Q4(b)</Mark><p><b>Give the 8-bit one’s complement representation of -120.</b></p><p>Show the positive binary value before taking the complement. [2]</p></>,
+        prompt: <><Mark>PAST PAPER · 9618/12 M/J 2023 Q4(b)</Mark><p><b>Give the 8-bit one’s complement representation of -120.</b></p><p>Show the positive binary value before taking the complement.</p><p className="question-source">Adapted from 9618/12 M/J 2023 · Q4(b)</p></>,
         answer: <p>+120 = <strong>0111 1000</strong>. Invert every bit to obtain <strong>1000 0111</strong>. <em>[1 working; 1 answer]</em></p>,
       },
       {
@@ -84,21 +156,21 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "B",
     title: "Binary arithmetic and overflow",
-    subtitle: "Show carries, preserve the bit width and interpret the result",
+    subtitle: "Show carries and interpret the result · slides 05–07",
     marks: 10,
     questions: [
       {
         id: "l3-6",
         marks: 2,
         lines: 3,
-        prompt: <><b>Complete the binary addition.</b><p>1011 0000 + 0001 1011</p></>,
+        prompt: <><b>Complete the unsigned binary addition.</b><p>1011 0000 + 0001 1011</p></>,
         answer: <p><strong>1100 1011</strong>. Show the carried 1s above the appropriate columns. The unsigned result is 203, so it fits in 8 bits. <em>[1 working; 1 answer]</em></p>,
       },
       {
         id: "l3-7",
         marks: 3,
         lines: 4,
-        prompt: <><b>Add all three 8-bit values and include any overflow bit.</b><p>1001 1110 + 0110 0001 + 0001 1001</p></>,
+        prompt: <><b>Add all three unsigned 8-bit values and include any overflow bit.</b><p>1001 1110 + 0110 0001 + 0001 1001</p></>,
         answer: <p>The complete sum is <strong>(1) 0001 1000</strong>. In an 8-bit register the stored result is 0001 1000 and the leading 1 is the overflow bit. <em>[1 carries; 1 result; 1 overflow identified]</em></p>,
       },
       {
@@ -120,7 +192,7 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "C",
     title: "BCD and mixed exam practice",
-    subtitle: "Encode decimal digits separately and justify the application",
+    subtitle: "Encode digits and justify the application · slides 08–10",
     marks: 8,
     questions: [
       {
@@ -149,279 +221,254 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson03Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-
-  const toggleReveal = (id: string) => {
-    setRevealed((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Frame the lesson around the central fixed-width question: how can the same bits represent positive and negative values?",
-      prompt: "Ask students what 1110 0010 means. Accept different answers until a representation and bit width are stated.",
-      source: "Coursebook Section 1.03, printed pp.8-14; 9618 Syllabus 2027-2029, 1.1.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Establish why an integer needs a representation and a bit width.",
+      prompt: "Ask for the unsigned value of 1011 0001. Keep the answer 177 on the board for slide 4.",
+      source: "Cambridge 9618 syllabus 2027–2029, 1.1 p.14 · Coursebook 1.03, pp.8–14.",
+      reference: "Textbook pp. 8–14",
       content: (
-        <Slide number="01" eyebrow="INFORMATION REPRESENTATION" sourceLabel="TEXTBOOK 1.03 · pp.8-14" className="slide--l3-title">
-          <section className="l3-title-grid">
-            <div className="l3-hero-copy">
-              <span>LESSON 03 · 40-MINUTE CORE</span>
-              <h1>Signed Binary,<br /><em>Arithmetic &amp; BCD</em></h1>
-              <p>Representation gives a bit pattern its meaning. Width gives it a limit.</p>
-            </div>
-            <div className="l3-number-stack" aria-label="Three interpretations of binary data">
-              <article><small>UNSIGNED</small><BitCode>1110 0010</BitCode><b>226</b></article>
-              <article><small>TWO’S COMPLEMENT</small><BitCode tone="negative">1110 0010</BitCode><b>-30</b></article>
-              <article><small>BCD?</small><BitCode tone="invalid">1110 0010</BitCode><b>invalid digit</b></article>
-            </div>
-          </section>
-        </Slide>
+        <article className="reading-slide reading-cover s3-cover">
+          <h1>Signed binary, arithmetic and BCD</h1>
+          <p>How can the same eight bits represent both 177 and −79?</p>
+          <SyllabusExtract lesson="03" width={1040} height={360} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Make the textbook sequence and exact syllabus statements visible before instruction begins.",
-      prompt: "Students identify which items are representations, which are operations, and which are applications.",
-      source: "Coursebook 1.03, printed pp.8-14; syllabus p.14, Section 1.1.",
+      time: "4 min · cumulative 06", core: true,
+      focus: "Form an eight-bit negative integer by inverting every bit, including leading zeros.",
+      prompt: "Check why +120 uses the 64, 32, 16 and 8 places. Ask the class to flip the bits of zero.",
+      source: "Coursebook p.8 · 9618/12 M/J 2023 Q4(b), question and mark scheme.",
+      reference: "Textbook p. 8",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK 1.03 · pp.8-14" title="Today’s route is both textbook-led and examinable." className="slide--l3-map">
-          <section className="l3-map-grid">
-            <article>
-              <span>COURSEBOOK 1.03</span>
-              <h3>Concept route</h3>
-              <p>signed integers -&gt; one’s and two’s complement -&gt; binary arithmetic -&gt; overflow -&gt; BCD</p>
-            </article>
-            <article>
-              <span>SYLLABUS 1.1</span>
-              <h3>Exam destination</h3>
-              <ul>
-                <li>use one’s and two’s complement</li>
-                <li>convert between representations</li>
-                <li>add and subtract positive and negative binary integers</li>
-                <li>explain overflow and BCD applications</li>
-              </ul>
-            </article>
-          </section>
-          <p className="l3-route-note"><Mark>WEEK 03 / 32</Mark><span>BCD correction on textbook p.14 is extension only; it is not a Syllabus 1.1 requirement.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>One’s complement</h2>
+          <p>Write +120 in eight bits, including the leading 0. To change the sign, <strong>invert every bit</strong>. Each 0 becomes 1 and each 1 becomes 0.</p>
+          <figure className="s3-invert" aria-label="Positive 120 is 01111000. Inverting each bit gives 10000111, negative 120 in one’s complement.">
+            <strong>+120</strong>{[..."01111000"].map((bit, i) => <span key={i}>{bit}</span>)}
+            <strong>−120</strong>{[..."10000111"].map((bit, i) => <span key={i}>{bit}</span>)}
+          </figure>
+          <p>In eight bits the range is <strong className="reading-second">−127 to +127</strong>. Zero has two codes, <code>0000 0000</code> and <code>1111 1111</code>.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Use sign-and-magnitude as textbook context, while making clear that the assessed complement forms solve its key problems.",
-      prompt: "Ask why two representations of zero are inconvenient and why arithmetic needs more than attaching a sign bit.",
-      source: "Coursebook p.8 and Table 1.08 on p.10.",
+      time: "5 min · cumulative 11", core: true,
+      focus: "Contrast the two complement rules. Write the magnitude at the full width before inverting.",
+      prompt: "Pause before adding 1. Ask which value the class has written so far. In the 12-bit task check for three complete nibbles.",
+      source: "Coursebook pp.8–9 · 9618/13 O/N 2025 Q2(b), adapted with working.",
+      reference: "Textbook pp. 8–9",
       content: (
-        <Slide number="03" eyebrow="SIGNED INTEGER CONTEXT" syllabusLabel="TEXTBOOK CONTEXT" sourceLabel="TEXTBOOK pp.8, 10" title="The simplest signed code stores a sign and a magnitude." className="slide--l3-sign">
-          <section className="l3-concept-grid">
-            <article className="l3-rule-card">
-              <span>MOST SIGNIFICANT BIT</span>
-              <div className="l3-sign-key"><b>0</b><em>positive</em><b>1</b><em>negative</em></div>
-              <p>The remaining bits store the magnitude.</p>
-            </article>
-            <article className="l3-rule-card">
-              <span>4-BIT EXAMPLES</span>
-              <dl><div><dt>+7</dt><dd><BitCode tone="positive">0111</BitCode></dd></div><div><dt>-7</dt><dd><BitCode tone="negative">1111</BitCode></dd></div><div><dt>+0</dt><dd><BitCode>0000</BitCode></dd></div><div><dt>-0</dt><dd><BitCode>1000</BitCode></dd></div></dl>
-            </article>
-          </section>
-          <p className="l3-warning"><b>Problem:</b> there are two zero codes, and ordinary binary arithmetic does not work cleanly across the sign boundary.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Two’s complement</h2>
+          <p>To write −37 in eight bits, <strong>invert</strong> the bits of +37, then <strong className="reading-second">add 1</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Write +37</dt><dd><code>0010 0101</code> &nbsp; 32 + 4 + 1 = 37</dd></div>
+            <div><dt>Invert</dt><dd><code>1101 1010</code></dd></div>
+            <div><dt className="reading-second">Add 1</dt><dd><code>1101 1011</code> &nbsp; −37 in two’s complement</dd></div>
+          </dl>
+          <p className="reading-question">Write <b>−108</b> in 12-bit two’s complement. <strong>[1]</strong></p>
+          <Reveal id="minus-108" visible={revealed.has("minus-108")} onToggle={toggleReveal} label="working">
+            <p><code>0000 0110 1100</code> → <code>1111 1001 0011</code> → <strong className="reading-second"><code>1111 1001 0100</code></strong></p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Teach the exact textbook definition of one’s complement and connect it to the 2027 syllabus wording.",
-      prompt: "Students invert +120 independently, then check that every bit changed and the width stayed at 8 bits.",
-      source: "Coursebook p.8, Key Terms; syllabus 1.1; 2023 M/J 12 Q4(b).",
+      time: "5 min · cumulative 16", core: true,
+      focus: "Read one byte three ways. The most significant bit in eight-bit two’s complement has weight −128.",
+      prompt: "Check −79 by inverting and adding 1 to get 0100 1111, or 79, then restore the minus sign. Try all ones and flip the leftmost bit to find +127.",
+      source: "Coursebook Worked Example 1.03, p.9 and Table 1.08, p.10. Interactive comparison extends the example.",
+      reference: "Textbook pp. 9–10",
       content: (
-        <Slide number="04" eyebrow="ONE’S COMPLEMENT" sourceLabel="TEXTBOOK p.8 · KEY TERM" title="One’s complement: subtract every bit from 1." className="slide--l3-complement">
-          <section className="l3-transform">
-            <div><span>POSITIVE MAGNITUDE</span><BitCode tone="positive">0111 1000</BitCode><small>+120</small></div>
-            <b aria-label="invert every bit">invert 0 ↔ 1</b>
-            <div><span>ONE’S COMPLEMENT</span><BitCode tone="negative">1000 0111</BitCode><small>-120</small></div>
-          </section>
-          <div className="l3-two-facts"><p><b>Range in 8 bits</b><span>-127 to +127</span></p><p><b>Zero codes</b><span>0000 0000 and 1111 1111</span></p></div>
-          <p className="l3-takeaway">Keep the bit width fixed. One’s complement means <b>invert only</b> - do not add 1.</p>
-        </Slide>
+        <article className="reading-slide s3-byte reading-compact">
+          <h2>What does this byte mean?</h2>
+          <p>In eight-bit <strong>two’s complement</strong>, the first bit is worth <strong>−128</strong>. Try switching it.</p>
+          <SignedByte />
+          <p className="reading-note">Eight-bit two’s complement has one zero. Its range is −128 to +127.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Build two’s complement from the textbook definition and model both the formal and shortcut methods.",
-      prompt: "Ask students to explain why the shortcut leaves the rightmost 1 and all trailing zeros unchanged.",
-      source: "Coursebook pp.8-9, Key Terms and shortcut method.",
+      time: "4 min · cumulative 20", core: true,
+      focus: "Add two unsigned values, recording the carry above the column that receives it.",
+      prompt: "Ask what to write and what to carry before each step. Predict what would be lost in a four-bit register.",
+      source: "Coursebook p.11, worked addition of 14 and 11.",
+      reference: "Textbook p. 11",
       content: (
-        <Slide number="05" eyebrow="TWO’S COMPLEMENT" sourceLabel="TEXTBOOK pp.8-9" title="Two’s complement = invert the bits, then add 1." className="slide--l3-method">
-          <ol className="l3-step-flow">
-            <li><span>1</span><p>Fix the width and write the positive magnitude.</p><BitCode>0010 0101</BitCode></li>
-            <li><span>2</span><p>Take the one’s complement.</p><BitCode>1101 1010</BitCode></li>
-            <li><span>3</span><p>Add 1.</p><BitCode tone="negative">1101 1011</BitCode></li>
+        <article className="reading-slide">
+          <h2>Where does the carry go?</h2>
+          <p>Add <strong>14 + 11</strong> as unsigned integers. Work from right to left. Each pair of ones contributes 1 to the next column.</p>
+          <ColumnAddition />
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 25", core: true,
+      focus: "Subtract by adding a negative two’s complement operand at a fixed width.",
+      prompt: "Check −35 by adding it to +35 first. Ask why dropping a carry can still leave the correct signed answer.",
+      source: "Coursebook p.13, Task 1.04. Eight-bit subtraction using two’s complement.",
+      reference: "Textbook p. 13 · Task 1.04",
+      content: (
+        <article className="reading-slide">
+          <h2>Subtracting by adding a negative</h2>
+          <p>Calculate <strong>67 − 35</strong> in one byte. Rewrite the calculation as <strong className="reading-second">67 + (−35)</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Write +35</dt><dd><code>0010 0011</code></dd></div>
+            <div><dt>Find −35</dt><dd><code>1101 1100</code> + 1 = <code>1101 1101</code></dd></div>
+            <div><dt>Add to +67</dt><dd><code>0100 0011</code> + <code>1101 1101</code> = <code><span className="s3-out">(1)</span> 0010 0000</code></dd></div>
+          </dl>
+          <p>Discard the carry outside the eight bits. The register holds <strong className="reading-second"><code>0010 0000</code> = 32</strong>. The result fits.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 29", core: true,
+      focus: "Distinguish a carry out from overflow in signed arithmetic.",
+      prompt: "Compare both examples with 67 + (−35). Only one of the overflowing sums has a carry out.",
+      source: "Coursebook p.12, addition of +96 and of −96 · 9618/13 M/J 2024 Q1(c).",
+      reference: "Textbook p. 12",
+      content: (
+        <article className="reading-slide">
+          <h2>When does a sum overflow?</h2>
+          <p><strong>Overflow</strong> occurs when the correct result lies outside the range the available bits can represent. Here the limits are −128 and +127.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Eight bits</th><th scope="col">+96 + 96</th><th scope="col">−96 + (−96)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Add</th><td><code>0110 0000</code> twice</td><td><code>1010 0000</code> twice</td></tr>
+              <tr><th scope="row">True sum</th><td>+192</td><td>−192</td></tr>
+              <tr><th scope="row">Stored bits</th><td><code>1100 0000</code> = −64</td><td><code>0100 0000</code> = +64</td></tr>
+            </tbody>
+          </table>
+          <p>When you add two numbers of <strong className="reading-second">the same sign</strong> in two’s complement, a result with the opposite sign means overflow.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 33", core: true,
+      focus: "Encode one decimal digit per nibble and justify BCD for a digital display.",
+      prompt: "Predict which digits change at 13:00. Read back the four nibbles. Ask why a BCD digit can never have the code 1010.",
+      source: "Coursebook p.13, Figure 1.01 · 9618/12 O/N 2023 Q3(c), digital display example.",
+      reference: "Textbook p. 13",
+      content: (
+        <article className="reading-slide">
+          <h2>How can a clock store its digits?</h2>
+          <p><strong>Binary coded decimal (BCD)</strong> stores each decimal digit in four bits, called a nibble. A clock can send each digit to its own display position.</p>
+          <BcdClock />
+          <p>Only <strong className="reading-second">0000 to 1001</strong> represent digits 0 to 9. Packed BCD stores two digits in one byte.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 37", core: true,
+      focus: "Practise moving between representations and giving a reason for using BCD.",
+      prompt: "Give two minutes for individual work. Award one mark per conversion, then one for an application and one for a linked reason.",
+      source: "9618/12 O/N 2023 Q3(b)(i)–(ii), (c). Selected parts adapted from the question paper and published mark scheme.",
+      reference: "9618/12 O/N 2023 · Q3(b–c)",
+      content: (
+        <article className="reading-slide">
+          <h2>Which rule should you use?</h2>
+          <ol>
+            <li>Write <strong>−196</strong> in 12-bit two’s complement. [1]</li>
+            <li>Convert the BCD value <strong>1000 0110 0101</strong> to denary. [1]</li>
+            <li>Give one practical application of BCD and justify its use. [2]</li>
           </ol>
-          <div className="l3-worked-summary"><b>-37 in 8-bit two’s complement</b><strong>1101 1011</strong></div>
-          <p className="l3-takeaway"><b>Textbook shortcut:</b> from the right, keep all zeros through the first 1; invert every bit to its left.</p>
-        </Slide>
+          <Reveal id="mixed" visible={revealed.has("mixed")} onToggle={toggleReveal}>
+            <ol>
+              <li>Invert <code>0000 1100 0100</code> and add 1 to get <strong>1111 0011 1100</strong>.</li>
+              <li>Read the nibbles separately to get <strong>865</strong>.</li>
+              <li>A <strong className="reading-second">calculator</strong> can display each decimal digit directly from its own nibble.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Make fixed width and the leading zero explicit before students encode a negative value.",
-      prompt: "Reveal the answer only after students have written +108 in 12 bits. Diagnose zero-padding after complementing.",
-      source: "Coursebook p.9, positive and negative conversion procedures; 2025 O/N 13 Q2(b).",
+      time: "3 min · cumulative 40", core: true,
+      focus: "Return to the opening question and test whether students choose the correct interpretation.",
+      prompt: "Ask students to explain why 128 works for one answer and −128 for the other. Check both interpretations before discussing overflow.",
+      source: "Original practice based on syllabus 1.1 and Coursebook pp.9–13.",
+      reference: "Original practice",
       content: (
-        <Slide number="06" eyebrow="DENARY → TWO’S COMPLEMENT" sourceLabel="TEXTBOOK p.9 · PROCEDURE" title="Width first. Sign second. Complement last." className="slide--l3-encode">
-          <section className="l3-encode-grid">
-            <article><span>POSITIVE VALUE</span><ol><li>Convert magnitude to binary.</li><li>Add leading zeros to the required width.</li><li>Leading bit remains 0.</li></ol></article>
-            <article><span>NEGATIVE VALUE</span><ol><li>Ignore the minus sign and convert the magnitude.</li><li>Pad to the required width with a leading 0.</li><li>Take the two’s complement.</li></ol></article>
-          </section>
-          <div className="l3-practice-card"><p>Write <b>-108</b> as a <b>12-bit</b> two’s complement number.</p><RevealPanel id="minus-108" visible={revealed.has("minus-108")} onToggle={toggleReveal}><p>+108 = 0000 0110 1100 -&gt; invert and add 1 -&gt; <strong>1111 1001 0100</strong>.</p></RevealPanel></div>
-        </Slide>
-      ),
-    },
-    {
-      time: "8 min",
-      focus: "Teach both decoding methods from Worked Example 1.03 so students can choose and verify.",
-      prompt: "Cover the final value. Half the class uses Method 1; half uses Method 2; compare answers.",
-      source: "Coursebook p.9, Worked Example 1.03.",
-      content: (
-        <Slide number="07" eyebrow="TWO’S COMPLEMENT → DENARY" sourceLabel="TEXTBOOK p.9 · WORKED EXAMPLE 1.03" title="Decode 1011 0001 in two independent ways." className="slide--l3-decode">
-          <section className="l3-method-grid">
-            <article><span>METHOD 1 · CHANGE THE SIGN</span><BitCode tone="negative">1011 0001</BitCode><i>two’s complement</i><BitCode tone="positive">0100 1111</BitCode><p>64 + 8 + 4 + 2 + 1 = 79</p><strong>-79</strong></article>
-            <article><span>METHOD 2 · NEGATIVE MSB WEIGHT</span><div className="l3-weight-line"><b>-128</b><b>64</b><b>32</b><b>16</b><b>8</b><b>4</b><b>2</b><b>1</b></div><BitCode tone="negative">1&nbsp;0&nbsp;1&nbsp;1&nbsp;0&nbsp;0&nbsp;0&nbsp;1</BitCode><p>-128 + 32 + 16 + 1</p><strong>-79</strong></article>
-          </section>
-          <p className="l3-takeaway">A leading 1 signals a negative two’s complement value; it is not a separate minus sign.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "6 min",
-      focus: "Use Table 1.08 to consolidate range, the single zero and sign extension.",
-      prompt: "Ask why 1011 and 111011 have the same value. Students should identify repeated leading 1s as sign extension.",
-      source: "Coursebook p.10, Table 1.08, Tasks 1.02-1.03 and notes.",
-      content: (
-        <Slide number="08" eyebrow="THE 4-BIT LANDSCAPE" syllabusLabel="1.1 CORE + TEXTBOOK CONTEXT" sourceLabel="TEXTBOOK p.10 · TABLE 1.08" title="Two’s complement uses every pattern once." className="slide--l3-table">
-          <div className="l3-table-wrap">
-            <table>
-              <thead><tr><th>Denary</th><th>Sign and magnitude</th><th>Two’s complement</th></tr></thead>
-              <tbody><tr><td>+7</td><td>0111</td><td>0111</td></tr><tr><td>0</td><td>0000</td><td>0000</td></tr><tr><td>-0</td><td>1000</td><td>not represented</td></tr><tr><td>-1</td><td>1001</td><td>1111</td></tr><tr><td>-7</td><td>1111</td><td>1001</td></tr><tr><td>-8</td><td>not represented</td><td>1000</td></tr></tbody>
-            </table>
-          </div>
-          <div className="l3-range-strip"><p><b>n-bit range</b><span>-2<sup>n-1</sup> to 2<sup>n-1</sup>-1</span></p><p><b>Sign extension</b><span>positive: add 0s · negative: add 1s</span></p><p><b>One zero</b><span>all zeros</span></p></div>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Rehearse the complete set of binary addition facts and model a worked sum from right to left.",
-      prompt: "Students chant each rule, then narrate the carry into every column of 14 + 11.",
-      source: "Coursebook p.11, Binary arithmetic and worked addition of 14 and 11.",
-      content: (
-        <Slide number="09" eyebrow="BINARY ADDITION" sourceLabel="TEXTBOOK p.11" title="Work from right to left and record every carry." className="slide--l3-add">
-          <section className="l3-arithmetic-grid">
-            <article className="l3-rule-list"><span>CORE FACTS</span><p><b>0 + 0</b><em>0</em></p><p><b>0 + 1</b><em>1</em></p><p><b>1 + 1</b><em>0, carry 1</em></p><p><b>1 + 1 + 1</b><em>1, carry 1</em></p></article>
-            <article className="l3-column-sum" aria-label="Binary addition of fourteen and eleven"><span>carries</span><code>1 1 1</code><code>&nbsp;1110</code><code>+1011</code><hr /><strong>11001</strong><small>14 + 11 = 25</small></article>
-          </section>
-          <p className="l3-takeaway">Writing carries is not decoration: recent mark schemes award a separate working mark.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Model direct subtraction with borrowing before switching to the complement method.",
-      prompt: "Ask what is borrowed in base 2. Students should say 10₂, not ten denary.",
-      source: "Coursebook pp.11-12, direct binary subtraction of 11 from 14.",
-      content: (
-        <Slide number="10" eyebrow="DIRECT BINARY SUBTRACTION" sourceLabel="TEXTBOOK pp.11-12" title="Borrow 1 from the next column: it becomes 10₂ here." className="slide--l3-subtract">
-          <section className="l3-arithmetic-grid">
-            <article className="l3-rule-list"><span>SUBTRACTION FACTS</span><p><b>0 - 0</b><em>0</em></p><p><b>1 - 0</b><em>1</em></p><p><b>1 - 1</b><em>0</em></p><p><b>0 - 1</b><em>1 after a borrow</em></p></article>
-            <article className="l3-column-sum"><span>14 - 11</span><code>&nbsp;1110</code><code>-1011</code><hr /><strong>0011</strong><small>denary 3</small></article>
-          </section>
-          <RevealPanel id="borrow-check" visible={revealed.has("borrow-check")} onToggle={toggleReveal}><p>At the rightmost column, 0 - 1 needs a borrow. The borrowed 1 has place value 2, so the working column becomes 10₂ and 10₂ - 1₂ = 1₂.</p></RevealPanel>
-        </Slide>
-      ),
-    },
-    {
-      time: "7 min",
-      focus: "Apply the textbook advantage of two’s complement: subtraction can be implemented as addition.",
-      prompt: "Students complete Task 1.04 in pairs, checking the final result in denary.",
-      source: "Coursebook p.13, subtraction explanation and Task 1.04.",
-      content: (
-        <Slide number="11" eyebrow="SUBTRACT BY ADDING" sourceLabel="TEXTBOOK p.13 · TASK 1.04" title="To subtract B, add the two’s complement of B." className="slide--l3-tc-subtract">
-          <ol className="l3-step-flow l3-step-flow--four">
-            <li><span>1</span><p>67 in one byte</p><BitCode>0100 0011</BitCode></li>
-            <li><span>2</span><p>+35 in one byte</p><BitCode>0010 0011</BitCode></li>
-            <li><span>3</span><p>Two’s complement gives -35</p><BitCode tone="negative">1101 1101</BitCode></li>
-            <li><span>4</span><p>Add and discard the carry</p><BitCode tone="positive">(1) 0010 0000</BitCode></li>
+        <article className="reading-slide">
+          <h2>Can you trust the stored answer?</h2>
+          <p>A sensor adds <strong>0110 0100</strong> and <strong>0011 1100</strong>. Its eight-bit register holds <strong className="reading-second">1010 0000</strong>.</p>
+          <ol>
+            <li>What is the true sum in denary?</li>
+            <li>Has overflow occurred for unsigned integers? For two’s complement?</li>
+            <li>Could the register hold two valid BCD digits?</li>
           </ol>
-          <div className="l3-worked-summary"><b>67 - 35</b><strong>0010 0000 = 32</strong></div>
-          <p className="l3-takeaway">The discarded carry is outside the fixed 8-bit register. Check the interpreted result, not just the raw columns.</p>
-        </Slide>
+          <Reveal id="sensor" visible={revealed.has("sensor")} onToggle={toggleReveal} label="answers">
+            <p>100 + 60 = <strong>160</strong>. It fits the unsigned range 0 to 255. It exceeds +127, so signed overflow gives −96. The nibble 1010 is invalid in BCD.</p>
+          </Reveal>
+          <p className="reading-note">Homework 03 · 20 core marks · 8 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Define overflow in textbook language and distinguish a valid result from a sign-flipped invalid result.",
-      prompt: "Students predict the sign of each true answer before viewing the stored bit pattern.",
-      source: "Coursebook p.12, Overflow key term and +96/-96 examples; 2024 M/J 13 Q1(c).",
+      time: "5 min", core: false,
+      focus: "Use sign and magnitude as a textbook comparison. The 2027–2029 syllabus names the complement forms.",
+      prompt: "Ask students to explain how 1011 and 111011 can have the same two’s complement value.",
+      source: "Coursebook pp.8–10, Table 1.08 and Tasks 1.02–1.03.",
+      reference: "Textbook p. 10",
       content: (
-        <Slide number="12" eyebrow="OVERFLOW" sourceLabel="TEXTBOOK p.12 · KEY TERM" title="Overflow: the correct answer does not fit the defined bit width." className="slide--l3-overflow">
-          <section className="l3-overflow-grid">
-            <article><span>POSITIVE OVERFLOW</span><BitCode tone="positive">0110 0000</BitCode><i>+</i><BitCode tone="positive">0110 0000</BitCode><hr /><BitCode tone="invalid">1100 0000</BitCode><p>+192 is outside the 8-bit signed range; the stored pattern looks negative.</p></article>
-            <article><span>NEGATIVE OVERFLOW</span><BitCode tone="negative">1010 0000</BitCode><i>+</i><BitCode tone="negative">1010 0000</BitCode><hr /><BitCode tone="invalid">(1) 0100 0000</BitCode><p>-192 is outside the range; the stored 8 bits look positive.</p></article>
-          </section>
-          <div className="l3-overflow-test"><b>Signed test</b><span>same-sign operands + opposite-sign result = overflow</span><small>A carry-out alone is not the signed-overflow test.</small></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>What happens when the width changes?</h2>
+          <p>In <strong>sign and magnitude</strong>, the first bit gives the sign and the remaining bits store the size. A 1 in the first position means negative.</p>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Value</th><th scope="col">Sign and magnitude</th><th scope="col">Two’s complement</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">−5 in 4 bits</th><td>1011</td><td>1011</td></tr>
+              <tr><th scope="row">−5 in 6 bits</th><td>100101</td><td>111011</td></tr>
+              <tr><th scope="row">Zero in 4 bits</th><td>0000 and 1000</td><td>0000</td></tr>
+            </tbody>
+          </table>
+          <p>To extend a two’s complement number, <strong className="reading-second">repeat its leading bit</strong>. Here −32 + 16 + 8 + 2 + 1 still gives −5.</p>
+          <p className="reading-note">Sign and magnitude is additional textbook context for 2027–2029.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define BCD as a representation of separate decimal digits and connect it to practical syllabus applications.",
-      prompt: "Ask students why 1010 cannot be a BCD digit, then encode 108 one digit at a time.",
-      source: "Coursebook p.13, BCD and packed BCD Key Terms and Figure 1.01; syllabus 1.1.",
+      time: "5 min", core: false,
+      focus: "Model unsigned subtraction directly, then compare it with the signed example on slide 6.",
+      prompt: "Work right to left. Ask which bit has already been borrowed when the class reaches the twos column.",
+      source: "Coursebook pp.11–12, direct binary subtraction of 11 from 14.",
+      reference: "Textbook pp. 11–12",
       content: (
-        <Slide number="13" eyebrow="BINARY CODED DECIMAL" sourceLabel="TEXTBOOK p.13 · FIGURE 1.01" title="BCD stores each denary digit in its own nibble." className="slide--l3-bcd">
-          <section className="l3-bcd-grid">
-            <article><span>ENCODE 108</span><div className="l3-bcd-digits"><p><b>1</b><BitCode>0001</BitCode></p><p><b>0</b><BitCode>0000</BitCode></p><p><b>8</b><BitCode>1000</BitCode></p></div><strong>0001 0000 1000</strong></article>
-            <article><span>PACKED BCD · 8503</span><BitCode>1000 0101</BitCode><BitCode>0000 0011</BitCode><p>Two decimal digits per byte. Codes 1010-1111 are invalid as individual BCD digits.</p></article>
-          </section>
-          <div className="l3-application-row"><p><b>Calculator display</b><span>direct digit mapping</span></p><p><b>Currency</b><span>exact decimal digits</span></p><p><b>Digital clock</b><span>easy decimal conversion</span></p></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Borrowing in binary</h2>
+          <p>Work out <strong>1110 − 1011</strong> using unsigned binary. A 1 borrowed from the next column is worth <strong className="reading-second">10₂</strong> in the current column.</p>
+          <dl className="reading-list">
+            <div><dt>Units</dt><dd>Borrow from the twos. Now 10₂ − 1 = 1.</dd></div>
+            <div><dt>Twos</dt><dd>The previous borrow left 0. Borrow from the fours to get 10₂ − 1 = 1.</dd></div>
+            <div><dt>Fours</dt><dd>After the second borrow, 0 − 0 = 0.</dd></div>
+            <div><dt>Eights</dt><dd>1 − 1 = 0.</dd></div>
+          </dl>
+          <p>Read the result from left to right. <strong className="reading-second">0011 = 3</strong>, which agrees with 14 − 11.</p>
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Acknowledge and accurately summarise the textbook’s BCD correction method without presenting it as examinable Syllabus 1.1 content.",
-      prompt: "Keep this brief. The only required takeaway is why ordinary binary addition can create an invalid BCD nibble.",
-      source: "Coursebook pp.13-14, Figures 1.02-1.03. Textbook extension beyond Syllabus 1.1.",
+      time: "5 min", core: false,
+      focus: "Show why adding two valid BCD digits can produce an invalid result.",
+      prompt: "Ask how many unused patterns lie between 1001 and the next four-bit boundary. Use that gap to explain the correction of six.",
+      source: "Coursebook pp.13–14, Figures 1.02–1.03. Simplified single-digit example.",
+      reference: "Textbook pp. 13–14",
       content: (
-        <Slide number="14" eyebrow="BCD ARITHMETIC" syllabusLabel="TEXTBOOK EXTENSION" sourceLabel="TEXTBOOK pp.13-14 · FIGURES 1.02-1.03" title="Ordinary binary addition can produce an invalid BCD digit." className="slide--l3-extension">
-          <div className="l3-extension-notice"><b>TEXTBOOK EXTENSION</b><p>This correction algorithm is useful enrichment, but Syllabus 1.1 requires BCD representation and applications - not BCD arithmetic.</p></div>
-          <section className="l3-correction-flow">
-            <article><span>EXPECTED</span><strong>0.26 + 0.85 = 1.11</strong></article>
-            <article><span>PROBLEM</span><p>Plain binary addition creates nibbles corresponding to 10 and 11.</p><BitCode tone="invalid">1010 1011</BitCode></article>
-            <article><span>TEXTBOOK CORRECTION</span><p>When a nibble is greater than 1001, add 0110 and carry into the next decimal digit.</p><BitCode tone="positive">0001 0001 0001</BitCode></article>
-          </section>
-        </Slide>
-      ),
-    },
-    {
-      time: "5 min",
-      focus: "Finish with a three-part no-calculator check using the form and demand of recent Paper 1 questions.",
-      prompt: "Students complete all three silently in three minutes; reveal and self-mark in the final two minutes.",
-      source: "Recent-paper anchors: 2023 O/N 12 Q3(b), 2024 M/J 13 Q1(c), 2025 O/N 11 Q1(a-b).",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET · 6 MARKS" sourceLabel="RECENT PAPER STYLE · 2023-25" title="Width. Working. Interpretation." className="slide--l3-exit">
-          <section className="l3-exam-grid">
-            <article><span>01 · [1]</span><p>Write -196 as a 12-bit two’s complement integer.</p><RevealPanel id="exit-1" visible={revealed.has("exit-1")} onToggle={toggleReveal}><strong>1111 0011 1100</strong></RevealPanel></article>
-            <article><span>02 · [1]</span><p>Convert denary 108 to BCD.</p><RevealPanel id="exit-2" visible={revealed.has("exit-2")} onToggle={toggleReveal}><strong>0001 0000 1000</strong></RevealPanel></article>
-            <article><span>03 · [4]</span><p>State what overflow means and explain why 0110 0100 + 0011 1100 overflows in signed 8-bit arithmetic.</p><RevealPanel id="exit-3" visible={revealed.has("exit-3")} onToggle={toggleReveal}><p>The correct result cannot fit in the available 8 bits. +100 + +60 = +160, outside -128 to +127; the stored result 1010 0000 has the wrong sign.</p></RevealPanel></article>
-          </section>
-          <p className="l3-final-check"><b>Before you submit:</b><span>fixed width shown</span><span>carries visible</span><span>BCD grouped by digit</span><span>overflow interpreted</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Why does BCD addition need a correction?</h2>
+          <p>The digits 6 and 5 should give 11. The display needs <strong>two decimal digits</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Add</dt><dd><code>0110 + 0101 = 1011</code>. This is 11 in binary, outside the BCD digit range.</dd></div>
+            <div><dt>Correct</dt><dd>Add six to skip the six unused codes. <code>1011 + 0110 = 1 0001</code>.</dd></div>
+            <div><dt>Regroup</dt><dd>The carry supplies the tens digit. <strong className="reading-second">0001 0001</strong> represents 11 in BCD.</dd></div>
+          </dl>
+          <p className="reading-note">The 2027–2029 syllabus requires BCD conversions and applications. BCD arithmetic is textbook enrichment.</p>
+        </article>
       ),
     },
   ];
@@ -441,25 +488,16 @@ export default function Lesson03Client() {
   return (
     <LessonShell
       lessonNumber="03"
-      defaultCoreOnly
+      minimal defaultCoreOnly
       textbookHref="../textbook/lesson-03/"
       textbookLabel="Textbook · pp.8–14"
       chapterNoteHref="../notes/chapters/#as-1"
       chapterNoteLabel="Chapter 1 ZNotes"
       slides={slides}
       homework={homework}
-      lessonLinks={[
-        { label: "01", href: "../" },
-        { label: "02", href: "../lesson-02/" },
-        { label: "03", href: "../lesson-03/", active: true },
-        { label: "04", href: "../lesson-04/" },
-        { label: "05", href: "../lesson-05/" },
-        { label: "06", href: "../lesson-06/" },
-        { label: "07", href: "../lesson-07/" },
-      ]}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against the 2027-2029 syllabus, Coursebook printed pp.8-14 and locally archived Paper 1 questions from 2023-2024."
-      sourceDetail="Syllabus p.14, Section 1.1 · Coursebook Section 1.03 printed pp.8-14: signed integers, Key Terms for one’s/two’s complement, Worked Example 1.03, Table 1.08, Tasks 1.02-1.04, binary arithmetic, overflow and BCD · Verified anchors: 2023 M/J 12 Q4(b), 2023 O/N 12 Q3(b-c), 2024 M/J 11 Q7 and 2024 O/N 11 Q1. BCD correction is labelled textbook extension only."
+      courseMapHref="../#as-1"
+      sourceSummary="Cambridge 9618 syllabus 1.1 p.14 (2027–2029) · Coursebook 1.03, pp.8–14 · Chapter 1 ZNotes."
+      sourceDetail="Worked Example 1.03, Table 1.08 and Task 1.04 support the signed examples. Paper 1 practice draws on 9618/12 M/J 2023 Q4(b), 9618/12 O/N 2023 Q3(b–c), 9618/13 M/J 2024 Q1(c), 9618/12 M/J 2025 Q2(b–c) and 9618/13 O/N 2025 Q2(b). Homework includes adapted questions and original exercises. Sign and magnitude and the BCD correction are textbook extensions."
     />
   );
 }

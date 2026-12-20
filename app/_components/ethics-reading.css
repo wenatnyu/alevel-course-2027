@@ -1,0 +1,66 @@
+.ethics-options {
+  display: flex;
+  gap: .2em 1.5em;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: .94em;
+}
+.ethics-options button {
+  cursor: pointer;
+  color: var(--subtle);
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.ethics-options button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.ethics-options button:hover { color: var(--teal); }
+.reading-slide .ethics-list > div { grid-template-columns: 24% 1fr; padding-block: .52em; }
+.ethics-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2em .65em;
+}
+.ethics-weeks div { border-top: 3px solid var(--teal); padding-top: .45em; }
+.ethics-weeks span { color: var(--teal); font-size: .82em; }
+.ethics-weeks strong { display: block; font-weight: 500; }
+.ethics-weeks [data-skipped="true"] { border-top: 3px dashed var(--warm); }
+.ethics-weeks [data-skipped="true"] span { color: var(--warm); }
+.ethics-weeks figcaption { grid-column: 1 / -1; }
+.ethics-pair { display: grid; grid-template-columns: 40% 1fr; align-items: center; gap: 6%; }
+.ethics-pair p + p { margin-top: .55em; }
+.ethics-computers { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45em .6em; }
+.ethics-computers svg {
+  width: 100%;
+  max-height: 2.35em;
+  fill: none;
+  stroke: var(--subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ethics-computers svg[data-permitted="true"] { stroke: var(--teal); fill: #e7f5ef; }
+.ethics-computers path:last-child { stroke-width: 3; }
+.ethics-label { min-height: 10.5em; }
+.ethics-display { text-align: center; }
+.ethics-tin { width: 100%; stroke: var(--teal); stroke-width: 1.8; fill: none; }
+.ethics-tin text { font: 600 26px Inter, sans-serif; text-anchor: middle; stroke: none; fill: var(--heading); }
+.ethics-translation { display: grid; justify-items: center; gap: .4em; }
+.ethics-translation strong { color: var(--teal); font-size: 1.45em; }
+.ethics-translation svg { stroke: var(--accent); width: 75%; stroke-width: 4; stroke-linecap: round; }
+.ethics-energy { display: grid; row-gap: .7em; }
+.ethics-energy div { display: grid; grid-template-columns: 8.5em 1fr 5em; align-items: center; gap: .5em; }
+.ethics-energy i { height: 1.15em; background: var(--teal); }
+.ethics-energy div + div i { background: var(--accent); }
+.ethics-energy b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ethics-energy figcaption { margin-top: .3em; }
+@media (max-width: 720px) {
+  .ethics-options { gap: 0 1em; }
+  .ethics-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9em .4em; }
+  .ethics-pair { grid-template-columns: 1fr; gap: 1em; }
+  .ethics-computers, .ethics-display { width: min(315px, 100%); justify-self: center; }
+  .ethics-display { display: grid; align-items: center; min-height: 8em; }
+  .ethics-energy div { grid-template-columns: 1fr auto; gap: .2em; }
+  .ethics-energy i { grid-column: 1 / -1; grid-row: 2; }
+}

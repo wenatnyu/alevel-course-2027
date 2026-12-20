@@ -1,8 +1,8 @@
-# Cambridge 9618 AS Computer Science · 2027 Course
+# A Level Computer Science · 9618
 
-An English classroom course built from the Cambridge 9618 syllabus, the endorsed coursebook, the official pseudocode guide and representative Paper 1 and Paper 2 questions. Each lesson includes a 90-minute slide deck, teacher notes, printable homework and inline mark-scheme toggles.
+This Cambridge 9618 course covers both stages of the 2027–2029 syllabus. The AS directory contains Chapters 1–12 (Papers 1 and 2). The A2 directory contains Chapters 13–20 (Papers 3 and 4), including the Python lab. Both stages include slides, teacher notes, textbook readings, revision materials and printable homework with inline answers.
 
-## Published lessons
+## AS lessons
 
 - Lesson 01 — Binary, denary and hexadecimal foundations
 - Lesson 02 — Data capacity and binary/decimal prefixes
@@ -70,7 +70,11 @@ An English classroom course built from the Cambridge 9618 syllabus, the endorsed
 
 Lessons 01–63 complete all 12 chapters of the 2027–2029 AS syllabus. Monitoring/control, bit manipulation and other cross-chapter textbook material are deliberately reordered so the current syllabus sequence is covered without omissions. The endorsed coursebook numbers Paper 2 topics differently: syllabus Chapters 9–12 align with Coursebook Chapters 12–15. Lessons 41–63 use authentic Paper 2 questions because Paper 1 assesses Sections 1–8 only. All pseudocode is normalised to the official 2027–2029 guide even where the older textbook uses superseded syntax.
 
-GitHub Pages: <https://wenatnyu.github.io/as-course-2027/>
+## A2 lessons
+
+Lessons 01–29 cover Chapters 13–20. Lab P01 covers Python files, testing and evidence for Paper 4.
+
+[AS directory](https://wenatnyu.github.io/alevel-course-2027/) · [A2 directory](https://wenatnyu.github.io/alevel-course-2027/a2/)
 
 Each new lesson should include a clearly labelled **Past Paper Practice** slide and at least one homework item with the exact session, paper, question and mark allocation. Prompts should be concise adaptations rather than full-paper reproductions.
 
@@ -89,8 +93,8 @@ Useful checks:
 npm run lint
 npm test
 GITHUB_PAGES=true \
-  PAGES_BASE_PATH=/as-course-2027 \
-  NEXT_PUBLIC_SITE_URL=https://wenatnyu.github.io/as-course-2027/ \
+  PAGES_BASE_PATH=/alevel-course-2027 \
+  NEXT_PUBLIC_SITE_URL=https://wenatnyu.github.io/alevel-course-2027/ \
   npm run build:pages
 ```
 

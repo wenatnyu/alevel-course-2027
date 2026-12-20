@@ -1,54 +1,143 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip } from "../../_components/a2-theory-lesson";
-import { LayerStack, PacketRoute } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Protocol foundations", subtitle: "Explain why shared rules are essential", marks: 10,
-    questions: [
-      { id: "a2-07-1", marks: 3, lines: 4, prompt: <><b>Define a communication protocol.</b><p>Include two categories of rule that it may specify.</p></>, answer: <p>A protocol is an agreed or common set of rules for communication <em>[1]</em>. It may define any two of data format, timing, sequence/order, addressing, error checking or acknowledgement <em>[2]</em>.</p> },
-      { id: "a2-07-2", marks: 3, lines: 4, prompt: <><b>Explain why protocols are essential</b> when two computers communicate.</>, answer: <p>Both devices must use the same rules/standard <em>[1]</em>, so data is interpreted correctly <em>[1]</em> and different hardware, operating systems or manufacturers can interoperate <em>[1]</em>.</p> },
-      { id: "a2-07-3", marks: 4, lines: 5, prompt: <><b>Two devices agree on the data format but not its timing or acknowledgement rules.</b><p>Explain two possible consequences.</p></>, answer: <p>A receiver may sample or read at the wrong time and lose/corrupt data <em>[2]</em>. A sender may not know whether data arrived, so missing data is not resent or a successful message is duplicated <em>[2]</em>.</p> },
+const spec = {
+  lessonNumber: "07",
+  chapter: "14",
+  chapterTitle: "Communication and Internet Technologies",
+  title: "Protocols and the TCP/IP stack",
+  tagline: "Follow one request from a browser to a web server.",
+  syllabus: "14.1",
+  textbook: "TEXTBOOK CH.17 · pp.331–335",
+  objectives: [
+    "Explain why computers need agreed communication rules.",
+    "Trace a message down one stack and up another.",
+    "Distinguish the jobs of the Application, Transport, Internet and Link layers.",
+  ],
+  starter: {
+    prompt: "A laptop sends 04/05. The server reads 5 April. How could the laptop have meant 4 May?",
+    answer: "One side uses day/month and the other uses month/day. Agreeing on the field order makes the same message mean the same thing to both computers.",
+  },
+  conceptTitle: "How do computers agree on meaning?",
+  concepts: [
+    { label: "Protocol", text: "An agreed set of rules for communication. It can define the message format, the order of exchanges and the expected response." },
+    { label: "Interoperability", text: "Different devices can exchange and interpret messages if they follow the same rules." },
+    { label: "Protocol stack", text: "Protocols work in layers. Each layer uses the services of the one below and serves the one above." },
+    { label: "Interface", text: "The agreed way two neighbouring layers pass data and requests to one another on a host." },
+    { label: "Encapsulation", text: "As data moves down the stack, a layer can add its own control information around the data it receives." },
+    { label: "Decapsulation", text: "On receipt, each layer checks and removes its own control information before passing the contents up." },
+  ],
+  model: {
+    title: "Four layers carry one request",
+    caption: "At the sender, HTTP forms the request. TCP adds port and sequence information, IP adds addresses and Link sends a frame.",
+    code: "Application → Transport → Internet → Link",
+    note: "Use four layers in 2027. In coursebook Figure 17.02, Network maps to Internet. Data Link + Physical map to Link. The extra split is textbook context only.",
+  },
+  worked: {
+    title: "Which information gets the page to you?",
+    prompt: "A server sends a timetable back. Your laptop is running a browser and a mail app at the same time.",
+    steps: [
+      "The server puts the timetable in an HTTP response.",
+      "TCP divides the data into segments and adds port and sequence information.",
+      "IP addresses the packets to your laptop. Link sends each packet in a frame to the next device.",
+    ],
+    answer: "At your laptop, Link passes the packet to Internet. TCP uses the connection’s ports to deliver the ordered data to the browser. The browser interprets the HTTP response.",
+  },
+  comparison: {
+    title: "Which layer answers each question?",
+    rows: [
+      { term: "Application", distinction: "What service does the program need?", example: "HTTP defines a web request and response." },
+      { term: "Transport", distinction: "Which application gets the data?", example: "TCP uses ports and restores byte order." },
+      { term: "Internet", distinction: "Which host is the destination?", example: "IP addresses guide routing across networks." },
+      { term: "Link", distinction: "How does the packet cross this link?", example: "Ethernet carries it in a local frame." },
     ],
   },
-  {
-    code: "B", title: "Four-layer TCP/IP suite", subtitle: "Use current 2027–2029 layer names", marks: 10,
-    questions: [
-      { id: "a2-07-4", marks: 3, lines: 4, prompt: <><b>State the four TCP/IP layers</b> in order from the user-facing layer downwards.</>, answer: <p><strong>Application</strong> <em>[1]</em>, <strong>Transport</strong> <em>[1]</em>, then <strong>Internet</strong> and <strong>Link</strong> in that order <em>[1]</em>.</p> },
-      { id: "a2-07-5", marks: 3, lines: 5, prompt: <><b>Describe the Transport layer.</b></>, answer: <p>It provides end-to-end delivery <em>[1]</em>, splits data into segments/packets and adds sequence/control information <em>[1]</em>, and supports reliability such as checking, acknowledgements or retransmission <em>[1]</em>.</p> },
-      { id: "a2-07-6", marks: 4, lines: 6, prompt: <><b>Distinguish the Internet and Link layers.</b></>, answer: <p>The Internet layer uses source/destination IP addresses and routing between networks <em>[2]</em>. The Link layer creates frames and manages local-network delivery/access to the transmission medium <em>[2]</em>.</p> },
-    ],
+  practice: {
+    title: "A gap in the timetable",
+    prompt: "TCP segments arrive out of order and some data is missing. Explain how the browser can still receive a complete page in order.",
+    cues: ["What tells TCP where the bytes belong?", "What happens if the sender receives no acknowledgement?"],
+    answer: "TCP uses sequence numbers to put received data in order. Acknowledgements indicate what has arrived. A gap or timeout can cause the sender to retransmit missing data. TCP delivers the ordered stream to the browser.",
   },
-  {
-    code: "C", title: "Host-to-host transfer", subtitle: "Apply the stack as an exam sequence", marks: 10,
-    questions: [
-      { id: "a2-07-7", marks: 3, lines: 5, prompt: <><b>Explain what happens to control information</b> as data moves down the sender&apos;s stack and up the receiver&apos;s stack.</>, answer: <p>Each relevant sender layer adds its header/control information <em>[1]</em>. The corresponding receiver layers inspect it <em>[1]</em> and remove it as the message moves upwards <em>[1]</em>.</p> },
-      { id: "a2-07-8", marks: 3, lines: 5, prompt: <><b>Explain how layers in a protocol stack interact.</b></>, answer: <p>Each layer has a distinct function <em>[1]</em>, exchanges data through a defined interface with adjacent layers <em>[1]</em>, and uses services below while providing services to the layer above <em>[1]</em>.</p> },
-      { id: "a2-07-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Describe four interactions in the TCP/IP protocol stack.</b></p><p>Adapted from 9618/31 O/N 2024 Q4. [4]</p></>, answer: <p>Award one mark each for four valid points: adjacent layers exchange input/output; a defined interface connects adjacent layers; layers add/remove headers; most layer behaviour is software; the user/application interacts at Application; hardware/network-medium access is at Link.</p> },
+  pitfalls: [
+    "The browser uses Application protocols. The browser itself is a program.",
+    "A destination IP address identifies the host. A TCP port helps identify the application on that host.",
+    "The Link layer handles one local transfer. IP supports delivery across networks.",
+  ],
+  examMethod: [
+    "For interaction, trace both directions and mention the interface between neighbours.",
+    "For purpose, give an action and the information each layer uses.",
+    "For a 2027 stack diagram, label all four layers in order.",
+  ],
+  papers: [
+    {
+      source: "9618/32 M/J 2025 · Q3(b)",
+      marks: "4 MARKS",
+      prompt: "Trace the use of the TCP/IP stack as a message goes between two hosts over the internet. Focus on the handovers. Omit the individual layers’ functions.",
+      cues: [
+        { label: "Sender", text: "Where does the message enter the stack?" },
+        { label: "Receiver", text: "Which way does the message travel and which layers can exchange data?" },
+      ],
+      answer: "At the sender, the application supplies the message at the top of the stack. Data passes down to Link. Each handover occurs between adjacent layers through their interface. At the receiver, the message moves up from Link to Application.",
+    },
+    {
+      source: "9618/33 M/J 2025 · Q4(a)",
+      marks: "5 MARKS",
+      prompt: "Describe the purposes of the Internet and Link layers. Give at least two points for each layer.",
+      cues: [
+        { label: "Internet", text: "How is the destination host identified across networks?" },
+        { label: "Link", text: "What carries an IP packet between directly connected devices?" },
+      ],
+      answer: "Internet adds the source and destination IP addresses, identifies the target network and host, and supports routing towards that host. Link packages the IP packet in a frame and transfers it across the local link to the next device.",
+    },
+  ],
+  retrieval: ["What makes up a protocol suite?", "How can a receiver find the HTTP request inside a frame?", "Which layers work directly with Transport?"],
+  retrievalAnswers: [
+    "Several protocols cooperate to deliver a communication service. HTTP, TCP and IP each perform a different part of a web transfer.",
+    "Link extracts the IP packet, Internet extracts the TCP segment and Transport delivers the ordered request data to Application.",
+    "Application above and Internet below.",
+  ],
+  exit: ["Why can two different operating systems exchange a page?", "Give the four layers in receiving order.", "Which layer uses sequence numbers in this example?"],
+  exitAnswers: [
+    "Both systems implement the same protocols and interpret the messages consistently.",
+    "Link → Internet → Transport → Application.",
+    "Transport. TCP uses sequence numbers to put data in order.",
+  ],
+  homework: {
+    instructions: "Use the four 2027 layer names. Make clear whether you are describing the sender or the receiver.",
+    sections: [
+      {
+        code: "A", title: "Communication rules", subtitle: "",
+        questions: [
+          { prompt: "Why do computers need protocols to communicate?", answer: "Protocols set agreed rules. This lets computers from different manufacturers interpret each other’s messages.", marks: 2, source: "9618/31 O/N 2025 Q3(a)" },
+          { prompt: "List the four TCP/IP layers in order from a sending program to the network.", answer: "Application → Transport → Internet → Link. Award one point per correctly placed layer.", marks: 4, lines: 2 },
+          { prompt: "A new email program uses the Application layer. Explain three things this layer does and give one example of an application protocol.", answer: "It provides network services to programs, defines how they exchange messages and passes data to or from Transport. SMTP is an example used to send mail.", marks: 4 },
+        ],
+      },
+      {
+        code: "B", title: "One web request", subtitle: "",
+        questions: [
+          { prompt: "Explain how the different layers of a TCP/IP stack interact on a host.", answer: "A program uses the top layer. Only adjacent layers exchange data through defined interfaces. Layers add control information as the message passes down. Link accesses the network hardware.", marks: 4, source: "9618/31 O/N 2024 Q4" },
+          { prompt: "For a web request, distinguish the destination IP address from the destination TCP port. Name each layer and its task.", answer: "Internet uses the IP address to identify the destination host across networks. Transport uses the port to deliver the data to the correct service on that host.", marks: 4 },
+          { prompt: "Why does a web server need TCP sequence numbers if it already knows the sender’s IP address?", answer: "An IP address identifies a host. Sequence numbers tell TCP where the bytes belong so it can put the data in the correct order.", marks: 2 },
+        ],
+      },
+      {
+        code: "C", title: "Layer responsibilities", subtitle: "Paper 3 practice",
+        questions: [
+          { prompt: "Outline what Transport and Internet do when sending data. Cover both layers.", answer: "At Transport, TCP segments the data, numbers the bytes and handles retransmission when needed. Internet adds source and destination IP addresses and supports routing each packet towards its destination.", marks: 5, lines: 6, source: "9618/31 O/N 2022 Q2" },
+          { prompt: "Explain the role of the Application layer when a browser requests a page.", answer: "It provides access to a network service for the browser. HTTP defines the request and response. The layer passes request data to Transport and receives the response data from it.", marks: 3, lines: 4, source: "9618/32 O/N 2024 Q5(b)" },
+          { prompt: "A student labels the bottom of a four-layer stack ‘Data Link’ and ‘Physical’. How should the diagram change for 2027?", answer: "Combine those lower functions into a single Link layer. Place Internet directly above it.", marks: 2 },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "A web page still loads after the laptop changes from Ethernet to Wi-Fi. Which part of the model changed, and why can the web exchange use the same rules?",
+      answer: "Link handles a different local frame and medium. Its interface still lets Internet send IP packets. The browser and server can therefore use the same HTTP rules over a new connection.",
+    },
   },
-];
+  sourceSummary: "Syllabus 14.1, p. 33 · Coursebook Chapter 17, pp. 331–335.",
+  sourceDetail: "The 2027 syllabus uses Application, Transport, Internet and Link. Figure 17.02 in the coursebook shows an alternative five-layer model. Cited tasks adapt Paper 3 questions and mark schemes. Other tasks are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson07Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Expose the need for common communication rules.", prompt: "Students propose three rules that two incompatible devices must agree.", source: "2027–2029 syllabus 14.1; coursebook Chapter 17 printed pp.331–333.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch17" syllabusLabel="SYLLABUS 14.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 07 · 2-HOUR SESSION</span><h1>Agree the rules.<br /><em>Move the message.</em></h1><p>Communication protocols · four-layer TCP/IP · host-to-host transfer</p></div><div className="a2-at-hero" role="img" aria-label="Four protocol layers surrounding a message"><strong>MESSAGE</strong><span>APPLICATION</span><span>TRANSPORT</span><span>INTERNET</span><span>LINK</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every lesson objective to the current syllabus.", prompt: "Why must the exam answer use four layers rather than the textbook's older five-layer diagram?", source: "Syllabus p.33; coursebook pp.331–334.", content: <Slide number="02" eyebrow="SOURCE MAP" sourceLabel="SYLLABUS p.33 · TEXTBOOK pp.331–334" syllabusLabel="14.1 · PROTOCOLS" title="Use the current four-layer model in every exam answer." className="a2-slide a2-at-slide"><ConceptCards columns={3} items={[{ eyebrow: "RULES", title: "Why protocols?", body: "Shared format, timing, order and control." }, { eyebrow: "STACK", title: "Four functions", body: "Application · Transport · Internet · Link." }, { eyebrow: "JOURNEY", title: "Down, across, up", body: "Headers added, used and removed." }]} /><p className="a2-alert"><b>Version control</b><span>The 2027–2029 syllabus uses <strong>Internet</strong> where the older textbook says Network, and its <strong>Link</strong> layer covers the textbook&apos;s Data Link + Physical layers. Write the current four names in the exam.</span></p></Slide> },
-    { time: "5 min", focus: "Diagnose communication failures caused by mismatched rules.", prompt: "Match each symptom to format, timing, ordering or acknowledgement.", source: "Coursebook §17.02 p.331; syllabus 14.1.", content: <Slide number="03" eyebrow="DO NOW · FAILURE CLINIC" sourceLabel="TEXTBOOK p.331" syllabusLabel="14.1 · WHY PROTOCOLS" title="A cable is not enough: both ends must interpret the same exchange." className="a2-slide a2-at-slide"><CompareTable headers={["Mismatch", "Possible symptom", "Rule needed"]} rows={[["format", "fields decoded incorrectly", "structure / encoding"], ["timing", "receiver samples too early", "speed / synchronisation"], ["order", "parts form the wrong message", "sequence numbers"], ["reliability", "loss goes unnoticed", "acknowledge / resend"]]} /></Slide> },
-    { time: "6 min", focus: "Build an exam-ready definition of protocol.", prompt: "Students improve a one-mark definition into a two-mark definition.", source: "Coursebook §17.02 p.331; 9618/32 M/J 2024 Q2(a).", content: <Slide number="04" eyebrow="DEFINITION" sourceLabel="TEXTBOOK p.331 · M/J 2024 Q2" syllabusLabel="14.1 · PROTOCOL" title="A protocol is an agreed set of rules governing communication." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "FORMAT", title: "How data is structured" }, { eyebrow: "TIMING", title: "When data is sent" }, { eyebrow: "ORDER", title: "Which part comes next" }, { eyebrow: "CONTROL", title: "Check · acknowledge · resend" }]} /></Slide> },
-    { time: "6 min", focus: "Explain interoperability rather than merely define it.", prompt: "Give a linked explanation using devices from different manufacturers.", source: "Syllabus 14.1; published Paper 3 mark schemes 2022–2024.", content: <Slide number="05" eyebrow="WHY ESSENTIAL?" sourceLabel="9618 PAPER 3 MARK POINTS" syllabusLabel="14.1 · EXPLAIN" title="A shared standard lets unlike systems exchange data correctly." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "SENDER", title: "Encodes by the rules", body: "Known fields, timing and control data." }, { eyebrow: "STANDARD", title: "Bridges differences", body: "Hardware, OS and manufacturer may differ." }, { eyebrow: "RECEIVER", title: "Decodes by the same rules", body: "The intended message is reconstructed." }]} /></Slide> },
-    { time: "6 min", focus: "Explain why a suite contains multiple cooperating protocols.", prompt: "Why is one giant protocol harder to design, test and change?", source: "Coursebook §§17.03–17.04 pp.331–332.", content: <Slide number="06" eyebrow="FROM PROTOCOL TO SUITE" sourceLabel="TEXTBOOK pp.331–332" syllabusLabel="14.1 · STACK" title="Layering decomposes one communication problem into stable services." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "DECOMPOSE", title: "One job per layer" }, { eyebrow: "INTERFACE", title: "Adjacent layers exchange data" }, { eyebrow: "REUSE", title: "Upper layers use lower services" }, { eyebrow: "CHANGE", title: "Replace one layer with less disruption" }]} /></Slide> },
-    { time: "6 min", focus: "Model adjacent-layer interaction precisely.", prompt: "Students draw arrows only between valid neighbours.", source: "Coursebook §17.03 p.331; 9618/31 O/N 2024 Q4.", content: <Slide number="07" eyebrow="HOW A STACK WORKS" sourceLabel="TEXTBOOK p.331 · O/N 2024 Q4" syllabusLabel="14.1 · LAYERING" title="Each layer provides a service upward and receives a service from below." className="a2-slide a2-at-slide"><LayerStack layers={[{ name: "Application", detail: "application-facing service" }, { name: "Transport", detail: "end-to-end service" }, { name: "Internet", detail: "inter-network delivery" }, { name: "Link", detail: "local transmission" }]} footer="Logical peer-to-peer rules operate between matching layers; implementation passes data through adjacent layers." /></Slide> },
-    { time: "6 min", focus: "Secure the exact current order and names.", prompt: "Cover the labels and rebuild the stack from memory.", source: "2027–2029 syllabus p.33.", content: <Slide number="08" eyebrow="THE FOUR TCP/IP LAYERS" sourceLabel="SYLLABUS p.33" syllabusLabel="14.1 · CORE" title="Application → Transport → Internet → Link." className="a2-slide a2-at-slide"><LayerStack layers={[{ name: "Application", detail: "services used by applications", tag: "HTTP · FTP · EMAIL · P2P" }, { name: "Transport", detail: "end-to-end delivery", tag: "SEGMENT · SEQUENCE · RELIABILITY" }, { name: "Internet", detail: "IP addressing and routing", tag: "SOURCE IP · DESTINATION IP" }, { name: "Link", detail: "frames and local-medium access", tag: "LOCAL NETWORK DELIVERY" }]} /></Slide> },
-    { time: "6 min", focus: "Describe the Application layer without confusing it with an app.", prompt: "What service does a browser need before any bits can move?", source: "Syllabus 14.1; coursebook pp.332, 335–337.", content: <Slide number="09" eyebrow="APPLICATION LAYER" sourceLabel="TEXTBOOK pp.335–337" syllabusLabel="14.1 · FUNCTION" title="Application protocols define the service seen by user software." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "ACCESS", title: "Interface for software", body: "Browser, mail client and file software use network services." }, { eyebrow: "RULES", title: "Application protocol", body: "Defines request, response or transfer behaviour." }, { eyebrow: "HAND-OFF", title: "Pass data to Transport", body: "Lower layers move it; the application need not manage routes." }]} /></Slide> },
-    { time: "6 min", focus: "Describe segmentation, sequencing and reliability.", prompt: "Which Transport information lets the receiver detect a gap?", source: "Coursebook §17.04 p.332; 9618/31 M/J 2024 Q2(b).", content: <Slide number="10" eyebrow="TRANSPORT LAYER" sourceLabel="TEXTBOOK p.332 · M/J 2024 Q2" syllabusLabel="14.1 · FUNCTION" title="Transport manages an end-to-end conversation." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "SPLIT", title: "Segment the message" }, { eyebrow: "NUMBER", title: "Add sequence/control data" }, { eyebrow: "CHECK", title: "Detect loss or error" }, { eyebrow: "RECOVER", title: "Acknowledge / resend" }]} /></Slide> },
-    { time: "7 min", focus: "Connect IP addressing to inter-network routing.", prompt: "Why does a router need the destination IP rather than the application name?", source: "Coursebook §17.04 p.333; syllabus 14.1.", content: <Slide number="11" eyebrow="INTERNET LAYER" sourceLabel="TEXTBOOK p.333" syllabusLabel="14.1 · FUNCTION" title="Internet identifies endpoints and moves packets between networks." className="a2-slide a2-at-slide"><PacketRoute nodes={[{ label: "192.0.2.10", detail: "source IP", state: "host" }, { label: "R1", detail: "inspect destination" }, { label: "R2", detail: "select next hop" }, { label: "198.51.100.8", detail: "destination IP", state: "host" }]} /></Slide> },
-    { time: "7 min", focus: "Define Link as the current lower layer.", prompt: "Separate a local frame from an Internet-layer packet.", source: "Syllabus p.33; selected support from coursebook §§17.04–17.05 pp.333–335.", content: <Slide number="12" eyebrow="LINK LAYER" sourceLabel="TEXTBOOK pp.333–335" syllabusLabel="14.1 · FUNCTION" title="Link turns an Internet-layer packet into a local transmission." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "FRAME", title: "Local unit", body: "Encapsulates the packet for the current link." }, { eyebrow: "ACCESS", title: "Use the medium", body: "Works with local network hardware and signalling." }, { eyebrow: "HOP", title: "One link at a time", body: "A new local frame may be used at the next network." }]} /><p className="a2-alert"><b>Exam boundary</b><span>Use the syllabus term <strong>Link</strong>. Ethernet sub-layer names in the older textbook are supporting detail, not the four required layer names.</span></p></Slide> },
-    { time: "7 min", focus: "Trace encapsulation and decapsulation through both hosts.", prompt: "Narrate one action at each sender layer and one at each receiver layer.", source: "Syllabus 14.1 host-to-host application; coursebook pp.332–333.", content: <Slide number="13" eyebrow="HOST A → HOST B" sourceLabel="TEXTBOOK pp.332–333" syllabusLabel="14.1 · APPLY" title="Down the sender, across the network, up the receiver." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "APPLICATION", title: "Create message" }, { eyebrow: "TRANSPORT", title: "Segment + control" }, { eyebrow: "INTERNET", title: "Add IP + route" }, { eyebrow: "LINK", title: "Frame + transmit" }]} /><p className="a2-answer-band"><b>DESTINATION</b>Link checks frame → Internet checks IP → Transport reorders/reassembles → Application receives data</p></Slide> },
-    { time: "8 min", focus: "Apply current mark-scheme language under timed conditions.", prompt: "Four minutes closed-book, then reveal and annotate one phrase per mark.", source: "Adapted from Cambridge 9618/31 O/N 2024 Q4.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 O/N 2024 · Q4" syllabusLabel="14.1 · 4 MARKS" title="Describe how layers of the TCP/IP stack interact." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/31 O/N 2024 · Q4 · ADAPTED" marks={4} prompt={<p>Describe four valid interactions or implementation features of a layered TCP/IP stack. [4]</p>} answer={<ul><li>Each layer accepts input from an adjacent layer and sends output to an adjacent layer.</li><li>Adjacent layers communicate through a defined interface.</li><li>Headers/control information are added on the way down and removed on the way up.</li><li>Most layers are implemented in software; Application exposes user/application access and Link reaches network hardware.</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Check definitions, order and transfer sequence.", prompt: "Students answer all four prompts without notes.", source: "Lesson synthesis aligned to syllabus 14.1.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch17 · SYLLABUS p.33" syllabusLabel="SYLLABUS 14.1" title="Can you move one message through all four layers?" className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>01</span><p>Define <b>protocol</b>.</p></article><article><span>02</span><p>Write the four layers in order.</p></article><article><span>03</span><p>Give one function of each layer.</p></article><article><span>04</span><p>Explain add/check/remove control data.</p></article></section><div className="homework-callout"><b>HOMEWORK 07</b><span>30 marks · stack functions + host-to-host sequence · inline answers</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="07" title="Protocols and the TCP/IP stack" syllabusLabel="SYLLABUS 14.1" sourceLabel="TEXTBOOK Ch17 · pp.331–335" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus §14.1 p.33 · endorsed coursebook Chapter 17 printed pp.331–335 · verified 2022–2024 Paper 3 questions and mark schemes" sourceDetail="The coursebook's older lower-layer split is reconciled with the current syllabus: exam answers consistently use Application, Transport, Internet and Link." />;
+  return <PaperThreeLesson spec={spec} />;
 }

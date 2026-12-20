@@ -1,16 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
-
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l19-reveal-${id}`;
-  return <div className="pc-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide answer" : "Reveal answer"}</button><div id={panelId} className={visible ? "pc-reveal__panel visible" : "pc-reveal__panel"} hidden={!visible}>{children}</div></div>;
-}
-
-function FetchCycle() {
-  return <div className="pc-cycle" role="img" aria-label="Fetch, decode and execute cycle followed by an interrupt check"><b>FETCH</b><i>→</i><b>DECODE</b><i>→</i><b>EXECUTE</b><i>→</i><strong>INTERRUPT<br />CHECK</strong><span>↶ next cycle</span></div>;
-}
+import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { CycleTrace, InterruptTrace } from "../_components/cpu-diagrams";
+import "../_components/reading.css";
+import "../_components/cpu-diagrams.css";
 
 const homeworkSections: HomeworkSection[] = [
   {
@@ -23,14 +17,14 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "B", title: "Register transfer notation", subtitle: "Square brackets mean contents", marks: 10,
     questions: [
-      { id: "l19-3", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write the fetch stage using register transfer notation.</b><p>Adapted from 9618/13 M/J 2025 Q2(a)(ii). [4]</p></>, answer: <p><strong>MAR ← [PC]</strong>; <strong>PC ← [PC] + 1</strong>; <strong>MDR ← [[MAR]]</strong>; <strong>CIR ← [MDR]</strong>, with the transfers in a valid fetch order. <em>[4]</em></p> },
+      { id: "l19-3", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write the fetch stage using register transfer notation.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(ii)</p></>, answer: <p><strong>MAR ← [PC]</strong>; <strong>PC ← [PC] + 1</strong>; <strong>MDR ← [[MAR]]</strong>; <strong>CIR ← [MDR]</strong>, with the transfers in a valid fetch order. <em>[4]</em></p> },
       { id: "l19-4", marks: 6, lines: 5, prompt: <><b>Interpret each item in MDR ← [[MAR]].</b><p>Explain MDR, MAR, [MAR], [[MAR]], and the arrow; then state whether the transfer is a read or write.</p></>, answer: <p>MDR is the destination register; MAR holds an address; [MAR] means the contents of MAR—the address; [[MAR]] means the contents of the memory location at that address; ← means the value on the right is copied to the left; this is a <b>memory read</b>. <em>[1 each]</em></p> },
     ],
   },
   {
     code: "C", title: "Interrupt handling", subtitle: "Detection, priority, state, ISR and return", marks: 10,
     questions: [
-      { id: "l19-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how an input-device interrupt is detected and handled.</b><p>Adapted from 9618/12 M/J 2025 Q1(c). [4]</p></>, answer: <p>At the start/end of an F-E cycle, pending interrupts and their priority are checked. For a sufficiently high-priority interrupt, register contents are saved on the stack and the relevant ISR is called. After it finishes, further higher-priority interrupts are checked; otherwise state is restored and the next F-E cycle continues. <em>[Any four]</em></p> },
+      { id: "l19-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how an input-device interrupt is detected and handled.</b><p className="question-source">Adapted from 9618/12 M/J 2025 Q1(c)</p></>, answer: <p>At the start/end of an F-E cycle, pending interrupts and their priority are checked. For a sufficiently high-priority interrupt, register contents are saved on the stack and the relevant ISR is called. After it finishes, further higher-priority interrupts are checked; otherwise state is restored and the next F-E cycle continues. <em>[Any four]</em></p> },
       { id: "l19-6", marks: 2, lines: 3, prompt: <><b>Give two different causes of interrupts.</b></>, answer: <p>For example: input ready, I/O request, timer signal, user interaction, hardware fault, runtime error or out-of-bounds access. <em>[Any two]</em></p> },
       { id: "l19-7", marks: 4, lines: 4, prompt: <><b>Explain why processor state is saved before an ISR and restored afterwards.</b></>, answer: <p>The interrupted program has partially completed work; registers contain its current values/next address. Saving prevents the ISR overwriting that context. Restoring returns those values and PC, allowing execution to resume correctly rather than restart or continue from the wrong place. <em>[4 linked points]</em></p> },
     ],
@@ -38,26 +32,267 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson19Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
-    { time: "3 min", focus: "Frame execution as a repeating cycle that can be safely paused between instructions.", prompt: "Ask what the CPU needs before it can obey an instruction.", source: "Syllabus 4.1 p.19; Coursebook 5.06-5.08, printed pp.87-90 / PDF pp.94-97.", content: <Slide number="01" eyebrow="CHAPTER 4 · PROCESSOR FUNDAMENTALS" sourceLabel="TEXTBOOK CH.5 · pp.87-90" syllabusLabel="SYLLABUS 4.1 · p.19" className="slide--pc-title"><section className="pc-title-grid"><div><span>LESSON 19 · 40-MINUTE CORE</span><h1>Fetch. Decode. Execute.<br /><em>Pause safely.</em></h1><p>Track each register transfer, then follow an interrupt into an ISR and back again.</p></div><FetchCycle /></section></Slide> },
-    { time: "4 min", focus: "Show the exact assessment route, including register transfer notation.", prompt: "Students identify which outcome is procedural and which is explanatory.", source: "Syllabus 4.1 p.19.", content: <Slide number="02" eyebrow="TODAY'S SYLLABUS ROUTE" sourceLabel="OFFICIAL SYLLABUS · p.19" syllabusLabel="SYLLABUS 4.1" title="Cycle → notation → interrupt." className="slide--pc-route"><section className="pc-route-grid"><article><b>1</b><span>F-E CYCLE</span><p>stages in order</p></article><article><b>2</b><span>RTN</span><p>register transfers</p></article><article><b>3</b><span>INTERRUPTS</span><p>detect · handle · return</p></article></section><p className="pc-note">The exam may ask for prose, notation or both.</p></Slide> },
-    { time: "6 min", focus: "Establish the whole cycle before zooming into individual transfers.", prompt: "Which stage interprets the opcode? Which stage changes data?", source: "Coursebook 5.06, printed p.87 / PDF p.94.", content: <Slide number="03" eyebrow="THE COMPLETE LOOP" sourceLabel="TEXTBOOK 5.06 · p.87" syllabusLabel="SYLLABUS 4.1" title="One instruction completes before the next cycle begins." className="slide--pc-cycle"><FetchCycle /><section className="pc-cycle-meaning"><p><b>FETCH</b>bring instruction from memory</p><p><b>DECODE</b>work out operation + operand</p><p><b>EXECUTE</b>carry out the operation</p></section></Slide> },
-    { time: "6 min", focus: "Teach the grammar of RTN before students copy equations.", prompt: "Read A ← [B] as a complete English sentence.", source: "Coursebook 5.07, printed p.88 / PDF p.95.", content: <Slide number="04" eyebrow="REGISTER TRANSFER NOTATION" sourceLabel="TEXTBOOK 5.07 · p.88" syllabusLabel="SYLLABUS 4.1" title="The arrow means copy; brackets mean contents." className="slide--pc-rtn"><section className="pc-rtn-key"><article><b>MAR</b><span>register name</span></article><article><b>[PC]</b><span>contents of PC</span></article><article><b>[[MAR]]</b><span>contents of memory at the address in MAR</span></article><article><b>←</b><span>copy right to left</span></article></section></Slide> },
-    { time: "7 min", focus: "Model the first fetch transfer and distinguish PC purpose from MAR purpose.", prompt: "Why copy the address instead of sending the entire instruction from PC?", source: "Coursebook 5.06-5.07, printed pp.87-88 / PDF pp.94-95.", content: <Slide number="05" eyebrow="FETCH · STEP 1" sourceLabel="TEXTBOOK pp.87-88" syllabusLabel="SYLLABUS 4.1" title="Copy the next-instruction address into MAR." className="slide--pc-transfer"><section className="pc-transfer"><div><b>PC</b><span>240</span></div><i>MAR ← [PC]</i><div><b>MAR</b><span>240</span></div></section><p className="pc-note">PC controls the program sequence. MAR identifies the memory location currently being accessed.</p></Slide> },
-    { time: "7 min", focus: "Show memory read and PC increment as independent transfers that can share a clock cycle.", prompt: "What does each destination contain after these two transfers?", source: "Coursebook 5.06-5.07, printed pp.87-88 / PDF pp.94-95.", content: <Slide number="06" eyebrow="FETCH · STEPS 2 AND 3" sourceLabel="TEXTBOOK pp.87-88" syllabusLabel="SYLLABUS 4.1" title="Read memory while preparing the next address." className="slide--pc-parallel"><section className="pc-parallel-flow"><article><strong>MDR ← [[MAR]]</strong><p>MDR receives the instruction at memory[240]</p></article><article><strong>PC ← [PC] + 1</strong><p>PC becomes 241</p></article></section><p className="pc-takeaway">These transfers can occur in the same clock cycle because they use different destinations.</p></Slide> },
-    { time: "6 min", focus: "Complete fetch and state what decode and execute contribute.", prompt: "What remains unchanged when MDR is copied to CIR?", source: "Coursebook 5.06-5.07, printed p.88 / PDF p.95.", content: <Slide number="07" eyebrow="FETCH · FINAL TRANSFER" sourceLabel="TEXTBOOK 5.07 · p.88" syllabusLabel="SYLLABUS 4.1" title="CIR receives the instruction; CU can now decode it." className="slide--pc-decode"><section className="pc-code-card"><b>CIR ← [MDR]</b><span>LDD 512</span></section><section className="pc-decode-flow"><p><b>OPCODE</b>LDD → load direct</p><p><b>OPERAND</b>512 → memory address</p><p><b>EXECUTE</b>ACC receives memory[512]</p></section></Slide> },
-    { time: "7 min", focus: "Apply all transfers to one concrete memory snapshot.", prompt: "Students fill each blank before revealing the chain.", source: "Derived worked example from Coursebook 5.06-5.07.", content: <Slide number="08" eyebrow="WORKED FETCH" sourceLabel="TEXTBOOK pp.87-88" syllabusLabel="SYLLABUS 4.1" title="PC starts at 240; memory[240] is ADD 510." className="slide--pc-worked"><section className="pc-worked-fetch"><p>MAR = <b>?</b></p><p>MDR = <b>?</b></p><p>PC = <b>?</b></p><p>CIR = <b>?</b></p></section><Reveal id="worked" visible={revealed.has("worked")} onToggle={toggleReveal}><p><b>MAR=240</b>; <b>MDR=ADD 510</b>; <b>PC=241</b>; <b>CIR=ADD 510</b>. Decode identifies ADD and address 510; execution adds memory[510] to ACC.</p></Reveal></Slide> },
-    { time: "6 min", focus: "Define interrupts by purpose: timely attention without constant polling or abandoning current work.", prompt: "Why should a printer not control the CPU's whole schedule?", source: "Coursebook 5.08, printed pp.88-89 / PDF pp.95-96; Syllabus 4.1 p.19.", content: <Slide number="09" eyebrow="WHY INTERRUPTS?" sourceLabel="TEXTBOOK 5.08 · pp.88-89" syllabusLabel="SYLLABUS 4.1" title="An interrupt requests CPU attention after the current instruction." className="slide--pc-interrupt"><section className="pc-interrupt-scene"><div><b>PROGRAM</b><span>running normally</span></div><i>⚑</i><div><b>DEVICE / EVENT</b><span>requests attention</span></div></section><p className="pc-takeaway">The current instruction finishes; the processor can then transfer control safely.</p></Slide> },
-    { time: "6 min", focus: "Cover the syllabus range of causes and applications without treating every interrupt as an error.", prompt: "Sort each example into hardware, software, I/O, timer or user event.", source: "Coursebook 5.08, printed p.88 / PDF p.95.", content: <Slide number="10" eyebrow="CAUSES AND APPLICATIONS" sourceLabel="TEXTBOOK 5.08 · p.88" syllabusLabel="SYLLABUS 4.1" title="Interrupts can signal readiness, time, requests or faults." className="slide--pc-causes"><section className="pc-cause-grid"><p><b>INPUT READY</b>key pressed</p><p><b>I/O REQUEST</b>printer completed</p><p><b>TIMER</b>time slice ended</p><p><b>USER</b>interaction/event</p><p><b>HARDWARE</b>device fault</p><p><b>SOFTWARE</b>runtime error</p></section></Slide> },
-    { time: "6 min", focus: "Locate interrupt detection at a safe cycle boundary and introduce priority.", prompt: "What happens to a low-priority request while a higher-priority process runs?", source: "Syllabus 4.1 p.19; Coursebook 5.08 pp.88-89; 9618/12 M/J 2025 Q1(c) mark scheme.", content: <Slide number="11" eyebrow="WHEN IS IT DETECTED?" sourceLabel="TEXTBOOK 5.08 · pp.88-89" syllabusLabel="SYLLABUS 4.1" title="Check pending interrupts at a fetch-execute boundary." className="slide--pc-priority"><section className="pc-priority-flow"><b>FINISH INSTRUCTION</b><i>→</i><b>CHECK PENDING</b><i>→</i><b>COMPARE PRIORITY</b><i>→</i><strong>HANDLE OR CONTINUE</strong></section><p className="pc-note">Exam wording accepts a check at the start/end of the cycle; do not claim the CPU abandons a half-executed instruction.</p></Slide> },
-    { time: "8 min", focus: "Teach the full ISR sequence as a reversible context switch.", prompt: "Students identify the two steps that make returning to the original program possible.", source: "Coursebook 5.08, printed pp.88-89 / PDF pp.95-96; Syllabus 4.1 p.19.", content: <Slide number="12" eyebrow="INTERRUPT HANDLING ROUTINE" sourceLabel="TEXTBOOK 5.08 · pp.88-89" syllabusLabel="SYLLABUS 4.1" title="Save → service → restore → resume." className="slide--pc-isr"><section className="pc-isr-flow"><article><b>1</b><p>save PC and registers on stack</p></article><article><b>2</b><p>load/call the relevant ISR</p></article><article><b>3</b><p>service event; check higher priorities</p></article><article><b>4</b><p>restore state and resume</p></article></section><p className="pc-takeaway">ISR = Interrupt Service Routine: a program written to handle a particular interrupt.</p></Slide> },
-    { time: "8 min", focus: "Use a recent four-mark interrupt question under timed conditions.", prompt: "Four minutes silent; then map each answer clause to one mark point.", source: "Adapted from 9618/12 M/J 2025 Q1(c), checked against published mark scheme.", content: <Slide number="13" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/12 M/J 2025 · Q1(c)" syllabusLabel="SYLLABUS 4.1 — EXAM PRACTICE" title="Explain how an input interrupt is detected and handled." className="slide--pc-paper"><p className="pc-big-question">Write a linked sequence containing <b>detection, priority, saved state, ISR and return.</b></p><Reveal id="paper-interrupt" visible={revealed.has("paper-interrupt")} onToggle={toggleReveal}><p>At a cycle boundary, pending interrupts and priority are checked. If accepted, register contents are saved on the stack and the relevant ISR is called. Afterwards, higher-priority requests are checked; if none, the saved state is restored and the next F-E cycle continues. <em>[Any four]</em></p></Reveal><small>Adapted from 9618/12 M/J 2025 Q1(c).</small></Slide> },
-    { time: "6 min", focus: "Pair an exact recent RTN task with one diagnostic notation item.", prompt: "Students write notation first, then annotate every bracket.", source: "Adapted from 9618/13 M/J 2025 Q2(a)(ii), checked against published mark scheme.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE · 4 MARKS" sourceLabel="9618/13 M/J 2025 · Q2(a)(ii)" syllabusLabel="SYLLABUS 4.1 — EXAM PRACTICE" title="Write the complete fetch sequence in RTN." className="slide--pc-paper"><section className="pc-rtn-blanks"><p>MAR ← ______</p><p>MDR ← ______</p><p>PC ← ______</p><p>CIR ← ______</p></section><Reveal id="paper-rtn" visible={revealed.has("paper-rtn")} onToggle={toggleReveal}><p><strong>MAR ← [PC]</strong>; <strong>MDR ← [[MAR]]</strong>; <strong>PC ← [PC]+1</strong>; <strong>CIR ← [MDR]</strong>. Memory read and PC increment may be shown in either valid concurrent order.</p></Reveal><small>Adapted from 9618/13 M/J 2025 Q2(a)(ii).</small></Slide> },
-    { time: "4 min", focus: "Close by joining normal instruction flow to safe interrupt handling.", prompt: "Students complete: the cycle is safe to pause only after…", source: "Lesson 19 synthesis; Syllabus 4.1 p.19.", content: <Slide number="15" eyebrow="EXIT · ONE COMPLETE LOOP" sourceLabel="LESSON 19 SYNTHESIS" syllabusLabel="SYLLABUS 4.1" title="Finish the instruction. Check. Save. Service. Return." className="slide--pc-exit"><FetchCycle /><div className="pc-homework-callout"><b>HOMEWORK 19</b><span>30 marks · 45 minutes · inline mark schemes</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect the normal instruction cycle to the point at which the CPU can handle a request.",
+      prompt: "Ask students to predict whether the CPU should abandon an unfinished addition.",
+      source: "Cambridge syllabus 4.1, p.19. Coursebook 5.06–5.08, pp.87–90.",
+      reference: "Textbook pp. 87–90",
+      content: (
+        <article className="reading-slide reading-cover reading-compact">
+          <h1>The fetch–execute cycle and interrupts</h1>
+          <p>If a key is pressed during an instruction, when can the CPU respond?</p>
+          <SyllabusExtract lesson="19" width={1467} height={489} />
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 05", core: true,
+      focus: "Place decode inside the cycle and locate the interrupt check.",
+      prompt: "Ask which stage identifies an addition and which stage performs it. Refer to the decision after execute in Figure 5.03.",
+      source: "Coursebook, printed pp. 87–88.",
+      reference: "Textbook pp. 87–88",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>What happens in one cycle?</h2>
+          <p>The <strong>fetch–execute cycle</strong> includes a decode stage. The CPU repeats the cycle while a program runs.</p>
+          <dl className="reading-list">
+            <div><dt>Fetch</dt><dd>Use the address in PC to read the next instruction into CIR via MAR and MDR.</dd></div>
+            <div><dt>Decode</dt><dd>The control unit interprets the operation code and identifies any operand it needs.</dd></div>
+            <div><dt>Execute</dt><dd>The CU sends control signals. The CPU performs the operation and stores any result.</dd></div>
+          </dl>
+          <p className="reading-note">At the end of the instruction, the CPU checks for pending interrupts.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 10", core: true,
+      focus: "Distinguish a register, its contents and the memory contents at that address.",
+      prompt: "Read nested brackets from the inside out. Ask what MDR would receive if the outer brackets were removed.",
+      source: "Coursebook, printed p. 88.",
+      reference: "Textbook p. 88",
+      content: (
+        <article className="reading-slide">
+          <h2>Read register transfer notation</h2>
+          <p>In <strong>MAR ← [PC]</strong>, the CPU copies the contents of PC into MAR. The original value stays in PC.</p>
+          <dl className="reading-list">
+            <div><dt>MAR</dt><dd>The register on the left receives the value.</dd></div>
+            <div><dt>[MAR]</dt><dd>The contents of MAR, such as the address 240.</dd></div>
+            <div><dt>[[MAR]]</dt><dd>The contents of memory at that address, such as the instruction ADD 80.</dd></div>
+          </dl>
+          <p>So <strong className="reading-second">MDR ← [[MAR]]</strong> reads the instruction at 240 into MDR.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 14", core: true,
+      focus: "Model the four register transfers and explain their ordering.",
+      prompt: "Point out that the CU issues a read signal and MAR supplies the address. Ask why the fetched word has not yet been executed.",
+      source: "Coursebook, printed pp. 87–88.",
+      reference: "Textbook pp. 87–88",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Four transfers fetch the instruction</h2>
+          <p>The CPU begins with PC = 240. The instruction at 240 is ADD 80.</p>
+          <ol>
+            <li><strong>MAR ← [PC]</strong> copies 240 into MAR.</li>
+            <li><strong>MDR ← [[MAR]]</strong> reads ADD 80 over the data bus.</li>
+            <li><strong>PC ← [PC] + 1</strong> advances the next address to 241.</li>
+            <li><strong>CIR ← [MDR]</strong> copies ADD 80 into CIR for decoding.</li>
+          </ol>
+          <p className="reading-note">The read and increment can happen together. MAR already holds 240, so changing PC does not change the read address.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 19", core: true,
+      focus: "Follow the fetch, decode and execution of ADD 80 using one memory image.",
+      prompt: "Pause before each click and predict the changed register. The first read returns ADD 80. The second returns 7. Check that CIR keeps its instruction.",
+      source: "Coursebook 5.06–5.07, pp.87–88. Direct ADD example from the Cambridge instruction set on p.21.",
+      reference: "Textbook pp. 87–88",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Trace one complete instruction</h2>
+          <p><strong>ADD 80</strong> adds the contents of location 80 to ACC. Step through the cycle and look for two separate memory reads.</p>
+          <CycleTrace />
+          <p className="reading-note">A semicolon in register transfer notation groups simultaneous transfers. A dash means the previous value is irrelevant.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 23", core: true,
+      focus: "Consolidate instruction fetch and operand read as two uses of the same memory mechanism.",
+      prompt: "Ask why ACC becomes 10 instead of 83. For this instruction, 80 is the address where the operand is stored.",
+      source: "Coursebook 5.06–5.07. ADD address as defined on syllabus p.21.",
+      reference: "Textbook pp. 87–88",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why were there two memory reads?</h2>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Register</th><th scope="col">Fetch instruction</th><th scope="col">Read operand</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">MAR</th><td>240, from PC</td><td>80, from the instruction</td></tr>
+              <tr><th scope="row">MDR</th><td>ADD 80</td><td>7</td></tr>
+              <tr><th scope="row">Destination</th><td>CIR holds ADD 80.</td><td>The ALU uses 7 to update ACC.</td></tr>
+            </tbody>
+          </table>
+          <p>Both reads use <strong>MDR ← [[MAR]]</strong>. The address determines what comes back.</p>
+          <p className="reading-note">After the addition, ACC = 3 + 7 = 10. PC already holds 241.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 28", core: true,
+      focus: "Give normal I/O, timer and fault examples and distinguish arrival from detection.",
+      prompt: "Ask how the CPU can keep working instead of repeatedly checking a slow printer. Explain that requests can arrive before the boundary.",
+      source: "Coursebook, printed pp. 88–89.",
+      reference: "Textbook pp. 88–89",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Why interrupt the program?</h2>
+          <p>An <strong>interrupt</strong> is a signal or event requesting processor attention. Devices can signal when they need service, freeing the CPU to do other work.</p>
+          <dl className="reading-list">
+            <div><dt>Input or output</dt><dd>A keyboard has a character ready, or a printer has finished a job.</dd></div>
+            <div><dt>Timer</dt><dd>A time slice ends. The operating system may schedule another task.</dd></div>
+            <div><dt>Fault</dt><dd>A hardware failure or program error may require an error handler.</dd></div>
+          </dl>
+          <p className="reading-note">In this model the CPU checks pending requests and their priority between instructions. A lower-priority request may wait.</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 32", core: true,
+      focus: "Show how preserving and restoring context enables the interrupted program to continue.",
+      prompt: "Compare the live and saved ACC during service. Ask why returning with 65 in ACC would damage the original calculation. The ISR addresses are illustrative.",
+      source: "Coursebook 5.08, pp.88–89. Original trace of a keyboard ISR.",
+      reference: "Textbook pp. 88–89",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>How does the program resume?</h2>
+          <p>An <strong>interrupt service routine (ISR)</strong> handles a particular event. Follow a keyboard request just after the addition.</p>
+          <InterruptTrace />
+          <p className="reading-note">The stack keeps the interrupted program’s register values safe while the ISR uses the CPU.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 37", core: true,
+      focus: "Turn the interrupt demonstration into a linked exam answer.",
+      prompt: "Ask students to mark where detection occurs, why state is saved and how the CPU returns to the right instruction.",
+      source: "Adapted from 9618/12 M/J 2025 · Q1(c).",
+      reference: "Adapted from 9618/12 M/J 2025 · Q1(c)",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>An input device requests attention</h2>
+          <p className="reading-question"><b>Explain</b> how the processor detects and handles an input-device interrupt. <strong>[4]</strong></p>
+          <Reveal id="interrupt" visible={revealed.has("interrupt")} onToggle={toggleReveal}>
+            <ol>
+              <li>At the end of the current instruction, check pending requests and their priority.</li>
+              <li>If the request has sufficient priority, save PC and the other required registers on the stack.</li>
+              <li>Load the address of the relevant ISR into PC and run the routine.</li>
+              <li>Check for further higher-priority requests. When clear, restore the saved state and resume the program.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 40", core: true,
+      focus: "Join the fetch and interrupt sequences in one final retrieval task.",
+      prompt: "Expect PC = 241 after fetch, priority check at the boundary, restoration of PC, ACC = 10 and other state, then a fetch at 241.",
+      source: "Coursebook, printed pp. 87–89.",
+      reference: "Textbook pp. 87–89",
+      content: (
+        <article className="reading-slide">
+          <h2>Where does execution continue?</h2>
+          <p>The CPU has just finished ADD 80 at address 240. ACC is 10. A keyboard request is waiting.</p>
+          <ol>
+            <li>What does PC hold, and when did it change?</li>
+            <li>What must the CPU check before accepting the request?</li>
+            <li>The ISR uses ACC to hold 65. What must be saved and restored?</li>
+            <li>Which instruction address will the CPU fetch after it returns?</li>
+          </ol>
+          <p className="reading-note">Homework 19 · 20 core marks · 10 optional marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "6 min", core: false,
+      focus: "Reproduce the register transfer sequence unaided.",
+      prompt: "Check for the double brackets on the memory read and the single pair on a register copy.",
+      source: "Adapted from 9618/13 M/J 2025 · Q2(a)(ii).",
+      reference: "Adapted from 9618/13 M/J 2025 · Q2(a)(ii)",
+      content: (
+        <article className="reading-slide">
+          <h2>Write the fetch sequence</h2>
+          <p className="reading-question">Use <b>register transfer notation</b> to describe the complete fetch stage. <strong>[4]</strong></p>
+          <p className="reading-note">Write each destination on the left. Check every pair of brackets.</p>
+          <Reveal id="fetch" visible={revealed.has("fetch")} onToggle={toggleReveal}>
+            <ol>
+              <li>MAR ← [PC]</li>
+              <li>MDR ← [[MAR]]</li>
+              <li>PC ← [PC] + 1</li>
+              <li>CIR ← [MDR]</li>
+            </ol>
+            <p className="reading-note">The middle transfers can share a clock cycle. The read uses the address already in MAR.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Diagnose confusion about the outer pair of brackets.",
+      prompt: "Ask which transfer uses the address bus, data bus and a memory read command. Treat the first line as a notation exercise.",
+      source: "Original notation exercise based on Coursebook 5.07 and exam-style question 3 on p.90.",
+      reference: "Textbook pp. 88–90",
+      content: (
+        <article className="reading-slide">
+          <h2>What do the brackets change?</h2>
+          <p>Suppose MAR holds 80 and memory location 80 contains 7. Predict MDR after each transfer.</p>
+          <ol>
+            <li>MDR ← [MAR]</li>
+            <li>MDR ← [[MAR]]</li>
+          </ol>
+          <Reveal id="brackets" visible={revealed.has("brackets")} onToggle={toggleReveal} label="values">
+            <p>The first transfer copies the <strong>address 80</strong> from a register. The second reads the <strong className="reading-second">value 7</strong> from memory.</p>
+            <p className="reading-note">Only the second transfer requires an external memory read.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Apply priority and pending requests to an explicit ordering.",
+      prompt: "Ask what changes if the priority order is reversed. These priorities are assumptions for the exercise.",
+      source: "Original priority exercise based on Coursebook 5.08.",
+      reference: "Textbook pp. 88–89",
+      content: (
+        <article className="reading-slide reading-compact">
+          <h2>Which request comes first?</h2>
+          <p>A printer reports that it has finished. A timer also signals. Assume both interrupts are enabled, the timer has higher priority and both outrank the running task.</p>
+          <ol>
+            <li>When are the requests checked?</li>
+            <li>Which routine runs first? What happens to the other request?</li>
+            <li>How does the original task recover its next address?</li>
+          </ol>
+          <Reveal id="priority" visible={revealed.has("priority")} onToggle={toggleReveal} label="sequence">
+            <p>At the instruction boundary the CPU saves the task’s state and services the timer first. The printer request stays pending until it can be handled. Restoring the saved PC returns execution to the next instruction.</p>
+          </Reveal>
+        </article>
+      ),
+    },
   ];
 
-  return <LessonShell lessonNumber="19" slides={slides} homework={<HomeworkSheet lessonNumber="19" title="Fetch-Execute Cycle, RTN and Interrupts" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.87-90 / PDF pp.94-97 + PAPER 1" instructions="Use square brackets consistently in register transfer notation. For an interrupt answer, write a sequence from cycle-boundary detection through saved state and ISR to restoration and resumption. Past-paper prompts are concise adaptations with original references." sections={homeworkSections} challenge={{ id: "l19-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why MDR ← [[MAR]] and PC ← [PC] + 1 can occur together without either transfer using the wrong address.</p>, answer: <p>MAR already contains the address of the instruction being fetched. The memory read uses MAR, while the increment changes PC to prepare the next sequential address. They use different source/destination registers.</p> }} />} courseMapHref="../?view=roadmap" sourceSummary="Checked against syllabus 4.1 p.19, Coursebook Chapter 5 printed pp.87-90 (PDF pp.94-97), and published 2025 Paper 1 questions and mark schemes." sourceDetail="Core: fetch-decode-execute stages, Cambridge register transfer notation, interrupt causes/applications, cycle-boundary detection, priority, saved state, ISR and return. Authentic anchors: 9618/13 M/J 2025 Q2(a)(ii) and 9618/12 M/J 2025 Q1(c). Fetch instruction and fetch operand are kept distinct; interrupts are not presented as errors only." />;
+  const homework = <HomeworkSheet lessonNumber="19" title="Fetch-Execute Cycle, RTN and Interrupts" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.87-90 / PDF pp.94-97 + PAPER 1" instructions="Use square brackets consistently in register transfer notation. For an interrupt answer, write a sequence from cycle-boundary detection through saved state and ISR to restoration and resumption. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
+    challenge={{ id: "l19-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why MDR ← [[MAR]] and PC ← [PC] + 1 can occur together without either transfer using the wrong address.</p>, answer: <p>MAR already contains the address of the instruction being fetched. The memory read uses MAR, while the increment changes PC to prepare the next sequential address. They use different source/destination registers.</p> }}
+  />;
+
+  return <LessonShell lessonNumber="19" minimal defaultCoreOnly
+    textbookHref="../textbook/lesson-19/" textbookLabel="Coursebook reading · pp.87–90"
+    chapterNoteHref="../notes/chapters/#as-4" chapterNoteLabel="Chapter 4 ZNotes"
+    courseMapHref="../#as-4" slides={slides} homework={homework}
+    sourceSummary="Official 2027–2029 syllabus 4.1 p.19 · Coursebook Chapter 5, printed pp.87–90 (PDF pp.94–97) · Chapter 4 ZNotes · 2025 Paper 1 questions and mark schemes."
+    sourceDetail="Practice adapts 9618/13 M/J 2025 Q2(a)(ii) and 9618/12 M/J 2025 Q1(c). The worked example uses ADD from syllabus p.21. The memory addresses and keyboard interrupt trace are classroom examples." />;
 }

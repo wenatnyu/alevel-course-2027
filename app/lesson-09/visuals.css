@@ -1,0 +1,142 @@
+/* The syllabus extract for this lesson has seven rows. Keep it beside the question. */
+@media (min-width: 901px) {
+  .l9-cover {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-items: start;
+  }
+  .l9-cover h1 { align-self: end; }
+  .l9-cover .reading-syllabus {
+    grid-area: 1 / 2 / 3 / 3;
+    width: min(100%, 106dvh);
+    justify-self: center;
+  }
+}
+
+@media (min-width: 721px) {
+  .l9-media, .l9-lan { gap: clamp(14px, 1.55cqi, 24px); }
+  .l9-media { padding-block: clamp(22px, 3.8vh, 48px); }
+  .l9-media .reading-comparison { font-size: .9em; line-height: 1.35; }
+  .l9-media .reading-comparison :is(td, th) { padding: .32em .75em .32em 0; }
+  .l9-media .reading-comparison thead th { padding-top: 0; }
+  .l9-media .reading-comparison tr > :last-child { padding-right: 0; }
+  .l9-lan .reading-list { font-size: .93em; }
+  .l9-lan .reading-list > div { grid-template-columns: 14% 1fr; padding: .34em 0; }
+  .l9-practice { gap: clamp(16px, 1.85cqi, 26px); }
+}
+
+.l9-choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .2em 1.3em;
+  min-height: 44px;
+  color: var(--subtle);
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+}
+.l9-choices button { cursor: pointer; min-height: 44px; }
+.l9-choices button:not([aria-pressed]) { color: var(--accent); font-weight: 500; }
+.l9-choices button:is([aria-pressed="true"], :hover) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.l9-choices [aria-pressed="true"] { font-weight: 600; }
+.l9-choices button:disabled { color: var(--subtle); opacity: .55; cursor: default; text-decoration: none; }
+.l9-lan .l9-choices { justify-content: center; }
+
+/* Labels stay in the text flow as the links contract on small screens. */
+.l9-network-path {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  line-height: 1.3;
+  gap: .45em;
+}
+.l9-network-path .reading-device { flex: 0 0 16%; }
+.l9-network-path .reading-device:last-child { color: var(--teal); }
+.l9-network-path .reading-device strong { font-size: .94em; }
+.l9-network-path svg { width: 2.6em; stroke-linejoin: round; }
+.l9-wire {
+  flex: 1;
+  position: relative;
+  border-bottom: 2px solid currentColor;
+  color: var(--teal);
+  text-align: center;
+}
+.l9-network-path .l9-wire { height: 1.24em; }
+.l9-wire small { font-size: .81em; vertical-align: top; }
+.l9-radio { border-bottom-style: dashed; color: var(--accent); }
+.l9-wire:is(.l9-forward,.l9-duplex)::after, .l9-wire:is(.l9-backward,.l9-duplex)::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: .44em;
+  height: .44em;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateY(50%) rotate(45deg);
+}
+.l9-wire:is(.l9-backward,.l9-duplex)::before {
+  left: 0;
+  right: auto;
+  transform: translateY(50%) rotate(-135deg);
+}
+
+.l9-ethernet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; }
+.l9-ethernet-links section { display: grid; align-content: start; gap: 1em; }
+.l9-ethernet-links h3 { color: var(--heading); }
+.l9-ethernet-links .l9-network-path { font-size: .93em; }
+.l9-ethernet-links .reading-device { flex-basis: 22%; }
+.l9-ethernet-links section:first-child .l9-wire, .l9-collision { color: var(--warm); }
+.l9-collision { font-size: .92em; font-weight: 600; line-height: 2.65; }
+.l9-duplex { border-block: 2px solid currentColor; }
+.l9-network-path .l9-duplex { height: .52em; margin-top: .95em; }
+.l9-network-path .l9-duplex::after { bottom: calc(100% + 1px); }
+
+.l9-demo { gap: clamp(16px, 2cqi, 32px); }
+.l9-flow {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 2.3fr 1fr 1.2fr;
+  gap: 1em;
+  align-items: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.l9-flow > div { display: grid; gap: .34em; }
+.l9-flow strong { color: var(--accent); }
+.l9-flow .l9-storage strong { color: var(--teal); }
+.l9-meter { height: 1em; background: #e3ecec; }
+.l9-meter > div { background: var(--teal); height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .l9-meter > div { transition: width .2s ease-out; }
+}
+@media (max-width: 720px) {
+  .l9-network-path { font-size: 16px; gap: .35em; }
+  .l9-network-path .reading-device { flex-basis: 18%; }
+  .l9-network-path .reading-device strong { font-size: .9em; }
+  .l9-wire small { display: none; }
+  .l9-ethernet-links { grid-template-columns: 1fr; gap: 1.5em; }
+  .l9-ethernet-links section { gap: .7em; }
+  .l9-demo .l9-choices { gap: .15em 1em; }
+  .l9-demo .l9-choices[role="group"] span { flex-basis: 100%; }
+  .l9-flow { grid-template-columns: auto 1fr 31% 1fr auto; font-size: clamp(14px, 4vw, 17px); gap: .5em; }
+}
+@media (max-width: 360px) {
+  .l9-network-path { font-size: 15px; }
+  .l9-demo .l9-choices { font-size: 16px; gap: .1em .75em; }
+}
+
+/* Show just the two relevant figures from the existing textbook scan. */
+.l9-cables { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqi; }
+.l9-cables svg { display: block; width: 100%; max-height: 34dvh; }
+.l9-cables figcaption { margin-top: .75em; }
+.l9-cables strong { display: block; color: var(--accent); margin-bottom: .25em; }
+.l9-cables figure + figure strong { color: var(--teal); }
+@media (max-width: 620px) {
+  .l9-cables { grid-template-columns: 1fr; gap: 1.5em; }
+  .l9-cables svg { max-width: 390px; margin-inline: auto; }
+}

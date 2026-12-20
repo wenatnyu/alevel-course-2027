@@ -1,25 +1,68 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import {
-  HomeworkSheet,
-  LessonShell,
-  Mark,
-  Slide,
-  type HomeworkSection,
-  type SlideData,
-} from "../_components/lesson-shell";
+import { useState } from "react";
+import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { DeviceChoices } from "../_components/device-illustrations";
+import "../_components/reading.css";
+import "../_components/device-illustrations.css";
+import "./visuals.css";
 
-function Reveal({ visible, onToggle, children }: { visible: boolean; onToggle: () => void; children: ReactNode }) {
+function ControllerPower() {
+  const [reading, setReading] = useState<number | null>(21);
+  const on = reading !== null;
   return (
-    <div className="l12-reveal">
-      <button type="button" onClick={onToggle} aria-expanded={visible} aria-controls="l12-paper-answer">
-        {visible ? "Hide mark scheme" : "Reveal mark scheme"}
-      </button>
-      <div id="l12-paper-answer" className={visible ? "l12-reveal__panel visible" : "l12-reveal__panel"} hidden={!visible}>
-        {children}
+    <>
+      <div className="device-actions">
+        <button type="button" onClick={() => setReading(on ? null : 21)}>{on ? "Switch power off" : "Restart at 21 °C"}</button>
+        <button type="button" disabled={!on} onClick={() => setReading(value => value === null ? null : value + 1)}>Raise temperature by 1 °C</button>
       </div>
-    </div>
+      <table className="reading-comparison" aria-live="polite">
+        <thead><tr><th>Controller</th><th>RAM</th><th>ROM</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Normal use</th><td>Read and write</td><td>Read instructions</td></tr>
+          <tr><th scope="row">{on ? "Power on" : "Power off"}</th><td>{on ? "Reading of " + reading + " °C" : "Reading lost"}</td><td>Startup code retained</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Volatile</strong> RAM loses its contents without power. <strong className="reading-second">Non-volatile</strong> ROM keeps the firmware for the next start.</p>
+    </>
+  );
+}
+
+function CellRefresh() {
+  const [age, setAge] = useState(0);
+  const lost = age >= 4;
+  const level = 100 - age * 20;
+  return (
+    <>
+      <p>Both cells start with a 1. Keep the power on and see what happens if the DRAM refresh is delayed.</p>
+      <figure className="cell-model" aria-live="polite">
+        <div><b>SRAM latch</b><strong>1</strong><span>Stable while powered</span></div>
+        <div><b>DRAM capacitor</b><div className="cell-charge" aria-hidden="true"><i style={{ width: level + "%" }} /></div>
+          <span>{lost ? "Bit no longer reliable" : age === 0 ? "Charge restored" : "Charge leaking away"}</span></div>
+      </figure>
+      <div className="device-actions">
+        <button type="button" disabled={lost} onClick={() => setAge(age + 1)}>Wait without refresh</button>
+        <button type="button" onClick={() => setAge(0)}>{lost ? "Write 1 again" : "Refresh DRAM"}</button>
+      </div>
+      <p className="reading-note">Simplified model · Refresh reads and restores a valid bit before too much charge leaks away.</p>
+    </>
+  );
+}
+
+const updates = [
+  ["PROM", "A manufacturer sets a calibration value once. PROM can be programmed once after manufacture."],
+  ["EPROM", "A technician removes the chip and exposes it to ultraviolet light to erase the whole chip before reprogramming."],
+  ["EEPROM", "An electrical signal erases selected bytes. A technician can update a setting repeatedly with the chip still in the device."],
+];
+function FirmwareChoice() {
+  const [method, setMethod] = useState(0);
+  return (
+    <>
+      <DeviceChoices label="How will the chip be changed?" value={method} onSelect={setMethod}
+        options={["One write", "UV erasure", "Electrical erasure"]} />
+      <p aria-live="polite"><strong>{updates[method][0]}</strong> · {updates[method][1]}</p>
+    </>
   );
 }
 
@@ -35,14 +78,14 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Give two differences between RAM and ROM.</b></>,
-        answer: <p>RAM is volatile and normally supports read/write operations; ROM is non-volatile and is normally read during everyday system operation. RAM holds currently running programs/data, while ROM holds fixed startup instructions or firmware. <em>[Any two paired differences, 2 marks each]</em></p>,
+        answer: <p>RAM is volatile and normally supports read/write operations. ROM is non-volatile and is normally read during everyday system operation. RAM holds currently running programs/data, while ROM holds fixed startup instructions or firmware. <em>[Any two paired differences, 2 marks each]</em></p>,
       },
       {
         id: "l12-2",
         marks: 2,
         lines: 3,
         prompt: <><b>State one item normally stored in RAM and one in ROM.</b></>,
-        answer: <p><strong>RAM:</strong> part of a currently running program, its data or part of the operating system. <strong>ROM:</strong> bootstrap/startup instructions, firmware or BIOS. <em>[1 each]</em></p>,
+        answer: <p><strong>RAM</strong> holds part of a running program, its data or part of the operating system. <strong>ROM</strong> holds startup instructions, firmware or BIOS code. <em>[1 each]</em></p>,
       },
       {
         id: "l12-3",
@@ -64,250 +107,312 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Describe two differences between SRAM and DRAM.</b></>,
-        answer: <p>SRAM stores each bit using a transistor flip-flop/latch and does not need refreshing while powered; DRAM uses a transistor and capacitor whose charge leaks, so it needs periodic refresh. SRAM is faster but costlier/lower density; DRAM is slower but cheaper/higher density. <em>[Any two paired differences, 2 marks each]</em></p>,
+        answer: <p>SRAM stores each bit using a transistor flip-flop/latch and does not need refreshing while powered. DRAM uses a transistor and capacitor whose charge leaks, so it needs periodic refresh. SRAM gives faster access. DRAM costs less per bit and packs more bits into the same chip area. <em>[Any two paired differences, 2 marks each]</em></p>,
       },
       {
         id: "l12-5",
         marks: 4,
         lines: 4,
-        prompt: <><b>Choose SRAM or DRAM for each use and justify:</b><p>(a) CPU cache [2] &nbsp; (b) main memory [2]</p></>,
-        answer: <p><b>(a) SRAM:</b> its faster access and lack of refresh suit the high-speed cache close to the processor. <b>(b) DRAM:</b> its higher density and lower cost allow a larger main-memory capacity. <em>[1 choice + 1 linked reason each]</em></p>,
+        prompt: <><b>Choose SRAM or DRAM for each use and explain why.</b><p>(a) CPU cache [2] &nbsp; (b) main memory [2]</p></>,
+        answer: <p><b>(a)</b> SRAM gives the processor rapid access to cached data. <b>(b)</b> DRAM offers high density and low cost per bit, so large main memory is affordable. <em>[1 choice + 1 linked reason each]</em></p>,
       },
       {
         id: "l12-6",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain why DRAM must be refreshed.</b></>,
-        answer: <p>A DRAM bit is represented by charge stored in a capacitor. The charge leaks away, so the value must be read and restored periodically while power is supplied. <em>[1 leakage; 1 restore]</em></p>,
+        answer: <p>A DRAM bit is represented by charge stored in a capacitor. The charge leaks away, so the value must be read and restored periodically while power is supplied. <em>[1 leakage, 1 restore]</em></p>,
       },
     ],
   },
   {
     code: "C",
     title: "Programmable ROM families",
-    subtitle: "Authentic paper practice plus applied selection",
+    subtitle: "Compare how each memory is erased and updated",
     marks: 10,
     questions: [
       {
         id: "l12-7",
         marks: 3,
         lines: 4,
-        prompt: <><Mark>PAST PAPER PRACTICE</Mark><p><b>(a) Give one benefit of DRAM over SRAM in an embedded system. [1]</b></p><p><b>(b) Give two differences between EPROM and EEPROM. [2]</b></p><p>Adapted from 9618/12 O/N 2024 Q2(b)-(c). [3]</p></>,
-        answer: <p><b>(a)</b> DRAM is cheaper or has higher bit density/capacity per chip. <b>(b)</b> EPROM is erased with ultraviolet light whereas EEPROM uses an electrical signal; EPROM is normally removed whereas EEPROM remains in circuit; EPROM erases the whole chip whereas EEPROM can erase selected parts. <em>[1 + any two differences]</em></p>,
+        prompt: <><p><b>(a) Give one benefit of DRAM over SRAM in an embedded system. [1]</b></p><p><b>(b) Give two differences between EPROM and EEPROM. [2]</b></p><p className="question-source">Adapted from 9618/12 O/N 2024 Q2(b)-(c). [3]</p></>,
+        answer: <p><b>(a)</b> DRAM is cheaper or has higher bit density/capacity per chip. <b>(b)</b> EPROM is erased with ultraviolet light whereas EEPROM uses an electrical signal. EPROM is normally removed whereas EEPROM remains in circuit. EPROM erases the whole chip whereas EEPROM can erase selected parts. <em>[1 + any two differences]</em></p>,
       },
       {
         id: "l12-8",
         marks: 4,
         lines: 4,
         prompt: <><b>Choose PROM, EPROM or EEPROM for each situation and justify.</b><p>(a) A permanent calibration written once after manufacture. [2]</p><p>(b) Firmware updated by the user while the chip remains installed. [2]</p></>,
-        answer: <p><b>(a) PROM:</b> it can be programmed once after manufacture and then remains fixed. <b>(b) EEPROM:</b> electrical erase/programming allows repeated updates in circuit without removing the chip. <em>[1 choice + 1 linked reason each]</em></p>,
+        answer: <p><b>(a)</b> PROM can be programmed once after manufacture and then remains fixed. <b>(b)</b> EEPROM allows repeated electrical updates with the chip still installed. <em>[1 choice + 1 linked reason each]</em></p>,
       },
       {
         id: "l12-9",
         marks: 3,
         lines: 4,
-        prompt: <><b>Correct three errors in this statement:</b><p>“SRAM uses capacitors, needs refreshing, and is normally chosen for high-capacity main memory because it is cheaper.”</p></>,
-        answer: <p>SRAM uses transistor flip-flop/latch circuits; it does not need refresh while powered; and it is costlier/lower density, so it is normally used for cache. DRAM is the usual high-capacity main-memory choice. <em>[1 per valid correction; max 3]</em></p>,
+        prompt: <><b>Correct three errors in this statement.</b><p>“SRAM uses capacitors, needs refreshing, and is normally chosen for high-capacity main memory because it is cheaper.”</p></>,
+        answer: <p>SRAM uses transistor latches and needs no refresh while powered. Its high speed suits cache, but its high cost limits capacity. DRAM is the usual high-capacity main-memory choice. <em>[1 per valid correction, max 3]</em></p>,
       },
     ],
   },
 ];
 
 export default function Lesson12Client() {
-  const [paperVisible, setPaperVisible] = useState(false);
-
+  const { revealed, toggleReveal } = useReveals();
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Make persistence and working speed the two questions that organise every memory choice.",
-      prompt: "Ask which memory must survive power-off and which must change constantly while a program runs.",
-      source: "Coursebook Section 3.03 printed pp.53-54; syllabus 3.1 memory types.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Start with a thermostat that must recover after power loss.",
+      prompt: "Ask what the controller must remember when the battery is replaced.",
+      source: "Syllabus 3.1 p.17. Coursebook 3.03 pp.53–54. Lesson 11 introduces buffers.",
+      reference: "Textbook pp. 53–54",
       content: (
-        <Slide number="01" eyebrow="PRIMARY MEMORY" sourceLabel="TEXTBOOK 3.03 · pp.53-54" syllabusLabel="SYLLABUS 3.1" className="slide--l12-title">
-          <section className="l12-title-grid"><div><span>LESSON 12 · 40-MINUTE CORE</span><h1>Memory choices<br /><em>begin with a trade-off.</em></h1><p>Working or persistent? Fast or dense? Fixed once or safely updated?</p></div><div className="l12-memory-stack" role="img" aria-label="Memory family branching from primary memory to RAM and ROM types"><b>PRIMARY MEMORY</b><i /><section><span>RAM<br /><small>SRAM · DRAM</small></span><span>ROM<br /><small>PROM · EPROM · EEPROM</small></span></section></div></section>
-        </Slide>
+        <article className="reading-slide reading-cover">
+          <h1>RAM, ROM and programmable memory</h1>
+          <p>Why does a thermostat remember how to start but lose its last reading?</p>
+          <SyllabusExtract lesson="12" width={1467} height={450} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Map every named memory type to the syllabus and coursebook boundary.",
-      prompt: "Students identify which branch is volatile and which technologies can be reprogrammed.",
-      source: "Syllabus 3.1; Coursebook Section 3.03 printed pp.53-54.",
+      time: "4 min · cumulative 06", core: true,
+      focus: "Identify both memories as primary memory and compare their behaviour.",
+      prompt: "Change the reading before switching off. Ask where the restart instructions are kept.",
+      source: "Coursebook pp. 53–54.",
+      reference: "Textbook pp. 53–54",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK 3.03 · pp.53-54" syllabusLabel="SYLLABUS 3.1 — MEMORY" title="Seven names; four comparison questions." className="slide--l12-map">
-          <section className="l12-question-map"><article><b>RAM ↔ ROM</b><p>contents · volatility · use</p></article><article><b>SRAM ↔ DRAM</b><p>cell · refresh · speed · cost</p></article><article><b>PROM ↔ EPROM</b><p>write once · UV erase</p></article><article><b>EPROM ↔ EEPROM</b><p>remove · in-circuit update</p></article></section>
-          <p className="l12-boundary"><Mark>EXAM RULE</Mark><span>When asked for a difference, compare the same property on both sides.</span></p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>What survives a power cut?</h2>
+          <p><strong>Random Access Memory (RAM)</strong> and <strong className="reading-second">Read Only Memory (ROM)</strong> are both primary memory.</p>
+          <ControllerPower />
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Establish the shared category before comparing RAM and ROM.",
-      prompt: "Ask why both technologies count as primary memory even though only one is volatile.",
-      source: "Coursebook Section 3.03 printed p.53; syllabus 3.1 primary memory.",
+      time: "4 min · cumulative 10", core: true,
+      focus: "Apply the distinction to two devices with different working data.",
+      prompt: "Ask what happens to an unsaved edit. Separate the saved document from the copy being edited.",
+      source: "Coursebook 3.03 pp.53–54. See 9618/11 M/J 2025 Q6(a)(ii).",
+      reference: "Textbook pp. 53–54",
       content: (
-        <Slide number="03" eyebrow="RAM AND ROM" sourceLabel="TEXTBOOK 3.03 · p.53" syllabusLabel="SYLLABUS 3.1 — PRIMARY MEMORY" title="Both are primary memory; their jobs differ." className="slide--l12-ram-rom">
-          <section className="l12-compare"><article><span>RAM</span><h3>working memory</h3><p>read/write · changing programs and data · volatile</p></article><article><span>ROM</span><h3>startup or fixed firmware</h3><p>normally read · retained without power · non-volatile</p></article></section>
-          <p className="l12-warning">Primary does not mean volatile. ROM remains primary memory even though its contents persist.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>What goes into each memory?</h2>
+          <table className="reading-comparison">
+            <thead><tr><th>Device</th><th>RAM</th><th>ROM or programmable ROM</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Laptop</th><td>Running software, part of the operating system and open documents</td><td>Boot instructions that start the machine</td></tr>
+              <tr><th scope="row">Washing machine</th><td>Time remaining and the current water level</td><td>Firmware containing the wash programs</td></tr>
+            </tbody>
+          </table>
+          <p>More RAM can keep more active data close to the processor, reducing transfers to slower secondary storage.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Describe RAM contents dynamically and connect capacity to reduced secondary-storage access.",
-      prompt: "Trace what enters RAM when an application opens and what disappears when power is removed.",
-      source: "Coursebook Section 3.03 printed p.53; 9618/11 M/J 2025 Q6(a)(ii).",
+      time: "4 min · cumulative 14", core: true,
+      focus: "Describe the storage element rather than simply expanding the initials.",
+      prompt: "Ask which design can fit more bits on the same area of silicon.",
+      source: "Coursebook p. 53.",
+      reference: "Textbook p. 53",
       content: (
-        <Slide number="04" eyebrow="RAM" sourceLabel="TEXTBOOK 3.03 · p.53" syllabusLabel="SYLLABUS 3.1 — RAM" title="RAM is the processor’s changing workspace." className="slide--l12-ram">
-          <section className="l12-ram-flow"><div><span>SECONDARY</span><b>saved program</b></div><i>load</i><div><span>RAM</span><b>instructions + current data</b></div><i>access</i><div><span>CPU</span><b>execute</b></div></section>
-          <div className="l12-fact-row"><p><b>Read/write:</b> contents change constantly</p><p><b>Volatile:</b> power loss removes contents</p><p><b>Capacity:</b> more active work can remain ready</p></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>How does RAM store a bit?</h2>
+          <dl className="reading-list">
+            <div><dt>Static RAM<br />(SRAM)</dt><dd>Several transistors form a latch, often called a flip-flop. It holds either 0 or 1 as long as power is supplied.</dd></div>
+            <div><dt>Dynamic RAM<br />(DRAM)</dt><dd>A transistor controls access to a capacitor. Its charge represents a bit. Charge leaks away, so the memory needs periodic refresh.</dd></div>
+          </dl>
+          <p>Both kinds of RAM are <strong>volatile</strong>. The word <em>static</em> describes what happens while power is on.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Replace the misleading phrase ‘ROM never changes’ with a precise operational description.",
-      prompt: "Ask when the processor reads ROM and why the startup code must survive power-off.",
-      source: "Coursebook Section 3.03 printed pp.53-54; syllabus 3.1 ROM.",
+      time: "5 min · cumulative 19", core: true,
+      focus: "Distinguish lost charge from loss of the power supply.",
+      prompt: "Let some charge leak, refresh, then allow it to fall too low. The bar illustrates charge and does not specify a real refresh interval.",
+      source: "Coursebook p. 53.",
+      reference: "Textbook p. 53",
       content: (
-        <Slide number="05" eyebrow="ROM" sourceLabel="TEXTBOOK 3.03 · pp.53-54" syllabusLabel="SYLLABUS 3.1 — ROM" title="ROM retains instructions that must be present at startup." className="slide--l12-rom">
-          <section className="l12-boot"><b>POWER ON</b><i>→</i><b>READ BOOTSTRAP / FIRMWARE</b><i>→</i><b>INITIALISE HARDWARE</b><i>→</i><b>LOAD SYSTEM</b></section>
-          <p className="l12-takeaway">ROM is non-volatile and normally read during operation. Programmable ROM families explain how contents may be installed or updated.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Why refresh DRAM?</h2>
+          <CellRefresh />
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Link the SRAM cell to no refresh and fast access.",
-      prompt: "Students complete the chain: latch state remains → no refresh → faster access → cache use.",
-      source: "Coursebook Section 3.03 printed p.53; syllabus 3.1 SRAM.",
+      time: "4 min · cumulative 23", core: true,
+      focus: "Pair speed, cost per bit and density with a use.",
+      prompt: "Compare a small cache with several gigabytes of working memory. Ask for one paired difference per mark.",
+      source: "Coursebook p.53. See 9618/11 O/N 2025 Q6(c) and 9618/13 O/N 2024 Q2(a).",
+      reference: "Textbook p. 53",
       content: (
-        <Slide number="06" eyebrow="STATIC RAM · SRAM" sourceLabel="TEXTBOOK 3.03 · p.53" syllabusLabel="SYLLABUS 3.1 — SRAM" title="A transistor latch holds its state while power is supplied." className="slide--l12-sram">
-          <section className="l12-cell"><div className="l12-latch" role="img" aria-label="Two linked transistor groups form a stable latch"><i /><b>0 / 1</b><i /></div><article><span>CELL</span><p>several transistors form a flip-flop or latch</p><span>EFFECT</span><p>no periodic refresh while powered</p><span>USE</span><p>fast, low-capacity CPU cache</p></article></section>
-          <p className="l12-warning">Static does not mean non-volatile: SRAM still loses its contents when power is removed.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Which memory suits each job?</h2>
+          <table className="reading-comparison">
+            <thead><tr><th>Feature</th><th>SRAM</th><th>DRAM</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Access</th><td>Faster, no refresh needed</td><td>Slower, periodic refresh</td></tr>
+              <tr><th scope="row">Cost per bit</th><td>Higher</td><td>Lower</td></tr>
+              <tr><th scope="row">Density</th><td>Fewer bits per chip area</td><td>More bits per chip area</td></tr>
+              <tr><th scope="row">Typical use</th><td>CPU cache for rapid access</td><td>Large main memory at an affordable cost</td></tr>
+            </tbody>
+          </table>
+          <p className="reading-note">An embedded controller needing very little working memory may use SRAM alone.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Link capacitor leakage to refresh and the density/cost advantage of DRAM.",
-      prompt: "Ask what happens to a charged capacitor over time and what refresh must do.",
-      source: "Coursebook Section 3.03 printed p.53; syllabus 3.1 DRAM.",
+      time: "4 min · cumulative 27", core: true,
+      focus: "Distinguish everyday reads from special programming operations.",
+      prompt: "Choose a method and ask whether a second update is possible.",
+      source: "Coursebook p. 54.",
+      reference: "Textbook p. 54",
       content: (
-        <Slide number="07" eyebrow="DYNAMIC RAM · DRAM" sourceLabel="TEXTBOOK 3.03 · p.53" syllabusLabel="SYLLABUS 3.1 — DRAM" title="A capacitor stores charge — then slowly leaks." className="slide--l12-dram">
-          <section className="l12-dram-cycle"><article><b>CHARGE</b><p>represents a stored bit</p></article><i>→</i><article><b>LEAK</b><p>charge level falls</p></article><i>→</i><article><b>REFRESH</b><p>read and restore</p></article><i>↺</i></section>
-          <div className="l12-fact-row"><p><b>One transistor + capacitor:</b> high density</p><p><b>Refresh:</b> slower than SRAM</p><p><b>Low cost / bit:</b> main memory</p></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Can firmware change?</h2>
+          <p>Manufacturers can fix ROM contents during production. <strong>Programmable ROM</strong> lets the designer write the contents later.</p>
+          <FirmwareChoice />
+          <p className="reading-note">Each type keeps its contents with the power off. The way to change them differs.</p>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Practise paired differences that match Paper 1 mark schemes.",
-      prompt: "Cover one column and make students supply the matching property on the other side.",
-      source: "Coursebook p.53; 9618/11 O/N 2025 Q6(c) and 9618/13 O/N 2024 Q2(a).",
+      time: "4 min · cumulative 31", core: true,
+      focus: "Expand each name and compare the method and extent of erasure.",
+      prompt: "Ask which chip a user could update while it stays installed. Explain that some uses require a special programming mode.",
+      source: "Coursebook p.54. See 9618/13 O/N 2025 Q4(c).",
+      reference: "Textbook p. 54",
       content: (
-        <Slide number="08" eyebrow="SRAM vs DRAM" sourceLabel="TEXTBOOK p.53 + PAPER 1" syllabusLabel="SYLLABUS 3.1 — COMPARE" title="Compare like with like." className="slide--l12-table">
-          <section className="l12-memory-table"><div><b>PROPERTY</b><b>SRAM</b><b>DRAM</b></div><div><span>cell</span><span>flip-flop / latch</span><span>transistor + capacitor</span></div><div><span>refresh</span><span>not required</span><span>required</span></div><div><span>access</span><span>faster</span><span>slower</span></div><div><span>density / cost</span><span>lower / higher</span><span>higher / lower</span></div><div><span>typical use</span><span>cache</span><span>main memory</span></div></section>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>How are the three types erased?</h2>
+          <dl className="reading-list">
+            <div><dt>PROM</dt><dd><strong>Programmable ROM.</strong> A single write sets its contents. A later change requires a new chip.</dd></div>
+            <div><dt>EPROM</dt><dd><strong>Erasable Programmable ROM.</strong> Remove the chip and use ultraviolet light to erase all its data. Then program it again.</dd></div>
+            <div><dt>EEPROM</dt><dd><strong>Electrically Erasable Programmable ROM.</strong> Erase and rewrite selected bytes electrically while the chip stays in the circuit.</dd></div>
+          </dl>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Define PROM through its one-time programming constraint.",
-      prompt: "Choose a scenario where post-manufacture personalisation is needed but future updating is not.",
-      source: "Coursebook Section 3.03 printed p.54; syllabus 3.1 PROM.",
+      time: "4 min · cumulative 35", core: true,
+      focus: "Explain the benefit of electrically updating firmware in a sealed device.",
+      prompt: "Collect one method and two consequences for the owner.",
+      source: "Adapted from 9618/12 M/J 2024 · Q2(c).",
+      reference: "Adapted from 9618/12 M/J 2024 · Q2(c)",
       content: (
-        <Slide number="09" eyebrow="PROM" sourceLabel="TEXTBOOK 3.03 · p.54" syllabusLabel="SYLLABUS 3.1 — PROM" title="Programmable once after manufacture." className="slide--l12-programmable">
-          <section className="l12-program-card"><span>PROM</span><b>blank → program once → fixed</b><p>A device programmer permanently sets fuses or antifuses. The contents are then retained without power.</p></section>
-          <p className="l12-takeaway">Use PROM when one post-manufacture configuration is enough; a later correction would require replacement.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Which chip suits a headset?</h2>
+          <p className="reading-question">A virtual reality headset receives new firmware. Explain why EEPROM is suitable. <strong>[3]</strong></p>
+          <Reveal id="headset" visible={revealed.has("headset")} onToggle={toggleReveal}>
+            <ol>
+              <li>EEPROM supports repeated electrical erasure and rewriting.</li>
+              <li>The manufacturer can change selected bytes without erasing the entire chip.</li>
+              <li>The owner can install new features with the chip still in the headset.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Explain EPROM erase conditions and their maintenance cost.",
-      prompt: "Students identify why a quartz window and chip removal make updates inconvenient.",
-      source: "Coursebook Section 3.03 printed p.54; syllabus 3.1 EPROM.",
+      time: "5 min · cumulative 40", core: true,
+      focus: "Retrieve five facts, then give three differences between the ROM types.",
+      prompt: "Allow three minutes in pairs. Require both sides of each comparison.",
+      source: "Adapted from 9618/11 M/J 2022 · Q2(a)(i)–(ii).",
+      reference: "Adapted from 9618/11 M/J 2022 · Q2(a)(i)–(ii)",
       content: (
-        <Slide number="10" eyebrow="EPROM" sourceLabel="TEXTBOOK 3.03 · p.54" syllabusLabel="SYLLABUS 3.1 — EPROM" title="Ultraviolet light erases the whole chip." className="slide--l12-eprom">
-          <section className="l12-update-flow"><b>REMOVE CHIP</b><i>→</i><b>UV THROUGH WINDOW</b><i>→</i><b>ERASE ALL</b><i>→</i><b>REPROGRAM</b></section>
-          <div className="l12-exam-frame"><b>EPROM</b><span>Erasable and reusable, but the circuit must normally be opened and all stored contents are erased.</span></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Can you complete the memory facts?</h2>
+          <p className="reading-question"><b>(i)</b> RAM and ROM are both ____ memory. RAM can hold ____ and ROM can hold ____. SRAM uses ____ to store a bit. A DRAM cell uses ____. <strong>[5]</strong></p>
+          <p className="reading-question"><b>(ii)</b> Give three differences among PROM, EPROM and EEPROM. <strong>[3]</strong></p>
+          <Reveal id="memory" visible={revealed.has("memory")} onToggle={toggleReveal}>
+            <p><b>(i)</b> Primary · running program · boot code · transistor latch · transistor and capacitor</p>
+            <p><b>(ii)</b> PROM allows one write. The others allow repeated writes. EPROM uses UV light and erases the whole chip. EEPROM uses electricity and can erase selected bytes.</p>
+          </Reveal>
+          <p className="reading-note">Homework 12 · 20 core marks · 10 optional marks</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Explain why electrical, in-circuit updates suit changing firmware.",
-      prompt: "Apply EEPROM to a headset receiving a firmware update at home.",
-      source: "Coursebook Section 3.03 printed p.54; 9618/12 M/J 2024 Q2(c).",
+      time: "4 min", core: false,
+      focus: "Correct the meaning of static and non-volatile.",
+      prompt: "Ask students to explain what the word static tells them during normal operation.",
+      source: "Coursebook application · p. 53.",
+      reference: "Textbook application · p. 53",
       content: (
-        <Slide number="11" eyebrow="EEPROM" sourceLabel="TEXTBOOK 3.03 · p.54" syllabusLabel="SYLLABUS 3.1 — EEPROM" title="Electrical erase and write — while the chip remains installed." className="slide--l12-eeprom">
-          <section className="l12-update-flow"><b>SELECT DATA</b><i>→</i><b>ELECTRICAL PULSE</b><i>→</i><b>ERASE / WRITE PART</b><i>→</i><b>RESTART</b></section>
-          <div className="l12-fact-row"><p><b>Reusable:</b> repeated update cycles</p><p><b>In circuit:</b> no physical removal</p><p><b>Selective:</b> parts can change</p></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Would static RAM keep a shopping list?</h2>
+          <p className="reading-question">A student stores a shopping list in SRAM because it needs no refresh. Will the list still be there when the battery is removed?</p>
+          <Reveal id="static" visible={revealed.has("static")} onToggle={toggleReveal} label="answer">
+            <p><strong>No.</strong> A latch needs power to keep its state. Saving the list in non-volatile storage before shutdown preserves it.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "8 min",
-      focus: "Turn three technologies into scenario-linked choices.",
-      prompt: "Students rank each choice by update frequency, erase method and whether removal is acceptable.",
-      source: "Coursebook p.54; 9618/13 O/N 2025 Q4(c).",
+      time: "4 min", core: false,
+      focus: "Use erasure as the identification test.",
+      prompt: "Ask for all three names before revealing them.",
+      source: "Adapted from 9618/13 O/N 2025 · Q4(c).",
+      reference: "Adapted from 9618/13 O/N 2025 · Q4(c)",
       content: (
-        <Slide number="12" eyebrow="CHOOSE A ROM FAMILY" sourceLabel="TEXTBOOK p.54 + PAPER 1" syllabusLabel="SYLLABUS 3.1 — APPLICATION" title="How often must the contents change — and where?" className="slide--l12-choice">
-          <section className="l12-choice-grid"><article><span>ONE FINAL WRITE</span><b>PROM</b><p>permanent calibration</p></article><article><span>WORKSHOP REUSE</span><b>EPROM</b><p>remove and UV erase</p></article><article><span>USER UPDATE</span><b>EEPROM</b><p>electrical, in-circuit change</p></article></section>
-          <p className="l12-warning">Do not award a technology name alone when the command word is “justify”. Link its erase/write feature to the situation.</p>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>Can you identify the chip?</h2>
+          <p className="reading-question">Identify the type of programmable ROM in each description. <strong>[3]</strong></p>
+          <ol><li>A voltage pulse can erase selected data in the installed chip.</li><li>A technician removes the chip and erases it with ultraviolet light.</li><li>The customer can write data once after manufacture.</li></ol>
+          <Reveal id="chips" visible={revealed.has("chips")} onToggle={toggleReveal}><p>1. EEPROM &nbsp; 2. EPROM &nbsp; 3. PROM</p></Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Use one authentic question to retrieve the entire memory family.",
-      prompt: "Give five minutes closed-book; reveal and award one mark per independent point.",
-      source: "Adapted from 9618/11 M/J 2022 Q2(a)(i)-(ii), checked against the published mark scheme.",
+      time: "4 min", core: false,
+      focus: "Link memory components with temporary storage in a real device.",
+      prompt: "Ask what would happen if the printer used the same memory for the queue and boot code and then lost power.",
+      source: "Coursebook application · p. 54.",
+      reference: "Textbook application · p. 54",
       content: (
-        <Slide number="13" eyebrow="PAST PAPER PRACTICE · 8 MARKS" sourceLabel="9618/11 M/J 2022 · Q2(a)" syllabusLabel="SYLLABUS 3.1 — EXAM PRACTICE" title="Complete the memory description, then compare programmable ROM." className="slide--l12-paper">
-          <section className="l12-paper-question"><p><b>(a)</b> State the shared memory category, one RAM item, one ROM item, the SRAM cell structure and the DRAM cell structure. <strong>[5]</strong></p><p><b>(b)</b> Explain three differences among PROM, EPROM and EEPROM. <strong>[3]</strong></p></section>
-          <Reveal visible={paperVisible} onToggle={() => setPaperVisible((value) => !value)}><p><b>(a)</b> Primary memory; current program/data/OS; boot instructions/BIOS; transistor flip-flop/latch; transistor plus capacitor. <b>(b)</b> PROM is written once; EPROM and EEPROM can be rewritten. EPROM uses UV, is removed and erases the whole chip; EEPROM uses electricity, remains in circuit and can erase selected parts.</p></Reveal>
-          <p className="l12-citation">Adapted from 9618/11 M/J 2022 Q2(a)(i)-(ii), original allocation [5 + 3].</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "8 min",
-      focus: "Repair the most common category and comparison errors before homework.",
-      prompt: "Teams rewrite each red statement as a two-sided comparison.",
-      source: "Coursebook Section 3.03 synthesis; recurring Paper 1 mark-scheme distinctions.",
-      content: (
-        <Slide number="14" eyebrow="EXAM CLINIC" sourceLabel="TEXTBOOK 3.03 · REVIEW" syllabusLabel="SYLLABUS 3.1" title="Three phrases that lose marks." className="slide--l12-clinic">
-          <section className="l12-error-grid"><article><span>✕ “SRAM is permanent”</span><b>✓ no refresh while powered</b></article><article><span>✕ “ROM cannot change”</span><b>✓ normal access is read; family controls programming</b></article><article><span>✕ “EEPROM is faster”</span><b>✓ electrical, selective, in-circuit updating</b></article></section>
-          <div className="l12-exam-frame"><b>Difference frame</b><span>___ does ___ whereas ___ does ___; therefore ___ suits the stated use.</span></div>
-        </Slide>
-      ),
-    },
-    {
-      time: "4 min",
-      focus: "Check all seven names with one decision chain.",
-      prompt: "Students answer from left to right without notes and justify the final technology choice.",
-      source: "Lesson synthesis from syllabus 3.1 and Coursebook Section 3.03.",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK 3.03 · REVIEW" syllabusLabel="SYLLABUS 3.1" title="Cell. Behaviour. Use." className="slide--l12-exit">
-          <section className="l12-exit-grid"><article><b>01</b><p>Which RAM needs refresh?</p></article><article><b>02</b><p>Which RAM usually forms cache?</p></article><article><b>03</b><p>Which ROM uses UV?</p></article><article><b>04</b><p>Which ROM updates in circuit?</p></article></section>
-          <div className="l12-homework"><b>HOMEWORK 12</b><span>30 marks · 45 minutes · inline mark schemes</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide reading-compact">
+          <h2>How does a buffer use RAM?</h2>
+          <p className="reading-question">A printer holds a queue of incoming blocks and runs firmware at startup. Explain why different memories suit these jobs.</p>
+          <Reveal id="printer" visible={revealed.has("printer")} onToggle={toggleReveal} label="example">
+            <p><strong>RAM</strong> lets the printer write arriving data and reuse space as it prints each block.</p>
+            <p><strong className="reading-second">ROM</strong> keeps the boot instructions available even after the printer has been unplugged.</p>
+          </Reveal>
+        </article>
       ),
     },
   ];
 
+  const homework = (
+    <HomeworkSheet
+      lessonNumber="12"
+      title="RAM, ROM and Programmable Memory"
+      marks={30}
+      minutes={45}
+      syllabusLabel="SYLLABUS 3.1 · p.17"
+      sourceLabel="TEXTBOOK 3.03 · pp.53-54 + PAPER 1"
+      instructions="For every comparison, describe the same property on both sides. Use precise terms such as volatile, refresh, flip-flop, capacitor, ultraviolet and in-circuit. Past-paper prompts are concise adaptations with their original references and marks."
+      sections={homeworkSections}
+      challenge={{
+        id: "l12-challenge",
+        prompt: <p>A wearable device needs very fast cache, affordable working memory and user-updatable firmware. Select three memory technologies and justify each.</p>,
+        answer: <p>Use <strong>SRAM</strong> for cache because it is fast and needs no refresh. Select <strong>DRAM</strong> for working memory because it has high density and lower cost. Choose <strong>EEPROM</strong> for firmware because it is non-volatile and can be updated electrically while installed.</p>,
+      }}
+    />
+  );
+
   return (
     <LessonShell
       lessonNumber="12"
+      minimal
+      defaultCoreOnly
       textbookHref="../textbook/lesson-12/"
-      textbookLabel="Textbook · pp.53–54"
+      textbookLabel="Textbook pp.53–54"
+      chapterNoteHref="../notes/chapters/#as-3"
+      chapterNoteLabel="Chapter 3 ZNotes"
       slides={slides}
-      homework={<HomeworkSheet lessonNumber="12" title="RAM, ROM and Programmable Memory" marks={30} minutes={45} syllabusLabel="SYLLABUS 3.1" sourceLabel="TEXTBOOK 3.03 · pp.53-54 + PAPER 1" instructions="For every comparison, describe the same property on both sides. Use precise terms such as volatile, refresh, flip-flop, capacitor, ultraviolet and in-circuit. Past-paper prompts are concise adaptations with their original references and marks." sections={homeworkSections} challenge={{ id: "l12-challenge", prompt: <p><Mark>CHALLENGE</Mark> A wearable device needs very fast cache, affordable working memory and user-updatable firmware. Select three memory technologies and justify each.</p>, answer: <p>Use <strong>SRAM</strong> for cache because it is fast and needs no refresh; <strong>DRAM</strong> for working memory because it has high density and lower cost; and <strong>EEPROM</strong> for firmware because it is non-volatile and can be updated electrically while installed.</p> }} />}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against syllabus 3.1, Coursebook Section 3.03 printed pp.53-54, and published AS Paper 1 questions and mark schemes from 2022-2025."
-      sourceDetail="Coursebook Section 3.03 printed pp.53-54: RAM and ROM; SRAM and DRAM; PROM, EPROM and EEPROM. Technical wording distinguishes volatile SRAM from non-volatile storage, capacitor leakage from refresh, and one-time, ultraviolet and electrical programming methods. Authentic anchors: 9618/11 M/J 2022 Q2(a)(i)-(ii) [8], 9618/12 O/N 2024 Q2(b)-(c) [3], 9618/11 O/N 2025 Q6(c) [3], and 9618/13 O/N 2025 Q4(c) [3]."
+      homework={homework}
+      courseMapHref="../#as-3"
+      additionalSourceLinks={[{ href: "../notes/hardware/", label: "Hardware study notes" }]}
+      sourceSummary="Official 2027–2029 syllabus 3.1 p.17 · Coursebook Chapter 3 pp.53–54 · Chapter 3 ZNotes · Paper 1 questions and mark schemes."
+      sourceDetail="Past paper practice includes 9618/11 M/J 2022 Q2(a)(i)-(ii) [8], 9618/12 M/J 2024 Q2(c) [3], 9618/12 O/N 2024 Q2(b)-(c) [3] and 9618/13 O/N 2025 Q4(c) [3]. See also 9618/11 O/N 2025 Q6(c), 9618/13 O/N 2024 Q2(a) and 9618/11 M/J 2025 Q6(a)(ii)."
     />
   );
 }

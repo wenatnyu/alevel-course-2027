@@ -1,0 +1,72 @@
+/* Shared Paper 2 and Paper 3 questions, code listings and worked examples. */
+.paper-reading, .paper-reading :is(td, th), .paper-feedback { overflow-wrap: anywhere; }
+.paper-reading .paper-code, .reading-lesson .homework-page .paper-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+  margin: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--type);
+  font: .91em/1.42 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: -.025em;
+  font-variant-ligatures: none;
+}
+.paper-code code { font: inherit; }
+.paper-reading .paper-code b, .reading-lesson .inline-answer .paper-code b { color: var(--accent); font-weight: 600; }
+.paper-code span { color: var(--teal); }
+.paper-reading .paper-terms > div { grid-template-columns: 25% 1fr; padding-block: .55em; }
+.paper-reading .paper-terms > div:first-child { padding-top: 0; }
+.paper-reading .paper-terms > div:last-child { padding-bottom: 0; }
+.paper-reading .paper-terms dt { font-size: .94em; }
+.paper-reading .paper-prompt, .paper-reading .paper-question { color: var(--heading); }
+.paper-reading .paper-model, .paper-task, .paper-worked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1em 4%;
+}
+.paper-reading .paper-model { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.paper-reading .paper-model > div { color: var(--teal); }
+.paper-model > div svg + p { margin-top: .75em; }
+.paper-reading .paper-long .paper-code { font-size: .87em; line-height: 1.35; }
+.paper-actions { display: flex; gap: .5em 1.35em; flex-wrap: wrap; }
+.paper-actions button { font-size: .9em; color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+.paper-actions button:first-child { color: var(--subtle); }
+.paper-actions button[aria-expanded="true"] { color: var(--teal); }
+.paper-feedback > div + div, .paper-reading p + .paper-code { margin-top: .75em; }
+.paper-reading .paper-feedback .paper-terms > div { display: block; }
+.paper-reading .paper-feedback .paper-terms dt { color: var(--teal); }
+.paper-reading .paper-checks section { padding-block: .6em; display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 52%); gap: 4%; }
+.paper-checks section + section { border-top: 1px solid var(--hairline); }
+.paper-checks .reading-reveal > div { margin-top: .25em; color: var(--teal); }
+.paper-reading .reading-reveal > div > p, .paper-feedback [aria-live] > p { color: var(--teal); }
+.paper-reading .reading-reveal button, .paper-actions button { min-height: 1.7em; cursor: pointer; }
+@media (min-width: 901px) {
+  .paper-column:not(.reading-cover-tall) .reading-syllabus { width: min(100%, 63dvh); }
+  .reading-slide.paper-column.reading-cover-tall { grid-template-columns: minmax(0, 1fr) min(48%, 56dvh); }
+  .paper-reading .paper-task:has(.paper-feedback .paper-code), .paper-figure .paper-task { grid-template-columns: 38% minmax(0,1fr); }
+  .paper-reading .paper-task:has(.paper-statement .paper-code) { grid-template-columns: minmax(0,1fr) 37%; }
+  .paper-reading .paper-worked:has(.paper-code) { grid-template-columns: 36% minmax(0,1fr); }
+  .paper-reading .paper-checks { font-size: .95em; }
+  .paper-reading .paper-task:has(.paper-code) .paper-code, .paper-worked .paper-code { font-size: .85em; line-height: 1.35; }
+  .paper-reading .paper-task:has(.paper-code) .paper-statement, .paper-figure .paper-statement { font-size: .96em; }
+  .paper-intro .reading-list { font-size: .95em; }
+}
+@media (max-width: 900px) {
+  .paper-reading .paper-model, .paper-task, .paper-worked, .paper-reading .paper-checks section { grid-template-columns: minmax(0, 1fr); gap: .75em; }
+  .paper-reading .paper-checks section { gap: .3em; }
+  .paper-reading .paper-code, .paper-reading .paper-long .paper-code { font-size: clamp(14px, 4.1vw, 18px); }
+}
+@media screen {
+  .reading-lesson .homework-page .paper-code { font-size: .93em; margin-block: .42em; }
+  .reading-lesson .question-copy .paper-prompt { font-weight: 600; margin: 0; }
+  .reading-lesson .question-copy .paper-prompt + .question-source { margin-top: .4em; }
+}
+@media print {
+  .reading-lesson .homework-page .paper-code { font-size: 9.5pt; line-height: 1.23; margin-block: 1mm; }
+  .reading-lesson .question-copy .paper-prompt { font-weight: bold; display: inline; }
+  .reading-lesson .homework-page:has(.paper-prompt) .homework-section--optional { break-before: page; }
+  .reading-lesson .question-copy :is(.paper-code, .paper-prompt) + .question-source { display: block; margin: .6mm 0 0; }
+  .reading-lesson .inline-answer .dev-diagram { width: 90mm; }
+}

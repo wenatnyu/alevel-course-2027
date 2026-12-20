@@ -28,9 +28,9 @@ export const A2_PREVIEW_CATALOG: LessonCatalog = [
   ["25", "Search, sort and Big O comparison"],
   ["26", "Abstract Data Types and their algorithms"],
   ["27", "Recursion, stacks and unwinding"],
-  ["28", "Low-level, procedural, OOP and declarative paradigms"],
+  ["28", "Programming paradigms"],
   ["29", "File processing and exception handling"],
-  ["P01", "Python evidence and file baseline"],
+  ["P01", "Python files and test evidence"],
 ];
 
 export function buildA2LessonLinks(activeLabel: string): LessonLink[] {
@@ -87,3 +87,11 @@ export const A2_WEEKLY_PLAN = [
   ["31", "Targeted Paper 3 repair · full mock 2", "Full Paper 4 mock 1 · 150-minute protected session"],
   ["32", "Final retrieval, command words and exam routines", "Full Paper 4 mock 2 · final evidence audit"],
 ] as const;
+
+export const practicalExamples: Record<string, string> = {
+  "25": "search_sort.py",
+  "26": "structures.py",
+  "27": "recursion.py",
+  "28": "tickets.py",
+  "29": "files.py",
+};

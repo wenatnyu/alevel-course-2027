@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { practicalExamples } from "../_data/a2-course";
+import { COURSE_LESSONS } from "../_data/as-lessons";
 import { getSyllabusBrief } from "../_data/course-schedule";
-import { A2_CHAPTERS, AS_CHAPTERS, getChapterForLesson } from "../_data/chapter-resources";
+import { A2_CHAPTERS, AS_CHAPTERS, directoryHref, getChapterForLesson } from "../_data/chapter-resources";
 import { formatPrintedPages, getA2TextbookResource, getTextbookResource } from "../_data/textbook-resources";
 
 export type SlideData = {
@@ -11,6 +13,8 @@ export type SlideData = {
   prompt: string;
   source: string;
   core?: boolean;
+  reference?: string;
+  beyondSyllabus?: boolean;
   content: ReactNode;
 };
 
@@ -22,195 +26,46 @@ export type LessonLink = {
 
 export type LessonCatalog = ReadonlyArray<readonly [string, string]>;
 
-export const COURSE_LESSONS = [
-  ["01", "Number systems"],
-  ["02", "Data capacity and prefixes"],
-  ["03", "Signed binary, BCD and arithmetic"],
-  ["04", "Characters and bitmap graphics"],
-  ["05", "Vector graphics and sound"],
-  ["06", "Compression"],
-  ["07", "Network foundations and models"],
-  ["08", "Topologies, packet paths and cloud"],
-  ["09", "Network media, hardware and internet services"],
-  ["10", "IP addressing, subnetting, URL and DNS"],
-  ["11", "Hardware roles, embedded systems and buffers"],
-  ["12", "Primary memory and ROM families"],
-  ["13", "Storage and peripheral operations"],
-  ["14", "Monitoring and control"],
-  ["15", "Logic gates and truth tables"],
-  ["16", "Logic circuits and expressions"],
-  ["17", "Von Neumann architecture and registers"],
-  ["18", "System buses, performance and ports"],
-  ["19", "Fetch-execute cycle and interrupts"],
-  ["20", "Assembly language and instruction groups"],
-  ["21", "Addressing modes and effective addresses"],
-  ["22", "The two-pass assembler"],
-  ["23", "Tracing assembly programs"],
-  ["24", "Binary shifts and bit masking"],
-  ["25", "Operating systems and management"],
-  ["26", "Utilities and program libraries"],
-  ["27", "Translators, compilers and interpreters"],
-  ["28", "IDE features and Chapter 5 review"],
-  ["29", "Security, privacy, integrity and threats"],
-  ["30", "Layered security and access control"],
-  ["31", "Validation, verification and check digits"],
-  ["32", "Parity, checksums and Chapter 6 review"],
-  ["33", "Professional ethics, BCS and IEEE"],
-  ["34", "Copyright and software licensing"],
-  ["35", "AI applications, impacts and Chapter 7 review"],
-  ["36", "File-based data, relational databases and keys"],
-  ["37", "Relationships, E-R diagrams and normalisation to 2NF"],
-  ["38", "Third normal form and DBMS features"],
-  ["39", "SQL DDL and core single-table DML"],
-  ["40", "SQL aggregation, joins and data maintenance"],
-  ["41", "Abstraction and decomposition"],
-  ["42", "Algorithm design, identifiers and IPO"],
-  ["43", "Logic, control constructs and representations"],
-  ["44", "Stepwise refinement and Chapter 9 review"],
-  ["45", "Data types and records"],
-  ["46", "One-dimensional arrays and linear search"],
-  ["47", "Bubble sort"],
-  ["48", "Two-dimensional arrays and arrays of records"],
-  ["49", "Sequential text files"],
-  ["50", "Stacks and queues"],
-  ["51", "Linked lists and Chapter 10 review"],
-  ["52", "Programming essentials and library routines"],
-  ["53", "IF, nested IF and CASE selection"],
-  ["54", "Iteration and efficient loops"],
-  ["55", "Modules, scope, procedures and functions"],
-  ["56", "Parameters, BYVAL and BYREF"],
-  ["57", "Program development life cycle"],
-  ["58", "Waterfall, iterative and RAD models"],
-  ["59", "Structure charts and interfaces"],
-  ["60", "Structure charts to code and state diagrams"],
-  ["61", "Faults, errors and developer testing"],
-  ["62", "Test strategy, test data and release testing"],
-  ["63", "Maintenance and complete AS review"],
-] as const;
+type LessonView = "slides" | "homework";
 
-const AS_CORE_ROUTES: Record<string, number[]> = {
-  "02": [1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15],
-  "03": [1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15],
-  "04": [1, 2, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15],
-  "05": [1, 2, 4, 6, 7, 8, 9, 12, 13, 14, 15],
-  "06": [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15],
-  "07": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-  "08": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-  "09": [1, 2, 3, 8, 5, 4, 6, 9, 10, 12, 15],
-  "10": [1, 2, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15],
-  "11": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13],
-  "12": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15],
-  "13": [1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14],
-  "14": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 15],
-  "15": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "16": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "17": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "18": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15],
-  "19": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 15],
-  "20": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15],
-  "21": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "22": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "23": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15],
-  "24": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15],
-  "25": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "26": [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 15],
-  "27": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15],
-  "28": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15],
-  "29": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "30": [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15],
-  "31": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15],
-  "32": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15],
-  "33": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "34": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "35": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15],
-  "36": [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15],
-  "37": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "38": [1, 2, 3, 4, 6, 7, 9, 10, 11, 12, 13, 15],
-  "39": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "40": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "41": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "42": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "43": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "44": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "45": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "46": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "47": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "48": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "49": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "50": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-  "51": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15],
-};
+export function useLessonView() {
+  const [view, setView] = useState<LessonView>("slides");
 
-const AS_CORE_TIMES: Record<string, string[]> = {
-  "02": ["2 min · 02", "2 min · 04", "3 min · 07", "4 min · 11", "4 min · 15", "3 min · 18", "2 min · 20", "4 min · 24", "5 min · 29", "6 min · 35", "5 min · 40"],
-  "03": ["2 min · 02", "2 min · 04", "3 min · 07", "4 min · 11", "4 min · 15", "4 min · 19", "4 min · 23", "3 min · 26", "3 min · 29", "4 min · 33", "3 min · 36", "4 min · 40"],
-  "04": ["2 min · 02", "2 min · 04", "3 min · 07", "4 min · 11", "3 min · 14", "3 min · 17", "4 min · 21", "3 min · 24", "4 min · 28", "3 min · 31", "4 min · 35", "5 min · 40"],
-  "05": ["2 min · 02", "2 min · 04", "4 min · 08", "3 min · 11", "4 min · 15", "4 min · 19", "4 min · 23", "4 min · 27", "4 min · 31", "4 min · 35", "5 min · 40"],
-  "06": ["2 min · 02", "2 min · 04", "3 min · 07", "3 min · 10", "3 min · 13", "4 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "07": ["2 min · 02", "3 min · 05", "4 min · 09", "5 min · 14", "4 min · 18", "4 min · 22", "5 min · 27", "3 min · 30", "5 min · 35", "5 min · 40"],
-  "08": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "5 min · 26", "5 min · 31", "6 min · 37", "3 min · 40"],
-  "09": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "3 min · 20", "5 min · 25", "3 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "10": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "3 min · 28", "3 min · 31", "3 min · 34", "3 min · 37", "3 min · 40"],
-  "11": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "12": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "13": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "14": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "15": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "16": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "17": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "18": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "19": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "20": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "3 min · 35", "5 min · 40"],
-  "21": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "22": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "23": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "24": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "25": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "26": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "27": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "28": ["2 min · 02", "3 min · 05", "4 min · 09", "4 min · 13", "4 min · 17", "4 min · 21", "4 min · 25", "4 min · 29", "4 min · 33", "4 min · 37", "3 min · 40"],
-  "29": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "30": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "31": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "32": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "33": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "34": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "35": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "36": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "37": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "38": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "4 min · 24", "4 min · 28", "4 min · 32", "4 min · 36", "4 min · 40"],
-  "39": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "40": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "41": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "42": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "43": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "44": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "45": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "46": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "47": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "48": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "49": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "50": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-  "51": ["2 min · 02", "3 min · 05", "3 min · 08", "3 min · 11", "3 min · 14", "3 min · 17", "3 min · 20", "3 min · 23", "3 min · 26", "3 min · 29", "3 min · 32", "4 min · 36", "4 min · 40"],
-};
+  useEffect(() => {
+    const readView = () => {
+      const params = new URLSearchParams(window.location.search);
+      setView(params.get("view") === "homework" ? "homework" : "slides");
+    };
+    readView();
+    window.addEventListener("popstate", readView);
+    return () => window.removeEventListener("popstate", readView);
+  }, []);
+
+  function selectView(nextView: LessonView) {
+    const url = new URL(window.location.href);
+    if (nextView === "homework") url.searchParams.set("view", "homework");
+    else url.searchParams.delete("view");
+    window.history.replaceState(window.history.state, "", url);
+    setView(nextView);
+  }
+
+  return [view, selectView] as const;
+}
 
 export function LessonSwitcher({
   lessonNumber,
-  root = false,
   links,
   lessonCatalog = COURSE_LESSONS,
   stage = "AS",
 }: {
   lessonNumber: string;
-  root?: boolean;
   links?: LessonLink[];
   lessonCatalog?: LessonCatalog;
   stage?: "AS" | "A2";
 }) {
-  const prefix = root ? "./" : "../";
   const generatedLinks = lessonCatalog.map(([number]) => ({
     label: number,
-    href: number === "01" ? prefix : `${prefix}lesson-${number}/`,
+    href: `../lesson-${number}/`,
     active: number === lessonNumber,
   }));
   const navigationLinks = links?.length === lessonCatalog.length ? links : generatedLinks;
@@ -222,7 +77,11 @@ export function LessonSwitcher({
         <select
           aria-label="Choose lesson"
           value={navigationLinks.find((link) => link.active)?.href ?? navigationLinks[0].href}
-          onChange={(event) => window.location.assign(event.currentTarget.value)}
+          onChange={(event) => {
+            // Dev URLs omit the trailing slash that static lesson folders have.
+            const folder = window.location.pathname.replace(/\/?$/, "/");
+            window.location.assign(new URL(event.currentTarget.value, window.location.origin + folder));
+          }}
         >
           {chapters.map((chapter) => {
             const start = Number.parseInt(chapter.lessonStart, 10);
@@ -248,7 +107,7 @@ export type HomeworkQuestion = {
   id: string;
   prompt: ReactNode;
   marks: number;
-  lines?: 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  lines?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 14;
   answer: ReactNode;
 };
 
@@ -337,6 +196,7 @@ export function HomeworkSheet({
   sections,
   challenge,
   qualificationLabel = "AS COMPUTER SCIENCE · 9618",
+  splitCoreHomework = qualificationLabel.startsWith("AS") && Number(lessonNumber) >= 1 && Number(lessonNumber) <= COURSE_LESSONS.length && !["07", "08"].includes(lessonNumber),
 }: {
   lessonNumber: string;
   title: string;
@@ -348,12 +208,11 @@ export function HomeworkSheet({
   sections: HomeworkSection[];
   challenge?: { id: string; prompt: ReactNode; answer: ReactNode };
   qualificationLabel?: string;
+  splitCoreHomework?: boolean;
 }) {
-  const splitCoreHomework = qualificationLabel.startsWith("AS") && ["02", "03", "04", "05", "06", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51"].includes(lessonNumber);
-  const nonCoreQuestionIds = new Set(["l10-6"]);
   const coreSectionCount = splitCoreHomework ? Math.min(2, sections.length) : sections.length;
-  const coreMarks = sections.slice(0, coreSectionCount).flatMap((section) => section.questions).filter((question) => !nonCoreQuestionIds.has(question.id)).reduce((total, question) => total + question.marks, 0);
-  const optionalMarks = sections.flatMap((section, sectionIndex) => section.questions.filter((question) => sectionIndex >= coreSectionCount || nonCoreQuestionIds.has(question.id))).reduce((total, question) => total + question.marks, 0);
+  const coreMarks = sections.slice(0, coreSectionCount).flatMap(section => section.questions).reduce((sum, question) => sum + question.marks, 0);
+  const optionalMarks = sections.slice(coreSectionCount).flatMap(section => section.questions).reduce((sum, question) => sum + question.marks, 0);
   const displayedMinutes = splitCoreHomework ? Math.min(30, minutes) : minutes;
   const answerIds = useMemo(
     () => [...sections.flatMap((section) => section.questions.map((question) => question.id)), ...(challenge ? [challenge.id] : [])],
@@ -402,10 +261,11 @@ export function HomeworkSheet({
             <div className="homework-section__title"><span>{section.code}</span><div><h2>{section.title}</h2><p>{section.subtitle}</p></div><b>{section.marks} marks</b></div>
             <ol className="question-list" start={sectionStarts[sectionIndex]}>
               {section.questions.map((question) => (
-                <li className={nonCoreQuestionIds.has(question.id) ? "question-optional" : ""} key={question.id}>
-                  {nonCoreQuestionIds.has(question.id) && <div className="question-optional__label">TEXTBOOK EXTENSION · NOT NAMED IN THE 2027–2029 SYLLABUS</div>}
+                <li key={question.id}>
                   <div className="question-copy">{question.prompt}</div><span>[{question.marks}]</span>
-                  <div className={`writing-lines lines-${question.lines ?? 3}`} />
+                  <div className={`writing-lines lines-${question.lines ?? 3}`} aria-hidden="true">
+                    {Array.from({ length: question.lines ?? 3 }, (_, index) => <span key={index} />)}
+                  </div>
                   <InlineAnswer id={question.id} visible={revealedAnswers.has(question.id)} onToggle={toggleAnswer}>
                     {question.answer}
                   </InlineAnswer>
@@ -450,6 +310,7 @@ export function LessonShell({
   textbookLabel = "Textbook",
   defaultCoreOnly = false,
   twoHourSession = false,
+  minimal = false,
 }: {
   lessonNumber: string;
   slides: SlideData[];
@@ -471,20 +332,22 @@ export function LessonShell({
   textbookLabel?: string;
   defaultCoreOnly?: boolean;
   twoHourSession?: boolean;
+  minimal?: boolean;
 }) {
-  const [view, setView] = useState<"slides" | "homework">("slides");
+  const [view, setView] = useLessonView();
   const [current, setCurrent] = useState(0);
+  const [windowMode, setWindowMode] = useState(false);
   const [teacherMode, setTeacherMode] = useState(false);
-  const plannedCoreRoute = courseStageLabel.startsWith("AS") ? AS_CORE_ROUTES[lessonNumber] : undefined;
-  const [coreOnly, setCoreOnly] = useState(defaultCoreOnly || Boolean(plannedCoreRoute));
+  const [coreOnly, setCoreOnly] = useState(defaultCoreOnly);
   const deckRef = useRef<HTMLDivElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const stage = courseStageLabel.startsWith("A2") ? "A2" : "AS";
   const currentChapter = getChapterForLesson(stage, lessonNumber);
+  const example = stage === "A2" && practicalExamples[lessonNumber];
   const resolvedChapterNoteHref = chapterNoteHref ?? (currentChapter
     ? stage === "A2" ? `../../notes/chapters/#a2-${currentChapter.number}` : `../notes/chapters/#as-${currentChapter.number}`
     : undefined);
-  const resolvedChapterNoteLabel = chapterNoteHref ? chapterNoteLabel : currentChapter ? `Chapter ${currentChapter.number} ZNotes` : chapterNoteLabel;
+  const resolvedChapterNoteLabel = chapterNoteHref ? chapterNoteLabel : currentChapter ? `Chapter ${currentChapter.number} ${currentChapter.externalHref ? "practical notes and ZNotes" : "ZNotes"}` : chapterNoteLabel;
   const textbookResource = stage === "AS" ? getTextbookResource(lessonNumber) : getA2TextbookResource(lessonNumber);
   const resolvedTextbookHref = textbookHref ?? (textbookResource
     ? stage === "A2" ? `../../textbook/a2/lesson-${lessonNumber}/` : `../textbook/lesson-${lessonNumber}/`
@@ -495,47 +358,118 @@ export function LessonShell({
   const syllabusBrief = getSyllabusBrief(stage, lessonNumber);
   const explicitlyPlannedCore = slides.some((slide) => slide.core !== undefined);
   const defaultCoreLimit = stage === "AS" ? Math.min(8, slides.length) : Math.min(10, slides.length);
-  const coreSlides = plannedCoreRoute
-    ? plannedCoreRoute.map((slideNumber) => slides[slideNumber - 1]).filter(Boolean)
-    : explicitlyPlannedCore ? slides.filter((slide) => slide.core) : slides.slice(0, defaultCoreLimit);
+  const coreSlides = explicitlyPlannedCore ? slides.filter((slide) => slide.core) : slides.slice(0, defaultCoreLimit);
   const visibleSlides = coreOnly ? coreSlides : slides;
   const currentIsCore = coreSlides.includes(visibleSlides[current]);
-  const coreTime = coreOnly && AS_CORE_TIMES[lessonNumber]?.[current] ? AS_CORE_TIMES[lessonNumber][current] : visibleSlides[current].time;
+  const coreTime = visibleSlides[current].time;
+
+  useEffect(() => {
+    if (!minimal) return;
+    function readSlide() {
+      const match = /^#slide-(\d+)$/.exec(window.location.hash);
+      if (!match) {
+        if (!window.location.hash) setCurrent(0);
+        return;
+      }
+      const index = Number(match[1]) - 1;
+      if (index < 0 || index >= slides.length) return;
+      if (index >= coreSlides.length) setCoreOnly(false);
+      setCurrent(index);
+    }
+    readSlide();
+    window.addEventListener("hashchange", readSlide);
+    return () => window.removeEventListener("hashchange", readSlide);
+  }, [minimal, slides.length, coreSlides.length]);
 
   const goTo = useCallback((next: number) => {
-    setCurrent(Math.max(0, Math.min(visibleSlides.length - 1, next)));
+    const index = Math.max(0, Math.min(visibleSlides.length - 1, next));
+    setCurrent(index);
+    if (minimal) {
+      const url = new URL(window.location.href);
+      url.hash = index ? `slide-${index + 1}` : "";
+      window.history.replaceState(window.history.state, "", url);
+      deckRef.current?.scrollTo({ top: 0, behavior: "instant" });
+      if (!document.fullscreenElement && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
     if (!document.fullscreenElement) {
       window.requestAnimationFrame(() => slideRef.current?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start",
       }));
     }
-  }, [visibleSlides.length]);
+  }, [minimal, visibleSlides.length]);
+
+  const toggleFullscreen = useCallback(async () => {
+    if (windowMode) {
+      setWindowMode(false);
+      return;
+    }
+    const deck = deckRef.current;
+    if (!deck) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    // Some embedded browsers disallow native full screen even on a button click.
+    try {
+      if (deck.requestFullscreen && document.fullscreenEnabled) {
+        await deck.requestFullscreen();
+        return;
+      }
+    } catch {
+      // Keep the same presentation controls in the browser window.
+    }
+    if (minimal && deck.isConnected) setWindowMode(true);
+  }, [minimal, windowMode]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (view !== "slides") return;
+      if (event.key === "Escape") setWindowMode(false);
       const target = event.target instanceof HTMLElement ? event.target : null;
-      if (target?.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+      if (target?.closest("button, a, input, textarea, select, [contenteditable='true']")
+        && !(minimal && target.closest(".deck-controls button, .reading-slide button, .reading-options button") && ["ArrowRight", "ArrowLeft", "Home", "End", "f", "n"].includes(event.key))) return;
       if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); goTo(current + 1); }
       if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); goTo(current - 1); }
-      if (event.key === "Home") goTo(0);
-      if (event.key === "End") goTo(visibleSlides.length - 1);
+      if (event.key === "Home") { event.preventDefault(); goTo(0); }
+      if (event.key === "End") { event.preventDefault(); goTo(visibleSlides.length - 1); }
       if (event.key.toLowerCase() === "n") setTeacherMode((value) => !value);
-      if (event.key.toLowerCase() === "f") deckRef.current?.requestFullscreen?.();
+      if (event.key.toLowerCase() === "f") toggleFullscreen();
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [current, goTo, visibleSlides.length, view]);
+  }, [current, goTo, visibleSlides.length, view, minimal, toggleFullscreen]);
+
+  const sources = (
+    <>
+      <div><b>{`${qualificationLabel} ${lessonNumber} SOURCES`}</b><span>{sourceSummary}</span></div>
+      <div className="source-links"><a href="https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf" target="_blank" rel="noreferrer">Official syllabus</a><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/" target="_blank" rel="noreferrer">Cambridge past papers</a><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/published-resources/" target="_blank" rel="noreferrer">Endorsed resources</a>{additionalSourceLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.href}>{link.label}</a>)}</div>
+      <p>{sourceDetail}</p>
+    </>
+  );
 
   return (
-    <main className={teacherMode ? "teacher-mode" : "student-mode"}>
+    <main className={(teacherMode ? "teacher-mode" : "student-mode") + (minimal ? " reading-lesson" : "")}>
+      {minimal ? (
+        <header className="reading-header" inert={windowMode}>
+          <a href={directoryHref(stage, currentChapter?.number)}>Directory</a>
+          <LessonSwitcher lessonNumber={lessonNumber} links={lessonLinks} lessonCatalog={lessonCatalog} stage={stage} />
+          <nav aria-label="Course materials">
+            <button aria-pressed={view === "slides"} onClick={() => setView("slides")}>Slides</button>
+            <button aria-pressed={view === "homework"} onClick={() => setView("homework")}>Homework</button>
+            {resolvedTextbookHref && <a href={resolvedTextbookHref} title={resolvedTextbookLabel}>Textbook</a>}
+            {resolvedChapterNoteHref && <a href={resolvedChapterNoteHref} title={resolvedChapterNoteLabel}>{currentChapter?.externalHref ? "Notes" : "ZNotes"}</a>}
+          </nav>
+          {view === "homework" && <button onClick={() => window.print()}>Print / PDF</button>}
+        </header>
+      ) : <>
       <header className="course-bar">
         <button className="course-brand" onClick={() => { setView("slides"); setCurrent(0); }}><b>CS</b><span>Cambridge 9618<br />{courseStageLabel}</span></button>
         <nav aria-label="Course materials">
           <button className={view === "slides" ? "active" : ""} aria-pressed={view === "slides"} onClick={() => setView("slides")}>Slides</button>
           <button className={view === "homework" ? "active" : ""} aria-pressed={view === "homework"} onClick={() => setView("homework")}>Homework</button>
-          <a href={courseMapHref}>Course map</a>
+          <a href={currentChapter ? directoryHref(stage, currentChapter.number) : courseMapHref}>Directory</a>
           <a href={examPapersHref}>Papers</a>
           <a href={siblingCourseHref}>{siblingCourseLabel}</a>
         </nav>
@@ -555,10 +489,11 @@ export function LessonShell({
           </div>
         </aside>
       )}
+      </>}
 
       {view === "slides" && (
-        <section className="deck-shell" ref={deckRef}>
-          {syllabusBrief && (
+        <section className="deck-shell" ref={deckRef} data-window-mode={windowMode || undefined}>
+          {!minimal && syllabusBrief && (
             <section className="syllabus-brief" aria-label="Official syllabus focus">
               <div className="syllabus-brief-copy">
                 <span>OFFICIAL SYLLABUS · {syllabusBrief.section}</span>
@@ -568,19 +503,41 @@ export function LessonShell({
                   ? <div><b>90-minute guided deck</b><small>{slides.length} teaching slides</small><b>30-minute exam clinic</b><small>attempt, mark and repair</small></div>
                   : <div><b>{stage === "AS" ? "40-minute core" : "Core route"}</b><small>{coreSlides.length} essential slides</small><b>Optional extension</b><small>{Math.max(0, slides.length - coreSlides.length)} slides</small></div>}
               </div>
-              <figure><img style={{ objectPosition: `center ${syllabusBrief.focus}`, objectFit: syllabusBrief.asset ? "contain" : "cover" }} src={`${stage === "A2" ? "../../" : lessonNumber === "01" ? "" : "../"}syllabus/${syllabusBrief.asset ?? `syllabus-page-${syllabusBrief.page}.png`}`} alt={`Cambridge 9618 2027-2029 syllabus page ${syllabusBrief.page}, section ${syllabusBrief.section}`} /></figure>
+              <figure><img style={{ objectPosition: `center ${syllabusBrief.focus}`, objectFit: syllabusBrief.asset ? "contain" : "cover" }} src={`${stage === "A2" ? "../../" : "../"}syllabus/${syllabusBrief.asset ?? `syllabus-page-${syllabusBrief.page}.png`}`} alt={`Cambridge 9618 2027-2029 syllabus page ${syllabusBrief.page}, section ${syllabusBrief.section}`} /></figure>
             </section>
           )}
-          {!twoHourSession && <div className="route-toolbar"><div><b>{coreOnly ? "CORE ROUTE" : "FULL DECK"}</b><span>{coreOnly ? "Essential teaching sequence" : "Core teaching + optional extension"}</span></div><button type="button" className={coreOnly ? "active" : ""} onClick={() => { setCoreOnly((value) => !value); setCurrent(0); }}>{coreOnly ? "Show extension" : "Core only"}</button></div>}
+          {!minimal && !twoHourSession && <div className="route-toolbar"><div><b>{coreOnly ? "CORE ROUTE" : "FULL DECK"}</b><span>{coreOnly ? "Essential teaching sequence" : "Core teaching + optional extension"}</span></div><button type="button" className={coreOnly ? "active" : ""} onClick={() => { setCoreOnly((value) => !value); setCurrent(0); }}>{coreOnly ? "Show extension" : "Core only"}</button></div>}
           <div className="slide-frame" ref={slideRef}>
-            {!twoHourSession && !coreOnly && !currentIsCore && <div className="extension-ribbon"><b>OPTIONAL SUPPORT</b><span>Use after the 40-minute core · check the source badge for syllabus or textbook context</span></div>}
+            {!minimal && !twoHourSession && !coreOnly && !currentIsCore && <div className="extension-ribbon"><b>OPTIONAL SUPPORT</b><span>Use after the 40-minute core · check the source badge for syllabus or textbook context</span></div>}
             {visibleSlides[current].content}
           </div>
+          {minimal ? (
+            <div className="deck-controls reading-controls">
+              <span className="reading-reference">
+                {visibleSlides[current].beyondSyllabus ? <strong>Beyond the syllabus · </strong> : (
+                  <>
+                    {!currentIsCore && <strong>Optional · </strong>}
+                    {syllabusBrief && `Syllabus ${syllabusBrief.section} · `}
+                  </>
+                )}
+                <span className="textbook-mark">{visibleSlides[current].reference}</span>
+              </span>
+              <div className="reading-pager">
+                <button onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide">‹</button>
+                <span aria-live="polite">{current + 1} / {visibleSlides.length}</span>
+                <button onClick={() => goTo(current + 1)} disabled={current === visibleSlides.length - 1} aria-label="Next slide">›</button>
+              </div>
+              <button className="reading-fullscreen" onClick={toggleFullscreen}>
+                <span>Full screen</span><span>Exit full screen</span>
+              </button>
+            </div>
+          ) : (
           <div className="deck-controls">
             <div className="progress-label"><span>{String(current + 1).padStart(2, "0")} / {visibleSlides.length}</span><i><b style={{ width: `${(current + 1) / visibleSlides.length * 100}%` }} /></i></div>
             <div className="arrow-controls"><button onClick={() => goTo(current - 1)} disabled={current === 0} aria-label="Previous slide">←</button><button onClick={() => goTo(current + 1)} disabled={current === visibleSlides.length - 1} aria-label="Next slide">→</button></div>
             <div className="shortcut-line"><button onClick={() => deckRef.current?.requestFullscreen?.()}>Full screen</button><span>← → navigate · F full screen · N notes</span></div>
           </div>
+          )}
           <aside className="teacher-notes">
             <div><span>TIME</span><b>{coreTime}</b></div>
             <div><span>TEACHING FOCUS</span><p>{visibleSlides[current].focus}</p></div>
@@ -592,10 +549,22 @@ export function LessonShell({
 
       {view === "homework" && homework}
 
-      <footer className="source-footer">
-        <div><b>{`${qualificationLabel} ${lessonNumber} SOURCES`}</b><span>{sourceSummary}</span></div>
-        <div className="source-links"><a href="https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf" target="_blank" rel="noreferrer">Official syllabus</a><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/" target="_blank" rel="noreferrer">Cambridge past papers</a><a href="https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/published-resources/" target="_blank" rel="noreferrer">Endorsed resources</a>{additionalSourceLinks.map((link) => <a href={link.href} target="_blank" rel="noreferrer" key={link.href}>{link.label}</a>)}</div>
-        <p>{sourceDetail}</p>
+      {minimal && (
+        <nav className="reading-options" aria-label="Lesson options" inert={windowMode}>
+          {view === "slides" && <>
+            <button aria-pressed={!coreOnly} onClick={() => {
+              if (!currentIsCore) goTo(coreSlides.length - 1);
+              setCoreOnly(!coreOnly);
+            }}>{coreOnly ? "Show extension" : "Core only"}</button>
+            <button aria-pressed={teacherMode} onClick={() => setTeacherMode(!teacherMode)}>Teacher notes</button>
+          </>}
+          {example && <a download={example} href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/notes/a2-practical/${example}`}>Python example ↓</a>}
+          <a href={examPapersHref}>Past papers</a>
+          <a href={siblingCourseHref}>{siblingCourseLabel}</a>
+        </nav>
+      )}
+      <footer className="source-footer" inert={windowMode}>
+        {minimal ? <details><summary>Sources and references</summary>{sources}</details> : sources}
       </footer>
     </main>
   );

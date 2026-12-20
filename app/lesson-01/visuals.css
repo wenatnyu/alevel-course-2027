@@ -1,0 +1,61 @@
+.l01-byte, .l01-switches, .l01-places, .l01-dump, .l01-division {
+  display: grid;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.l01-byte { grid-template-columns: 1fr 1fr; gap: .8em 4%; }
+.l01-byte > div { color: var(--accent); }
+.l01-byte > div + div { color: var(--teal); }
+.l01-byte figcaption { grid-column: 1 / -1; color: var(--heading); font-weight: 500; }
+.l01-digits, .l01-division, .l01-dump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.l01-digits { font-size: 1.55em; font-weight: 600; }
+.l01-bracket { margin-inline: 4%; padding-top: .5em; position: relative; }
+.l01-bracket::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .38em;
+  border: 2px solid currentColor;
+  border-top: none;
+}
+.l01-switches { grid-template-columns: repeat(8, minmax(0,1fr)); gap: 1cqi; color: var(--subtle); }
+.l01-switches button { cursor: pointer; }
+.l01-switches span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: .25em;
+  background: #f5f7fa;
+  border: 1px solid #c0c9d7;
+  border-radius: .22em;
+  font-size: 1.35em;
+  line-height: 2.1;
+}
+.l01-switches button:hover span { box-shadow: 0 0 0 2px var(--accent); }
+.l01-switches [aria-pressed="true"] span, .l01-switches .l01-set { background: var(--accent); color: white; border-color: var(--accent); }
+.reading-slide .l01-sum { text-align: center; font-size: 1.1em; max-width: none; }
+.reading-reveal .l01-sum { margin-top: .6em; }
+.l01-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5em; font-size: .91em; }
+.l01-actions button { min-height: 44px; cursor: pointer; color: var(--accent); }
+.l01-actions button[aria-pressed="false"] { color: var(--subtle); }
+.l01-actions button:is([aria-pressed="true"], :hover) { text-decoration: underline; text-underline-offset: .28em; }
+.l01-places { grid-template-columns: repeat(3, 1fr); }
+.l01-places > div, .l01-dump > div { display: grid; gap: .25em; color: var(--subtle); }
+.l01-places > div + div, .l01-dump > div + div { border-left: 1px solid var(--hairline); }
+.l01-places strong { color: var(--accent); font-size: 1.65em; }
+.l01-places span { color: var(--type); }
+.l01-dump strong { color: var(--accent); font: 600 1.1em/1.6 ui-monospace, monospace; }
+.l01-division { gap: .45em; margin-block: .7em; text-align: left; font-size: .9em; }
+.l01-division strong { color: var(--accent); }
+@media (min-width: 901px) and (max-height: 840px) {
+  .reading-slide.l01-working { gap: 1.6vh; }
+  .l01-working .reading-reveal > div, .l01-working .l01-sum { margin-top: .3em; }
+  .l01-working .l01-switches span { line-height: 1.7; }
+}
+@media (max-width: 720px) {
+  .l01-division, .l01-dump { grid-template-columns: repeat(2, 1fr); row-gap: .7em; }
+  .l01-dump > div:nth-child(3) { border-left: 0; }
+  .l01-switches, .l01-places, .l01-division { font-size: .84em; }
+  .l01-actions { gap: 0 1em; }
+  .l01-actions button[aria-pressed] { flex-basis: 42%; }
+}

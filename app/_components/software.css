@@ -1,0 +1,76 @@
+/* Short classroom demonstrations for the AS system software chapter. */
+.sw-choices, .sw-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em 1.35em;
+  align-items: center;
+  color: var(--subtle);
+  font-size: .92em;
+}
+.sw-choices button, .sw-steps button {
+  min-height: 42px;
+  padding: .15em 0;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.sw-choices button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; font-weight: 600; }
+.sw-steps { justify-content: center; font-variant-numeric: tabular-nums; }
+.sw-steps button { color: var(--accent); }
+.sw-steps button:disabled { color: var(--subtle); opacity: .58; cursor: default; }
+.sw-choices button:hover, .sw-steps button:enabled:hover { color: var(--teal); border-color: currentColor; }
+
+.reading-slide .sw-sequence {
+  display: flex;
+  list-style: none;
+  padding: .5em 0;
+  gap: 2.4em;
+  text-align: center;
+}
+.sw-sequence li { flex: 1; min-width: 0; position: relative; overflow-wrap: anywhere; }
+.reading-slide .sw-sequence li + li { margin-top: 0; }
+.sw-sequence li + li::before {
+  content: "→";
+  position: absolute;
+  left: -2em;
+  width: 2em;
+  color: var(--subtle);
+  font-size: 1.2em;
+}
+.sw-sequence strong { display: block; font-size: 1.04em; margin-bottom: .3em; }
+.reading-slide .sw-sequence li:last-child strong { color: var(--teal); }
+.sw-sequence span { font-size: .93em; }
+.sw-grid { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 4%; }
+.sw-grid > * { min-width: 0; }
+.sw-grid p + p { margin-top: .65em; }
+.sw-listing { font: .98em/1.6 ui-monospace, Menlo, monospace; }
+.sw-listing > div { display: grid; grid-template-columns: 2.8em 1fr; align-items: baseline; gap: .9em; padding: .12em 0; }
+.sw-listing span { color: var(--subtle); text-align: right; font-size: .8em; }
+.sw-listing span b { color: var(--warm); margin-right: .55em; }
+.sw-listing code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sw-listing [aria-current] { background: #eef3ff; color: var(--accent); }
+.sw-listing [aria-current] code { font-weight: 600; }
+.reading-slide .sw-notes > div { grid-template-columns: 26% 1fr; padding-block: .52em; }
+.sw-notes dt { line-height: 1.4; }
+.sw-note-code { color: var(--accent); overflow-wrap: anywhere; }
+.sw-recap { font-size: .95em; }
+.sw-recap dt { font-weight: 600; }
+@media (min-width: 901px) {
+  .reading-slide.sw-cover-tall {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) min(48%, 73dvh);
+    grid-template-rows: 1fr 1fr;
+    align-items: start;
+  }
+  .sw-cover-tall h1 { align-self: end; }
+  .sw-cover-tall .reading-syllabus { grid-area: 1 / 2 / -1 / 3; width: 100%; }
+}
+@media (max-width: 720px) {
+  .sw-choices, .sw-steps { gap: .1em 1em; }
+  .reading-slide .sw-sequence { flex-direction: column; gap: 1.6em; }
+  .sw-sequence li + li::before { content: "↓"; top: -1.52em; left: calc(50% - 1em); }
+  .sw-sequence strong { margin-bottom: 0; }
+  .sw-grid { grid-template-columns: 1fr; gap: 1em; }
+  .sw-listing { font-size: clamp(15px, 4.55cqi, 18px); }
+  .sw-listing > div { grid-template-columns: 2.1em 1fr; gap: .65em; }
+  .sw-listing span b { margin-right: .2em; }
+}

@@ -4,7 +4,7 @@ const isGitHubPages = process.env.GITHUB_PAGES === "true";
 const pagesBasePath = process.env.PAGES_BASE_PATH ?? "";
 const pagesSiteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL
-  ?? (isGitHubPages ? "https://wenatnyu.github.io/as-course-2027/" : "")
+  ?? (isGitHubPages ? "https://wenatnyu.github.io/alevel-course-2027/" : "")
 ).replace(/\/+$/, "");
 const pagesAssetPrefix = pagesSiteUrl || pagesBasePath;
 

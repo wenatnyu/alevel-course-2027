@@ -1,19 +1,155 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { HomeworkSheet, LessonShell, Mark, Slide, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
+import { useState } from "react";
+import {
+  HomeworkSheet,
+  LessonShell,
+  Mark,
+  type HomeworkSection,
+  type SlideData,
+} from "../_components/lesson-shell";
+import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({ id, visible, onToggle, children }: { id: string; visible: boolean; onToggle: (id: string) => void; children: ReactNode }) {
-  const panelId = `l8-reveal-${id}`;
-  return <div className="lesson-reveal l7-reveal"><button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={panelId}>{visible ? "Hide mark scheme" : "Reveal mark scheme"}</button><div id={panelId} className={visible ? "lesson-reveal__panel visible" : "lesson-reveal__panel"} hidden={!visible}>{children}</div></div>;
+const layouts = [
+  { name: "BUS", description: "All hosts share one backbone cable." },
+  { name: "STAR", description: "Each host has its own link to a central device." },
+  { name: "MESH", description: "There are several routes between hosts." },
+  { name: "HYBRID", description: "Different layouts join to form one network." },
+] as const;
+
+type Layout = (typeof layouts)[number]["name"];
+
+function Switch({ x }: { x: number }) {
+  return (
+    <g className="l8-switch">
+      <rect x={x - 46} y="68" width="92" height="44" rx="5" />
+      <text x={x} y="91">Switch</text>
+    </g>
+  );
 }
 
-function Topology({ type, path = false }: { type: "bus" | "star" | "mesh" | "hybrid"; path?: boolean }) {
-  const node = (x: number, y: number, label: string) => <g key={label}><circle cx={x} cy={y} r="13"/><text x={x} y={y + 1}>{label}</text></g>;
-  if (type === "bus") return <div className="l8-topology" role="img" aria-label="Bus topology: every host connects to one shared backbone cable"><svg viewBox="0 0 260 150" aria-hidden="true"><g className="link"><line x1="22" y1="105" x2="238" y2="105"/><line x1="22" y1="96" x2="22" y2="114"/><line x1="238" y1="96" x2="238" y2="114"/><line x1="50" y1="48" x2="50" y2="105"/><line x1="103" y1="48" x2="103" y2="105"/><line x1="157" y1="48" x2="157" y2="105"/><line x1="210" y1="48" x2="210" y2="105"/></g>{path && <g className="packet-path"><line x1="50" y1="48" x2="50" y2="105"/><line x1="50" y1="105" x2="210" y2="105"/><line x1="210" y1="105" x2="210" y2="48"/></g>}{node(50,35,"A")}{node(103,35,"B")}{node(157,35,"C")}{node(210,35,"D")}<text className="caption" x="130" y="135">shared backbone</text></svg></div>;
-  if (type === "star") return <div className="l8-topology" role="img" aria-label="Star topology: every host has its own connection to a central switch"><svg viewBox="0 0 260 150" aria-hidden="true"><g className="link"><line x1="55" y1="35" x2="130" y2="75"/><line x1="205" y1="35" x2="130" y2="75"/><line x1="55" y1="115" x2="130" y2="75"/><line x1="205" y1="115" x2="130" y2="75"/></g>{path && <g className="packet-path"><line x1="55" y1="35" x2="130" y2="75"/><line x1="130" y1="75" x2="205" y2="35"/></g>}{node(55,35,"A")}{node(205,35,"B")}{node(55,115,"C")}{node(205,115,"D")}<g className="switch"><rect x="111" y="60" width="38" height="30" rx="6"/><text x="130" y="76">SW</text></g></svg></div>;
-  if (type === "mesh") return <div className="l8-topology" role="img" aria-label="Full mesh topology: every host has a direct connection to every other host"><svg viewBox="0 0 260 150" aria-hidden="true"><g className="link"><line x1="55" y1="35" x2="205" y2="35"/><line x1="55" y1="115" x2="205" y2="115"/><line x1="55" y1="35" x2="55" y2="115"/><line x1="205" y1="35" x2="205" y2="115"/><line x1="55" y1="35" x2="205" y2="115"/><line x1="205" y1="35" x2="55" y2="115"/></g>{path && <g className="packet-path"><line x1="55" y1="35" x2="55" y2="115"/><line x1="55" y1="115" x2="205" y2="115"/></g>}{node(55,35,"A")}{node(205,35,"B")}{node(55,115,"C")}{node(205,115,"D")}</svg></div>;
-  return <div className="l8-topology" role="img" aria-label="Hybrid topology: a bus segment connects through a switch to a star segment"><svg viewBox="0 0 260 150" aria-hidden="true"><g className="link"><line x1="20" y1="102" x2="112" y2="102"/><line x1="20" y1="94" x2="20" y2="110"/><line x1="50" y1="48" x2="50" y2="102"/><line x1="90" y1="48" x2="90" y2="102"/><line x1="112" y1="102" x2="145" y2="75"/><line x1="145" y1="75" x2="215" y2="35"/><line x1="145" y1="75" x2="215" y2="115"/></g>{path && <g className="packet-path"><line x1="50" y1="48" x2="50" y2="102"/><line x1="50" y1="102" x2="112" y2="102"/><line x1="112" y1="102" x2="145" y2="75"/><line x1="145" y1="75" x2="215" y2="35"/></g>}{node(50,35,"A")}{node(90,35,"B")}{node(215,35,"C")}{node(215,115,"D")}<g className="switch"><rect x="126" y="60" width="38" height="30" rx="6"/><text x="145" y="76">SW</text></g><text className="caption" x="66" y="130">bus section</text><text className="caption" x="205" y="145">star section</text></svg></div>;
+function Arrow({ x, y, angle = 0 }: { x: number; y: number; angle?: number }) {
+  return <path d="M-5 -6 2 0 -5 6" transform={`translate(${x} ${y}) rotate(${angle})`} />;
+}
+
+function Topology({ type, trace = false, broken = false }: {
+  type: Layout;
+  trace?: boolean;
+  broken?: boolean;
+}) {
+  function host(label: string, x: number, y: number) {
+    const active = trace && (label === "A" || label === "D");
+    return (
+      <g className={active ? "l8-endpoint" : undefined}>
+        <circle cx={x} cy={y} r="21" />
+        <text x={x} y={y + 1}>{label}</text>
+      </g>
+    );
+  }
+
+  const descriptions = {
+    BUS: "Four hosts tap into a single cable with a terminator at each end.",
+    STAR: "All four hosts connect directly to a central switch.",
+    MESH: broken ? "The link from A to D has failed. Five of the six links remain." : "Six links connect every pair of hosts directly.",
+    HYBRID: "A and B share a bus. A switch connects that bus to a star containing C and D.",
+  };
+  const routes = {
+    BUS: "A sends a signal that reaches B, C and D. Only D accepts the packet.",
+    STAR: "The path from A to D goes through the switch.",
+    MESH: broken ? "The highlighted route goes from A through B to D." : "A sends directly to D.",
+    HYBRID: "The signal from A reaches B and the switch. The switch forwards the packet to D.",
+  };
+
+  return (
+    <svg className="l8-network" viewBox="0 0 320 180" role="img"
+      aria-label={`${descriptions[type]}${trace ? " " + routes[type] : ""}`}>
+      {type === "BUS" && <>
+        <path className="l8-wire" d="M12 117H308 M40 44V117 M120 44V117 M200 44V117 M280 44V117" />
+        {trace && <g className="l8-flow">
+          <path d="M40 44V117 M12 117H308 M120 117V44 M200 117V44 M280 117V44" />
+          <Arrow x={40} y={93} angle={90} />
+          <Arrow x={24} y={117} angle={180} />
+          <Arrow x={80} y={117} />
+          <Arrow x={160} y={117} />
+          <Arrow x={240} y={117} />
+          <Arrow x={120} y={85} angle={-90} />
+          <Arrow x={200} y={85} angle={-90} />
+          <Arrow x={280} y={85} angle={-90} />
+        </g>}
+        <path className="l8-terminal" d="M12 107V127 M308 107V127" />
+        {host("A", 40, 44)}{host("B", 120, 44)}{host("C", 200, 44)}{host("D", 280, 44)}
+        <text className="l8-label" x="160" y="152">Shared backbone</text>
+      </>}
+      {type === "STAR" && <>
+        <path className="l8-wire" d="M44 32L276 148 M44 148L276 32" />
+        {trace && <g className="l8-flow">
+          <path d="M44 32L160 90 276 32" />
+          <Arrow x={90} y={55} angle={26.6} />
+          <Arrow x={230} y={55} angle={-26.6} />
+        </g>}
+        <Switch x={160} />
+      </>}
+      {type === "MESH" && <>
+        <path className="l8-wire" d="M44 32V148H276V32 M44 32L276 148" />
+        <path className="l8-crossing" d="M44 148L276 32" />
+        <path className="l8-wire" d="M44 148L276 32" />
+        {broken ? <g className="l8-cut">
+          <path d="M44 32H140 M180 32H276" strokeDasharray="7 7" />
+          <path d="M151 23L169 41 M151 41L169 23" />
+        </g> : <path className="l8-wire" d="M44 32H276" />}
+        {trace && <g className="l8-flow">
+          {broken ? <>
+            <path d="M44 32V148L276 32" />
+            <Arrow x={44} y={90} angle={90} />
+            <Arrow x={200} y={70} angle={-26.6} />
+          </> : <>
+            <path d="M44 32H276" />
+            <Arrow x={160} y={32} />
+          </>}
+        </g>}
+      </>}
+      {(type === "STAR" || type === "MESH") && <>
+        {host("A", 44, 32)}{host("B", 44, 148)}{host("C", 276, 148)}{host("D", 276, 32)}
+      </>}
+      {type === "HYBRID" && <>
+        <path className="l8-wire" d="M90 12V168 M34 32H90 M34 148H90 M90 90H176 M284 32L176 90 284 148" />
+        {trace && <g className="l8-flow">
+          <path d="M90 12V168 M34 32H90 M34 148H90 M90 90H176L284 32" />
+          <Arrow x={73} y={32} />
+          <Arrow x={90} y={62} angle={90} />
+          <Arrow x={112} y={90} />
+          <Arrow x={243} y={54} angle={-28.2} />
+        </g>}
+        <path className="l8-terminal" d="M80 12H100 M80 168H100" />
+        <Switch x={176} />
+        {host("A", 34, 32)}{host("B", 34, 148)}{host("C", 284, 148)}{host("D", 284, 32)}
+        <text className="l8-label" x="34" y="91">Bus</text>
+        <text className="l8-label" x="284" y="91">Star</text>
+      </>}
+    </svg>
+  );
+}
+
+function MeshRoute() {
+  const [broken, setBroken] = useState(false);
+  return (
+    <section>
+      <h3>Mesh</h3>
+      <Topology type="MESH" trace broken={broken} />
+      <p aria-live="polite">
+        {broken
+          ? <>The direct link has failed. B can relay the packet along <strong className="reading-second">A → B → D</strong>.</>
+          : <>In a full mesh, every pair has a direct link. A can send straight to <strong className="reading-second">D</strong>.</>}
+      </p>
+      <div className="reading-reveal">
+        <button type="button" onClick={() => setBroken(!broken)}>
+          {broken ? "Restore the A–D link" : "Break the A–D link"}
+        </button>
+      </div>
+    </section>
+  );
 }
 
 function StarQuestionDiagram() {
@@ -35,23 +171,313 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson08Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-  const toggleReveal = (id: string) => setRevealed((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const { revealed, toggleReveal } = useReveals();
+
   const slides: SlideData[] = [
-    { time: "2 min · cumulative 02", core: true, focus: "Frame one practical question: how should data travel?", prompt: "Ask students to sketch how four classroom computers might connect.", source: "Official syllabus 2.1 p.16; Coursebook pp.29–32 and 39.", content: <Slide number="01" eyebrow="CHAPTER 2 · COMMUNICATION" sourceLabel="TEXTBOOK pp.29–32, 39" syllabusLabel="SYLLABUS 2.1 · p.16" className="l7-readable l7-clean-title"><section className="l7-clean-title__grid"><div><span>LESSON 08 · 40-MINUTE CORE</span><h1>Topologies,<br />paths and cloud</h1><p>Bus · star · mesh · hybrid · packet journeys · public and private clouds</p></div><div className="l7-clean-question"><span>TODAY&apos;S QUESTION</span><strong>What route does the data take?</strong><p>The layout controls packet paths; cloud choice controls where services are provided.</p></div></section></Slide> },
-    { time: "3 min · cumulative 05", core: true, focus: "Show the exact official syllabus slice and lesson boundary.", prompt: "Students circle the command words understand and justify.", source: "Cambridge 9618 syllabus 2027–2029, section 2.1, p.16.", content: <Slide number="02" eyebrow="EXACT SYLLABUS SLICE" sourceLabel="OFFICIAL SYLLABUS p.16" syllabusLabel="2.1 · TOPOLOGIES + CLOUD" title="What must you be able to do?" className="l7-readable"><section className="l7-outcome-list"><article><b>01</b><div><strong>Recognise four topologies</strong><p>Bus, star, mesh and hybrid.</p></div></article><article><b>02</b><div><strong>Trace packets</strong><p>Explain transmission between two hosts.</p></div></article><article><b>03</b><div><strong>Justify a topology</strong><p>Link its design to a given situation.</p></div></article><article><b>04</b><div><strong>Evaluate cloud computing</strong><p>Public/private, benefits and drawbacks.</p></div></article></section><p className="l7-boundary"><b>NEXT LESSON</b><span>Wired/wireless networks and transmission media move to Lesson 09.</span></p></Slide> },
-    { time: "4 min · cumulative 09", core: true, focus: "Make all four layouts visually distinct.", prompt: "Name each layout and identify any central device or shared backbone.", source: "Coursebook 2.02, pp.29–32; syllabus 2.1.", content: <Slide number="03" eyebrow="FOUNDATION 1 · RECOGNISE" sourceLabel="TEXTBOOK pp.29–32" syllabusLabel="2.1 · FOUR TOPOLOGIES" title="Start with the layout: what is connected to what?" className="l7-readable"><section className="l8-topology-grid"><article><b>BUS</b><Topology type="bus" /></article><article><b>STAR</b><Topology type="star" /></article><article><b>MESH</b><Topology type="mesh" /></article><article><b>HYBRID</b><Topology type="hybrid" /></article></section></Slide> },
-    { time: "4 min · cumulative 13", core: true, focus: "Trace a bus packet and connect the shared backbone to trade-offs.", prompt: "Ask what every node sees and what happens if the backbone breaks.", source: "Coursebook pp.29–30; syllabus packet transmission and justification.", content: <Slide number="04" eyebrow="PATH 1 · BUS" sourceLabel="TEXTBOOK pp.29–30" syllabusLabel="2.1 · PACKET PATH" title="A packet travels along one shared backbone." className="l7-readable"><section className="l8-path-layout"><Topology type="bus" path/><article><ol><li>Sender places the packet on the bus.</li><li>The signal travels along the shared cable.</li><li>Every node receives it; only the addressed host accepts it.</li></ol></article></section><div className="l7-pro-con"><p><b>Benefit:</b> little cable; low cost for a small network.</p><p><b>Drawback:</b> backbone failure stops the network; traffic can collide.</p></div></Slide> },
-    { time: "4 min · cumulative 17", core: true, focus: "Trace the exact star route through the switch.", prompt: "Students say the three marking points aloud.", source: "9618/12 O/N 2025 Q5(c) and published mark scheme.", content: <Slide number="05" eyebrow="PATH 2 · STAR" sourceLabel="9618/12 O/N 2025 · Q5(c)" syllabusLabel="AUTHENTIC PAST PAPER" title="Describe packet transmission between two hosts in a star. [3]" className="l7-readable"><section className="l8-path-layout"><Topology type="star" path/><article><ol><li>Sender sends the packet to the switch.</li><li>Switch checks the destination address.</li><li>Switch forwards only to the intended receiver.</li></ol></article></section><div className="l7-answer-frame"><b>Exact route</b><span>Host A → switch → Host B. Not “A sends directly to B”.</span></div></Slide> },
-    { time: "4 min · cumulative 21", core: true, focus: "Explain alternate routes in mesh and component sections in hybrid.", prompt: "Trace two possible A-to-D paths on the mesh.", source: "Coursebook pp.30–32; 9618/13 M/J 2023 Q2(b).", content: <Slide number="06" eyebrow="PATH 3 · MESH AND HYBRID" sourceLabel="TEXTBOOK pp.30–32" syllabusLabel="2.1 · PACKET PATHS" title="Mesh adds routes; hybrid combines topology sections." className="l7-readable"><section className="l8-dual-path"><article><span>MESH</span><Topology type="mesh" path/><p>Nodes may relay packets. If one link fails, another route may remain.</p></article><article><span>HYBRID</span><Topology type="hybrid" path/><p>Trace each section by its own rules, then cross the connecting link.</p></article></section></Slide> },
-    { time: "5 min · cumulative 26", core: true, focus: "Move from features to situation-linked justification.", prompt: "Pairs complete one because/therefore chain per scenario.", source: "Syllabus 2.1 topology justification; Coursebook pp.29–32.", content: <Slide number="07" eyebrow="APPLY · CHOOSE AND JUSTIFY" sourceLabel="TEXTBOOK pp.29–32" syllabusLabel="2.1 · GIVEN SITUATION" title="There is no best topology without a requirement." className="l7-readable"><section className="l7-two-column"><article><span>CLASSROOM · 20 COMPUTERS</span><h3>Star</h3><p>Independent links mean one cable failure affects only one computer and faults are easier to locate.</p></article><article><span>CRITICAL MULTI-SITE LINKS</span><h3>Mesh</h3><p>Multiple routes improve resilience because packets can take another path after a link failure.</p></article></section><div className="l7-answer-frame"><b>2-mark chain</b><span>Feature [1] → consequence in this situation [1].</span></div></Slide> },
-    { time: "5 min · cumulative 31", core: true, focus: "Define cloud, then separate public and private by access and dedication.", prompt: "Ask whether private cloud must be physically on-site. Answer: no.", source: "Coursebook p.39; 9618/13 M/J 2022 Q8(a)–(b).", content: <Slide number="08" eyebrow="FOUNDATION 2 · CLOUD" sourceLabel="TEXTBOOK p.39" syllabusLabel="2.1 · PUBLIC / PRIVATE" title="Cloud computing provides remote services, files or software." className="l7-readable"><section className="l7-two-column"><article><span>PUBLIC CLOUD</span><h3>Shared provider infrastructure</h3><ul><li>third-party service over the internet</li><li>offered to many customers</li><li>quick to scale; less direct control</li></ul></article><article><span>PRIVATE CLOUD</span><h3>Dedicated to one organisation</h3><ul><li>only selected users can access it</li><li>may be on-site or remotely hosted</li><li>greater control; more responsibility/cost</li></ul></article></section><p className="l7-keyline"><b>Common error</b><span>“Public” does not mean anyone may read customer data.</span></p></Slide> },
-    { time: "6 min · cumulative 37", core: true, focus: "Build linked cloud benefits and drawbacks.", prompt: "Write two developed disadvantages before revealing the scheme.", source: "9618/13 O/N 2023 Q3(a)(i)–(ii) and published mark scheme.", content: <Slide number="09" eyebrow="GUIDED EXAM PRACTICE · 6 MARKS" sourceLabel="9618/13 O/N 2023 · Q3(a)" syllabusLabel="AUTHENTIC PAST PAPER" title="A company stores international online courses on a public cloud." className="l7-readable"><section className="l8-cloud-question"><p><b>(i) Explain why a public cloud is suitable. [2]</b></p><p><b>(ii) Describe two disadvantages compared with a LAN server. [4]</b></p></section><Reveal id="cloud-paper" visible={revealed.has("cloud-paper")} onToggle={toggleReveal}><p><b>Why:</b> courses are available online/to anyone who enrols; shared infrastructure can reduce cost. <b>Disadvantages:</b> less control over remote data/provider backup and security; reliable internet required; recurring provider costs. Develop two disadvantages for four marks.</p></Reveal></Slide> },
-    { time: "3 min · cumulative 40", core: true, focus: "Close with a four-step answer routine.", prompt: "Explain one route and one cloud distinction without notes.", source: "Syllabus 2.1 synthesis; Coursebook pp.29–32 and 39.", content: <Slide number="10" eyebrow="EXIT · FOUR QUESTIONS" sourceLabel="TEXTBOOK pp.29–32, 39" syllabusLabel="2.1 · CHECKPOINT" title="Identify, trace, justify, evaluate." className="l7-readable"><section className="l7-exit-list"><p><b>1 · IDENTIFY</b><span>Which topology?</span></p><p><b>2 · TRACE</b><span>What exact packet path?</span></p><p><b>3 · JUSTIFY</b><span>Why does the feature suit?</span></p><p><b>4 · EVALUATE</b><span>What does the cloud choice gain and lose?</span></p></section><div className="l7-homework"><b>HOMEWORK 08</b><span>23 marks · 7 authentic Paper 1 question parts</span><strong>HOMEWORK TAB ↑</strong></div></Slide> },
-    { time: "6 min", core: false, focus: "Give a slower recognition routine.", prompt: "Answer the diagnostic question for each topology.", source: "Coursebook pp.29–32; syllabus 2.1.", content: <Slide number="E1" eyebrow="OPTIONAL SUPPORT · SYLLABUS" sourceLabel="TEXTBOOK pp.29–32" syllabusLabel="2.1 · RECOGNISE" title="Three questions reveal the topology." className="l7-readable"><section className="l7-benefit-list"><article><b>CENTRAL DEVICE?</b><p>Yes suggests star.</p></article><article><b>ONE BACKBONE?</b><p>Yes suggests bus.</p></article><article><b>MULTIPLE ROUTES?</b><p>Yes suggests mesh.</p></article><article><b>COMBINED DESIGNS?</b><p>Yes suggests hybrid.</p></article></section></Slide> },
-    { time: "7 min", core: false, focus: "Practise topology choice in new scenarios.", prompt: "Require one feature and one consequence.", source: "Original syllabus-aligned practice; no past-paper wording.", content: <Slide number="E2" eyebrow="OPTIONAL PRACTICE · ORIGINAL" sourceLabel="SYLLABUS-STYLE ORIGINAL" syllabusLabel="2.1 · JUSTIFY" title="Choose from the requirement." className="l7-readable"><section className="l7-two-column"><article><span>TEMPORARY SMALL EVENT</span><h3>Low cost matters</h3><p>Few devices; short duration; failure is not critical.</p></article><article><span>EMERGENCY CONTROL</span><h3>Availability matters</h3><p>One failed link must not stop communication.</p></article></section><div className="l7-answer-frame"><b>Your answer</b><span>Choose a topology, then write feature → consequence.</span></div></Slide> },
-    { time: "5 min", core: false, focus: "Repair three common misconceptions.", prompt: "Correct each statement in one sentence.", source: "Coursebook pp.29–32, 39; syllabus 2.1.", content: <Slide number="E3" eyebrow="OPTIONAL SUPPORT · MISCONCEPTIONS" sourceLabel="TEXTBOOK pp.29–32, 39" syllabusLabel="2.1 · PRECISION" title="Three statements that lose marks." className="l7-readable"><section className="l7-misconceptions"><article><b>“Star sends A → B.”</b><p>No: A → switch → B.</p></article><article><b>“Mesh means all-to-all.”</b><p>That is full mesh; partial mesh also provides multiple routes.</p></article><article><b>“Private cloud is on-site.”</b><p>It means dedicated access; hosting may still be remote.</p></article></section></Slide> },
+    {
+      time: "2 min · cumulative 02", core: true,
+      focus: "Connect the syllabus to the journey of a course file.",
+      prompt: "Ask where the file might be stored and which devices it might pass through.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 2.1, p.16. Coursebook pp.29–32 and 39.",
+      reference: "Textbook pp. 29–32, 39",
+      content: (
+        <article className="reading-slide reading-cover l8-cover">
+          <h1>Network topologies and cloud computing</h1>
+          <p>When you open a course file, how does it reach your computer?</p>
+          <SyllabusExtract lesson="08" width={530} height={350} />
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 05", core: true,
+      focus: "Distinguish the devices, the data they exchange and the connections between them.",
+      prompt: "Ask students to sketch two ways to connect four hosts. Which links could a packet use to reach D from A?",
+      source: "Coursebook 2.02, printed pp.29–30. Syllabus 2.1 on packet transmission between hosts.",
+      reference: "Textbook pp. 29–30",
+      content: (
+        <article className="reading-slide">
+          <h2>How does a file travel?</h2>
+          <p>A teacher sends a file from computer <strong>A</strong> to computer <strong className="reading-second">D</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>Hosts</dt><dd>A and D are devices on the network. A sends the data and D receives it.</dd></div>
+            <div><dt>Packets</dt><dd>A splits the file into small units. Each carries part of the file and the destination address.</dd></div>
+            <div><dt>Topology</dt><dd>The way the devices connect determines which paths a packet can take.</dd></div>
+          </dl>
+          <p className="reading-note">If one cable breaks, can the packet still reach D?</p>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 09", core: true,
+      focus: "Identify each topology from its connections, even when the drawing changes shape.",
+      prompt: "Ask students to point to the backbone, the switch and two different routes from A to D. Which two topologies form the hybrid?",
+      source: "Coursebook 2.02, printed pp.30–32, Figures 2.02–2.04 and the hybrid network definition.",
+      reference: "Textbook pp. 30–32",
+      content: (
+        <article className="reading-slide">
+          <h2>Four ways to connect the same hosts</h2>
+          <div className="l8-layouts">
+            {layouts.map(({ name, description }) => (
+              <figure key={name}>
+                <Topology type={name} />
+                <figcaption><strong className="l8-name">{name}</strong>{description}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 13", core: true,
+      focus: "Separate receiving a signal from accepting a packet addressed to one host.",
+      prompt: "Ask why B and C ignore the packet. Compare a break in the shared cable with a fault in one host’s own connection.",
+      source: "Coursebook 2.02, printed p.30, Figure 2.02. Syllabus 2.1 on transmission and topology choice.",
+      reference: "Textbook p. 30",
+      content: (
+        <article className="reading-slide">
+          <h2>A bus shares one cable</h2>
+          <div className="l8-trace">
+            <Topology type="BUS" trace />
+            <ol>
+              <li>A puts a packet addressed to <strong>D</strong> on the shared cable.</li>
+              <li>The signal travels in both directions along the <strong>backbone</strong>.</li>
+              <li>B, C and D check the address. Only <strong className="reading-second">D</strong> accepts the packet.</li>
+            </ol>
+          </div>
+          <dl className="reading-list reading-tradeoffs">
+            <div><dt>Benefit</dt><dd>Sharing a cable can keep installation costs low on a small network.</dd></div>
+            <div><dt>Drawback</dt><dd>A break in the backbone can stop the whole network. Simultaneous transmissions can collide.</dd></div>
+          </dl>
+        </article>
+      ),
+    },
+    {
+      time: "4 min · cumulative 17", core: true,
+      focus: "Describe a transfer through a switch in three distinct steps.",
+      prompt: "Assume the switch has learned the port for D. Have students trace the path before revealing it. Ask why B and C receive no copy.",
+      source: "Past paper practice from 9618/12 O/N 2025 Q5(c) and its published mark scheme. Coursebook p.31.",
+      reference: "9618/12 O/N 2025 · Q5(c)",
+      content: (
+        <IllustratedSlide
+          title="A star uses a central switch"
+          showLabel="Switch photo"
+          backLabel="Back to diagram"
+          illustration={
+            <figure className="reading-photo">
+              <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/networking/five-port-switch.jpg`}
+                width={1674} height={660} alt="The five numbered Ethernet ports on the back of a network switch." />
+              <figcaption>
+                <h3>Five Ethernet ports</h3>
+                <p>Each line in the star diagram represents a cable plugged into a <strong>separate port</strong>.</p>
+                <p>If you connect the four computers in the diagram, is there a port left for a server?</p>
+                <small><a href="https://commons.wikimedia.org/wiki/File:Ethernet_switch_Atlantis_A02-F5P_5_ports_backend_detail.jpg" target="_blank" rel="noreferrer">Photo by Sub · Wikimedia Commons</a> · Public domain</small>
+              </figcaption>
+            </figure>
+          }
+        >
+          <p className="reading-question"><b>Describe</b> how packets are transmitted between two hosts using a star topology. <strong>[3]</strong></p>
+          <div className="l8-trace">
+            <Topology type="STAR" trace={revealed.has("star")} />
+            <div>
+              <p>Trace A to D. The switch knows D’s port.</p>
+              <Reveal id="star" visible={revealed.has("star")} onToggle={toggleReveal}>
+                <ol>
+                  <li>A sends the packets to the <strong>switch</strong>.</li>
+                  <li>The switch checks each packet’s <strong>destination address</strong>.</li>
+                  <li>It forwards the packets <strong className="reading-second">only to D</strong>.</li>
+                </ol>
+              </Reveal>
+            </div>
+          </div>
+          <p className="reading-note">If the central switch fails, none of these hosts can reach each other.</p>
+        </IllustratedSlide>
+      ),
+    },
+    {
+      time: "4 min · cumulative 21", core: true,
+      focus: "Compare an alternative path in a mesh with a path across two sections of a hybrid network.",
+      prompt: "Before breaking the link, ask students to predict another route. After the break, can C also relay the packet? In the hybrid, which hosts see the signal on the bus?",
+      source: "Coursebook 2.02, printed pp.30–32. 9618/13 M/J 2023 Q2(b) and its published mark scheme.",
+      reference: "Textbook pp. 30–32",
+      content: (
+        <article className="reading-slide">
+          <h2>Which route can the packet take?</h2>
+          <div className="l8-routes">
+            <MeshRoute />
+            <section>
+              <h3>Hybrid</h3>
+              <Topology type="HYBRID" trace />
+              <p>A sends the packet on the <strong>bus</strong>. B ignores it. The switch forwards it to D on the <strong className="reading-second">star</strong> side.</p>
+            </section>
+          </div>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 26", core: true,
+      focus: "Justify a choice by explaining what a feature means for the users.",
+      prompt: "Ask what the other 19 students can still do. Then consider whether the cost of extra links is justified at the emergency centres.",
+      source: "Classroom scenario adapted from 9618/11 O/N 2023 Q2(d). Second scenario is original practice for syllabus 2.1.",
+      reference: "Textbook pp. 30–32",
+      content: (
+        <article className="reading-slide">
+          <h2>Which topology fits the situation?</h2>
+          <div className="reading-cases">
+            <section>
+              <h3>A classroom has 20 computers and a switch.</h3>
+              <p>Choose a <strong>star</strong>. Each computer has its own cable to the switch. If one cable breaks, the other 19 students can keep working.</p>
+            </section>
+            <section>
+              <h3>Emergency centres must stay in contact if a link fails.</h3>
+              <p>Choose a <strong className="reading-second">mesh</strong>. Extra links cost more to install, but another centre can relay urgent messages when a direct link fails.</p>
+            </section>
+          </div>
+          <p className="reading-note">To justify your choice, explain how a feature meets a specific need.</p>
+        </article>
+      ),
+    },
+    {
+      time: "5 min · cumulative 31", core: true,
+      focus: "Define cloud computing and distinguish who can use the infrastructure from who may read a particular file.",
+      prompt: "Can an outside provider host a private cloud? Yes, if the service is dedicated to one organisation. Ask who can open a student’s private file in a public cloud.",
+      source: "Coursebook p.39. 9618/13 M/J 2022 Q8(a)–(b) and its published mark scheme.",
+      reference: "Textbook p. 39",
+      content: (
+        <article className="reading-slide">
+          <h2>Who can use a cloud service?</h2>
+          <p><strong>Cloud computing</strong> lets users access files or software on remote servers.</p>
+          <table className="reading-comparison">
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col"><span className="l8-name">PUBLIC CLOUD</span></th><th scope="col"><span className="l8-name">PRIVATE CLOUD</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Access</th><td>A provider offers services to many customers over the internet.</td><td>One organisation reserves the service for its authorised users.</td></tr>
+              <tr><th scope="row">Hosting</th><td>The provider owns and runs the infrastructure.</td><td>The organisation or a provider can host it on-site or remotely.</td></tr>
+              <tr><th scope="row">Trade-off</th><td>Sharing resources can lower costs.</td><td>Greater control can cost more.</td></tr>
+            </tbody>
+          </table>
+          <p className="reading-note">A school can keep a student’s work private even when it uses a public cloud.</p>
+        </article>
+      ),
+    },
+    {
+      time: "6 min · cumulative 37", core: true,
+      focus: "Give two reasons for using a public cloud and develop each disadvantage with a consequence.",
+      prompt: "Give students time to write. Ask them to underline the part of each answer that explains how the company or its students are affected.",
+      source: "9618/13 O/N 2023 Q3(a)(i)–(ii), with example answers based on the published mark scheme.",
+      reference: "9618/13 O/N 2023 · Q3(a)",
+      content: (
+        <article className="reading-slide l8-exam">
+          <h2>Online courses in the cloud</h2>
+          <p>A company sells online Computer Science courses to students in different countries. The courses are stored on a public cloud.</p>
+          <p className="reading-question">(i) <b>Explain</b> why the company uses a public cloud to store these courses. <strong>[2]</strong></p>
+          <p className="reading-question">(ii) <b>Describe two disadvantages</b> of storing data on a public cloud compared to storing data on a server in a Local Area Network (LAN). <strong>[4]</strong></p>
+          <Reveal id="cloud" visible={revealed.has("cloud")} onToggle={toggleReveal}>
+            <p><strong>(i)</strong> Students can study online worldwide. Sharing servers can reduce costs.</p>
+            <p><strong>(ii)</strong> Staff need reliable internet. An outage can block access even if the LAN still works.</p>
+            <p>The company has less control over its data because it may depend on the provider for backups.</p>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "3 min · cumulative 40", core: true,
+      focus: "Check whether students can identify a topology, trace a packet, justify the design and evaluate cloud access.",
+      prompt: "Listen for a star, a destination check at the switch, independent cables, and a public cloud with a specific benefit and drawback.",
+      source: "Original review of syllabus 2.1. Coursebook pp.29–32 and 39.",
+      reference: "Textbook pp. 29–32, 39",
+      content: (
+        <article className="reading-slide">
+          <h2>Can you explain the school network?</h2>
+          <p>Every computer in a lab connects to one switch. Students save their projects with a cloud provider that also serves other schools.</p>
+          <ol className="reading-prompts">
+            <li>Which topology does the lab use?</li>
+            <li>How does a packet get from computer A to computer D?</li>
+            <li>Why can the class carry on if one computer’s cable breaks?</li>
+            <li>Which type of cloud does the school use? Give one benefit and one drawback for students.</li>
+          </ol>
+          <p className="reading-note">Homework 08 · 7 Paper 1 questions · 23 marks</p>
+        </article>
+      ),
+    },
+    {
+      time: "6 min", core: false,
+      focus: "Recognise a partial mesh and trace more than one route through it.",
+      prompt: "The missing link is A–D. Ask students to point to A → B → D and A → C → D. A crossing of cables is not a device.",
+      source: "Coursebook pp.30–31. Original diagram exercise based on the mesh properties in 9618/13 M/J 2023 Q2(b).",
+      reference: "Textbook pp. 30–31",
+      content: (
+        <article className="reading-slide">
+          <h2>Is this still a mesh?</h2>
+          <p>The link between A and D has failed. Find two routes that still work.</p>
+          <div className="l8-trace">
+            <Topology type="MESH" broken />
+            <ol>
+              <li>Which hosts can A reach directly?</li>
+              <li>Which of them can pass a packet on to D?</li>
+              <li>Trace both routes with your finger.</li>
+            </ol>
+          </div>
+          <p>A <strong>full mesh</strong> connects every pair directly. The working links here form a <strong className="reading-second">partial mesh</strong> with several routes between A and D.</p>
+        </article>
+      ),
+    },
+    {
+      time: "7 min", core: false,
+      focus: "Develop a two-mark justification about the effect of one cable failure in a classroom.",
+      prompt: "Award a mark for the advantage and one for explaining its effect. Accept a linked explanation about fewer collisions or adding computers more easily.",
+      source: "9618/11 O/N 2023 Q2(d) and the published mark scheme.",
+      reference: "9618/11 O/N 2023 · Q2(d)",
+      content: (
+        <article className="reading-slide">
+          <h2>Choosing a classroom network</h2>
+          <p>A new classroom is being set up with 20 computers and a switch.</p>
+          <p className="reading-question"><b>Explain one advantage</b> of implementing a star topology instead of a bus topology in the new classroom. <strong>[2]</strong></p>
+          <Reveal id="classroom" visible={revealed.has("classroom")} onToggle={toggleReveal}>
+            <ol>
+              <li>A star is <strong>more resilient to cable faults</strong> than a bus.</li>
+              <li>Each computer has a separate cable, so a break affects <strong className="reading-second">only one student</strong>. A break in a bus backbone could interrupt the whole class.</li>
+            </ol>
+          </Reveal>
+        </article>
+      ),
+    },
+    {
+      time: "5 min", core: false,
+      focus: "Correct three common misconceptions about packet paths and cloud access.",
+      prompt: "Read the statements aloud before discussing the corrections. Ask students to sketch an example for each one.",
+      source: "Coursebook pp.30–32 and 39. Syllabus 2.1.",
+      reference: "Textbook pp. 30–32, 39",
+      content: (
+        <article className="reading-slide">
+          <h2>What would you correct?</h2>
+          <div className="reading-cases reading-corrections">
+            <section><h3>“In a star, A sends straight to D.”</h3><p>A sends to the switch. The switch checks the destination address and forwards the packet to D.</p></section>
+            <section><h3>“Every mesh connects every pair directly.”</h3><p>Only a full mesh does. In a partial mesh, some packets need a relay.</p></section>
+            <section><h3>“A private cloud must be on the school site.”</h3><p>A provider can host it remotely and reserve it for the school’s users.</p></section>
+          </div>
+        </article>
+      ),
+    },
   ];
+
   const homework = <HomeworkSheet lessonNumber="08" title="Topologies, Packet Paths and Cloud Computing" marks={23} minutes={40} syllabusLabel="SYLLABUS 2.1 · p.16" sourceLabel="7 AUTHENTIC PAPER 1 QUESTION PARTS" instructions="Answer every question. All wording is taken from Cambridge 9618 question papers; each answer toggle condenses the corresponding published mark scheme. Write one distinct developed point for each mark." sections={homeworkSections} />;
-  return <LessonShell lessonNumber="08" defaultCoreOnly textbookHref="../textbook/lesson-08/" textbookLabel="Coursebook reading · pp.29–32, 39" chapterNoteHref="../notes/chapters/#as-2" chapterNoteLabel="Chapter 2 ZNotes" slides={slides} homework={homework} courseMapHref="../?view=roadmap" additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]} sourceSummary="Official 2027–2029 syllabus 2.1 p.16 · Coursebook printed pp.29–32 and 39 · Chapter 2 ZNotes · original 2022–2025 Paper 1 question papers and published mark schemes." sourceDetail="Lesson 08 is limited to bus, star, mesh and hybrid topologies; packet paths; topology justification; and cloud computing. Wired/wireless networks and transmission media move to Lesson 09. Homework: 9618/12 O/N 2025 Q5(b)–(c), 9618/13 M/J 2023 Q2(b)(i)–(ii), 9618/11 O/N 2023 Q2(d), 9618/13 M/J 2022 Q8(a)–(c), and 9618/13 O/N 2023 Q3(a)(i)–(ii)." />;
+
+  return (
+    <LessonShell
+      lessonNumber="08"
+      minimal
+      defaultCoreOnly
+      textbookHref="../textbook/lesson-08/"
+      textbookLabel="Coursebook reading · pp.29–32, 39"
+      chapterNoteHref="../notes/chapters/#as-2"
+      chapterNoteLabel="Chapter 2 ZNotes"
+      slides={slides}
+      homework={homework}
+      courseMapHref="../#as-2"
+      additionalSourceLinks={[{ href: "https://znotes.org/caie/as-level/computer-science-9618/theory/communication/", label: "ZNotes Communication" }]}
+      sourceSummary="Official 2027–2029 syllabus 2.1 p.16 · Coursebook printed pp.29–32 and 39 · Chapter 2 ZNotes · original 2022–2025 Paper 1 questions and published mark schemes."
+      sourceDetail="Homework questions come from 9618/12 O/N 2025 Q5(b)–(c), 9618/13 M/J 2023 Q2(b)(i)–(ii), 9618/11 O/N 2023 Q2(d), 9618/13 M/J 2022 Q8(a)–(c) and 9618/13 O/N 2023 Q3(a)(i)–(ii)."
+    />
+  );
 }

@@ -1,143 +1,98 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import {
-  A2TheoryLesson,
-  CompareTable,
-  ConceptCards,
-  ExamPractice,
-  FlowStrip,
-  Formula,
-  HashSlots,
-  WorkedBoard,
-} from "../../_components/a2-theory-lesson";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "Hash foundations", subtitle: "Turn a record key into a repeatable expected address", marks: 10,
-    questions: [
-      {
-        id: "a2-03-1", marks: 4, lines: 5,
-        prompt: <><b>Explain a hashing algorithm</b> in the context of file access.</>,
-        answer: <p>It is a mathematical or deterministic formula <em>[1]</em> applied to a record key <em>[1]</em>. The result gives the expected storage address <em>[1]</em> and is used for direct read/write access in a random or sequential file <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-03-2", marks: 3, lines: 5,
-        prompt: <><b>Calculate <code>key MOD 11</code></b> for 2034, 2056 and 2112.</>,
-        answer: <p><code>2034 MOD 11 = 10</code> <em>[1]</em>; <code>2056 MOD 11 = 10</code> <em>[1]</em>; <code>2112 MOD 11 = 0</code> <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-03-3", marks: 3, lines: 5,
-        prompt: <><b>A simple string hash adds character codes, then applies <code>MOD 13</code>.</b><p>Given C = 67, A = 65 and T = 84, find the addresses for CAT and ACT and state what this demonstrates.</p></>,
-        answer: <p>Both sums are 216. <code>216 MOD 13 = 8</code>, so CAT maps to 8 <em>[1]</em> and ACT maps to 8 <em>[1]</em>. Different keys have produced the same address, which is a collision <em>[1]</em>.</p>,
-      },
+const spec = {
+  lessonNumber: "03",
+  chapter: "13",
+  chapterTitle: "Data Representation",
+  title: "Hashing for file access",
+  syllabus: "13.2",
+  textbook: "TEXTBOOK CH.16 · pp.318–319",
+  tagline: "Calculate a home slot, handle a collision and retrace the route to read the record.",
+  objectives: ["Use numerical and text keys to calculate a file address.", "Trace insertion and lookup after collisions.", "Explain how a separate index can preserve a sequential file’s key order."],
+  starter: { prompt: "Keys 14 and 19 both give remainder 4 when divided by 5. Can a file keep both records?", answer: "Yes. Keep the first record and use a collision rule to place the second. Apply that same rule when reading it back." },
+  conceptTitle: "How does a key become an address?",
+  concepts: [
+    { label: "Record key", text: "The value used to locate the record, such as a membership ID. Keep the full key in the record for verification." },
+    { label: "Hash function", text: "A repeatable calculation on a key. For five slots numbered 0 to 4, use Key MOD 5." },
+    { label: "Home slot", text: "The expected location. Two different keys can have the same home slot. This is a collision." },
+    { label: "Linear probing", text: "Inspect successive slots, wrapping to the start. Stop at the matching key, a never-used slot or after one full cycle." },
+    { label: "Overflow area", text: "Keep extra slots apart from the main file. Store a displaced record in a free overflow slot and search that area on a mismatch." },
+    { label: "Chaining", text: "Keep a link to the first record for each home slot. Follow the links until the key matches or the chain ends." },
+  ],
+  model: {
+    title: "Two ways to calculate a slot",
+    code: "Numeric key    103\n103 MOD 7 = 5\n\nText key       AB\nA = 65     B = 66     (ASCII)\n(65 + 66) MOD 7 = 5\n\nText key       BA\n(66 + 65) MOD 7 = 5",
+    note: "A sum of character codes ignores their order. AB and BA will always collide with this rule. A useful function is quick, repeatable and spreads the expected keys across the available slots.",
+  },
+  worked: {
+    title: "A match needs the full key",
+    prompt: "Slots 0 to 6 use Key MOD 7 and linear probing. Slot 5 contains 103. All others are unused. Insert 110 and then look it up.",
+    steps: ["110 = 15 × 7 + 5. Inspect slot 5.", "The stored key 103 differs. Probe slot 6 and write 110.", "For a read, recalculate 5. Compare the keys at slots 5 and 6."],
+    answer: "The record is at slot 6. A read of slot 5 alone would return the wrong record. There were two slot checks for insertion and two for retrieval.",
+  },
+  comparison: {
+    title: "Where does the hash lead?",
+    rows: [
+      { term: "Random file", distinction: "Hash the key to a data slot.", example: "Check the key there. Probe further on a collision." },
+      { term: "Sequential file", distinction: "Hash into a separate index to preserve the ordered data file.", example: "Read the matching index entry and use its address to reach the data." },
+      { term: "After an insert", distinction: "Keep the index consistent with the file.", example: "If sorted records move, update their addresses in the index." },
     ],
   },
-  {
-    code: "B", title: "Collision resolution", subtitle: "Preserve the route so a record can be found again", marks: 10,
-    questions: [
-      {
-        id: "a2-03-4", marks: 2, lines: 3,
-        prompt: <><b>Define a collision</b> in a random file.</>,
-        answer: <p>Different record keys produce the same hash value/address <em>[1]</em>, so the expected location is already occupied and cannot hold both records <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-03-5", marks: 4, lines: 6,
-        prompt: <><b>Explain how linear probing</b> stores and later retrieves a collided record.</>,
-        answer: <p>Begin at the hashed/home address <em>[1]</em>. If another key occupies it, inspect following locations <em>[1]</em> and store in the first available slot <em>[1]</em>. On retrieval, repeat the same route and compare stored keys until the match or a valid stopping condition <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-03-6", marks: 4, lines: 6,
-        prompt: <><b>Describe an overflow-area method and a chaining method.</b></>,
-        answer: <p>For an overflow area, move to a separate reserved area <em>[1]</em> and use its next free/searched location <em>[1]</em>. For chaining, the home slot references a collection or linked list <em>[1]</em>, and insertion/retrieval follows the relevant chain <em>[1]</em>.</p>,
-      },
-    ],
+  practice: {
+    title: "Can we stop at the first mismatch?",
+    prompt: "Slots 0 to 4 contain 19, 24, empty, empty, 14. Use Key MOD 5 with linear probing. No record has been deleted. Trace a search for 29.",
+    cues: ["Which slot do you inspect after slot 4?", "What does a never-used slot prove?"],
+    answer: "29 MOD 5 = 4. Check 4 → 0 → 1 → 2. The keys 14, 19 and 24 differ. Slot 2 has never been used. If 29 had been inserted, it would have occupied this slot or an earlier one on the path.",
   },
-  {
-    code: "C", title: "Published-paper transfer", subtitle: "Combine the formula, file operation and collision path", marks: 10,
-    questions: [
-      {
-        id: "a2-03-7", marks: 5, lines: 7,
-        prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>Explain file-access hashing and outline two collision solutions.</b></p><p>Adapted from 9618/31 O/N 2024 Q5. [5]</p></>,
-        answer: <p>Award any three: used with direct access on random/sequential files; mathematical formula; applied to a record key; gives the expected address <em>[3]</em>. Then award one for linear progression to the next free location <em>[1]</em> and one for using the next free location in a separate overflow area <em>[1]</em>.</p>,
-      },
-      {
-        id: "a2-03-8", marks: 3, lines: 6,
-        prompt: <><b>Write the three statements</b> that open <code>AccountFile</code> for random access, seek to <code>Location</code>, and read <code>Customer</code>.</>,
-        answer: <pre>{"OPENFILE AccountFile FOR RANDOM\nSEEK AccountFile, Location\nGETRECORD AccountFile, Customer"}</pre>,
-      },
-      {
-        id: "a2-03-9", marks: 2, lines: 3,
-        prompt: <><b>After <code>GETRECORD</code>, explain why the key must be compared</b> and what happens if it is different.</>,
-        answer: <p>A collision may mean the home slot contains a different record <em>[1]</em>. If the key differs, follow the same probing, overflow or chaining route used when the record was stored <em>[1]</em>.</p>,
-      },
+  pitfalls: [
+    "MOD gives a remainder. With Key MOD 7 the home slots are 0 to 6.",
+    "An occupied slot with a different key signals a collision. Preserve that record.",
+    "After SEEK, use GETRECORD to read and PUTRECORD to write. Verify the slot first. Writing replaces its previous contents.",
+  ],
+  examMethod: ["Show the key, formula and remainder.", "List every slot inspected, including wrap-around.", "Explain why the final key or unused slot justifies stopping."],
+  papers: [
+    {
+      source: "9618/31 O/N 2024 Q5(a)–(b)", marks: "5 MARKS",
+      prompt: "Explain how a hashing algorithm helps with file access. Outline two ways to handle different keys that produce the same storage location.",
+      cues: [{ label: "Input and output", text: "Which field is used, and what is calculated?" }, { label: "Storage", text: "Where else can a record go?" }],
+      answer: "A mathematical rule uses the record key to calculate an expected address for direct access. One solution searches forward to the next free slot. Another places the new record in the next available slot in a separate overflow area.",
+    },
+    {
+      source: "9618/31 M/J 2023 Q3(a)–(b)", marks: "6 MARKS",
+      prompt: "Using Key MOD 3, find the hash values of 1050 and 1025. Explain how a collision affects storage and retrieval when another key has already used the home slot.",
+      cues: [{ label: "Remainders", text: "Try multiples 1050 and 1023." }, { label: "Consistency", text: "Trace the same route twice." }],
+      answer: "1050 gives 0. 1025 gives 2. A collision means a different key occupies the expected slot. On insertion, scan forward until a free slot is found and store the record. On retrieval, repeat the scan from the home slot and compare full keys until the required record is reached.",
+    },
+  ],
+  exit: ["What does a file hash return?", "Can different keys share a slot calculation?", "When does a bounded probe end in a full file?"],
+  exitAnswers: ["An expected slot or index location.", "Yes. This is a collision.", "When the key matches or all slots have been checked once."],
+  retrieval: ["Why can AB and BA collide?", "What must you store for verification?", "How do we read a record at a known location?"],
+  retrievalAnswers: ["Adding the character codes gives the same sum in either order.", "The full record key.", "Use a file opened for random access.\nOPENFILE F FOR RANDOM\nSEEK F, Location\nGETRECORD F, Customer\nCLOSEFILE F"],
+  homework: {
+    instructions: "Number slots from zero. Show the remainder and the slots visited. Assume no deletions.",
+    sections: [
+      { code: "A", title: "Computing addresses", subtitle: "", questions: [
+        { prompt: "Explain how a record key, hash function and home address are related.", answer: "The key is the input. A repeatable calculation maps it to the expected address of the record.", marks: 3 },
+        { prompt: "Calculate the hash values for keys 1029 and 7630 using Key MOD 5.", source: "9618/32 M/J 2023 Q2(b)", answer: "1029 = 205 × 5 + 4, giving 4. 7630 = 1526 × 5 + 0, giving 0.", marks: 2 },
+        { prompt: "A = 65, B = 66 and C = 67. Add the character codes and take MOD 7 for AC, CA and BC. Explain the collision and one drawback of this rule.", answer: "AC and CA both give 132 MOD 7 = 6. BC gives 133 MOD 7 = 0. Different keys can give the same slot. All rearrangements of the same letters collide.", marks: 5, lines: 4 },
+      ] },
+      { code: "B", title: "Reading and writing", subtitle: "", questions: [
+        { prompt: "Insert 13, 18, 23 and 8 into five empty slots using Key MOD 5 and linear probing. Give the final slot of each.", answer: "All start at 3. Store 13 at 3, 18 at 4, 23 at 0 and 8 at 1.", marks: 4 },
+        { prompt: "In that file, trace a search for 28. Give the slots in order and explain the result.", answer: "28 MOD 5 = 3. Visit 3, 4, 0, 1, 2. Slot 2 is unused, so 28 is absent.", marks: 3 },
+        { prompt: "Explain how to handle a collision when writing to a random file. Use an overflow area.", source: "9618/32 O/N 2023 Q3(b)", answer: "Leave the original record in place. Start at the overflow area, check slots in order and write the new record in the first free slot.", marks: 3 },
+      ] },
+      { code: "C", title: "Comparing designs", subtitle: "", questions: [
+        { prompt: "Assume no collisions. Write four lines to open AccountFile in random mode, use Hash(Customer.AccountNumber) to calculate Location, move to it and read the Customer record. All variables are ready.", source: "9618/31 O/N 2023 Q8(a), four lines", answer: "OPENFILE AccountFile FOR RANDOM\nLocation ← Hash(Customer.AccountNumber)\nSEEK AccountFile, Location\nGETRECORD AccountFile, Customer", marks: 4, lines: 5 },
+        { prompt: "Explain how to use a hash index to read a record in a sequential file while keeping the records sorted.", answer: "Hash the key to an index slot. Verify the full key, following the collision rule. Use the stored record address to read from the ordered file.", marks: 3 },
+        { prompt: "A new record is inserted near the start of that sorted file. What changes must be made in the index?", answer: "Add an entry for the new key. Store its data address and replace the addresses of records that moved.", marks: 3 },
+      ] },
     ],
+    challenge: { prompt: "Beyond 13.2 · An occupied slot is deleted inside a probe path. Why could treating that slot as never used make a later key disappear from a search? Suggest a marker that prevents this.", answer: "A lookup could stop at the cleared slot before reaching a displaced key. Keep a deleted marker so lookups continue while future insertions may reuse the slot." },
   },
-];
+  sourceDetail: "Coursebook pp. 318–319 covers remainder and character-code hashing, linear searches, overflow and linked lists. See the 2027–2029 Pseudocode Guide pp. 26–27 for random file commands (also §20.2). Deletion markers extend 13.2. Referenced questions adapt Paper 3. Other tasks are classroom examples.",
+  sourceSummary: "Syllabus 13.2 · Coursebook Chapter 16, pp. 318–319 · Paper 3.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson03Client() {
-  const slides: SlideData[] = [
-    {
-      time: "4 min", focus: "Introduce hashing as the missing key-to-address bridge.", prompt: "Turn key 2034 into a file address without reading record 1.", source: "Syllabus 13.2; coursebook Chapter 16 §16.02 printed pp.318–319.",
-      content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch16 §16.02" syllabusLabel="SYLLABUS 13.2" className="a2-slide a2-title a2-dr-slide"><section className="a2-title-grid"><div><span>LESSON 03 · 2-HOUR SESSION</span><h1>One key.<br /><em>One expected address.</em></h1><p>Hash functions · modulus · collisions · probing · overflow · chaining · read/write</p></div><div className="a2-dr-hero-graphic" role="img" aria-label="A record key mapped through a hash to a storage address"><strong>HASH</strong><span>KEY</span><span>MOD</span><span>ADDRESS</span><span>COLLISION?</span></div></section></Slide>,
-    },
-    {
-      time: "5 min", focus: "Set the syllabus boundary and prevent confusion with cryptographic hashes.", prompt: "What does this lesson's hash output: a digest or a storage address?", source: "Syllabus p.32; coursebook pp.318–319; Pseudocode Guide pp.26–27.",
-      content: <Slide number="02" eyebrow="SOURCE MAP" sourceLabel="TEXTBOOK pp.318–319 · GUIDE pp.26–27" syllabusLabel="SYLLABUS 13.2 · PAPER 3" title={<>Hash for <em>file location</em>, not message integrity.</>} className="a2-slide a2-dr-slide"><ConceptCards items={[{ eyebrow: "INPUT", title: "record key", body: "the stable value that identifies the wanted record" }, { eyebrow: "PROCESS", title: "mathematical function", body: "a repeatable calculation with a valid address range" }, { eyebrow: "OUTPUT", title: "expected address", body: "where to store or begin the search" }]} /><p className="a2-alert"><b>Boundary</b><span>Cryptographic message digests appear in Section 17. Here, hashing locates file records.</span></p></Slide>,
-    },
-    {
-      time: "5 min", focus: "Retrieve the organisation/access map from Lesson 02.", prompt: "Place hashing in the correct route and explain what comes before and after it.", source: "Syllabus 13.2 access pairings; Lesson 02 retrieval.",
-      content: <Slide number="03" eyebrow="DO NOW · RETRIEVAL" sourceLabel="LESSON 02 → TEXTBOOK p.319" syllabusLabel="13.2 · DIRECT ACCESS" title="Hashing belongs inside a direct-access route." className="a2-slide a2-dr-slide"><CompareTable headers={["Organisation", "Core route", "How the address is obtained"]} rows={[["Serial", "sequential access", "start at the physical beginning"], ["Sequential", "sequential or direct", "search an index for key/address"], ["Random", "direct access", "hash the record key"]]} /></Slide>,
-    },
-    {
-      time: "5 min", focus: "Build an exam-ready definition with four distinct mark points.", prompt: "Improve the vague claim: ‘a hash finds the file’. Which four nouns are missing?", source: "9618/31 O/N 2024 Q5(a) published mark scheme.",
-      content: <Slide number="04" eyebrow="HASH FUNCTION" sourceLabel="O/N 2024 Q5(a)" syllabusLabel="13.2 · EXPLAIN" title="A deterministic calculation maps a record key to its expected address." className="a2-slide a2-dr-slide"><FlowStrip steps={[{ eyebrow: "01", title: "take key", code: "AccountNumber" }, { eyebrow: "02", title: "apply formula", code: "Hash(key)" }, { eyebrow: "03", title: "produce address", code: "0 … fileSize − 1" }, { eyebrow: "04", title: "store or find", body: "same route both times" }]} /><p className="a2-rule"><b>Invariant</b><span>The same key and same hash function must always produce the same home address.</span></p></Slide>,
-    },
-    {
-      time: "6 min", focus: "Teach modular division as a complete address function.", prompt: "Predict the possible output range before calculating any examples.", source: "Coursebook p.318; 9618/31 M/J 2023 Q3(a).",
-      content: <Slide number="05" eyebrow="MODULAR DIVISION" sourceLabel="TEXTBOOK p.318 · M/J 2023 Q3" syllabusLabel="13.2 · USE A HASH" title="The remainder is already inside the table's address range." className="a2-slide a2-dr-slide"><Formula>address ← key MOD tableSize</Formula><ConceptCards columns={3} items={[{ eyebrow: "TABLE SIZE", title: "11 slots", body: "addresses 0 through 10" }, { eyebrow: "KEY", title: "2034", body: "the record's search value" }, { eyebrow: "RESULT", title: "10", code: "2034 MOD 11 = 10" }]} /></Slide>,
-    },
-    {
-      time: "7 min", focus: "Calculate multiple hash values and expose a collision.", prompt: "Students calculate all three before any record is placed.", source: "Coursebook Question 16.01; adapted modulus pattern from 9618/31 M/J 2023 Q3.",
-      content: <Slide number="06" eyebrow="WORKED HASH TABLE" sourceLabel="TEXTBOOK Q16.01 · M/J 2023 Q3" syllabusLabel="13.2 · CALCULATE" title="Calculate first. Then inspect whether the home slot is free." className="a2-slide a2-dr-slide"><WorkedBoard label="KEY MOD 11" result={<>2034 and 2056 both expect address 10 → <b>collision</b></>}><code>2034 MOD 11 = 10</code><br /><code>2056 MOD 11 = 10</code><br /><code>2112 MOD 11 = 0</code></WorkedBoard><HashSlots slots={[{ address: 0, value: "2112", state: "home" }, { address: 1 }, { address: 2 }, { address: 3 }, { address: 4 }, { address: 5 }, { address: 6 }, { address: 7 }, { address: 8 }, { address: 9 }, { address: 10, value: "2034 / 2056", state: "collision" }]} /></Slide>,
-    },
-    {
-      time: "6 min", focus: "Extend address calculation to non-numeric keys and reveal a weakness of simple sums.", prompt: "Why do CAT and ACT collide under a character-code sum?", source: "Coursebook p.319 character-code hashing example.",
-      content: <Slide number="07" eyebrow="TEXT KEYS" sourceLabel="TEXTBOOK p.319" syllabusLabel="13.2 · DIFFERENT HASHES" title="Convert characters to numbers, combine them, then reduce to an address." className="a2-slide a2-dr-slide"><FlowStrip steps={[{ eyebrow: "KEY", title: "CAT" }, { eyebrow: "CODES", title: "67 + 65 + 84", code: "216" }, { eyebrow: "REDUCE", title: "216 MOD 13", code: "8" }, { eyebrow: "ADDRESS", title: "home slot 8" }]} /><p className="a2-alert"><b>Weakness</b><span>ACT has the same character sum. A simple sum ignores position, so anagrams collide.</span></p></Slide>,
-    },
-    {
-      time: "6 min", focus: "Evaluate hash quality without claiming collisions can be eliminated.", prompt: "Rank these properties by their effect on lookup time.", source: "Coursebook pp.318–319.",
-      content: <Slide number="08" eyebrow="A USEFUL HASH FUNCTION" sourceLabel="TEXTBOOK pp.318–319" syllabusLabel="13.2 · SELECT" title="Fast and repeatable; spread keys across the available addresses." className="a2-slide a2-dr-slide"><ConceptCards columns={4} items={[{ eyebrow: "DETERMINISTIC", title: "same key → same home", body: "retrieval can repeat storage" }, { eyebrow: "IN RANGE", title: "valid address", body: "never outside the file" }, { eyebrow: "EVEN SPREAD", title: "few clusters", body: "shorter collision routes" }, { eyebrow: "QUICK", title: "small cost", body: "preserves the access benefit" }]} /><p className="a2-rule"><b>Textbook note</b><span>A prime divisor near the expected file size often improves spread; it does not guarantee zero collisions.</span></p></Slide>,
-    },
-    {
-      time: "6 min", focus: "Define collision precisely and distinguish same address from same key.", prompt: "Which condition makes this a collision rather than a duplicate request?", source: "Coursebook p.319; 9618/32 O/N 2023 Q3(a).",
-      content: <Slide number="09" eyebrow="COLLISION" sourceLabel="O/N 2023 Q3(a)" syllabusLabel="13.2 · COLLISION" title="Different keys can calculate the same expected address." className="a2-slide a2-dr-slide"><section className="a2-dr-split"><article><span>KEY 2034</span><b>home = 10</b><p>The slot is filled with the record whose key is 2034.</p></article><article><span>KEY 2056</span><b>home = 10</b><p>A different key reaches the occupied address: collision resolution is required.</p></article></section><p className="a2-answer-band"><b>COMPARE</b>always test the stored record key—not only whether the slot is occupied</p></Slide>,
-    },
-    {
-      time: "7 min", focus: "Trace closed hashing with linear probing and wrap-around.", prompt: "Store key 2056 after 2034 occupies address 10. Which slot is tested next?", source: "Coursebook p.319; 9618/32 O/N 2023 Q3(b).",
-      content: <Slide number="10" eyebrow="LINEAR PROBING · CLOSED HASHING" sourceLabel="TEXTBOOK p.319 · O/N 2023 Q3" syllabusLabel="13.2 · RESOLVE" title="From the home address, test following slots until one is available." className="a2-slide a2-dr-slide"><HashSlots slots={[{ address: 0, value: "2056", state: "probe" }, { address: 1 }, { address: 2 }, { address: 3 }, { address: 4 }, { address: 5 }, { address: 6 }, { address: 7 }, { address: 8 }, { address: 9 }, { address: 10, value: "2034", state: "collision" }]} /><FlowStrip steps={[{ eyebrow: "HOME", title: "10 occupied" }, { eyebrow: "WRAP", title: "test 0" }, { eyebrow: "STORE", title: "first free slot" }, { eyebrow: "RETRIEVE", title: "repeat path", body: "compare each key" }]} /></Slide>,
-    },
-    {
-      time: "7 min", focus: "Compare two open-hashing alternatives with closed hashing.", prompt: "Which method keeps collided records outside the main home slots?", source: "Coursebook p.319; published Paper 3 collision mark schemes.",
-      content: <Slide number="11" eyebrow="OVERFLOW AND CHAINING" sourceLabel="TEXTBOOK p.319" syllabusLabel="13.2 · RESOLVE" title="A collision route must be defined for storage and replayed for retrieval." className="a2-slide a2-dr-slide"><CompareTable headers={["Method", "Where collided record goes", "Retrieval route"]} rows={[["Linear probing", "next free main-file slot", "walk forward from home"], ["Overflow area", "separate reserved area", "search the overflow route"], ["Chaining", "collection/list linked from home", "follow and compare within chain"]]} /></Slide>,
-    },
-    {
-      time: "7 min", focus: "Connect conceptual hashing to current random-file pseudocode.", prompt: "Students say what must happen between Hash and GETRECORD, and immediately after the read.", source: "2027–2029 Pseudocode Guide pp.26–27; 9618/31 O/N 2023 Q8(a).",
-      content: <Slide number="12" eyebrow="WRITE + READ ROUTE" sourceLabel="GUIDE pp.26–27 · O/N 2023 Q8" syllabusLabel="13.2 · USE" title="Hash, seek, transfer the record—then verify the key." className="a2-slide a2-dr-slide"><section className="a2-dr-split"><article><span>WRITE</span><pre>{"Location ← Hash(NewRecord.Key)\nSEEK DataFile, Location\nPUTRECORD DataFile, NewRecord"}</pre><p>Resolve a collision before <code>PUTRECORD</code>.</p></article><article><span>READ</span><pre>{"Location ← Hash(TargetKey)\nSEEK DataFile, Location\nGETRECORD DataFile, Record"}</pre><p>Compare <code>Record.Key</code>; repeat the resolution path if needed.</p></article></section></Slide>,
-    },
-    {
-      time: "8 min", focus: "Apply the most recent verified hashing definition and collision points.", prompt: "Five minutes closed-book; one phrase per mark point, then reveal.", source: "Adapted from Cambridge 9618/31 O/N 2024 Q5(a)–(b).",
-      content: <Slide number="13" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 O/N 2024 · Q5" syllabusLabel="13.2 · 5 MARKS" title="Explain hashing for file access and give two collision solutions." className="a2-slide a2-paper a2-dr-slide"><ExamPractice reference="9618/31 O/N 2024 · Q5(a)–(b) · ADAPTED" marks={5} prompt={<><p><b>Hashing in the context of file access</b> [3]</p><p><b>Two methods after a collision</b> [2]</p></>} answer={<ul><li>Direct-access method; mathematical formula; applied to record key; result gives expected storage/read address. [any 3]</li><li>Store at the next free address by linear progression. [1]</li><li>Store at the next free address in a separate overflow area. [1]</li></ul>} /></Slide>,
-    },
-    {
-      time: "7 min", focus: "Combine modulus calculations with collision-aware storage and retrieval.", prompt: "Calculate, place, then describe how each collided key is found again.", source: "Adapted from Cambridge 9618/31 M/J 2023 Q3(a)–(b).",
-      content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 M/J 2023 · Q3" syllabusLabel="13.2 · 6 MARKS" title="Use MOD, then preserve the collision path." className="a2-slide a2-paper a2-dr-slide"><ExamPractice reference="9618/31 M/J 2023 · Q3(a)–(b) · ADAPTED" marks={6} prompt={<><p>Calculate <code>1050 MOD 3</code> and <code>1025 MOD 3</code>. [2]</p><p>Explain storage and retrieval when two keys share an address. [4]</p></>} answer={<ul><li><code>1050 MOD 3 = 0</code>; <code>1025 MOD 3 = 2</code>. [2]</li><li>Recognise that the hashed home location is occupied. [1]</li><li>Follow a defined linear/overflow route to a free location. [1]</li><li>For retrieval, start at the home address and follow the same route. [1]</li><li>Compare record keys until the target is found or the valid search ends. [1]</li></ul>} /></Slide>,
-    },
-    {
-      time: "4 min", focus: "Check calculation, terminology and retrieval logic before homework.", prompt: "Students answer all three without notes.", source: "Lesson synthesis aligned to syllabus 13.2 hashing and file access.",
-      content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK §16.02 · GUIDE pp.26–27" syllabusLabel="SYLLABUS 13.2" title="Can the record be found by replaying the route?" className="a2-slide a2-exit a2-dr-slide"><section className="a2-exit-grid"><article><span>01</span><p>Calculate <code>83 MOD 11</code>.</p></article><article><span>02</span><p>Define collision using <b>different keys</b> and <b>same address</b>.</p></article><article><span>03</span><p>Name one storage action and its matching retrieval action.</p></article></section><div className="homework-callout"><b>HOMEWORK 03</b><span>30 marks · calculations + mark points · inline answer toggles</span><strong>45 min</strong></div></Slide>,
-    },
-  ];
-
-  return <A2TheoryLesson lessonNumber="03" title="Hashing for file access" syllabusLabel="SYLLABUS 13.2" sourceLabel="TEXTBOOK Ch16 §16.02 · pp.318–319" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus §13.2 · endorsed coursebook Chapter 16 §16.02 printed pp.318–319 · Pseudocode Guide pp.26–27 · verified 2023–2024 Paper 3 mark schemes" sourceDetail="The lesson uses hashing to calculate file addresses, not cryptographic digests. Collision routes are taught symmetrically: the method used for storage must be replayed during retrieval." additionalSourceLinks={[{ href: "https://www.cambridgeinternational.org/Images/697401-2027-2029-pseudocode-guide.pdf", label: "Pseudocode guide" }]} />;
+  return <PaperThreeLesson spec={spec} />;
 }

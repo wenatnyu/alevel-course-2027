@@ -1,0 +1,421 @@
+/* Shared by lessons that opt into the minimal slide reader. */
+.reading-lesson {
+  --type: #1c2431;
+  --subtle: #566173;
+  --accent: #344ec1;
+  --teal: #007466;
+  --warm: #a04814;
+  --heading: #182d54;
+  --hairline: #e0e4eb;
+  --width: min(1120px, 90vw);
+  min-height: 100dvh;
+  background: white;
+  color: var(--type);
+  font: 400 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.reading-lesson :is(a, button, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.reading-header, .reading-header nav, .reading-options, .reading-pager { display: flex; align-items: center; }
+.reading-header, .reading-options, .reading-lesson .source-footer {
+  width: var(--width);
+  margin: auto;
+  color: var(--subtle);
+  line-height: 1.4;
+  font-size: 15px;
+}
+.reading-header {
+  min-height: 64px;
+  border-bottom: 1px solid var(--hairline);
+  gap: 20px;
+}
+.reading-header > a { color: var(--type); font-weight: 600; }
+.reading-header > a::after { content: "/"; margin-left: 20px; color: #a3abb9; font-weight: 400; }
+.reading-header nav { gap: clamp(14px, 2vw, 28px); margin-left: auto; }
+.reading-header .lesson-picker { min-width: 0; font: inherit; }
+.reading-header .lesson-picker span { display: none; }
+.reading-header .lesson-picker select {
+  max-width: 100%;
+  width: min(45vw, 515px);
+  text-overflow: ellipsis;
+  background: white;
+  padding: 0 4px 0 0;
+  border: none;
+  color: var(--type);
+  font: 500 15px/1.45 Inter, sans-serif;
+  cursor: pointer;
+}
+.reading-lesson :where(.reading-header, .reading-options, .reading-controls, .reading-reveal) button {
+  min-height: 40px;
+  cursor: pointer;
+}
+.reading-lesson :is(.reading-header, .reading-options, .reading-controls) :is(a, button):hover,
+.reading-lesson button[aria-pressed="true"] { color: var(--accent); }
+.reading-header [aria-pressed="true"], .reading-options [aria-pressed="true"] { font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+.reading-lesson .deck-shell {
+  width: var(--width);
+  margin: auto;
+  overflow: visible;
+  background: white;
+  color: var(--type);
+}
+.reading-lesson .slide-frame {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: auto;
+  overflow: visible;
+  box-shadow: none;
+  background: white;
+}
+.reading-slide {
+  --space: clamp(20px, 2.5cqi, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  min-height: min(100dvh - 122px, 65cqi);
+  padding: clamp(32px, 5.3vh, 76px) 3.5cqi 3cqi;
+  font-size: clamp(19px, 2.08cqi, 32px);
+  line-height: 1.48;
+  letter-spacing: -.008em;
+  text-wrap: pretty;
+}
+.reading-slide :is(h1,h2,h3,p,dl,ol,figure) { margin: 0; }
+.reading-slide :is(h1,h2) {
+  color: var(--heading);
+  font: 600 clamp(33px, 4.2cqi, 70px)/1.16 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.reading-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; }
+.reading-heading h2 { margin-right: auto; }
+.reading-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 42px;
+  color: var(--accent);
+  font-size: max(16px, .83em);
+  font-weight: 500;
+  cursor: pointer;
+}
+.reading-heading button:hover { text-decoration: underline; text-underline-offset: .22em; }
+.reading-heading svg { width: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.reading-photo {
+  display: grid;
+  grid-template-columns: 53% 1fr;
+  align-items: center;
+  gap: 4%;
+  padding-block: .6em;
+}
+.reading-photo img { display: block; width: 100%; height: auto; }
+.reading-photo h3 { color: var(--heading); }
+.reading-photo figcaption > * + * { margin-top: .72em; }
+.reading-photo small { display: block; color: var(--subtle); font-size: max(14px, .74em); }
+.reading-photo a { text-decoration: underline; text-underline-offset: .2em; }
+.reading-slide :is(h3,strong,th,dt) { font-weight: 600; }
+.reading-slide :where(p,li) strong, .reading-device { color: var(--accent); }
+.reading-slide .reading-second { color: var(--teal); }
+.reading-slide .reading-question strong, .reading-slide .reading-corrections h3 { color: var(--warm); }
+.reading-slide .reading-question b { color: var(--accent); font-weight: 600; }
+.reading-cover > p, .reading-example p:last-child strong { color: var(--teal); }
+.reading-slide :is(h3, .reading-question) { font-size: 1.08em; line-height: 1.4; }
+.reading-slide > p { max-width: 72ch; }
+.reading-slide .reading-note { font-size: .89em; color: var(--subtle); }
+.reading-slide .reading-syllabus { display: block; width: min(100%, 78cqi, 100dvh); align-self: center; }
+.reading-syllabus img { display: block; width: 100%; height: auto; }
+/* Let a tall syllabus extract use the full height of the opening slide. */
+@media (min-width: 901px) {
+  .reading-slide.reading-cover-tall {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(58%, 77dvh);
+    grid-template-rows: 1fr 1fr;
+    align-items: start;
+  }
+  .reading-cover-tall h1 { align-self: end; }
+  .reading-cover-tall .reading-syllabus { grid-area: 1 / 2 / -1 / 3; width: 100%; }
+}
+.reading-list > div { display: grid; grid-template-columns: 19% 1fr; gap: 3%; padding: .7em 0; }
+.reading-list > div + div, .reading-comparison tr, .reading-cases section + section { border-top: 1px solid var(--hairline); }
+.reading-list > div:first-child { padding-top: 0; }
+.reading-list > div:last-child { padding-bottom: 0; }
+.reading-list dt { color: var(--accent); }
+.reading-list dd { margin: 0; }
+.reading-comparison { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .92em; }
+.reading-comparison :is(td,th) { text-align: left; vertical-align: top; padding: .65em 1em .65em 0; }
+.reading-comparison th:first-child { width: 21%; }
+.reading-comparison thead tr { border: 0; }
+.reading-comparison thead th { padding-top: 0; }
+.reading-comparison thead th:nth-child(2) { color: var(--accent); }
+.reading-comparison thead th:last-child { color: var(--teal); }
+.reading-comparison tbody th { color: var(--heading); }
+.reading-cases section { padding: .85em 0; }
+.reading-cases section:first-child { padding-top: 0; }
+.reading-cases section:last-child { padding-bottom: 0; }
+.reading-cases h3 { margin-bottom: .28em; color: var(--heading); }
+.reading-example { margin-block: .2em; }
+.reading-example p + p { margin-top: .32em; }
+.reading-slide ol { list-style: decimal; padding-left: 1.45em; }
+.reading-slide li + li { margin-top: .48em; }
+.reading-slide li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+.reading-reveal button { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; font-size: .9em; }
+.reading-reveal > div { margin-top: .85em; }
+.reading-reveal li::marker { color: var(--teal); }
+.reading-reveal .reading-note { margin-top: .7em; }
+
+/* Two endpoints, with the response going back to the same client. */
+.reading-exchange {
+  display: grid;
+  grid-template-columns: 1fr 2.1fr 1fr;
+  align-items: center;
+  gap: 1.6cqi;
+  padding: .6em 1.1em 1em;
+}
+.reading-device { display: grid; justify-items: center; text-align: center; }
+.reading-device svg { width: 2.35em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 2.3; margin-bottom: .35em; }
+.reading-device strong { font-size: 1.1em; }
+.reading-device span { font-size: .92em; color: var(--subtle); }
+.reading-messages { font-size: .88em; text-align: center; }
+.reading-messages div { --direction: var(--accent); position: relative; border-bottom: 2px solid var(--direction); padding: 0 0 .52em; }
+.reading-messages div + div { --direction: var(--teal); margin-top: 1.3em; }
+.reading-messages b { color: var(--direction); font-weight: 600; margin-right: .65em; }
+.reading-messages div::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: .55em;
+  height: .55em;
+  border-top: 2px solid var(--direction);
+  border-right: 2px solid var(--direction);
+  transform: translateY(50%) rotate(45deg);
+}
+.reading-messages div + div::after { left: 0; right: auto; transform: translateY(50%) rotate(-135deg); }
+.reading-tradeoffs { font-size: .93em; }
+.reading-tradeoffs dt { color: var(--teal); }
+.reading-tradeoffs div + div dt { color: var(--warm); }
+.reading-slide .reading-tradeoffs > div { grid-template-columns: 14% 1fr; padding: .35em 0; border: 0; }
+
+.reading-lesson .reading-controls {
+  display: grid;
+  position: static;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  border-top: 1px solid var(--hairline);
+  padding: 0;
+  color: var(--subtle);
+  font-size: 15px;
+  background: white;
+}
+.reading-reference .textbook-mark { display: inline; font: inherit; letter-spacing: normal; color: inherit; border: 0; padding: 0; }
+.reading-reference strong { color: var(--warm); }
+.reading-pager { gap: 6px; font-variant-numeric: tabular-nums; color: var(--type); }
+.reading-pager button { width: 44px; font-size: 30px; line-height: 1; padding-bottom: 4px; }
+.reading-pager button:disabled { opacity: .3; cursor: default; }
+.reading-fullscreen { justify-self: end; }
+.reading-fullscreen span + span, .reading-lesson :is(:fullscreen, [data-window-mode]) .reading-fullscreen span:first-child { display: none; }
+.reading-lesson :is(:fullscreen, [data-window-mode]) .reading-fullscreen span + span { display: inline; }
+.reading-options { justify-content: flex-end; gap: 24px; padding: 14px 0; }
+.reading-lesson .source-footer { display: block; background: white; padding: 0 0 28px; }
+.reading-lesson .source-footer summary { cursor: pointer; padding: 12px 0; }
+.reading-lesson .source-footer summary:focus-visible { outline: 2px solid var(--accent); }
+.reading-lesson .source-footer details > div:first-of-type { display: grid; gap: 6px; }
+.reading-lesson .source-footer :is(b,span,a,p) { font: inherit; color: inherit; letter-spacing: normal; }
+.reading-lesson .source-footer b { font-weight: 600; }
+.reading-lesson .source-links { flex-direction: row; margin-block: 12px; color: var(--accent); }
+.reading-lesson .teacher-notes { color: var(--type); background: #f8f9fc; padding: 22px; }
+.reading-lesson .teacher-notes > div { border-color: var(--hairline); }
+.reading-lesson .teacher-notes :is(span,b,p) { font: 400 16px/1.5 Inter, sans-serif; color: inherit; }
+.reading-lesson .teacher-notes span { font-weight: 600; font-size: 14px; }
+body:has(.reading-lesson [data-window-mode]) { overflow: hidden; }
+.reading-lesson .deck-shell[data-window-mode] { position: fixed; inset: 0; z-index: 100; overscroll-behavior: contain; }
+.reading-lesson [data-window-mode] .teacher-notes { display: none; }
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  padding: 0 6vw;
+  overflow-y: auto;
+  background: white;
+}
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .slide-frame { flex: auto; display: grid; align-items: center; max-height: none; width: 100%; }
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-slide { min-height: 0; padding: 3vh 0 6vh; }
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-controls { flex: none; color: var(--subtle); font-size: clamp(15px, 1.2vw, 22px); }
+
+/* Keep the pager in view on classroom projectors with little vertical space. */
+@media (min-width: 901px) and (max-height: 840px) {
+  .reading-slide.reading-compact {
+    gap: clamp(14px, 1.5cqi, 20px);
+    padding-block: 3.2vh;
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 16/10) {
+  .reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-compact {
+    gap: 2.2dvh;
+    padding-block: 2.5dvh;
+  }
+}
+
+/* Screen reading and answer keys share the slide palette. Printed worksheets keep the writing space. */
+@media screen {
+  .reading-lesson .homework-page {
+    width: min(940px, 90vw);
+    margin: 34px auto;
+    background: white;
+    box-shadow: none;
+  }
+  .reading-lesson .homework-hero {
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border: none;
+    background: transparent;
+    color: var(--heading);
+  }
+  .reading-lesson .homework-hero > div:first-child > span,
+  .reading-lesson .student-fields, .reading-lesson .writing-lines,
+  .reading-lesson .question-copy > .syllabus-mark, .reading-lesson .inline-answer::before { display: none; }
+  .reading-lesson .homework-hero h1 { font: 600 clamp(30px, 4vw, 42px)/1.2 Inter, sans-serif; margin: 0; letter-spacing: -.03em; }
+  .reading-lesson .homework-hero > div:first-child p { color: var(--subtle); margin-top: 5px; font-size: 18px; }
+  .reading-lesson .homework-stats { gap: 4px 18px; flex-wrap: wrap; }
+  .reading-lesson .homework-page .homework-stats p {
+    flex: none;
+    width: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 0;
+    background: transparent;
+    color: var(--subtle);
+    font-size: 15px;
+  }
+  .reading-lesson .homework-stats :is(b, span) { font: inherit; text-transform: none; letter-spacing: 0; margin: 0; }
+  .reading-lesson .homework-stats b { color: var(--heading); font-weight: 600; }
+  .reading-lesson .homework-instructions { padding: 18px 0; grid-template-columns: 1fr auto; gap: 6px 22px; border-color: var(--hairline); }
+  .reading-lesson .homework-source-badges { flex-direction: row; flex-wrap: wrap; gap: 5px 16px; }
+  .reading-lesson .homework-source-badges span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--accent);
+    border: none;
+    background: none;
+    font: 600 14px/1.4 Inter, sans-serif;
+    letter-spacing: .01em;
+    padding: 0;
+  }
+  .reading-lesson .homework-instructions p { color: var(--subtle); font-size: 16px; }
+  .reading-lesson .homework-instructions button { grid-column: 2; grid-row: 1 / 3; }
+  .reading-lesson .homework-page button {
+    color: var(--accent);
+    border: none;
+    padding: 0;
+    min-height: 40px;
+    font: 550 16px/1.4 Inter, sans-serif;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+  }
+  .reading-lesson .homework-page button:hover, .reading-lesson .homework-page button[aria-expanded="true"] { color: var(--teal); }
+  .reading-lesson .challenge {
+    grid-template-columns: 1fr;
+    margin: 24px 0 0;
+    padding: 20px 0 0;
+    gap: 8px;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    color: var(--type);
+    background: none;
+  }
+  .reading-lesson .challenge > span { font: 600 15px/1.5 Inter, sans-serif; color: var(--warm); letter-spacing: normal; }
+  .reading-lesson .challenge .syllabus-mark { display: none; }
+  .reading-lesson .challenge p { font-size: 17px; }
+  .reading-lesson .homework-section { padding: 32px 0 0; }
+  .reading-lesson .homework-section--optional { margin-top: 0; border: 0; background: none; }
+  .reading-lesson .homework-optional-banner { flex-wrap: wrap; gap: 4px 12px; margin: 0 0 16px; padding: 0; background: none; }
+  .reading-lesson .homework-optional-banner b { font: 600 15px/1.5 Inter, sans-serif; color: var(--warm); letter-spacing: normal; }
+  .reading-lesson .homework-optional-banner span { color: var(--subtle); font-size: 15px; }
+  .reading-lesson .homework-section__title { grid-template-columns: auto 1fr auto; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--hairline); padding-bottom: 16px; }
+  .reading-lesson .homework-page .homework-section__title > span { width: auto; background: transparent; color: var(--accent); font: 600 22px/1.3 Inter, sans-serif; }
+  .reading-lesson .homework-section__title h2 { font: 600 clamp(20px, 2.4vw, 25px)/1.3 Inter, sans-serif; color: var(--heading); }
+  .reading-lesson .homework-section__title p { font-size: 15px; color: var(--subtle); }
+  .reading-lesson .homework-section__title > b, .reading-lesson .question-list > li > span { color: var(--warm); font: 600 16px/1.5 Inter, sans-serif; letter-spacing: 0; }
+  .reading-lesson .question-list { list-style: decimal; padding-left: 1.5em; }
+  .reading-lesson .question-list > li { font-size: 18px; padding: 22px 38px 16px 6px; border-color: var(--hairline); }
+  .reading-lesson .question-list > li > span { top: 24px; right: 0; }
+  .reading-lesson .question-list > li::marker { color: var(--accent); font-weight: 600; }
+  .reading-lesson :is(.question-copy, .inline-answer) { overflow-wrap: anywhere; }
+  .reading-lesson .question-copy b { font-size: inherit; font-weight: 600; }
+  .reading-lesson .question-copy p { color: var(--type); margin: 0 0 4px; }
+  .reading-lesson .question-copy .question-source { font-weight: 500; letter-spacing: 0; font-size: 14px !important; margin-top: 6px !important; }
+  .reading-lesson .inline-answer-wrap { margin-top: 0; gap: 6px; }
+  .reading-lesson .inline-answer { padding: 12px 16px; border: none; background: #eff8f6; font-size: 17px; color: var(--type); }
+  .reading-lesson .inline-answer > span { color: var(--teal); font: 600 14px/1.4 Inter, sans-serif; letter-spacing: .02em; }
+  .reading-lesson .inline-answer em { color: var(--teal); font-weight: 600; font-style: normal; }
+}
+@media screen and (max-width: 720px) {
+  .reading-lesson .homework-page { margin-top: 24px; }
+  .reading-lesson .homework-instructions { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; }
+  .reading-lesson .homework-instructions button { grid-column: auto; grid-row: auto; justify-self: start; }
+  .reading-lesson .homework-section__title { gap: 10px; }
+  .reading-lesson .homework-section__title > b { white-space: nowrap; font-size: 14px; }
+  .reading-lesson .question-list > li { padding: 20px 30px 12px 2px; font-size: 17px; }
+  .reading-lesson .question-list .inline-answer-wrap { margin-right: -30px; }
+  .reading-lesson .inline-answer { font-size: 16px; padding: 12px; }
+}
+
+@media (max-width: 900px) {
+  .reading-header { gap: 14px; }
+  .reading-header > a::after { display: none; }
+  .reading-slide { padding-inline: 0; }
+  .reading-lesson .reading-controls { gap: 8px; }
+  .reading-reference { font-size: 14px; }
+  .reading-reference .textbook-mark { white-space: normal; }
+  .reading-header nav { flex: none; }
+}
+@media (max-width: 720px) {
+  .reading-header { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 0 12px; padding: 8px 0; }
+  .reading-header nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; gap: 6px; }
+  .reading-header .lesson-picker select { width: 100%; text-overflow: ellipsis; }
+  .reading-header .lesson-nav-stack { grid-column: 2 / -1; }
+  .reading-header:has(> button) .lesson-nav-stack { grid-column: 2; }
+  .reading-photo { grid-template-columns: 1fr; padding: 0; gap: 1em; }
+  .reading-photo img { width: min(100%, 430px); justify-self: center; }
+  .reading-slide { min-height: 0; line-height: 1.5; padding: 1.5em 0; font-size: 18px; }
+  .reading-slide :is(h1,h2) { font-size: 1.75em; }
+  .reading-slide .reading-syllabus { width: 100%; }
+  .reading-list > div { display: block; padding: .6em 0; }
+  .reading-list dt { margin-bottom: .1em; }
+  .reading-comparison { font-size: .94em; }
+  .reading-comparison tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: .55em 0; }
+  .reading-comparison :is(td,th) { padding: 0; }
+  .reading-comparison th:first-child { grid-column: span 2; width: auto; color: var(--subtle); font-size: .9em; }
+  .reading-comparison thead th:first-child { display: none; }
+  .reading-exchange { grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; padding: 0 0 .4em; }
+  .reading-device svg { width: 2em; }
+  .reading-device strong { font-size: 1em; }
+  .reading-device span { font-size: .84em; }
+  .reading-messages { font-size: .89em; }
+  .reading-messages b { display: block; margin: 0; }
+  .reading-lesson .reading-controls { grid-template-columns: 1fr auto; min-height: 80px; padding: 10px 0; gap: 2px 10px; }
+  .reading-reference { grid-column: 1 / -1; }
+  .reading-pager { margin-left: -12px; }
+  .reading-options { font-size: 14px; gap: 0 16px; flex-wrap: wrap; justify-content: flex-start; }
+  .reading-options a { line-height: 40px; }
+  .reading-lesson .source-footer > div:first-child { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (max-width: 360px) {
+  .reading-header nav { font-size: 14px; }
+  .reading-exchange { grid-template-columns: 1fr 1.6fr 1fr; font-size: 16px; }
+  .reading-device span { font-size: 14px; }
+}
+@media print {
+  .reading-header, .reading-options, .reading-reveal button { display: none; }
+  .reading-lesson .deck-shell { width: 100%; }
+}

@@ -1385,9 +1385,11 @@
 .l7-misconceptions b { font-size: clamp(17px, 1.45cqw, 22px); }
 .l7-misconceptions p { margin: 0; }
 
-.question-source { margin: .7rem 0 0 !important; color: #53627a !important; font-size: .84rem !important; font-weight: 750; letter-spacing: .025em; }
-.question-copy > .syllabus-mark { display: inline-block; margin: 0 0 .7rem; }
-.question-copy > .syllabus-mark + b { display: block; }
+@media screen {
+  .question-source { margin: .7rem 0 0 !important; color: #53627a !important; font-size: .84rem !important; font-weight: 750; letter-spacing: .025em; }
+  .question-copy > .syllabus-mark { display: inline-block; margin: 0 0 .7rem; }
+  .question-copy > .syllabus-mark + b { display: block; }
+}
 
 /* Lesson 08 sample: code-native topology diagrams with the Lesson 07 reading system. */
 .l8-topology-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
@@ -1443,5 +1445,6 @@
 .l8-homework-star b { left: 50%; top: 50%; color: white; background: #17243b; transform: translate(-50%,-50%); }
 
 @media print {
-  .l8-homework-star { height: 42mm; break-inside: avoid; }
+  .l8-homework-star { height: 42mm; break-inside: avoid; margin: 2mm auto 1mm; border-color: #999; }
+  .l8-homework-star :is(span, b) { background: white; border-color: #333; }
 }

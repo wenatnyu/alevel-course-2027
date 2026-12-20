@@ -1,33 +1,84 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   HomeworkSheet,
   LessonShell,
   Mark,
-  Slide,
   type HomeworkSection,
   type SlideData,
 } from "../_components/lesson-shell";
+import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import "../_components/reading.css";
+import "./visuals.css";
 
-function Reveal({
-  id,
-  visible,
-  onToggle,
-  children,
-}: {
-  id: string;
-  visible: boolean;
-  onToggle: (id: string) => void;
-  children: ReactNode;
-}) {
+const prefixPairs = [
+  { decimal: "kilo", binary: "kibi", si: "kB", iec: "KiB" },
+  { decimal: "mega", binary: "mebi", si: "MB", iec: "MiB" },
+  { decimal: "giga", binary: "gibi", si: "GB", iec: "GiB" },
+  { decimal: "tera", binary: "tebi", si: "TB", iec: "TiB" },
+];
+
+function format(value: number) {
+  return value.toLocaleString("en-GB");
+}
+
+function PrefixGap() {
+  const [index, setIndex] = useState(0);
+  const { si, iec } = prefixPairs[index];
+  const decimal = 1000 ** (index + 1);
+  const binary = 1024 ** (index + 1);
   return (
-    <div className="l2-reveal">
-      <button type="button" onClick={() => onToggle(id)} aria-expanded={visible} aria-controls={`l2-${id}`}>
-        {visible ? "Hide answer" : "Reveal answer"}
-      </button>
-      <div id={`l2-${id}`} className={visible ? "l2-reveal__panel visible" : "l2-reveal__panel"} hidden={!visible}>{children}</div>
-    </div>
+    <>
+      <div className="l02-choices" role="group" aria-label="Choose a prefix pair">
+        {prefixPairs.map((pair, i) => (
+          <button key={pair.si} type="button" onClick={() => setIndex(i)} aria-pressed={index === i}>
+            {pair.si} and {pair.iec}
+          </button>
+        ))}
+      </div>
+      <figure className="l02-bars" aria-live="polite">
+        <div>
+          <p><strong>1 {si}</strong> {format(decimal)} B</p>
+          <span aria-hidden="true" style={{ width: `${decimal / binary * 100}%` }} />
+        </div>
+        <div>
+          <p><strong className="reading-second">1 {iec}</strong> {format(binary)} B</p>
+          <span aria-hidden="true" />
+        </div>
+        <figcaption>One {iec} holds <strong>{format(binary - decimal)} more bytes</strong> than one {si}.</figcaption>
+      </figure>
+    </>
+  );
+}
+
+function UnitSteps() {
+  const [binary, setBinary] = useState(true);
+  const [reverse, setReverse] = useState(false);
+  const factor = binary ? 1024 : 1000;
+  const steps = [
+    { unit: binary ? "MiB" : "MB", amount: 5.5 },
+    { unit: binary ? "KiB" : "kB", amount: 5.5 * factor },
+    { unit: "B", amount: 5.5 * factor ** 2 },
+  ];
+  if (reverse) steps.reverse();
+  return (
+    <>
+      <div className="l02-choices" role="group" aria-label="Change the conversion">
+        <button type="button" aria-pressed={binary} onClick={() => setBinary(true)}>Binary</button>
+        <button type="button" aria-pressed={!binary} onClick={() => setBinary(false)}>Decimal</button>
+        <button type="button" onClick={() => setReverse(!reverse)}>Reverse direction</button>
+      </div>
+      <figure className="l02-steps" aria-live="polite">
+        {steps.map(({ amount, unit }, i) => (
+          <div key={unit}>
+            {i > 0 && <span>{reverse ? "÷" : "×"} {format(factor)}</span>}
+            <strong>{format(amount)} {unit}</strong>
+          </div>
+        ))}
+      </figure>
+      <p>Each step goes to a <strong>{reverse ? "larger" : "smaller"} unit</strong>. The number gets {reverse ? "smaller" : "larger"}, so {reverse ? "divide" : "multiply"} by {format(factor)} each time.</p>
+    </>
   );
 }
 
@@ -42,7 +93,7 @@ const homeworkSections: HomeworkSection[] = [
         id: "l2-1",
         marks: 2,
         lines: 3,
-        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) State one difference between a tebibyte and a gigabyte. [1]</b></p><p><b>(b) State one difference between a kibibyte and a kilobyte. [1]</b></p><p>9618/11 O/N 2024 Q1(a) + 9618/11 M/J 2023 Q3(d)(i)</p></>,
+        prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) State one difference between a tebibyte and a gigabyte. [1]</b></p><p><b>(b) State one difference between a kibibyte and a kilobyte. [1]</b></p><p className="question-source">Adapted from 9618/11 O/N 2024 Q1(a) + 9618/11 M/J 2023 Q3(d)(i)</p></>,
         answer: <p><b>(a)</b> A tebibyte uses the binary scale (2<sup>40</sup> bytes / 1024 GiB), whereas a gigabyte uses the decimal scale (10<sup>9</sup> bytes). <b>(b)</b> A kibibyte is 1024 bytes; a kilobyte is 1000 bytes. <em>[1 each]</em></p>,
       },
       {
@@ -136,196 +187,280 @@ const homeworkSections: HomeworkSection[] = [
 ];
 
 export default function Lesson02Client() {
-  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
-
-  const toggleReveal = (id: string) => {
-    setRevealed((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
+  const { revealed, toggleReveal } = useReveals();
 
   const slides: SlideData[] = [
     {
-      time: "3 min",
-      focus: "Introduce the two prefix families through a familiar storage label and make the central ambiguity visible.",
-      prompt: "Ask: does 1 KB mean exactly 1,000 bytes or 1,024 bytes? Do not resolve it until students commit.",
-      source: "Coursebook Section 1.02, printed pp.6-8; 9618 Syllabus 2027-2029, 1.1.",
+      time: "2 min · cumulative 02", core: true,
+      focus: "Use the same byte count to motivate two families of prefixes.",
+      prompt: "Ask what might explain the smaller number. Record guesses and return to the drive after the class has compared GB and GiB.",
+      source: "Cambridge 9618 syllabus 2027–2029, section 1.1, p. 14. Coursebook 1.02, pp. 6–8.",
+      reference: "Textbook pp. 6–8",
       content: (
-        <Slide number="01" eyebrow="INFORMATION REPRESENTATION" sourceLabel="TEXTBOOK 1.02 · pp.6-8" className="slide--l2-title">
-          <section className="l2-title-grid">
-            <div><span>LESSON 02 · 40-MINUTE CORE</span><h1>Binary Magnitudes<br />&amp; <em>Data Prefixes</em></h1><p>The symbol tells you which scale to use. One letter can change the calculation.</p></div>
-            <div className="l2-hero-units"><article><small>DECIMAL</small><b>1 kB</b><strong>1,000 B</strong></article><i>≠</i><article><small>BINARY</small><b>1 KiB</b><strong>1,024 B</strong></article></div>
-          </section>
-        </Slide>
+        <article className="reading-slide reading-cover l02-cover">
+          <h1>Data capacity and prefixes</h1>
+          <p>Why can a 500 GB drive show a capacity of about 466 GiB?</p>
+          <SyllabusExtract lesson="02" width={530} height={420} />
+        </article>
       ),
     },
     {
-      time: "4 min",
-      focus: "Locate the lesson precisely in the textbook and syllabus, including the boundary with image and sound calculations.",
-      prompt: "Students highlight the words binary and decimal in the syllabus statement; explain that the green label means examinable.",
-      source: "Coursebook 1.02, printed pp.6-8; syllabus p.14, Section 1.1.",
+      time: "3 min · cumulative 05", core: true,
+      focus: "Separate the prefix from the unit. Recall how many bits make up a byte.",
+      prompt: "Ask students to read Mb and MB aloud, then say which quantity contains more bits. What happens if both quantities are expressed in bytes?",
+      source: "Coursebook pp. 3–4, bit and byte. Section 1.02, pp. 6–7, quantities and prefixes.",
+      reference: "Textbook pp. 4, 6–7",
       content: (
-        <Slide number="02" eyebrow="TEXTBOOK × SYLLABUS" sourceLabel="TEXTBOOK 1.02 · pp.6-8" title="Today’s route follows Coursebook 1.02." className="slide--l2-map lesson-dark">
-          <section className="lesson-grid two"><article className="lesson-card"><span>COURSEBOOK</span><h3>Numbers &amp; quantities</h3><p>Equivalent magnitudes → decimal prefixes → binary prefixes → conversions → common-unit calculations.</p></article><article className="lesson-card"><span>SYLLABUS 1.1</span><h3>Exam destination</h3><p>Understand binary magnitudes and the difference between binary and decimal prefixes: kibi/kilo through tebi/tera.</p></article></section>
-          <p className="l2-map-note"><Mark>WEEK 02 / 32</Mark><span>File-size formulas belong to Syllabus 1.2 and will be labelled as a bridge.</span></p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>What does each letter mean?</h2>
+          <p>In 23.567 km, <strong>k</strong> means a thousand and <strong className="reading-second">m</strong> means metres. The same idea works for data.</p>
+          <div className="l02-symbols">
+            <div><strong>M</strong><span>mega</span><span>1,000,000</span></div>
+            <div><strong>B</strong><span>byte</span><span>8 bits</span></div>
+          </div>
+          <p>Lower-case <strong>b</strong> means bit. Upper-case <strong className="reading-second">B</strong> means byte. How many megabytes are in 16 megabits?</p>
+          <Reveal id="bits" visible={revealed.has("bits")} onToggle={toggleReveal} label="calculation">
+            <p>16 Mb ÷ 8 = <strong className="reading-second">2 MB</strong>. The prefix stays the same.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Retrieve Lesson 01 conversion fluency using the coursebook task immediately before Section 1.02.",
-      prompt: "Give 90 seconds. Students answer any three, then reveal all six and self-correct their method.",
-      source: "Coursebook p.6, Task 1.01.",
+      time: "5 min · cumulative 10", core: true,
+      focus: "Read and use all four prefix pairs required in section 1.1.",
+      prompt: "Read each pair aloud. Cover the last row and predict both exponents. Check the lower-case k in kB and capital K in KiB.",
+      source: "Coursebook p. 7, Tables 1.06–1.07. Cambridge syllabus 1.1, p. 14.",
+      reference: "Textbook p. 7",
       content: (
-        <Slide number="03" eyebrow="RETRIEVAL · LESSON 01" syllabusLabel="SYLLABUS 1.1 · RETRIEVAL" sourceLabel="TEXTBOOK p.6 · TASK 1.01" title="Six quick conversions. No calculator." className="slide--l2-retrieval">
-          <section className="lesson-grid"><article className="lesson-card"><span>DENARY → HEX</span><h3>96 · 215 · 374</h3><Reveal id="retrieval-a" visible={revealed.has("retrieval-a")} onToggle={toggleReveal}><b>60 · D7 · 176</b></Reveal></article><article className="lesson-card"><span>HEX → DENARY</span><h3>B4 · FF · 3A2C</h3><Reveal id="retrieval-b" visible={revealed.has("retrieval-b")} onToggle={toggleReveal}><b>180 · 255 · 14,892</b></Reveal></article><article className="lesson-card"><span>WHY NOW?</span><h3>Unit conversions use the same habit.</h3><p>Identify the base and place value before calculating.</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Two families of prefixes</h2>
+          <p>Each <strong>decimal</strong> step multiplies the unit size by 1,000. Each <strong className="reading-second">binary</strong> step multiplies it by 1,024.</p>
+          <table className="reading-comparison l02-prefixes">
+            <thead><tr><th scope="col">Step</th><th scope="col">Decimal · powers of 10</th><th scope="col">Binary · powers of 2</th></tr></thead>
+            <tbody>
+              {prefixPairs.map(({ decimal, binary, si, iec }, index) => (
+                <tr key={si}>
+                  <th scope="row">{index + 1}</th>
+                  <td>{decimal} · <strong>{si}</strong> = 10<sup>{3 * (index + 1)}</sup> B</td>
+                  <td>{binary} · <strong className="reading-second">{iec}</strong> = 2<sup>{10 * (index + 1)}</sup> B</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="reading-note">Look for the i in KiB, MiB, GiB and TiB. It identifies the binary prefix.</p>
+        </article>
       ),
     },
     {
-      time: "5 min",
-      focus: "Connect scientific notation and prefixes as equivalent ways to express a magnitude.",
-      prompt: "Ask which form is easiest to read on a road sign, in a calculation and in a data sheet.",
-      source: "Coursebook p.6, Table 1.05 and opening example.",
+      time: "4 min · cumulative 14", core: true,
+      focus: "Compare two units at the same step in the two families.",
+      prompt: "Predict the gap in the second pair before selecting it. Ask why the difference grows faster than 24 bytes per step.",
+      source: "Coursebook p. 7, Tables 1.06–1.07. Byte counts are calculated from the listed factors.",
+      reference: "Textbook p. 7",
       content: (
-        <Slide number="04" eyebrow="MAGNITUDE" sourceLabel="TEXTBOOK p.6 · TABLE 1.05" title="The quantity stays the same when the notation changes." className="slide--l2-magnitude">
-          <div className="magnitude-hero"><div><b>23,567 m</b><span>ordinary notation</span></div><i>=</i><div><b>23.567 × 10³ m</b><span>standard form</span></div><i>=</i><div><b>23.567 km</b><span>decimal prefix</span></div></div>
-          <p className="takeaway">A prefix packages a multiplier into a symbol. It changes the <b>unit scale</b>, not the quantity.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How far apart are the two units?</h2>
+          <p>Compare 10³ with 2¹⁰, then choose another pair to see how the difference grows.</p>
+          <PrefixGap />
+          <p className="reading-note">The bars use the same scale within each pair. Moving to a new pair changes the scale.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Teach the exact decimal prefix names, case-sensitive symbols and powers of ten.",
-      prompt: "Cover the factor column and ask students to reconstruct it from the exponent pattern.",
-      source: "Coursebook p.7, Table 1.06; syllabus 1.1.",
+      time: "4 min · cumulative 18", core: true,
+      focus: "Derive the operation from the direction of the conversion.",
+      prompt: "Ask students to predict the middle quantity, then reverse the direction. Switch families and check which multiplier changes.",
+      source: "Coursebook pp. 7–8, conversion method. Original example using 5.5 MiB and 5.5 MB.",
+      reference: "Textbook pp. 7–8",
       content: (
-        <Slide number="05" eyebrow="DECIMAL PREFIXES" sourceLabel="TEXTBOOK p.7 · TABLE 1.06" title="Decimal prefixes scale by powers of 10." className="slide--l2-prefix">
-          <section className="prefix-table"><div className="prefix-family"><header><b>Decimal family</b><span>BASE 10 · SI PREFIXES</span></header><div className="prefix-row"><span>kilo</span><b>k</b><span>10³ = 1,000</span></div><div className="prefix-row"><span>mega</span><b>M</b><span>10⁶</span></div><div className="prefix-row"><span>giga</span><b>G</b><span>10⁹</span></div><div className="prefix-row"><span>tera</span><b>T</b><span>10¹²</span></div></div><div className="l2-scale-ladder"><span>×1,000</span><b>kB</b><i>→</i><b>MB</b><i>→</i><b>GB</b><i>→</i><b>TB</b><small>move up: ÷1,000 · move down: ×1,000</small></div></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>When should you multiply or divide?</h2>
+          <p>Follow one quantity across two steps. Choose a family and try the calculation in both directions.</p>
+          <UnitSteps />
+        </article>
       ),
     },
     {
-      time: "8 min",
-      focus: "Teach the unambiguous binary prefix symbols and their powers of two.",
-      prompt: "Students say each prefix aloud. Stress the inserted i and the capitalisation of Ki, Mi, Gi, Ti.",
-      source: "Coursebook p.7, Table 1.07; syllabus 1.1.",
+      time: "5 min · cumulative 23", core: true,
+      focus: "Count the number of binary steps and retain the exact divisor until the end.",
+      prompt: "Ask which answer needs a second division. Reverse 33.75 × 1,024 to verify the original number in part (a).",
+      source: "Coursebook p. 8, examples (a) and (b). The first equation misprints the initial byte count as 344560. The question gives 34560.",
+      reference: "Textbook p. 8 · corrected",
       content: (
-        <Slide number="06" eyebrow="BINARY PREFIXES" sourceLabel="TEXTBOOK p.7 · TABLE 1.07" title="Binary prefixes scale by powers of 2." className="slide--l2-prefix">
-          <section className="prefix-table"><div className="prefix-family binary"><header><b>Binary family</b><span>BASE 2 · IEC PREFIXES</span></header><div className="prefix-row"><span>kibi</span><b>Ki</b><span>2¹⁰ = 1,024</span></div><div className="prefix-row"><span>mebi</span><b>Mi</b><span>2²⁰ = 1,048,576</span></div><div className="prefix-row"><span>gibi</span><b>Gi</b><span>2³⁰ = 1,073,741,824</span></div><div className="prefix-row"><span>tebi</span><b>Ti</b><span>2⁴⁰</span></div></div><div className="l2-scale-ladder binary"><span>×1,024</span><b>KiB</b><i>→</i><b>MiB</b><i>→</i><b>GiB</b><i>→</i><b>TiB</b><small>move up: ÷1,024 · move down: ×1,024</small></div></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>From bytes to KiB and MiB</h2>
+          <div className="reading-cases">
+            <section>
+              <h3>34,560 B to KiB</h3>
+              <p>One step to a larger unit gives 34,560 ÷ 1,024 = <strong>33.75 KiB</strong>.</p>
+            </section>
+            <section>
+              <h3>3,456,000 B to MiB</h3>
+              <p>How many steps will you need? Give the result to three decimal places.</p>
+              <Reveal id="mib" visible={revealed.has("mib")} onToggle={toggleReveal} label="both steps">
+                <ol>
+                  <li>3,456,000 ÷ 1,024 = 3,375 KiB</li>
+                  <li>3,375 ÷ 1,024 = 3.2958984375 MiB ≈ <strong className="reading-second">3.296 MiB</strong></li>
+                </ol>
+              </Reveal>
+            </section>
+          </div>
+          <p className="reading-note">On p. 8, use 34,560 B from the first question. The first equation contains an extra 4.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Make the numerical gap and naming distinction memorable using one side-by-side comparison.",
-      prompt: "Students calculate both differences before they are revealed: KiB-kB and GiB-GB.",
-      source: "Coursebook p.7, decimal/binary ambiguity discussion; recent Paper 1 wording.",
+      time: "5 min · cumulative 28", core: true,
+      focus: "Convert capacity and file size to the same unit, then interpret a non-integer result.",
+      prompt: "Ask whether the remaining space could hold a final file. Check 1,707 × 2.4 against the drive capacity.",
+      source: "Coursebook p. 8, 4 GiB memory stick example. The printed quotient of 1076 is incorrect.",
+      reference: "Textbook p. 8 · corrected",
       content: (
-        <Slide number="07" eyebrow="DECIMAL ≠ BINARY" sourceLabel="TEXTBOOK p.7 · KEY DISTINCTION" title="The gap grows as the magnitude grows." className="slide--l2-versus">
-          <section className="prefix-versus"><article><small>DECIMAL</small><b>1 kB = 1,000 B</b><p>1 GB = 1,000,000,000 B</p></article><i>versus</i><article><small>BINARY</small><b>1 KiB = 1,024 B</b><p>1 GiB = 1,073,741,824 B</p></article></section>
-          <div className="l2-gap-row"><p><b>KiB − kB</b><span>24 bytes</span></p><p><b>GiB − GB</b><span>73,741,824 bytes</span></p></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>How many complete files fit?</h2>
+          <p>A memory stick has <strong>4 GiB</strong> free. Each file needs <strong className="reading-second">2.4 MiB</strong>. Assume there is no extra storage overhead.</p>
+          <ol>
+            <li>4 GiB = 4 × 1,024 = <strong>4,096 MiB</strong>.</li>
+            <li>4,096 ÷ 2.4 = 1,706.666…</li>
+          </ol>
+          <p className="reading-question">Would you save 1,706 or 1,707 files? Prove your choice.</p>
+          <Reveal id="files" visible={revealed.has("files")} onToggle={toggleReveal} label="capacity check">
+            <p><strong>1,706 files</strong> use 4,094.4 MiB. Only 1.6 MiB remains, so another file cannot fit. Round down for complete files.</p>
+            <p className="reading-note">This corrects the printed answer of 1,076 files on p. 8.</p>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "6 min",
-      focus: "Prevent the frequent exam error of confusing the magnitude prefix with the bit/byte suffix.",
-      prompt: "Ask students to read Mb and MB aloud, then convert 16 Mb to MB.",
-      source: "Syllabus 1.1 notation; recurring Paper 1 mark-scheme convention.",
+      time: "5 min · cumulative 33", core: true,
+      focus: "Use bytes as an intermediate unit when the source and destination belong to different prefix families.",
+      prompt: "Ask students to explain why a larger unit produces a smaller number. Compare the result with their opening predictions.",
+      source: "Original drive example applying Coursebook p. 7, Tables 1.06 and 1.07. Ignore formatting and reserved space.",
+      reference: "Textbook p. 7 · application",
       content: (
-        <Slide number="08" eyebrow="SYMBOLS ARE DATA" sourceLabel="EXAM NOTATION" title="Capitalisation is part of the answer." className="slide--l2-symbols">
-          <section className="lesson-grid"><article className="lesson-card"><span>LOWER-CASE b</span><h3>bit</h3><p>16 Mb = 2 MB because 8 bits = 1 byte.</p></article><article className="lesson-card"><span>UPPER-CASE B</span><h3>byte</h3><p>Used for file and storage capacities in this lesson.</p></article><article className="lesson-card"><span>CASE TRAP</span><h3>kB, not KB</h3><p>kilo uses lower-case k; M, G and T are capital letters.</p></article></section>
-          <p className="takeaway">Write the unit beside every intermediate value. A correct number with the wrong symbol may describe a different quantity.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Where did the missing space go?</h2>
+          <p>A drive maker quotes <strong>500 GB</strong>. A utility reports the same capacity in <strong className="reading-second">GiB</strong>.</p>
+          <dl className="reading-list">
+            <div><dt>GB to bytes</dt><dd>500 × 10⁹ = 500,000,000,000 B</dd></div>
+            <div><dt>Size of 1 GiB</dt><dd>2³⁰ B = 1,073,741,824 B</dd></div>
+            <div><dt>Bytes to GiB</dt><dd>500,000,000,000 ÷ 1,073,741,824 ≈ <strong className="reading-second">465.66 GiB</strong></dd></div>
+          </dl>
+          <p>The byte count stays the same. Each GiB holds more bytes than a GB, so the display shows a smaller number.</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Give students one durable conversion rule rather than isolated formulas.",
-      prompt: "Point to the direction: smaller unit means a larger number, so multiply; larger unit means a smaller number, so divide.",
-      source: "Coursebook p.8, conversion method.",
+      time: "4 min · cumulative 37", core: true,
+      focus: "Make each comparison explicit using both byte counts or both powers.",
+      prompt: "Have each student write two complete comparisons. Check that they have used the correct exponent for tebi and giga.",
+      source: "Adapted from 9618/11 O/N 2024 Q1(a) and 9618/11 M/J 2023 Q3(d)(i).",
+      reference: "9618/11 O/N 2024 · M/J 2023",
       content: (
-        <Slide number="09" eyebrow="CONVERSION METHOD" sourceLabel="TEXTBOOK p.8" title="Choose the family, then follow the direction." className="slide--l2-flow">
-          <section className="l2-method-pair"><article><span>TO A SMALLER UNIT</span><div className="conversion-flow"><span>MiB</span><i>× 1,024</i><b>KiB</b></div><p>The numerical value increases.</p></article><article><span>TO A LARGER UNIT</span><div className="conversion-flow"><span>bytes</span><i>÷ 1,024²</i><b>MiB</b></div><p>The numerical value decreases.</p></article></section>
-          <p className="l2-check-rule"><b>Sense check:</b> the quantity is unchanged, so convert back to verify.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Comparing units in Paper 1</h2>
+          <ol className="reading-question">
+            <li>State one difference between a <b>tebibyte</b> and a <b>gigabyte</b>. <strong>[1]</strong></li>
+            <li>State one difference between a <b>kibibyte</b> and a <b>kilobyte</b>. <strong>[1]</strong></li>
+          </ol>
+          <p className="reading-note">In each answer, use the same unit for both quantities.</p>
+          <Reveal id="exams" visible={revealed.has("exams")} onToggle={toggleReveal}>
+            <ol>
+              <li>One <strong className="reading-second">TiB</strong> contains 2⁴⁰ bytes. One <strong>GB</strong> contains 10⁹ bytes.</li>
+              <li>One <strong className="reading-second">KiB</strong> contains 1,024 bytes. One <strong>kB</strong> contains 1,000 bytes.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Model the first exact textbook byte-to-KiB example with explicit units.",
-      prompt: "Ask why dividing by 1,000 would answer a different question.",
-      source: "Coursebook p.8, conversion example; corrected typographical value.",
+      time: "3 min · cumulative 40", core: true,
+      focus: "Check that students can choose a multiplier, direction and suffix independently.",
+      prompt: "Expect 3,072 B, 2,000 GB and 4 MB. Ask how to check the last conversion by multiplying back.",
+      source: "Original practice based on Coursebook 1.02 and syllabus 1.1, p. 14.",
+      reference: "Textbook pp. 6–8",
       content: (
-        <Slide number="10" eyebrow="TEXTBOOK WORKED CALCULATION" sourceLabel="TEXTBOOK p.8 · CORRECTED" title="Convert 34,560 bytes to KiB." className="slide--l2-worked">
-          <div className="l2-calculation"><span>34,560 B</span><i>÷ 1,024</i><b>33.75 KiB</b></div>
-          <div className="worked-strip">34,560 B × <strong>1 KiB / 1,024 B</strong> = 33.75 KiB</div>
-          <section className="lesson-grid two"><article className="lesson-card"><span>WHY DIVIDE?</span><p>KiB is the larger unit, so the number becomes smaller.</p></article><article className="lesson-card"><span>WHY 1,024?</span><p>Ki is a binary prefix: 2¹⁰, not 10³.</p></article></section>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Can you choose the right factor?</h2>
+          <p>For each quantity, write the operation, the factor and the answer with its unit.</p>
+          <ol>
+            <li>Convert <strong>3 KiB</strong> to bytes.</li>
+            <li>Convert <strong>2 TB</strong> to gigabytes.</li>
+            <li>Convert <strong>32 Mb</strong> to megabytes.</li>
+          </ol>
+          <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="answers">
+            <p>3 × 1,024 = <strong>3,072 B</strong> &nbsp; · &nbsp; 2 × 1,000 = <strong>2,000 GB</strong> &nbsp; · &nbsp; 32 ÷ 8 = <strong>4 MB</strong></p>
+          </Reveal>
+          <p className="reading-note">Homework 02 · Questions 1–8 · 22 marks · 30 minutes</p>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Scale the same method to a squared multiplier and model sensible rounding.",
-      prompt: "Students predict whether the answer should be close to 3.456 or much larger before calculating.",
-      source: "Coursebook p.8, byte-to-MiB example.",
+      time: "5 min", core: false,
+      focus: "Revisit number bases from Lesson 01 before working with powers of two and ten.",
+      prompt: "Give 90 seconds for each direction. Ask students how the base in a number differs from a prefix on a unit.",
+      source: "Coursebook p. 6, Task 1.01. Retrieval from Lesson 01.",
+      reference: "Textbook p. 6 · Task 1.01",
       content: (
-        <Slide number="11" eyebrow="TEXTBOOK WORKED CALCULATION" sourceLabel="TEXTBOOK p.8" title="Convert 3,456,000 bytes to MiB." className="slide--l2-worked">
-          <div className="l2-calculation"><span>3,456,000 B</span><i>÷ 1,024²</i><b>3.295898… MiB</b></div>
-          <div className="worked-strip">3,456,000 ÷ <strong>1,048,576</strong> = 3.295898… ≈ <strong>3.296 MiB</strong></div>
-          <p className="takeaway">Do not round the multiplier. Round only the final answer, and show enough working for the method mark.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Changing a base or changing a unit?</h2>
+          <p>Express the same byte count in two ways. Keep track of what the subscript means.</p>
+          <ol>
+            <li>Write 96, 215 and 374 in hexadecimal.</li>
+            <li>Write B4, FF and 3A2C in denary.</li>
+            <li>Express 374 bytes in kB.</li>
+          </ol>
+          <Reveal id="base" visible={revealed.has("base")} onToggle={toggleReveal} label="answers">
+            <ol>
+              <li>60<sub>16</sub>, D7<sub>16</sub> and 176<sub>16</sub></li>
+              <li>180, 255 and 14,892</li>
+              <li>374 B = 0.374 kB. Both 374<sub>10</sub> B and 176<sub>16</sub> B describe this quantity.</li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "8 min",
-      focus: "Convert unlike magnitudes to one common unit and round down for complete items.",
-      prompt: "Students identify the two decisions before calculation: common unit and whole-file rounding direction.",
-      source: "Coursebook p.8, 4 GiB and 2.4 MiB file example; arithmetic corrected.",
+      time: "6 min", core: false,
+      focus: "Compare unlike quantities after converting each to bytes.",
+      prompt: "Ask students to identify two answers they can rule out quickly, then prove the final comparison in bytes.",
+      source: "Original practice applying Coursebook pp. 7–8 and the section 1.1 prefix pairs.",
+      reference: "Textbook pp. 7–8 · practice",
       content: (
-        <Slide number="12" eyebrow="COMMON MAGNITUDE" sourceLabel="TEXTBOOK p.8 · CORRECTED" title="How many complete 2.4 MiB files fit in 4 GiB?" className="slide--l2-files">
-          <section className="l2-file-flow"><article><span>01 · NORMALISE</span><b>4 GiB × 1,024</b><strong>4,096 MiB</strong></article><i>→</i><article><span>02 · DIVIDE</span><b>4,096 ÷ 2.4</b><strong>1,706.666…</strong></article><i>→</i><article><span>03 · INTERPRET</span><b>complete files only</b><strong>1,706 files</strong></article></section>
-          <p className="takeaway">A fraction of the next file does not fit. For a maximum count of complete items, <b>round down</b>.</p>
-        </Slide>
+        <article className="reading-slide">
+          <h2>Which file is largest?</h2>
+          <p className="reading-question">Rank these sizes from smallest to largest. Give the byte count for each file.</p>
+          <p><strong>3,300 kB</strong> &nbsp; · &nbsp; 3 MiB &nbsp; · &nbsp; <strong className="reading-second">3,300 KiB</strong> &nbsp; · &nbsp; 0.3 MB</p>
+          <Reveal id="rank" visible={revealed.has("rank")} onToggle={toggleReveal} label="byte counts">
+            <ol>
+              <li>0.3 × 1,000² = 300,000 B</li>
+              <li>3 × 1,024² = 3,145,728 B</li>
+              <li>3,300 × 1,000 = 3,300,000 B</li>
+              <li>3,300 × 1,024 = <strong className="reading-second">3,379,200 B</strong></li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
     {
-      time: "7 min",
-      focus: "Use two printing errors as a critical-reading activity while preserving the correct textbook method.",
-      prompt: "Students locate and repair both errors. Make clear that the coursebook method is sound but these printed numerals are not.",
-      source: "Coursebook p.8, verified against the calculations.",
+      time: "5 min", core: false,
+      focus: "Preview the bitmap calculation in section 1.2. Keep the emphasis on changing bits to bytes and bytes to MiB.",
+      prompt: "Ask where the factor of 8 comes from and why there are two divisions by 1,024.",
+      source: "Original preview of 2027–2029 syllabus 1.2. Lesson 04 covers bitmap graphics.",
+      reference: "Preview · Syllabus 1.2",
       content: (
-        <Slide number="13" eyebrow="COURSEBOOK ERROR DETECTIVE" syllabusLabel="TEXTBOOK ERRATA" sourceLabel="TEXTBOOK p.8" title="Good computing checks the source and the arithmetic." className="slide--l2-errors">
-          <section className="error-detective"><article><span>TYPO 01</span><code>printed: 344560 B<br />intended: 34560 B</code><p>The stated question and the correct quotient both require 34,560 bytes.</p></article><article><span>ARITHMETIC 02</span><code>printed: 4,096 ÷ 2.4 = 1,076<br />correct: 1,706.666…</code><p>Therefore 1,706 complete files fit.</p></article></section>
-          <p className="l2-check-rule"><b>Verification habit:</b> estimate first, then reverse the conversion.</p>
-        </Slide>
-      ),
-    },
-    {
-      time: "6 min",
-      focus: "Apply the language and method to representative recent Paper 1 question forms.",
-      prompt: "Run as a four-minute individual sprint, then reveal and spend two minutes diagnosing unit-family errors.",
-      source: "Representative 2023-2024 Paper 1 questions; final item bridges to syllabus 1.2.",
-      content: (
-        <Slide number="14" eyebrow="PAST PAPER SPRINT" syllabusLabel="SYLLABUS 1.1 + BRIDGE 1.2" sourceLabel="RECENT PAPER STYLE · 2023-24" title="Normalise first. Compare second." className="slide--l2-exam lesson-dark">
-          <section className="exam-sprint"><article><span>CORE · [4]</span><h3>Complete the values.</h3><p>3 KiB = ___ B<br />2 TB = ___ GB<br />Largest: 3 MiB, 3,300 kB or 3,300 KiB?</p><Reveal id="exam-core" visible={revealed.has("exam-core")} onToggle={toggleReveal}><p><b>3,072 B · 2,000 GB · 3,300 KiB</b></p></Reveal></article><article><span>BRIDGE TO 1.2 · [2]</span><h3>2,048 × 1,024 pixels, 10 bits each.</h3><p>Calculate the file size in MiB.</p><Reveal id="exam-bridge" visible={revealed.has("exam-bridge")} onToggle={toggleReveal}><p><b>2.5 MiB</b>: divide bits by 8, then bytes by 1,024².</p></Reveal></article></section>
-        </Slide>
-      ),
-    },
-    {
-      time: "3 min",
-      focus: "Finish with three diagnostic statements and direct students into the inline-answer homework.",
-      prompt: "Students answer on mini-whiteboards; use the wrong options to identify the exact misconception.",
-      source: "Lesson synthesis from Coursebook 1.02 and syllabus 1.1.",
-      content: (
-        <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="LESSON 02 CHECK" title="Three symbols. Three decisions." className="slide--l2-exit">
-          <section className="l2-exit-grid"><article><span>01</span><p>1 MiB = 1,000,000 B.</p><Reveal id="exit-a" visible={revealed.has("exit-a")} onToggle={toggleReveal}><b>False: 1,048,576 B.</b></Reveal></article><article><span>02</span><p>To change GiB to MiB, multiply by 1,024.</p><Reveal id="exit-b" visible={revealed.has("exit-b")} onToggle={toggleReveal}><b>True.</b></Reveal></article><article><span>03</span><p>3 MB and 3 MiB are equal.</p><Reveal id="exit-c" visible={revealed.has("exit-c")} onToggle={toggleReveal}><b>False: 3 MiB is larger.</b></Reveal></article></section>
-          <div className="homework-callout"><b>HOMEWORK 02</b><span>30 marks · about 40 minutes · answers stay beside each question</span><strong>USE HOMEWORK TAB ↑</strong></div>
-        </Slide>
+        <article className="reading-slide">
+          <h2>From pixels to mebibytes</h2>
+          <p className="reading-note">Preview of Lesson 04 · Syllabus 1.2</p>
+          <p>A bitmap has <strong>2,048 × 1,024 pixels</strong>. Each pixel uses <strong className="reading-second">10 bits</strong>. Assume the bits are packed together with no extra data or compression.</p>
+          <p className="reading-question">Calculate the size of the image data in MiB. <strong>[2]</strong></p>
+          <Reveal id="image" visible={revealed.has("image")} onToggle={toggleReveal} label="working">
+            <ol>
+              <li>2,048 × 1,024 × 10 ÷ 8 = 2,621,440 B</li>
+              <li>2,621,440 ÷ 1,024² = <strong className="reading-second">2.5 MiB</strong></li>
+            </ol>
+          </Reveal>
+        </article>
       ),
     },
   ];
@@ -337,7 +472,7 @@ export default function Lesson02Client() {
       marks={30}
       minutes={40}
       sourceLabel="TEXTBOOK 1.02 · pp.6-8"
-      instructions="No calculator unless your teacher allows one for checking. Write the unit at every step, keep decimal and binary prefix families separate, and round only the final answer. Answers remain inline for teaching and printing."
+      instructions="Work without a calculator. Write the unit at every step and round only the final answer. Question 11 previews bitmap graphics in section 1.2."
       sections={homeworkSections}
       challenge={{
         id: "l2-challenge",
@@ -349,26 +484,12 @@ export default function Lesson02Client() {
 
   return (
     <LessonShell
-      lessonNumber="02"
-      defaultCoreOnly
-      textbookHref="../textbook/lesson-02/"
-      textbookLabel="Textbook · pp.6–8"
-      chapterNoteHref="../notes/chapters/#as-1"
-      chapterNoteLabel="Chapter 1 ZNotes"
-      slides={slides}
-      homework={homework}
-      lessonLinks={[
-        { label: "01", href: "../" },
-        { label: "02", href: "../lesson-02/", active: true },
-        { label: "03", href: "../lesson-03/" },
-        { label: "04", href: "../lesson-04/" },
-        { label: "05", href: "../lesson-05/" },
-        { label: "06", href: "../lesson-06/" },
-        { label: "07", href: "../lesson-07/" },
-      ]}
-      courseMapHref="../?view=roadmap"
-      sourceSummary="Checked against the 2027-2029 syllabus, Coursebook printed pp.6-8 and locally archived Paper 1 questions from 2023-2024."
-      sourceDetail="Syllabus p.14, Section 1.1 · Coursebook Section 1.02 printed pp.6-8: Tables 1.05-1.07 and byte-prefix calculations · Retrieval from Task 1.01 on p.6 · Recent anchors: 2023 M/J 11 Q3(d)(i), 2023 O/N 12 Q3(a), 2024 M/J 12 Q7(a), 2024 M/J 13 Q1(a) and 2024 O/N 11 Q1(a). The image-size item is explicitly labelled as a bridge to Syllabus 1.2. Coursebook p.8 typographical and arithmetic errors are corrected and identified."
+      lessonNumber="02" minimal defaultCoreOnly
+      slides={slides} homework={homework} courseMapHref="../#as-1"
+      textbookHref="../textbook/lesson-02/" textbookLabel="Textbook pp. 6–8"
+      chapterNoteHref="../notes/chapters/#as-1" chapterNoteLabel="Chapter 1 ZNotes"
+      sourceSummary="Cambridge 9618 syllabus 2027–2029, section 1.1, p. 14 · Coursebook Chapter 1 · Chapter 1 ZNotes."
+      sourceDetail="Coursebook 1.02, pp. 6–8, Tables 1.05–1.07. The p. 8 examples use the corrected values of 34,560 B and 1,706 complete files. Retrieval uses Task 1.01. Paper 1 comparisons are adapted from 9618/11 O/N 2024 Q1(a) and 9618/11 M/J 2023 Q3(d)(i). Additional references include 9618/12 O/N 2023 Q3(a), 9618/12 M/J 2024 Q7(a) and 9618/13 M/J 2024 Q1(a). The optional image calculation previews syllabus 1.2."
     />
   );
 }

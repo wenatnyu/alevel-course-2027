@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import "../../a2-lessons.css";
-import "../a2-data-representation.css";
-import "../a2-advanced-theory.css";
 import A2Lesson27Client from "./a2-lesson-27-client";
 
 const title = "A2 Computer Science · Lesson 27";
-const description = "A 90-minute Cambridge 9618 Paper 3 lesson on recursive algorithms, base cases, tracing, stacks, compiler support and unwinding.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "Cambridge 9618 Paper 3 and Paper 4 practice on recursive algorithms, base cases, tracing, stacks, compiler support and unwinding.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("a2/lesson-27/", siteUrl).toString();
 export const dynamic = "force-static";

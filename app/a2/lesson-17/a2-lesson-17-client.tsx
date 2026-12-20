@@ -1,54 +1,194 @@
-"use client";
+import { PaperThreeLesson, type PaperThreeLessonSpec } from "../../_components/paper-three-lesson";
 
-import { A2TheoryLesson, CompareTable, ConceptCards, ExamPractice, FlowStrip } from "../../_components/a2-theory-lesson";
-import { ProcessStateDiagram } from "../../_components/a2-advanced-diagrams";
-import { Slide, type HomeworkSection, type SlideData } from "../../_components/lesson-shell";
-
-const homeworkSections: HomeworkSection[] = [
-  {
-    code: "A", title: "The OS as resource manager", subtitle: "Name the resource and the service", marks: 10,
-    questions: [
-      { id: "a2-17-1", marks: 3, lines: 5, prompt: <><b>State three hardware resources</b> managed by an operating system.</>, answer: <p>Any three: processor/CPU time <em>[1]</em>; main memory/RAM <em>[1]</em>; secondary storage or input/output devices <em>[1]</em>.</p> },
-      { id: "a2-17-2", marks: 3, lines: 6, prompt: <><b>Explain how an operating system can maximise CPU use</b> when one process requests input.</>, answer: <p>The requesting process becomes blocked while it waits for the input <em>[1]</em>. The scheduler selects a ready process <em>[1]</em>, so the CPU can execute useful instructions instead of remaining idle <em>[1]</em>.</p> },
-      { id: "a2-17-3", marks: 4, lines: 7, prompt: <><b>Explain two ways a user interface hides hardware complexity.</b></>, answer: <p>A file name and folder path hide the physical disk blocks and device commands <em>[1+1]</em>. Icons, menus or commands let the user request an action without manipulating registers, buses or device signals directly <em>[1+1]</em>. Accept a developed driver/system-call example.</p> },
+const spec = {
+  lessonNumber: "17",
+  chapter: "16",
+  chapterTitle: "System Software",
+  title: "OS resources, processes and states",
+  tagline: "Trace what happens on one CPU core while a music player reads a file.",
+  syllabus: "16.1",
+  textbook: "TEXTBOOK CH.20 · pp.368–375",
+  objectives: [
+    "Explain how the OS allocates CPU time, main memory, secondary storage and input/output devices.",
+    "Describe how the user interface hides hardware complexity.",
+    "Distinguish running, ready and blocked by the event that lets a process continue.",
+  ],
+  starter: {
+    prompt: "A music player waits for a disk read. Why can you still type in an editor on a single core?",
+    answer: "The disk works while the player waits. The OS can give the editor CPU time during that wait.",
+  },
+  conceptTitle: "How can two tasks make progress?",
+  concepts: [
+    { label: "Process", text: "A program is stored code. A process is a live instance with its own data, current state and next instruction." },
+    { label: "Multi-tasking", text: "The OS shares CPU time among processes. On one core, short turns give the appearance of simultaneous execution." },
+    { label: "Resources", text: "The OS allocates memory, tracks free disk space and queues device requests. It can run another process during slow input or output." },
+    { label: "Running", text: "The CPU is executing this process. When its time slice ends, it can return to the ready queue." },
+    { label: "Ready", text: "The process has everything it needs except CPU time. Dispatch gives it a turn on the CPU." },
+    { label: "Blocked", text: "The process needs an event such as completion of a disk read. Once the event occurs, it becomes ready." },
+  ],
+  model: {
+    title: "Which event changes the state?",
+    code: "Ready → Running → Blocked → Ready. A time slice can also end with Running → Ready.",
+    caption: "The dispatcher moves a ready process to running. It can return to ready or block for input. Completed input makes it ready.",
+    note: "Follow one process at a time. The book calls the blocked state “Waiting”. The question to ask is whether the process could run if the CPU became free now.",
+  },
+  worked: {
+    title: "Follow the music player",
+    prompt: "The player is running. It needs a disk block. The editor is ready. Where is each process just after the disk finishes?",
+    steps: [
+      "The player asks for the block and must wait.",
+      "The OS dispatches the editor.",
+      "The disk signals completion. The editor still has its turn.",
+    ],
+    answer: "The player goes running → blocked → ready. The editor goes ready → running. The player now has the data but still needs CPU time.",
+  },
+  comparison: {
+    title: "Which hardware details stay hidden?",
+    rows: [
+      { term: "Open a file", distinction: "You select a name and folder.", example: "The file system locates the disk blocks and requests a read." },
+      { term: "Print", distinction: "You choose a printer and page size.", example: "A driver converts the request into instructions for that model." },
+      { term: "Start a program", distinction: "You click an icon.", example: "The OS loads code, allocates memory and prepares a process." },
     ],
   },
-  {
-    code: "B", title: "Processes and states", subtitle: "Use running, ready and blocked precisely", marks: 10,
-    questions: [
-      { id: "a2-17-4", marks: 3, lines: 5, prompt: <><b>Distinguish a program from a process.</b></>, answer: <p>A program is stored executable instructions/code <em>[1]</em>. A process is a program currently in execution <em>[1]</em>, with a current state and allocated resources/context <em>[1]</em>.</p> },
-      { id: "a2-17-5", marks: 3, lines: 5, prompt: <><b>Define the three required process states:</b> running, ready and blocked.</>, answer: <p>Running: currently executing on the CPU <em>[1]</em>. Ready: able to execute but waiting for CPU time <em>[1]</em>. Blocked: waiting for an event or resource, such as I/O completion <em>[1]</em>.</p> },
-      { id: "a2-17-6", marks: 4, lines: 7, prompt: <><b>Give the transition caused by each event:</b> dispatch; time slice expires; I/O requested; I/O completes.</>, answer: <p>Dispatch: ready → running <em>[1]</em>; time slice expires: running → ready <em>[1]</em>; I/O requested: running → blocked <em>[1]</em>; I/O completes: blocked → ready <em>[1]</em>.</p> },
+  practice: {
+    title: "What does the user actually do?",
+    prompt: "A student clicks Print and chooses two copies. Explain how the interface and a device driver hide different details of the printer.",
+    cues: [
+      "What decision can the student make on screen?",
+      "Who turns that choice into device-specific commands?",
     ],
+    answer: "The print dialog offers a copy count and a printer name. The driver converts the request into commands for that printer, so the student needs no knowledge of its control codes.",
   },
-  {
-    code: "C", title: "Multi-tasking and exam language", subtitle: "Turn an event into a valid transition", marks: 10,
-    questions: [
-      { id: "a2-17-7", marks: 3, lines: 6, prompt: <><b>Explain how multi-tasking creates the appearance</b> that several programs run at once on one CPU core.</>, answer: <p>The OS divides processor time into short intervals <em>[1]</em>; scheduling/context switches share the CPU among ready processes <em>[1]</em>; switching happens quickly enough that users perceive concurrent progress <em>[1]</em>.</p> },
-      { id: "a2-17-8", marks: 3, lines: 5, prompt: <><b>Explain why a blocked process cannot move directly to running.</b></>, answer: <p>When its event completes it becomes eligible to execute and enters the ready state/queue <em>[1]</em>. Other ready processes may exist <em>[1]</em>, so it must wait until the scheduler selects and dispatches it <em>[1]</em>.</p> },
-      { id: "a2-17-9", marks: 4, lines: 7, prompt: <><span className="syllabus-mark">PAST PAPER PRACTICE</span><p><b>A process is running when its time slice ends. Name its next state and explain two other state transitions.</b></p><p>Adapted from 9618/31 O/N 2023 Q7. [4 adapted marks]</p></>, answer: <p>It moves to <strong>ready</strong> <em>[1]</em> because it can run but no longer has the CPU <em>[1]</em>. Running → blocked occurs when it must wait for I/O/an event <em>[1]</em>; blocked → ready occurs when that event completes <em>[1]</em>.</p> },
+  pitfalls: [
+    "A process waiting for the CPU is ready. A process waiting for data is blocked.",
+    "A completed read puts the process in the ready queue. Dispatch is a separate event.",
+    "For an interface question, identify the user action and the hardware detail it hides.",
+  ],
+  examMethod: [
+    "Name the process whose state you are tracing.",
+    "Identify the event and say what that process needs next.",
+    "Check that only one process is running on a single core.",
+  ],
+  papers: [
+    {
+      source: "9618/32 O/N 2025 · Q5(b)",
+      marks: "3 MARKS",
+      prompt: "For each state, give a reason why a process could be in that state. Use running, ready and blocked.",
+      cues: [
+        { label: "Running", text: "Who has the CPU?" },
+        { label: "Waiting", text: "What does each of the other two need?" },
+      ],
+      answer: "Running has CPU time and is executing instructions. Ready can run but is waiting for a CPU turn. Blocked is waiting for an event such as keyboard input.",
+    },
+    {
+      source: "9618/31 O/N 2025 · Q4(b)",
+      marks: "4 MARKS",
+      prompt: "Describe two ways a computer hides hardware complexity from its user. Give a different mechanism and a concrete effect for each.",
+      cues: [
+        { label: "Interface", text: "What can the user do by pointing or clicking?" },
+        { label: "Peripheral", text: "What software knows the device commands?" },
+      ],
+      answer: "A graphical interface lets a user open a file by choosing an icon, hiding disk locations. A device driver turns a standard print request into printer-specific commands, hiding the control signals.",
+    },
+  ],
+  exit: [
+    "Can one stored program have two processes?",
+    "A time slice expires with work left. Which state follows?",
+    "A disk read completes. What must happen before execution resumes?",
+  ],
+  exitAnswers: [
+    "Yes. Two instances can use the same code with separate data and execution states.",
+    "Ready, provided the process can still run.",
+    "The process becomes ready, then the scheduler must select it and the dispatcher give it CPU time.",
+  ],
+  retrieval: [
+    "How does switching to the editor improve CPU use?",
+    "Why keep separate saved registers for each process?",
+    "A user saves a file by name. Which detail does the OS hide?",
+  ],
+  retrievalAnswers: [
+    "The editor does useful work during the player’s disk wait.",
+    "Each can resume with its own values and next instruction.",
+    "The file system records which physical storage blocks hold the file.",
+  ],
+  homework: {
+    instructions: "Assume one CPU core. For a change of state, name the starting state, event and destination.",
+    sections: [
+      {
+        code: "A", title: "Resources and users", subtitle: "Link each OS action to a benefit.",
+        questions: [
+          {
+            marks: 2,
+            prompt: "Give a benefit of a user interface to a new computer user and illustrate it with one example.",
+            answer: "It hides complex hardware operations. The user can select a file icon to open it without specifying disk locations.",
+            source: "9618/31 O/N 2023 Q7(a)",
+          },
+          {
+            marks: 4,
+            prompt: "Explain how an OS manages each of four resources while a document is opened, edited and printed.",
+            answer: "It assigns CPU time to the editor, allocates RAM for the document, tracks the file’s blocks in secondary storage and queues requests to the printer.",
+          },
+          {
+            marks: 4,
+            prompt: "State the purpose of multi-tasking. Explain three ways the OS keeps it efficient.",
+            answer: "Several tasks can progress concurrently. The OS tracks process states, schedules a ready task during another’s I/O wait and controls shared devices to avoid conflicting requests.",
+            source: "9618/33 O/N 2025 Q5(a–b)",
+          },
+        ],
+      },
+      {
+        code: "B", title: "Process states", subtitle: "Distinguish waiting for CPU time from waiting for an event.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "Name the three process states required in the scheduling model.",
+            answer: "Running, ready and blocked.",
+            source: "9618/32 M/J 2025 Q5(a)",
+          },
+          {
+            marks: 3,
+            prompt: "Describe a running process requesting input, the input arriving and the process regaining the CPU.",
+            answer: "It goes running → blocked when it needs the input, blocked → ready on completion, then ready → running when dispatched.",
+          },
+          {
+            marks: 4,
+            prompt: "An editor opens twice. Explain how one program can have two processes and why they may be in different states.",
+            answer: "The program is stored code. Each launch creates a separate instance with its own data and context. One instance can block on a file read while the other runs on the CPU.",
+          },
+        ],
+      },
+      {
+        code: "C", title: "Apply the state model", subtitle: "Give the reason for each transition.",
+        questions: [
+          {
+            marks: 3,
+            prompt: "State what multi-tasking means and describe how a single-core OS implements it.",
+            answer: "Several processes appear to run together. They share CPU time. The scheduler chooses which ready process runs for each turn.",
+            source: "9618/32 O/N 2024 Q9(b)(i–ii)",
+          },
+          {
+            marks: 2,
+            prompt: "Give two circumstances that can move a running process back to ready.",
+            answer: "Its time slice expires, or the OS pre-empts it to run a higher-priority process.",
+            source: "9618/31 O/N 2023 Q7(c)",
+          },
+          {
+            marks: 5,
+            prompt: "A runs, B is ready and C waits for a printer. A requests disk input and B takes over. The printer finishes while B continues. Give the three final states and explain the two I/O transitions.",
+            answer: "A is blocked because it needs disk input. B is running. C is ready because the printer has finished, but B still holds the CPU.",
+          },
+        ],
+      },
     ],
+    challenge: {
+      prompt: "Beyond the syllabus · Coursebook p. 371, Figure 20.05 adds New and Terminated. Where do these fit around the three syllabus states?",
+      answer: "A newly admitted process enters the ready state. A process completing its last instruction leaves running and terminates. Waiting in this figure means blocked.",
+    },
   },
-];
+  sourceSummary: "Syllabus 16.1 · Coursebook Chapter 20, pp.368–375 · Paper 3",
+  sourceDetail: "Figures 20.03 and 20.05 show drivers and process states. Section 20.05 covers the user interface. The main diagram uses the three syllabus states. Cited tasks adapt published questions. Unattributed exercises are classroom examples.",
+} satisfies PaperThreeLessonSpec;
 
 export default function A2Lesson17Client() {
-  const slides: SlideData[] = [
-    { time: "4 min", focus: "Frame the operating system as an active resource manager.", prompt: "If the OS disappeared, which shared resource would fail first?", source: "2027–2029 syllabus 16.1; coursebook Chapter 20 printed pp.368–371 and p.375.", content: <Slide number="01" eyebrow="A2 · PAPER 3" sourceLabel="TEXTBOOK Ch20" syllabusLabel="SYLLABUS 16.1" className="a2-slide a2-title a2-at-slide"><section className="a2-title-grid"><div><span>LESSON 17 · 2-HOUR SESSION</span><h1>One machine.<br /><em>Many demands.</em></h1><p>OS resources · interface abstraction · processes · state transitions</p></div><div className="a2-at-hero" role="img" aria-label="Operating system coordinates shared resources"><strong>OPERATING SYSTEM</strong><span>CPU TIME</span><span>MEMORY</span><span>DEVICES</span><span>PROCESSES</span></div></section></Slide> },
-    { time: "5 min", focus: "Map every lesson objective to syllabus 16.1.", prompt: "Students underline the verbs maximise, describe and show understanding.", source: "Official 2027–2029 syllabus p.35.", content: <Slide number="02" eyebrow="TODAY'S EXAM MAP" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · REQUIRED" title="The OS hides complexity while allocating finite resources." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "MAXIMISE", title: "Resource use", body: "CPU, memory, storage and I/O." }, { eyebrow: "HIDE", title: "Hardware detail", body: "A usable interface replaces low-level control." }, { eyebrow: "MANAGE", title: "Processes", body: "Multi-tasking and controlled execution." }, { eyebrow: "TRACE", title: "Three states", body: "Running, ready and blocked." }]} /></Slide> },
-    { time: "5 min", focus: "Identify the resources an OS shares and protects.", prompt: "For each resource, name one conflict the OS must prevent.", source: "Coursebook §20.01 pp.368–369.", content: <Slide number="03" eyebrow="RESOURCE MANAGER" sourceLabel="TEXTBOOK pp.368–369" syllabusLabel="16.1 · MAXIMISE USE" title="Every resource is finite, shared and scheduled." className="a2-slide a2-at-slide"><ConceptCards columns={4} items={[{ eyebrow: "PROCESSOR", title: "CPU time", body: "Choose which ready process executes." }, { eyebrow: "MEMORY", title: "RAM", body: "Allocate space and keep processes isolated." }, { eyebrow: "STORAGE", title: "Files", body: "Organise, locate, protect and buffer data." }, { eyebrow: "I/O", title: "Devices", body: "Coordinate access through drivers and queues." }]} /></Slide> },
-    { time: "6 min", focus: "Explain how useful CPU work continues during I/O waits.", prompt: "Trace what happens after Process A requests a disk read.", source: "Coursebook §20.01–20.03 pp.368–371.", content: <Slide number="04" eyebrow="MAXIMISE CPU USE" sourceLabel="TEXTBOOK pp.368–371" syllabusLabel="16.1 · RESOURCES" title="A blocked process releases the CPU to a ready process." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "PROCESS A", title: "Requests disk I/O", body: "Cannot continue until data arrives." }, { eyebrow: "OS", title: "Marks A blocked", body: "A leaves the processor." }, { eyebrow: "SCHEDULER", title: "Selects ready B", body: "The CPU resumes useful work." }, { eyebrow: "INTERRUPT", title: "I/O completes", body: "A returns to ready." }]} /></Slide> },
-    { time: "6 min", focus: "Connect user-facing actions to hidden low-level work.", prompt: "What hardware detail is hidden by Save, Print and Play?", source: "Coursebook §20.05 p.375; syllabus wording on UI abstraction.", content: <Slide number="05" eyebrow="THE UI AS ABSTRACTION" sourceLabel="TEXTBOOK p.375" syllabusLabel="16.1 · HIDE COMPLEXITY" title="Users request outcomes—not register transfers or device signals." className="a2-slide a2-at-slide"><CompareTable headers={["User action", "What the interface hides"]} rows={[["Save report.docx", "disk blocks, addresses, buffering and write commands"], ["Print 20 copies", "device protocol, spooling, interrupts and status codes"], ["Open camera", "driver commands, memory buffers and sensor timing"], ["Move a window", "graphics memory, coordinates and display refresh"]]} /></Slide> },
-    { time: "6 min", focus: "Separate interface, system call and driver roles.", prompt: "Which layer is device-specific?", source: "Coursebook §20.01–20.02 pp.368–370.", content: <Slide number="06" eyebrow="CONTROLLED PATH TO HARDWARE" sourceLabel="TEXTBOOK pp.368–370" syllabusLabel="16.1 · OS SERVICES" title="Applications reach devices through controlled OS services." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "USER", title: "Chooses Print" }, { eyebrow: "APPLICATION", title: "Requests an OS service", code: "system call" }, { eyebrow: "KERNEL", title: "Checks and coordinates" }, { eyebrow: "DRIVER", title: "Issues device commands", code: "printer-specific" }]} /></Slide> },
-    { time: "6 min", focus: "Distinguish stored code from an executing instance.", prompt: "Can two processes come from the same program?", source: "Coursebook §20.03 p.370.", content: <Slide number="07" eyebrow="PROGRAM ≠ PROCESS" sourceLabel="TEXTBOOK p.370" syllabusLabel="16.1 · PROCESS" title="A process is a program in execution with a current context." className="a2-slide a2-at-slide"><CompareTable headers={["Program", "Process"]} rows={[["stored instructions", "instructions currently being executed"], ["passive file on storage", "active entity managed by the OS"], ["one code base", "its own state, data and resources"], ["example: browser executable", "example: each running browser instance/tab workload"]]} /></Slide> },
-    { time: "6 min", focus: "Explain multi-tasking without claiming simultaneous execution on one core.", prompt: "What changes at each context switch?", source: "Coursebook §20.03 pp.370–371.", content: <Slide number="08" eyebrow="MULTI-TASKING" sourceLabel="TEXTBOOK pp.370–371" syllabusLabel="16.1 · PROCESS MANAGEMENT" title="Rapid CPU sharing makes several processes appear concurrent." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "SHARE", title: "CPU time", body: "Only a running process uses one core at an instant." }, { eyebrow: "SAVE", title: "Context", body: "Register values and execution position are preserved." }, { eyebrow: "SWITCH", title: "Ready process", body: "The scheduler and dispatcher resume another process." }]} /></Slide> },
-    { time: "6 min", focus: "Define all three current-syllabus process states.", prompt: "Ready and blocked both wait—what is the exact difference?", source: "Syllabus p.35; coursebook pp.370–371 uses waiting for blocked.", content: <Slide number="09" eyebrow="THREE REQUIRED STATES" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · RUNNING / READY / BLOCKED" title="The reason for waiting determines the state." className="a2-slide a2-at-slide"><ConceptCards items={[{ eyebrow: "RUNNING", title: "Has the CPU", body: "Instructions are currently executing." }, { eyebrow: "READY", title: "Waits for CPU", body: "Able to run as soon as selected." }, { eyebrow: "BLOCKED", title: "Waits for event", body: "Cannot continue until I/O/resource/event completes." }]} /></Slide> },
-    { time: "6 min", focus: "Trace only valid transitions among required states.", prompt: "Point to the one transition that never occurs directly.", source: "Coursebook §20.03 pp.370–372; current syllabus uses blocked rather than waiting.", content: <Slide number="10" eyebrow="PROCESS STATE MODEL" sourceLabel="TEXTBOOK pp.370–372" syllabusLabel="16.1 · STATE TRANSITIONS" title="Events—not elapsed time alone—move a process between states." className="a2-slide a2-at-slide"><ProcessStateDiagram /></Slide> },
-    { time: "7 min", focus: "Explain ready-to-running and running-to-ready transitions.", prompt: "Which transition is dispatch, and which is pre-emption?", source: "Coursebook pp.370–372.", content: <Slide number="11" eyebrow="CPU-SIDE TRANSITIONS" sourceLabel="TEXTBOOK pp.370–372" syllabusLabel="16.1 · PROCESS STATES" title="Dispatch grants the CPU; pre-emption removes it without blocking." className="a2-slide a2-at-slide"><CompareTable headers={["Transition", "Trigger", "Meaning"]} rows={[["ready → running", "scheduler selects; dispatcher restores context", "process receives CPU"], ["running → ready", "time slice expires", "still able to run"], ["running → ready", "higher-priority work / interrupt", "pre-empted, not waiting for I/O"]]} /></Slide> },
-    { time: "7 min", focus: "Explain event-side transitions and the mandatory ready queue.", prompt: "Why is I/O completion not blocked-to-running?", source: "Syllabus p.35; coursebook pp.370–371.", content: <Slide number="12" eyebrow="EVENT-SIDE TRANSITIONS" sourceLabel="SYLLABUS p.35" syllabusLabel="16.1 · PROCESS STATES" title="Completing an event makes a process eligible—not selected." className="a2-slide a2-at-slide"><FlowStrip steps={[{ eyebrow: "RUNNING", title: "Requests input" }, { eyebrow: "BLOCKED", title: "Waits; cannot execute" }, { eyebrow: "EVENT", title: "Input arrives" }, { eyebrow: "READY", title: "Queues for CPU" }]} /></Slide> },
-    { time: "7 min", focus: "Correct high-frequency vocabulary traps.", prompt: "Students repair each unsafe sentence aloud.", source: "Syllabus 16.1 and coursebook terminology reconciliation.", content: <Slide number="13" eyebrow="EXAM LANGUAGE CLINIC" sourceLabel="SYLLABUS 16.1" syllabusLabel="16.1 · PRECISION" title="Waiting for CPU is ready; waiting for an event is blocked." className="a2-slide a2-at-slide"><CompareTable headers={["Unsafe statement", "Exam-safe correction"]} rows={[["Ready means executing.", "Running means executing; ready means eligible but waiting for CPU."], ["Blocked means crashed.", "Blocked means waiting for a required event/resource."], ["A program is a process.", "A process is an executing instance of a program."], ["The UI makes it easy.", "Name the hidden hardware or OS complexity."]]} /></Slide> },
-    { time: "8 min", focus: "Apply current process-state vocabulary to an authentic exam pattern.", prompt: "Name the state first, then justify it with the event.", source: "Adapted from Cambridge 9618/31 O/N 2023 Q7.", content: <Slide number="14" eyebrow="PAST PAPER PRACTICE" sourceLabel="9618/31 O/N 2023 · Q7" syllabusLabel="16.1 · 5 MARKS" title="A state answer needs both a name and a cause." className="a2-slide a2-paper a2-at-slide"><ExamPractice reference="9618/31 O/N 2023 · Q7 · ADAPTED" marks={5} prompt={<p>A running process reaches the end of its time slice. State its next state. Then explain the transitions caused by an I/O request and by I/O completion. [5]</p>} answer={<ul><li>Time slice ends: running → ready; it remains able to run but waits for CPU. [2]</li><li>I/O request: running → blocked because it cannot continue yet. [2]</li><li>I/O completion: blocked → ready. [1]</li></ul>} /></Slide> },
-    { time: "5 min", focus: "Retrieve the OS-process model in four statements.", prompt: "Students give one hidden complexity and one valid transition.", source: "Syllabus 16.1 synthesis; coursebook Chapter 20 pp.368–375.", content: <Slide number="15" eyebrow="EXIT TICKET" sourceLabel="TEXTBOOK Ch20 · SYLLABUS p.35" syllabusLabel="16.1 · CHECKPOINT" title="The OS allocates, abstracts, schedules and protects." className="a2-slide a2-exit a2-at-slide"><section className="a2-exit-grid"><article><span>RESOURCE</span><p>Share finite hardware efficiently.</p></article><article><span>ABSTRACTION</span><p>Hide low-level hardware detail.</p></article><article><span>PROCESS</span><p>A program currently executing.</p></article><article><span>R / R / B</span><p>Running, ready and blocked.</p></article></section><div className="homework-callout"><b>HOMEWORK 17</b><span>30 marks · OS resources, UI and process states</span><strong>45 min</strong></div></Slide> },
-  ];
-
-  return <A2TheoryLesson lessonNumber="17" title="OS resources, processes and states" syllabusLabel="SYLLABUS 16.1" sourceLabel="TEXTBOOK Ch20 · pp.368–375" slides={slides} homeworkSections={homeworkSections} sourceSummary="Official 2027–2029 syllabus 16.1 p.35 · endorsed coursebook Chapter 20 printed pp.368–375 · verified 2023 Paper 3 question and mark scheme" sourceDetail="The lesson treats the OS as a resource manager, makes UI abstraction concrete, and uses only the current-syllabus running, ready and blocked state model. The coursebook term waiting is explicitly mapped to blocked." />;
+  return <PaperThreeLesson spec={spec} />;
 }

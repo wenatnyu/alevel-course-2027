@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import "../../a2-lessons.css";
-import "../a2-data-representation.css";
-import "../a2-advanced-theory.css";
 import A2Lesson29Client from "./a2-lesson-29-client";
 
 const title = "A2 Computer Science · Lesson 29";
-const description = "A 90-minute Cambridge 9618 lesson on serial, sequential and random file processing, record operations and exception handling.";
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/as-course-2027/";
+const description = "Cambridge 9618 section 20.2 covers serial, sequential and random file processing and exception handling. Practise Paper 3 pseudocode and Paper 4 Python.";
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wenatnyu.github.io/alevel-course-2027/";
 const siteUrl = configuredSiteUrl.endsWith("/") ? configuredSiteUrl : `${configuredSiteUrl}/`;
 const lessonUrl = new URL("a2/lesson-29/", siteUrl).toString();
 export const dynamic = "force-static";
