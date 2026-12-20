@@ -96,7 +96,7 @@ const spec = {
         { label: "Host", text: "Which OS controls the physical devices?" },
         { label: "Guest", text: "Which OS runs the old application?" },
       ],
-      answer: "The host OS manages physical resources and runs the VM software. The guest OS runs inside the VM and controls the virtual devices that its applications use.",
+      answer: ["The host OS manages physical resources and runs the VM software.", "The guest OS runs inside the VM and controls the virtual devices that its applications use."],
     },
     {
       source: "9618/31 M/J 2022 · Q6",
@@ -106,7 +106,7 @@ const spec = {
         { label: "Benefits", text: "What can the team try without buying a machine?" },
         { label: "Limitation", text: "What can the VM fail to reproduce?" },
       ],
-      answer: "The team can test configurations without buying each machine. An isolated guest can be restarted after a crash while the team continues using the host. A new device may lack a virtual equivalent, so a test on the real hardware is still needed.",
+      answer: ["The team can test configurations without buying each machine.", "An isolated guest can be restarted after a crash while the team continues using the host.", "A new device may lack a virtual equivalent, so a test on the real hardware is still needed."],
     },
   ],
   exit: [
@@ -140,19 +140,19 @@ const spec = {
           {
             marks: 2,
             prompt: "Describe a system virtual machine.",
-            answer: "Software on a host emulates computer hardware, providing an environment in which a guest operating system can run.",
+            answer: ["Software on the host emulates computer hardware.", "A guest operating system runs in that environment."],
             source: "9618/32 O/N 2022 Q5, definition",
           },
           {
             marks: 3,
             prompt: "Explain the roles of the host and guest operating systems when running a VM.",
-            answer: "The host controls physical devices and runs the VM software. The guest runs inside the VM, controlling virtual devices and supporting applications.",
+            answer: ["The host controls physical devices and runs the VM software.", "The guest runs inside the VM, controlling virtual devices and supporting applications."],
             source: "9618/32 M/J 2024 Q9(b)",
           },
           {
             marks: 5,
             prompt: "A guest saves a photo. Trace the request from the photo editor to the physical SSD. Explain why the guest can see a disk of a different size.",
-            answer: "The editor requests a save from the guest OS. The guest writes to a virtual disk. The VM maps that write to a host file. The host writes to the SSD. The virtual disk size is configured independently of the total SSD size.",
+            answer: ["The editor requests a save from the guest OS.", "The guest writes to a virtual disk.", "The VM maps that write to a host file.", "The host writes to the SSD.", "The virtual disk size is configured independently of the total SSD size."],
           },
         ],
       },
@@ -164,18 +164,18 @@ const spec = {
           {
             marks: 4,
             prompt: "Outline two benefits and two limitations of using virtual machines.",
-            answer: "Two guest systems can share one computer, reducing purchases. An old OS can support a legacy app. Extra processing can slow the guest. Some specialist devices cannot be reproduced.",
+            answer: ["Two guest systems can share one computer, reducing purchases.", "An old OS can support a legacy app.", "Extra processing can slow the guest.", "Some specialist devices cannot be reproduced."],
             source: "9618/32 M/J 2024 Q9(a)",
           },
           {
             marks: 3,
             prompt: "A school tests an update in a VM. Explain how isolation and a saved copy help if the update fails.",
-            answer: "The failure is usually contained in the guest. The host can remain usable. Restoring the saved guest state rolls the test system back.",
+            answer: ["The failure is usually contained in the guest.", "The host can remain usable.", "Restoring the saved guest state rolls the test system back."],
           },
           {
             marks: 3,
             prompt: "Three busy VMs share one laptop. Explain a performance risk and suggest one practical change.",
-            answer: "The VMs compete for limited CPU time or RAM, so tasks may slow down. Stop an idle VM or provide additional suitable resources.",
+            answer: ["The VMs compete for limited CPU time or RAM, so tasks may slow down.", "Stop an idle VM or provide additional suitable resources."],
           },
         ],
       },
@@ -187,13 +187,13 @@ const spec = {
           {
             marks: 6,
             prompt: "A VM emulates a planned computer system. Describe two benefits and one limitation of this approach.",
-            answer: "Test different virtual hardware configurations without buying several machines. Run the required OS without replacing the host OS. A new physical device may lack an equivalent virtual device, so that part of the system still needs real hardware.",
+            answer: ["Test different virtual hardware configurations without buying several machines.", "Run the required OS without replacing the host OS.", "A new physical device may lack an equivalent virtual device, so that part of the system still needs real hardware."],
             source: "9618/31 M/J 2022 Q6",
           },
           {
             marks: 4,
             prompt: "A team needs to check a program’s output and measure its exact speed on a new device. Explain whether a hosted VM is adequate for each task.",
-            answer: "Functional output can be checked if the guest accurately supports the program. Speed can be distorted by virtualisation overhead and shared resources. Confirm it on the new device.",
+            answer: ["Functional output can be checked if the guest accurately supports the program.", "Speed can be distorted by virtualisation overhead and shared resources.", "Confirm it on the new device."],
           },
         ],
       },

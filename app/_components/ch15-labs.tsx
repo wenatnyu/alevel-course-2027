@@ -255,6 +255,10 @@ const maps: { rows: string[]; axes: [string, string]; groups: Loop[]; notes: str
   { rows: ["1110", "1110", "0000", "0000"], axes: ["CD", "AB"], groups: [[0,0,2,2],[1,0,2,2]],
     notes: ["There are six 1s. Can two groups of four cover them?", "The first group keeps A and C at 0. It contributes A′·C′.", "The second keeps B = 1 and C = 0. X = A′·C′ + B·C′."] },
 ];
+export function MapExample() {
+  return <MapFigure {...maps[0]} title="The right block gives B. The two outer cells of row 0 form a second group, A prime AND C prime." />;
+}
+
 function MapLab() {
   const [mode, setMode] = useState(0);
   const [step, setStep] = useState(0);

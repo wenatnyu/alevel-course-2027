@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Sequence } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -50,24 +51,79 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Security, privacy and integrity", subtitle: "Apply each term to a specific incident", marks: 10,
     questions: [
-      { id: "l29-1", marks: 3, lines: 3, prompt: <><b>Define data security, data privacy and data integrity.</b></>, answer: <p><strong>Security</strong> is the protection of systems/data from unauthorised access, loss, damage or disruption. <strong>Privacy</strong> is control over authorised collection, access, use and disclosure of personal data. <strong>Integrity</strong> means data remains complete, accurate, consistent and unaltered without authorisation. <em>[1 each]</em></p> },
-      { id: "l29-2", marks: 3, lines: 3, prompt: <><b>Explain why a hospital must protect both its data and its computer system.</b></>, answer: <p>Patient data must remain confidential/accurate so treatment and legal decisions use trustworthy information. The system must remain available so staff can retrieve records and operate connected services. A breach or outage could harm patients and damage trust. <em>[3 relevant linked points]</em></p> },
-      { id: "l29-3", marks: 4, lines: 4, prompt: <><b>Identify the asset, vulnerability, threat and impact in this incident.</b><p>An unpatched laptop is infected and examination files are deleted.</p></>, answer: <p><strong>Asset:</strong> examination files/laptop. <strong>Vulnerability:</strong> missing security patch. <strong>Threat:</strong> malware/attacker exploiting the weakness. <strong>Impact:</strong> files lost, work interrupted or results delayed. <em>[1 each]</em></p> },
+      { id: "l29-1", marks: 3, lines: 3, prompt: <><b>Define data security, data privacy and data integrity.</b></>, answer: (
+        <MarkPoints>
+          <li><strong>Security</strong> is the protection of systems/data from unauthorised access, loss, damage or disruption. <em>[1]</em></li>
+          <li><strong>Privacy</strong> is control over authorised collection, access, use and disclosure of personal data. <em>[1]</em></li>
+          <li><strong>Integrity</strong> means data remains complete, accurate, consistent and unaltered without authorisation. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l29-2", marks: 3, lines: 3, prompt: <><b>Explain why a hospital must protect both its data and its computer system.</b></>, answer: (
+        <MarkPoints note="3 relevant linked points">
+          <li>Patient data must remain confidential/accurate so treatment and legal decisions use trustworthy information.</li>
+          <li>The system must remain available so staff can retrieve records and operate connected services.</li>
+          <li>A breach or outage could harm patients and damage trust.</li>
+        </MarkPoints>
+      ) },
+      { id: "l29-3", marks: 4, lines: 4, prompt: <><b>Identify the asset, vulnerability, threat and impact in this incident.</b><p>An unpatched laptop is infected and examination files are deleted.</p></>, answer: (
+        <MarkPoints>
+          <li><strong>Asset:</strong> examination files/laptop. <em>[1]</em></li>
+          <li><strong>Vulnerability:</strong> missing security patch. <em>[1]</em></li>
+          <li><strong>Threat:</strong> malware/attacker exploiting the weakness. <em>[1]</em></li>
+          <li><strong>Impact:</strong> files lost, work interrupted or results delayed. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Recognise the route", subtitle: "Five threats named by syllabus 6.1", marks: 10,
     questions: [
-      { id: "l29-4", marks: 4, lines: 4, prompt: <><b>Compare a virus with spyware.</b></>, answer: <p>Both are malicious programs that may run without the user&apos;s knowledge. A <strong>virus</strong> attaches to a host program and replicates when executed. It may corrupt files. <strong>Spyware</strong> secretly monitors activity or records data and sends it to another party; replication is not its defining feature. <em>[2 shared features and 2 contrasting behaviours]</em></p> },
-      { id: "l29-5", marks: 4, lines: 4, prompt: <><b>Explain one similarity and one difference between phishing and pharming.</b></>, answer: <p>Both imitate a trusted organisation/site to obtain personal or financial data. <strong>Phishing</strong> usually sends a deceptive message that persuades the user to click, reply or enter data. <strong>Pharming</strong> redirects the user to a fake site even when the correct address is requested. <em>[2 + 2]</em></p> },
-      { id: "l29-6", marks: 2, lines: 2, prompt: <><b>State what makes a person a hacker in a security context and give one possible impact.</b></>, answer: <p>In this context a hacker seeks unauthorised access to a computer or its data. An impact could be theft, alteration/deletion of data, service disruption or disclosure. <em>[1 + 1]</em></p> },
+      { id: "l29-4", marks: 4, lines: 4, prompt: <><b>Compare a virus with spyware.</b></>, answer: (
+        <MarkPoints note="2 shared features and 2 contrasting behaviours">
+          <li>Both are malicious programs that may run without the user&apos;s knowledge.</li>
+          <li>A <strong>virus</strong> attaches to a host program and replicates when executed.</li>
+          <li>It may corrupt files.</li>
+          <li><strong>Spyware</strong> secretly monitors activity or records data and sends it to another party</li>
+          <li>Replication is not its defining feature.</li>
+        </MarkPoints>
+      ) },
+      { id: "l29-5", marks: 4, lines: 4, prompt: <><b>Explain one similarity and one difference between phishing and pharming.</b></>, answer: (
+        <MarkPoints>
+          <li><strong>Similarity.</strong> Both imitate a trusted organisation or website to obtain personal or financial data. <em>[2]</em></li>
+          <li><strong>Difference.</strong> Phishing uses a deceptive message to persuade the user to click, reply or enter data. Pharming redirects a user to a fake site even when they request the correct address. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l29-6", marks: 2, lines: 2, prompt: <><b>State what makes a person a hacker in a security context and give one possible impact.</b></>, answer: (
+        <MarkPoints>
+          <li>In this context a hacker seeks unauthorised access to a computer or its data. <em>[1]</em></li>
+          <li>An impact could be theft, alteration/deletion of data, service disruption or disclosure. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 application", subtitle: "Use precise contrasts, then diagnose a scenario", marks: 10,
     questions: [
-      { id: "l29-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>(a) Explain the difference between security and integrity. [2]</b><p>(b) Give two similarities and one difference between spyware and a virus. [3]</p><p className="question-source">Adapted from 9618/11 O/N 2021 Q2(a), Q2(c)</p></>, answer: <p><strong>Security:</strong> protection against loss/corruption or unauthorised access; <strong>integrity:</strong> data remains accurate/consistent. Both spyware and viruses are malicious and may run hidden; a virus replicates and may damage files, whereas spyware monitors/records and exports information. <em>[2 + 3]</em></p> },
-      { id: "l29-8", marks: 5, lines: 5, prompt: <><b>A student types the bank&apos;s correct web address but reaches a convincing fake page. Later, login details are stolen.</b><p>Identify the threat and explain how the incident could affect the student.</p></>, answer: <p>The threat is <strong>pharming</strong>. Malicious changes redirect the request to a fake site; the page imitates the bank; the user submits credentials; the attacker captures them and can access the account, causing financial loss and loss of privacy. <em>[1 identification + up to 4 linked steps]</em></p> },
+      { id: "l29-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>(a) Explain the difference between security and integrity. [2]</b><p>(b) Give two similarities and one difference between spyware and a virus. [3]</p><p className="question-source">Adapted from 9618/11 O/N 2021 Q2(a), Q2(c)</p></>, answer: (
+        <><MarkPoints note="(a) Security and integrity · 2 marks">
+          <li><strong>Security</strong> protects data against loss, corruption or unauthorised access.</li>
+          <li><strong>Integrity</strong> means that data remains accurate and consistent.</li>
+        </MarkPoints>
+        <MarkPoints note="(b) Spyware and viruses · 3 marks">
+          <li>Both are malicious programs.</li>
+          <li>Both can run without the user noticing.</li>
+          <li>A virus replicates and may damage files. Spyware monitors and records activity and sends the information elsewhere.</li>
+        </MarkPoints></>
+      ) },
+      { id: "l29-8", marks: 5, lines: 5, prompt: <><b>A student types the bank&apos;s correct web address but reaches a convincing fake page. Later, login details are stolen.</b><p>Identify the threat and explain how the incident could affect the student.</p></>, answer: (
+        <MarkPoints note="1 mark for identification and up to 4 for linked steps">
+          <li>The threat is <strong>pharming</strong>.</li>
+          <li>Malicious changes redirect the request to a fake site</li>
+          <li>The page imitates the bank</li>
+          <li>The user submits credentials</li>
+          <li>The attacker captures them and can access the account, causing financial loss and loss of privacy.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -313,7 +369,13 @@ export default function Lesson29Client() {
       challenge={{
         id: "l29-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> Give one example where data privacy is breached but data integrity remains intact, and one where integrity is breached without public disclosure.</p>,
-        answer: <p><strong>Privacy only:</strong> an unauthorised employee reads an accurate record but does not alter it. <strong>Integrity only:</strong> an authorised interface accidentally records an incorrect mark, but nobody outside the authorised group sees it. The examples show that viewing/disclosure and trustworthiness are separate properties.</p>
+        answer: (
+          <MarkPoints>
+            <li><strong>Privacy only:</strong> an unauthorised employee reads an accurate record but does not alter it.</li>
+            <li><strong>Integrity only:</strong> an authorised interface accidentally records an incorrect mark, but nobody outside the authorised group sees it.</li>
+            <li>The examples show that viewing/disclosure and trustworthiness are separate properties.</li>
+          </MarkPoints>
+        )
       }}
     />
   );

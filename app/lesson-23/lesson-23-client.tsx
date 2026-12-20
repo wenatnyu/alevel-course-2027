@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, DataPath, Steps } from "../_components/asm-tools";
 import "../_components/reading.css";
 import "../_components/asm-reading.css";
@@ -149,12 +150,28 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l23-1", marks: 5, lines: 4,
         prompt: <><b>Give one valid opcode for each instruction group.</b><p>Data movement · input/output · arithmetic · compare · conditional/unconditional jump</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>Examples: <b>data movement</b> LDM/LDD/LDI/LDX/LDR/MOV/STO; <b>I/O</b> IN/OUT; <b>arithmetic</b> ADD/SUB/INC/DEC; <b>compare</b> CMP/CMI; <b>jump</b> JMP/JPE/JPN. <em>[1 suitable opcode per group]</em></p>,
+        answer: (
+          <MarkPoints note="1 suitable opcode per group">
+            <li><b>data movement</b> LDM/LDD/LDI/LDX/LDR/MOV/STO</li>
+            <li><b>I/O</b> IN/OUT</li>
+            <li><b>arithmetic</b> ADD/SUB/INC/DEC</li>
+            <li><b>compare</b> CMP/CMI</li>
+            <li><b>jump</b> JMP/JPE/JPN.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l23-2", marks: 5, lines: 5,
         prompt: <><b>State the effect of each instruction.</b><p>LDM #7 · LDI 20 · STO 31 · CMP #0 · JPN LOOP</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>LDM #7:</b> ACC←7. <b>LDI 20:</b> ACC←M[M[20]]. <b>STO 31:</b> M[31]←ACC. <b>CMP #0:</b> compare ACC with 0 without changing ACC. <b>JPN LOOP:</b> jump to LOOP if the previous comparison was false. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>LDM #7:</b> ACC←7. <em>[1]</em></li>
+            <li><b>LDI 20:</b> ACC←M[M[20]]. <em>[1]</em></li>
+            <li><b>STO 31:</b> M[31]←ACC. <em>[1]</em></li>
+            <li><b>CMP #0:</b> compare ACC with 0 without changing ACC. <em>[1]</em></li>
+            <li><b>JPN LOOP:</b> jump to LOOP if the previous comparison was false. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -164,17 +181,37 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l23-3", marks: 3, lines: 5,
         prompt: <><b>M[10]=12, M[11]=11, M[12]=10, M[13]=22, M[14]=22.</b><pre className="asm-source">100 LDD 10{"\n"}101 ADD 12{"\n"}102 STO 11{"\n"}103 CMP 14{"\n"}104 JPE 107{"\n"}105 INC ACC{"\n"}106 JMP 101{"\n"}107 STO 10{"\n"}108 END</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/12 M/J 2025 · Q7(a)(i)</p></>,
-        answer: <p>Trace-table addresses before END: <b>100, 101, 102, 103, 104, 107</b>. State changes: 100 ACC=12; 101 ACC=22; 102 M[11]=22; 107 M[10]=22. CMP finds 22=22, so JPE takes the branch and execution then reaches END. <em>[3 shaded trace sections in the published scheme]</em></p>,
+        answer: (
+          <MarkPoints note="3 shaded trace sections in the published scheme">
+            <li>Trace-table addresses before END: <b>100, 101, 102, 103, 104, 107</b>.</li>
+            <li>State changes: 100 ACC=12; 101 ACC=22; 102 M[11]=22; 107 M[10]=22.</li>
+            <li>CMP finds 22=22, so JPE takes the branch and execution then reaches END.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l23-4", marks: 4, lines: 5,
         prompt: <><b>M[80]=10, M[81]=8, M[82]=80, M[83]=81.</b><pre className="asm-source">{indirect.code.map((line, i) => (indirect.start + i) + "  " + line).join("\n")}</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/11 M/J 2025 · Q8(a)</p></>,
-        answer: <p>Executed before END · <b>200, 201, 202, 203, 204, 205, 206, 207, 208, 210</b>. The published table omits the untaken jump at 205. Changes: ACC 8→9; M[83]=9; indirect load gives ACC=M[M[82]]=M[80]=10; compare with 9 is false; LDD 83 gives ACC=9; ADD #10 gives ACC=19; M[81]=19. Instruction 209 is skipped; execution then reaches END. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Executed before END · <b>200, 201, 202, 203, 204, 205, 206, 207, 208, 210</b>.</li>
+            <li>The published table omits the untaken jump at 205.</li>
+            <li>Changes: ACC 8→9; M[83]=9; indirect load gives ACC=M[M[82]]=M[80]=10; compare with 9 is false; LDD 83 gives ACC=9; ADD #10 gives ACC=19; M[81]=19.</li>
+            <li>Instruction 209 is skipped; execution then reaches END.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l23-5", marks: 3, lines: 5,
         prompt: <><b>M[50]=47, M[51]=48, M[52]=49, M[53]=50.</b><pre className="asm-source">{loop.code.map((line, i) => (loop.start + i) + "  " + line).join("\n")}</pre><p>Trace the program.</p><p className="question-source">Adapted from 9618/13 M/J 2025 · Q5(a)(i)</p></>,
-        answer: <p>Executed before END · <b>500, 501, 502, 503, 504, 501, 502, 503, 505, 506, 507</b>. The published table omits the first 503 because the jump is not taken. ACC becomes 50, then 49; comparison with M[51]=48 is false, so it loops. ACC becomes 48; comparison is true; M[50]=48; ACC becomes 38; M[51]=38; execution then reaches END. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Executed before END · <b>500, 501, 502, 503, 504, 501, 502, 503, 505, 506, 507</b>.</li>
+            <li>The published table omits the first 503 because the jump is not taken.</li>
+            <li>ACC becomes 50, then 49; comparison with M[51]=48 is false, so it loops.</li>
+            <li>ACC becomes 48; comparison is true; M[50]=48; ACC becomes 38; M[51]=38; execution then reaches END.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -184,12 +221,27 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l23-6", marks: 3, lines: 3,
         prompt: <><b>Name the groups for a memory load, a register increment and a jump.</b><p className="question-source">Adapted from 9618/13 O/N 2025 · Q6(c)</p></>,
-        answer: <p><b>Data movement · arithmetic operations · conditional and unconditional jump instructions.</b> <em>[1 each—the three accepted groups in the published scheme]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for each accepted instruction group">
+            <li>Data movement</li>
+            <li>Arithmetic operations</li>
+            <li>Conditional and unconditional jump instructions.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l23-7", marks: 7, lines: 5,
         prompt: <><b>M[20]=3, M[21]=1 and M[22]=0. Trace this countdown.</b><pre className="asm-source">100 LDD 20{"\n"}101 SUB 21{"\n"}102 STO 20{"\n"}103 CMP 22{"\n"}104 JPE 107{"\n"}105 JMP 100{"\n"}107 END</pre><p>Give the executed-address pattern, all changes to ACC/M[20], the number of SUB executions and the program’s effect.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>First cycle: ACC 3→2, M[20]→2; compare false, jump to 100. Second: ACC 2→1, M[20]→1; loop. Third: ACC 1→0, M[20]→0; comparison true, jump to 107. Pattern is <b>100–105 twice, then 100–104 and 107</b>. SUB executes <b>three</b> times. The program repeatedly decreases M[20] until it is zero. <em>[7]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>First cycle: ACC 3→2, M[20]→2; compare false, jump to 100.</li>
+            <li>Second: ACC 2→1, M[20]→1; loop.</li>
+            <li>Third: ACC 1→0, M[20]→0; comparison true, jump to 107.</li>
+            <li>Pattern is <b>100–105 twice, then 100–104 and 107</b>.</li>
+            <li>SUB executes <b>three</b> times.</li>
+            <li>The program repeatedly decreases M[20] until it is zero.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -208,7 +260,13 @@ const homework = (
     challenge={{
       id: "l23-challenge",
       prompt: <p>Explain how a trace reveals an infinite loop without running forever.</p>,
-      answer: <p>Identify a repeated machine state at the same instruction address. Look for the same registers, memory contents and comparison result. Once that state repeats with no external input, the execution cycle will repeat indefinitely.</p>,
+      answer: (
+        <MarkPoints>
+          <li>Identify a repeated machine state at the same instruction address.</li>
+          <li>Look for the same registers, memory contents and comparison result.</li>
+          <li>Once that state repeats with no external input, the execution cycle will repeat indefinitely.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );
@@ -372,7 +430,11 @@ export default function Lesson23Client() {
           <p className="reading-question">M[30] holds 0. Give the addresses executed before END, the successive ACC values and the final value in M[30]. <strong>[3]</strong></p>
           <pre>{`10  LDM #2\n11  DEC ACC\n12  CMP #0\n13  JPN 11\n14  STO 30\n15  END`}</pre>
           <Reveal id="exit" visible={revealed.has("exit")} onToggle={toggleReveal} label="mark scheme">
-            <p>Addresses <strong>10, 11, 12, 13, 11, 12, 13, 14</strong> [1]. ACC changes from 2 to 1 to 0 [1]. M[30] ends at 0 [1].</p>
+            <MarkPoints>
+              <li>Addresses → <strong>10, 11, 12, 13, 11, 12, 13, 14</strong> <em>[1]</em></li>
+              <li>ACC changes from 2 to 1 to 0. <em>[1]</em></li>
+              <li>M[30] ends at 0. <em>[1]</em></li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 23 · 20 core marks · 10 optional marks</p>
         </article>

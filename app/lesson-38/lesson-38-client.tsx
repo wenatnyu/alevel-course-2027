@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choose, Dependency, Relation } from "../_components/model-diagrams";
 import "../_components/reading.css";
 import "../_components/model-reading.css";
@@ -92,17 +93,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l38-1", marks: 3, lines: 3,
         prompt: <><b>State the conditions for a relation to be in 3NF.</b></>,
-        answer: <p>Each field is atomic and there are no repeating groups (1NF). Every non-key field depends on the whole key (2NF). No non-key field depends on another non-key field (3NF). <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Each field is atomic and there are no repeating groups (1NF).</li>
+            <li>Every non-key field depends on the whole key (2NF).</li>
+            <li>No non-key field depends on another non-key field (3NF).</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-2", marks: 3, lines: 3,
         prompt: <><b>Distinguish partial dependency from transitive dependency.</b></>,
-        answer: <p>A partial dependency is a non-key attribute depending on only part of a composite key and is removed for 2NF. A transitive dependency is a non-key attribute depending on another non-key attribute rather than directly on the primary key and is removed for 3NF. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A partial dependency is a non-key attribute depending on only part of a composite key and is removed for 2NF.</li>
+            <li>A transitive dependency is a non-key attribute depending on another non-key attribute rather than directly on the primary key and is removed for 3NF.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-3", marks: 4, lines: 5,
         prompt: <><b>Each employee belongs to one department. DepartmentID determines its name. Normalise EMPLOYEE(<u>EmployeeID</u>, EmployeeName, DepartmentID, DepartmentName) to 3NF.</b></>,
-        answer: <p>EMPLOYEE(<u>EmployeeID</u>, EmployeeName, DepartmentID) and DEPARTMENT(<u>DepartmentID</u>, DepartmentName). EMPLOYEE.DepartmentID is a foreign key referencing DEPARTMENT.DepartmentID. DepartmentName is moved because EmployeeID → DepartmentID → DepartmentName is a transitive dependency. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>EMPLOYEE(<u>EmployeeID</u>, EmployeeName, DepartmentID) and DEPARTMENT(<u>DepartmentID</u>, DepartmentName).</li>
+            <li>EMPLOYEE.DepartmentID is a foreign key referencing DEPARTMENT.DepartmentID.</li>
+            <li>DepartmentName is moved because EmployeeID → DepartmentID → DepartmentName is a transitive dependency.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -112,17 +130,38 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l38-4", marks: 4, lines: 4,
         prompt: <><b>Explain four DBMS features that address file-based problems.</b></>,
-        answer: <p>Any four explained: central data management reduces incompatible copies; a data dictionary records structure/constraints; a logical schema separates the model from physical storage; integrity constraints maintain valid data/links; access rights/views restrict users; backup/recovery restores data; data modelling documents entities and relationships. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints note="Any four explained">
+            <li>Central data management reduces incompatible copies</li>
+            <li>a data dictionary records structure/constraints</li>
+            <li>a logical schema separates the model from physical storage</li>
+            <li>Integrity constraints maintain valid data/links</li>
+            <li>Access rights/views restrict users</li>
+            <li>Backup/recovery restores data</li>
+            <li>Data modelling documents entities and relationships.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-5", marks: 3, lines: 3,
         prompt: <><b>Define a data dictionary and give two examples of what it stores.</b></>,
-        answer: <p>A data dictionary stores metadata—data about the database structure. It may contain table/field names, data types, sizes, keys, relationships, validation rules, defaults, indexes, users/permissions or views. Definition plus any two items. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints note="Definition and any two examples">
+            <li>A data dictionary stores metadata about the database structure.</li>
+            <li>Examples include table or field names, data types, sizes, keys and relationships.</li>
+            <li>Other examples include validation rules, defaults, indexes, user permissions and views.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-6", marks: 3, lines: 3,
         prompt: <><b>Distinguish a developer interface from a query processor.</b></>,
-        answer: <p>The developer interface provides tools to create tables, forms and reports. The query processor executes a query such as a SQL search and returns the matching rows. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The developer interface provides tools to create tables, forms and reports.</li>
+            <li>The query processor executes a query such as a SQL search and returns the matching rows.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -132,17 +171,36 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l38-7", marks: 4, lines: 5,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Redesign these car-hire records in 3NF. Underline primary keys and mark foreign keys.</b><p>BOOKING(CarRegistration, StartDate, EndDate, CarModel, CarColour, CustomerFirstName)</p><p>CUSTOMER(CustomerFirstName, CustomerLastName, EmailAddress, TelephoneNumber)</p><p>One booking is for one car and one customer. Names may repeat. Keep all fields and add IDs where needed.</p><p className="question-source">Adapted from 9618/13 M/J 2023 Q4(c)</p></>,
-        answer: <p>CAR(<u>CarRegistration</u>, CarModel, CarColour); CUSTOMER(<u>CustomerID</u>, CustomerFirstName, CustomerLastName, EmailAddress, TelephoneNumber); BOOKING(<u>BookingID</u>, CarRegistration, CustomerID, StartDate, EndDate). CarRegistration and CustomerID in BOOKING are foreign keys. Marks reward three suitable tables, correct primary keys, both foreign keys in BOOKING and all fields placed correctly. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints note="Check the three tables, their primary keys, both foreign keys in BOOKING and the placement of all fields.">
+            <li>CAR(<u>CarRegistration</u>, CarModel, CarColour)</li>
+            <li>CUSTOMER(<u>CustomerID</u>, CustomerFirstName, CustomerLastName, EmailAddress, TelephoneNumber)</li>
+            <li>BOOKING(<u>BookingID</u>, CarRegistration, CustomerID, StartDate, EndDate)</li>
+            <li>CarRegistration and CustomerID in BOOKING are foreign keys.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-8", marks: 4, lines: 4,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe (i) a data dictionary and (ii) a query processor. Name (iii) a product-independent database model and (iv) the tool used to build tables, forms and reports.</b><p className="question-source">Adapted from 9618/12 M/J 2023 Q2(a)</p></>,
-        answer: <p><strong>Data dictionary:</strong> metadata/structure. <strong>Query processor:</strong> processes query conditions/SQL and returns results. <strong>Logical schema:</strong> implementation-independent logical database model. <strong>Developer interface:</strong> tools used to create database objects/interfaces such as tables, forms and reports. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Data dictionary:</strong> metadata/structure.</li>
+            <li><strong>Query processor:</strong> processes query conditions/SQL and returns results.</li>
+            <li><strong>Logical schema:</strong> implementation-independent logical database model.</li>
+            <li><strong>Developer interface:</strong> tools used to create database objects/interfaces such as tables, forms and reports.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l38-9", marks: 2, lines: 2,
         prompt: <><b>Explain two ways DBMS access rights protect data security.</b></>,
-        answer: <p>Rights can restrict which tables/fields/rows a user or group may view, and can separately restrict operations such as insert, update or delete. This applies least privilege and reduces unauthorised disclosure or modification. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Rights can restrict which tables/fields/rows a user or group may view, and can separately restrict operations such as insert, update or delete.</li>
+            <li>This applies least privilege and reduces unauthorised disclosure or modification.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -160,7 +218,13 @@ const homework = (
     challenge={{
       id: "l38-challenge",
       prompt: <p><Mark>CHALLENGE</Mark> Explain why a database can be in 3NF yet still need integrity constraints and backups.</p>,
-      answer: <p>3NF controls structural dependencies and reduces anomalies; it does not stop an invalid value, unauthorised update, hardware failure or accidental deletion. Domain/key/referential constraints protect validity, access rights protect authorised use, and backups support recovery.</p>,
+      answer: (
+        <MarkPoints>
+          <li>3NF controls structural dependencies and reduces anomalies</li>
+          <li>It does not stop an invalid value, unauthorised update, hardware failure or accidental deletion.</li>
+          <li>Domain/key/referential constraints protect validity, access rights protect authorised use, and backups support recovery.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );

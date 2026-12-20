@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choose, ER, Relation } from "../_components/model-diagrams";
 import "../_components/reading.css";
 import "../_components/model-reading.css";
@@ -102,17 +103,35 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l37-1", marks: 3, lines: 3,
         prompt: <><b>Distinguish one-to-one, one-to-many and many-to-many relationships.</b></>,
-        answer: <p>1:1 means one instance on each side can relate to at most one on the other. 1:M means one parent can relate to many child rows, while each child relates to one parent. M:M means many instances on each side can relate to many on the other and normally needs a link entity. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>1:1 means one instance on each side can relate to at most one on the other.</li>
+            <li>1:M means one parent can relate to many child rows, while each child relates to one parent.</li>
+            <li>M:M means many instances on each side can relate to many on the other and normally needs a link entity.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-2", marks: 4, lines: 4,
         prompt: <><b>Each student may join each club once. Explain how to replace the many-to-many STUDENT–CLUB relationship.</b></>,
-        answer: <p>Create MEMBERSHIP(<u>StudentID</u>, <u>ClubID</u>). These two foreign keys form one composite primary key. STUDENT and CLUB each have a one-to-many relationship with MEMBERSHIP. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Create MEMBERSHIP(<u>StudentID</u>, <u>ClubID</u>).</li>
+            <li>These two foreign keys form one composite primary key.</li>
+            <li>STUDENT and CLUB each have a one-to-many relationship with MEMBERSHIP.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-3", marks: 3, lines: 3,
         prompt: <><b>Describe three features that a complete logical E-R diagram should show.</b></>,
-        answer: <p>Named entities/tables; relationships with correct cardinality (1:1, 1:M or resolved M:M); and key attributes/foreign-key links where the notation requires them. Award one per valid feature. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Named entities or tables <em>[1]</em></li>
+            <li>Relationships with the correct cardinality (1:1, 1:M or resolved M:M) <em>[1]</em></li>
+            <li>Key attributes or foreign-key links where the notation requires them <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -122,17 +141,35 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l37-4", marks: 3, lines: 3,
         prompt: <><b>State the conditions for a relation to be in 1NF.</b></>,
-        answer: <p>Give each field one atomic value. Remove repeating groups, using a separate row for each occurrence. Choose a key that uniquely identifies each row. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Give each field one atomic value.</li>
+            <li>Remove repeating groups, using a separate row for each occurrence.</li>
+            <li>Choose a key that uniquely identifies each row.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-5", marks: 3, lines: 3,
         prompt: <><b>Define partial dependency and explain why it violates 2NF.</b></>,
-        answer: <p>A partial dependency exists when a non-key attribute depends on only part of a composite primary key. 2NF requires 1NF and every non-key attribute to depend on the whole primary key, so the partially dependent attribute belongs in a separate table. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A partial dependency exists when a non-key attribute depends on only part of a composite primary key.</li>
+            <li>2NF requires 1NF and every non-key attribute to depend on the whole primary key, so the partially dependent attribute belongs in a separate table.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-6", marks: 4, lines: 5,
         prompt: <><b>Each student has one name and each course one title. Normalise ENROLMENT(StudentID, StudentName, CourseID, CourseTitle) to 2NF. The primary key is (StudentID, CourseID).</b></>,
-        answer: <p>STUDENT(<u>StudentID</u>, StudentName); COURSE(<u>CourseID</u>, CourseTitle); ENROLMENT(<u>StudentID</u>, <u>CourseID</u>), with both ENROLMENT fields also foreign keys. StudentName depends only on StudentID and CourseTitle only on CourseID, so both partial dependencies are removed. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>STUDENT(<u>StudentID</u>, StudentName)</li>
+            <li>COURSE(<u>CourseID</u>, CourseTitle)</li>
+            <li>ENROLMENT(<u>StudentID</u>, <u>CourseID</u>), with both ENROLMENT fields also foreign keys.</li>
+            <li>StudentName depends only on StudentID and CourseTitle only on CourseID, so both partial dependencies are removed.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -142,22 +179,44 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l37-7", marks: 2, lines: 2,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Draw an E-R diagram for STUDENT, PLACEMENT and COMPANY. Show both cardinalities.</b><p>A student may have several placements, even at the same company. Each placement links one student and one company. A company can host many placements.</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(a)</p></>,
-        answer: <p>STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT. One student/company can have many placement rows; each placement references one student and one company. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>STUDENT 1:M PLACEMENT and COMPANY 1:M PLACEMENT.</li>
+            <li>One student/company can have many placement rows</li>
+            <li>Each placement references one student and one company.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-8", marks: 3, lines: 3,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain referential integrity using the three-table placement design.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(d)</p></>,
-        answer: <p>Every non-null PLACEMENT.StudentID must match STUDENT.StudentID and every PLACEMENT.CompanyID must match COMPANY.CompanyID. A change that would break a link can be blocked, or cascaded if configured, so no placement is orphaned. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Every non-null PLACEMENT.StudentID must match STUDENT.StudentID and every PLACEMENT.CompanyID must match COMPANY.CompanyID.</li>
+            <li>A change that would break a link can be blocked, or cascaded if configured, so no placement is orphaned.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-9", marks: 2, lines: 2,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Give two reasons why these tables are in 3NF (Lesson 38 preview).</b><p>STUDENT(<u>StudentID</u>, FirstName, TelephoneNumber, UniversityName), COMPANY(<u>CompanyID</u>, CompanyName, MaxStudentsPerPlacement), PLACEMENT(<u>PlacementID</u>, StudentID, CompanyID, StartDate, EndDate, Complete).</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q2(b)</p></>,
-        answer: <p>No repeating groups are present. Each table uses a single ID, so there is no partial dependency. Company and student details are stored separately from placements, avoiding transitive dependencies. Award any two. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints note="Any two valid reasons">
+            <li>The tables have no repeating groups.</li>
+            <li>Each table uses a single ID, so there is no partial dependency.</li>
+            <li>Company and student details are separate from placements, avoiding transitive dependencies.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l37-10", marks: 3, lines: 3,
         prompt: <><b>Explain why normalisation can improve integrity but does not by itself guarantee accurate input.</b></>,
-        answer: <p>Normalisation gives each fact one appropriate home and reduces update/insert/delete anomalies, so consistent updates are easier. Incorrect data can still be entered into a valid table unless validation, verification and other integrity constraints are also applied. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Normalisation gives each fact one appropriate home and reduces update/insert/delete anomalies, so consistent updates are easier.</li>
+            <li>Incorrect data can still be entered into a valid table unless validation, verification and other integrity constraints are also applied.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },

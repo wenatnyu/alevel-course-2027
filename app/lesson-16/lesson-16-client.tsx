@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Circuit, RowCircuit } from "../_components/logic-diagrams";
 import "../_components/reading.css";
 import "../_components/logic-diagrams.css";
@@ -10,23 +11,64 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Statements and expressions", subtitle: "Define variables, preserve grouping and use two-input gates", marks: 10,
     questions: [
-      { id: "l16-1", marks: 4, lines: 4, prompt: <><b>A greenhouse fan runs when the temperature is high AND the window is NOT open.</b><p>Let T=temperature high and W=window open. Write the expression and describe a valid two-gate circuit.</p></>, answer: <p><strong>X = T AND (NOT W).</strong> Feed W into a NOT gate; feed T and NOT W into a two-input AND gate. <em>[2 expression; 2 circuit]</em></p> },
-      { id: "l16-2", marks: 6, lines: 5, prompt: <><b>An alarm sounds if a door is open OR a window is open, but only while the system is armed.</b><p>Let D, W and A represent the three conditions. Write the expression, state the first gate and describe the complete circuit.</p></>, answer: <p><strong>X = (D OR W) AND A.</strong> First combine D and W with OR. Feed that output and A into AND. The brackets preserve the required order. <em>[2 expression; 1 first gate; 3 complete circuit]</em></p> },
+      { id: "l16-1", marks: 4, lines: 4, prompt: <><b>A greenhouse fan runs when the temperature is high AND the window is NOT open.</b><p>Let T=temperature high and W=window open. Write the expression and describe a valid two-gate circuit.</p></>, answer: (
+        <MarkPoints>
+          <li>Expression → <strong>X = T AND (NOT W)</strong> <em>[2]</em></li>
+          <li>Circuit → Feed W into a NOT gate. Feed T and NOT W into a two-input AND gate. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l16-2", marks: 6, lines: 5, prompt: <><b>An alarm sounds if a door is open OR a window is open, but only while the system is armed.</b><p>Let D, W and A represent the three conditions. Write the expression, state the first gate and describe the complete circuit.</p></>, answer: (
+        <MarkPoints note="Expression [2] · First gate [1] · Complete circuit [3]">
+          <li><strong>X = (D OR W) AND A.</strong> First combine D and W with OR.</li>
+          <li>Feed that output and A into AND.</li>
+          <li>The brackets preserve the required order.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Truth-table conversions", subtitle: "Use intermediate columns and write a sum-of-products expression", marks: 10,
     questions: [
-      { id: "l16-3", marks: 6, lines: 5, prompt: <><b>Complete the output column for X = (A OR B) AND (NOT C).</b><p>Use rows ABC = 000, 001, 010, 011, 100, 101, 110, 111. Show the two intermediate columns.</p></>, answer: <p><strong>A OR B:</strong> 0,0,1,1,1,1,1,1. <strong>NOT C:</strong> 1,0,1,0,1,0,1,0. Final X: <strong>0,0,1,0,1,0,1,0</strong>. <em>[2 each intermediate column; 1 first four X; 1 final four X]</em></p> },
-      { id: "l16-4", marks: 4, lines: 5, prompt: <><b>A truth table has X=1 only for rows 001, 010 and 100.</b><p>Write an expression that exactly represents these three rows.</p></>, answer: <p><strong>X = ((NOT A) AND (NOT B) AND C) OR ((NOT A) AND B AND (NOT C)) OR (A AND (NOT B) AND (NOT C)).</strong> Three-input AND terms must be built by cascading two-input AND gates. <em>[4]</em></p> },
+      { id: "l16-3", marks: 6, lines: 5, prompt: <><b>Complete the output column for X = (A OR B) AND (NOT C).</b><p>Use rows ABC = 000, 001, 010, 011, 100, 101, 110, 111. Show the two intermediate columns.</p></>, answer: (
+        <MarkPoints>
+          <li>A OR B → <strong>0, 0, 1, 1, 1, 1, 1, 1</strong> <em>[2]</em></li>
+          <li>NOT C → <strong>1, 0, 1, 0, 1, 0, 1, 0</strong> <em>[2]</em></li>
+          <li>First four X values → <strong>0, 0, 1, 0</strong> <em>[1]</em></li>
+          <li>Final four X values → <strong>1, 0, 1, 0</strong> <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l16-4", marks: 4, lines: 5, prompt: <><b>A truth table has X=1 only for rows 001, 010 and 100.</b><p>Write an expression that exactly represents these three rows.</p></>, answer: (
+        <MarkPoints>
+          <li>Row 001 → (NOT A) AND (NOT B) AND C</li>
+          <li>Row 010 → (NOT A) AND B AND (NOT C)</li>
+          <li>Row 100 → A AND (NOT B) AND (NOT C)</li>
+          <li>Join the terms with OR. <strong>X = ((NOT A) AND (NOT B) AND C) OR ((NOT A) AND B AND (NOT C)) OR (A AND (NOT B) AND (NOT C)).</strong> Cascade two-input AND gates for each three-input term.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Circuit, expression and problem-statement skills", marks: 10,
     questions: [
-      { id: "l16-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Work in both directions.</b><p>(i) Draw the circuit for Q = NOT ((A NAND B) XOR ((NOT A) OR (NOT C))). [2]</p><p>(ii) A truth table has Q=1 only for RST rows 110 and 001. Write its expression. [2]</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q3(a)-(b)</p></>, answer: <p>(i) Form <strong>A NAND B</strong> and <strong>(NOT A) OR (NOT C)</strong>, feed both to XOR, then invert the output. <em>[2]</em> (ii) <strong>Q = (R AND S AND (NOT T)) OR ((NOT R) AND (NOT S) AND T)</strong>. <em>[2]</em></p> },
-      { id: "l16-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A security system defines A=external daylight is low, B=front door open, C=person within 2 m, D=back door open and E=system on.</b><p>Write X for the outside light: system on, daylight low and person close. Write Y for the alarm: system on and at least one of B, C or D.</p><p className="question-source">Adapted from 9618/11 O/N 2024 Q5(b)</p></>, answer: <p><strong>X = E AND A AND C</strong>; <strong>Y = E AND (B OR C OR D)</strong>. Each three-input operation must be cascaded when drawn with two-input gates. <em>[1 each]</em></p> },
-      { id: "l16-7", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A greenhouse output is true only when both conditions hold:</b><p>(1) T is true and W is false; (2) at least one of R or M is false.</p><p>Describe the branch gates and final connection.</p><p className="question-source">Adapted from 9618/12 O/N 2022 Q3(a)</p></>, answer: <p>Build <strong>T AND (NOT W)</strong> for the first branch. Build <strong>(NOT R) OR (NOT M)</strong> for the second branch. Feed both branch outputs into a final AND gate. <em>[1 each]</em></p> },
+      { id: "l16-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Work in both directions.</b><p>(i) Draw the circuit for Q = NOT ((A NAND B) XOR ((NOT A) OR (NOT C))). [2]</p><p>(ii) A truth table has Q=1 only for RST rows 110 and 001. Write its expression. [2]</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q3(a)-(b)</p></>, answer: (
+        <MarkPoints>
+          <li><b>(i)</b> Form <strong>A NAND B</strong> and <strong>(NOT A) OR (NOT C)</strong>, feed both to XOR, then invert the output. <em>[2]</em></li>
+          <li><b>(ii)</b> <strong>Q = (R AND S AND (NOT T)) OR ((NOT R) AND (NOT S) AND T)</strong>. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l16-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A security system defines A=external daylight is low, B=front door open, C=person within 2 m, D=back door open and E=system on.</b><p>Write X for the outside light: system on, daylight low and person close. Write Y for the alarm: system on and at least one of B, C or D.</p><p className="question-source">Adapted from 9618/11 O/N 2024 Q5(b)</p></>, answer: (
+        <MarkPoints note="Use cascaded two-input gates for each three-input operation.">
+          <li><strong>X = E AND A AND C</strong> <em>[1]</em></li>
+          <li><strong>Y = E AND (B OR C OR D)</strong> <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l16-7", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A greenhouse output is true only when both conditions hold:</b><p>(1) T is true and W is false; (2) at least one of R or M is false.</p><p>Describe the branch gates and final connection.</p><p className="question-source">Adapted from 9618/12 O/N 2022 Q3(a)</p></>, answer: (
+        <MarkPoints>
+          <li>Build <strong>T AND (NOT W)</strong> for the first branch. <em>[1]</em></li>
+          <li>Build <strong>(NOT R) OR (NOT M)</strong> for the second branch. <em>[1]</em></li>
+          <li>Feed both branch outputs into a final AND gate. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
       { id: "l16-8", marks: 1, lines: 2, prompt: <><b>State one final check that can detect a conversion error.</b></>, answer: <p>Test one or more input rows through both representations and confirm the outputs match; or compare every row of their truth tables. <em>[1]</em></p> },
     ],
   },
@@ -261,9 +303,11 @@ export default function Lesson16Client() {
           <ol><li>T is true and W is false.</li><li>At least one of R and M is false.</li></ol>
           <p className="reading-question">Draw the two branches and their final connection. <strong>[3]</strong></p>
           <Reveal id="greenhouse" visible={revealed.has("greenhouse")} onToggle={toggleReveal}>
-            <p>1. P = T AND (NOT W)</p>
-            <p>2. Q = (NOT R) OR (NOT M)</p>
-            <p>3. Feed P and Q into a final AND gate. <strong>X = P AND Q</strong>.</p>
+            <MarkPoints>
+              <li>P = T AND (NOT W)</li>
+              <li>Q = (NOT R) OR (NOT M)</li>
+              <li>Feed P and Q into a final AND gate. <strong>X = P AND Q</strong>.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -271,7 +315,12 @@ export default function Lesson16Client() {
   ];
 
   const homework = <HomeworkSheet lessonNumber="16" title="Logic Representation Conversions" marks={30} minutes={45} syllabusLabel="SYLLABUS 3.2 · p.18" sourceLabel="TEXTBOOK CH.4 · pp.71-75 + PAPER 1" instructions="Show intermediate expressions and truth-table columns. Except for NOT, build every multi-condition rule from two-input gates. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
-    challenge={{ id: "l16-challenge", prompt: <p><Mark>CHALLENGE</Mark> Write an expression for a 2-out-of-3 majority decision, where X=1 when at least two of A, B and C are 1.</p>, answer: <p><strong>X = (A AND B) OR (A AND C) OR (B AND C).</strong> Each pair detects one way that at least two inputs are 1; cascade the final OR operations using two-input gates.</p> }}
+    challenge={{ id: "l16-challenge", prompt: <p><Mark>CHALLENGE</Mark> Write an expression for a 2-out-of-3 majority decision, where X=1 when at least two of A, B and C are 1.</p>, answer: (
+      <MarkPoints>
+        <li><strong>X = (A AND B) OR (A AND C) OR (B AND C).</strong> Each pair detects one way that at least two inputs are 1</li>
+        <li>Cascade the final OR operations using two-input gates.</li>
+      </MarkPoints>
+    ) }}
   />;
 
   return <LessonShell lessonNumber="16" minimal defaultCoreOnly

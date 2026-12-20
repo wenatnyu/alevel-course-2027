@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { DeviceChoices } from "../_components/device-illustrations";
 import "../_components/reading.css";
+import { PhotoSlide } from "../_components/device-photos";
 import "../_components/device-illustrations.css";
 import "./visuals.css";
 
@@ -78,21 +80,37 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Give two differences between RAM and ROM.</b></>,
-        answer: <p>RAM is volatile and normally supports read/write operations. ROM is non-volatile and is normally read during everyday system operation. RAM holds currently running programs/data, while ROM holds fixed startup instructions or firmware. <em>[Any two paired differences, 2 marks each]</em></p>,
+        answer: (
+          <MarkPoints note="Any two paired differences · 2 marks per comparison">
+            <li>RAM is volatile. ROM is non-volatile.</li>
+            <li>RAM is routinely read and written. ROM is normally only read during everyday use.</li>
+            <li>RAM holds running programs and data. ROM holds firmware or startup instructions.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l12-2",
         marks: 2,
         lines: 3,
         prompt: <><b>State one item normally stored in RAM and one in ROM.</b></>,
-        answer: <p><strong>RAM</strong> holds part of a running program, its data or part of the operating system. <strong>ROM</strong> holds startup instructions, firmware or BIOS code. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>RAM</strong> holds part of a running program, its data or part of the operating system. <em>[1]</em></li>
+            <li><strong>ROM</strong> holds startup instructions, firmware or BIOS code. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l12-3",
         marks: 4,
         lines: 4,
         prompt: <><b>Explain why an embedded controller may need both RAM and ROM.</b></>,
-        answer: <p>ROM retains the controller firmware when power is removed, so the fixed control program is available at startup. RAM provides read/write working space for changing sensor readings, variables and intermediate results while the program runs. <em>[2 linked points for each]</em></p>,
+        answer: (
+          <MarkPoints note="2 linked points for each">
+            <li>ROM retains the controller firmware when power is removed, so the fixed control program is available at startup.</li>
+            <li>RAM provides read/write working space for changing sensor readings, variables and intermediate results while the program runs.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -107,21 +125,38 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Describe two differences between SRAM and DRAM.</b></>,
-        answer: <p>SRAM stores each bit using a transistor flip-flop/latch and does not need refreshing while powered. DRAM uses a transistor and capacitor whose charge leaks, so it needs periodic refresh. SRAM gives faster access. DRAM costs less per bit and packs more bits into the same chip area. <em>[Any two paired differences, 2 marks each]</em></p>,
+        answer: (
+          <MarkPoints note="Any two paired differences · 2 marks per comparison">
+            <li>SRAM uses a transistor latch. A DRAM cell uses a transistor and capacitor.</li>
+            <li>Powered SRAM needs no refresh. Leaking capacitors mean DRAM needs periodic refresh.</li>
+            <li>SRAM generally provides faster access than DRAM.</li>
+            <li>DRAM costs less per bit and stores more bits per chip area than SRAM.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l12-5",
         marks: 4,
         lines: 4,
         prompt: <><b>Choose SRAM or DRAM for each use and explain why.</b><p>(a) CPU cache [2] &nbsp; (b) main memory [2]</p></>,
-        answer: <p><b>(a)</b> SRAM gives the processor rapid access to cached data. <b>(b)</b> DRAM offers high density and low cost per bit, so large main memory is affordable. <em>[1 choice + 1 linked reason each]</em></p>,
+        answer: (
+          <MarkPoints note="Each part earns 1 mark for the choice and 1 for a linked reason.">
+            <li><b>(a)</b> SRAM gives the processor rapid access to cached data.</li>
+            <li><b>(b)</b> DRAM offers high density and low cost per bit, so large main memory is affordable.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l12-6",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain why DRAM must be refreshed.</b></>,
-        answer: <p>A DRAM bit is represented by charge stored in a capacitor. The charge leaks away, so the value must be read and restored periodically while power is supplied. <em>[1 leakage, 1 restore]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for charge leakage and 1 for how the charge is restored">
+            <li>A DRAM bit is represented by charge stored in a capacitor.</li>
+            <li>The charge leaks away, so the value must be read and restored periodically while power is supplied.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -136,21 +171,41 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><p><b>(a) Give one benefit of DRAM over SRAM in an embedded system. [1]</b></p><p><b>(b) Give two differences between EPROM and EEPROM. [2]</b></p><p className="question-source">Adapted from 9618/12 O/N 2024 Q2(b)-(c). [3]</p></>,
-        answer: <p><b>(a)</b> DRAM is cheaper or has higher bit density/capacity per chip. <b>(b)</b> EPROM is erased with ultraviolet light whereas EEPROM uses an electrical signal. EPROM is normally removed whereas EEPROM remains in circuit. EPROM erases the whole chip whereas EEPROM can erase selected parts. <em>[1 + any two differences]</em></p>,
+        answer: (
+          <><MarkPoints note="(a) One benefit · 1 mark">
+            <li>DRAM costs less or holds more bits per chip than SRAM.</li>
+          </MarkPoints>
+          <MarkPoints note="(b) Any two differences · 2 marks">
+            <li>EPROM uses ultraviolet light for erasure. EEPROM uses electrical signals.</li>
+            <li>EPROM usually has to be removed. EEPROM can stay in the circuit.</li>
+            <li>EPROM erases the whole chip. EEPROM can erase selected parts.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l12-8",
         marks: 4,
         lines: 4,
         prompt: <><b>Choose PROM, EPROM or EEPROM for each situation and justify.</b><p>(a) A permanent calibration written once after manufacture. [2]</p><p>(b) Firmware updated by the user while the chip remains installed. [2]</p></>,
-        answer: <p><b>(a)</b> PROM can be programmed once after manufacture and then remains fixed. <b>(b)</b> EEPROM allows repeated electrical updates with the chip still installed. <em>[1 choice + 1 linked reason each]</em></p>,
+        answer: (
+          <MarkPoints note="Each part earns 1 mark for the choice and 1 for a linked reason.">
+            <li><b>(a)</b> PROM can be programmed once after manufacture and then remains fixed.</li>
+            <li><b>(b)</b> EEPROM allows repeated electrical updates with the chip still installed.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l12-9",
         marks: 3,
         lines: 4,
         prompt: <><b>Correct three errors in this statement.</b><p>“SRAM uses capacitors, needs refreshing, and is normally chosen for high-capacity main memory because it is cheaper.”</p></>,
-        answer: <p>SRAM uses transistor latches and needs no refresh while powered. Its high speed suits cache, but its high cost limits capacity. DRAM is the usual high-capacity main-memory choice. <em>[1 per valid correction, max 3]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark per valid correction, up to 3 marks">
+            <li>SRAM uses transistor latches and needs no refresh while powered.</li>
+            <li>Its high speed suits cache, but its high cost limits capacity.</li>
+            <li>DRAM is the usual high-capacity main-memory choice.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -214,14 +269,13 @@ export default function Lesson12Client() {
       source: "Coursebook p. 53.",
       reference: "Textbook p. 53",
       content: (
-        <article className="reading-slide reading-compact">
-          <h2>How does RAM store a bit?</h2>
+        <PhotoSlide key="memory" device="memory" title="How does RAM store a bit?" back="SRAM vs DRAM">
           <dl className="reading-list">
             <div><dt>Static RAM<br />(SRAM)</dt><dd>Several transistors form a latch, often called a flip-flop. It holds either 0 or 1 as long as power is supplied.</dd></div>
             <div><dt>Dynamic RAM<br />(DRAM)</dt><dd>A transistor controls access to a capacitor. Its charge represents a bit. Charge leaks away, so the memory needs periodic refresh.</dd></div>
           </dl>
           <p>Both kinds of RAM are <strong>volatile</strong>. The word <em>static</em> describes what happens while power is on.</p>
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -323,8 +377,11 @@ export default function Lesson12Client() {
           <p className="reading-question"><b>(i)</b> RAM and ROM are both ____ memory. RAM can hold ____ and ROM can hold ____. SRAM uses ____ to store a bit. A DRAM cell uses ____. <strong>[5]</strong></p>
           <p className="reading-question"><b>(ii)</b> Give three differences among PROM, EPROM and EEPROM. <strong>[3]</strong></p>
           <Reveal id="memory" visible={revealed.has("memory")} onToggle={toggleReveal}>
-            <p><b>(i)</b> Primary · running program · boot code · transistor latch · transistor and capacitor</p>
-            <p><b>(ii)</b> PROM allows one write. The others allow repeated writes. EPROM uses UV light and erases the whole chip. EEPROM uses electricity and can erase selected bytes.</p>
+            <MarkPoints>
+              <li><b>(i)</b> Primary · running program · boot code · transistor latch · transistor and capacitor</li>
+              <li><b>(ii)</b> PROM allows one write. The others allow repeated writes.</li>
+              <li>EPROM uses UV light and erases the whole chip. EEPROM uses electricity and can erase selected bytes.</li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 12 · 20 core marks · 10 optional marks</p>
         </article>
@@ -357,7 +414,13 @@ export default function Lesson12Client() {
           <h2>Can you identify the chip?</h2>
           <p className="reading-question">Identify the type of programmable ROM in each description. <strong>[3]</strong></p>
           <ol><li>A voltage pulse can erase selected data in the installed chip.</li><li>A technician removes the chip and erases it with ultraviolet light.</li><li>The customer can write data once after manufacture.</li></ol>
-          <Reveal id="chips" visible={revealed.has("chips")} onToggle={toggleReveal}><p>1. EEPROM &nbsp; 2. EPROM &nbsp; 3. PROM</p></Reveal>
+          <Reveal id="chips" visible={revealed.has("chips")} onToggle={toggleReveal}>
+            <MarkPoints note="In order">
+              <li>EEPROM</li>
+              <li>EPROM</li>
+              <li>PROM</li>
+            </MarkPoints>
+          </Reveal>
         </article>
       ),
     },
@@ -393,7 +456,13 @@ export default function Lesson12Client() {
       challenge={{
         id: "l12-challenge",
         prompt: <p>A wearable device needs very fast cache, affordable working memory and user-updatable firmware. Select three memory technologies and justify each.</p>,
-        answer: <p>Use <strong>SRAM</strong> for cache because it is fast and needs no refresh. Select <strong>DRAM</strong> for working memory because it has high density and lower cost. Choose <strong>EEPROM</strong> for firmware because it is non-volatile and can be updated electrically while installed.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Use <strong>SRAM</strong> for cache because it is fast and needs no refresh.</li>
+            <li>Select <strong>DRAM</strong> for working memory because it has high density and lower cost.</li>
+            <li>Choose <strong>EEPROM</strong> for firmware because it is non-volatile and can be updated electrically while installed.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

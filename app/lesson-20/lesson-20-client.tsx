@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, DataPath } from "../_components/asm-tools";
 import "../_components/reading.css";
 import "../_components/asm-reading.css";
@@ -46,12 +47,28 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l20-1", marks: 4, lines: 4,
         prompt: <><b>Explain the relationship between an assembly-language instruction and machine code.</b><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>Assembly uses mnemonics and readable operands. Machine code represents the operation and any operands in binary. Both depend on the processor’s instruction set. An assembler translates assembly into machine code. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Assembly uses mnemonics and readable operands. <em>[1]</em></li>
+            <li>Machine code represents the operation and any operands in binary. <em>[1]</em></li>
+            <li>Both depend on the processor’s instruction set. <em>[1]</em></li>
+            <li>An assembler translates assembly into machine code. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l20-2", marks: 6, lines: 5,
         prompt: <><b>For <code>ADD &amp;2A</code>, identify the opcode, operand, number base, destination register, operation and one equivalent denary operand.</b><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>The opcode is <b>ADD</b>. The operand <b>&amp;2A</b> is hexadecimal. The processor adds this number to the current value in <b>ACC</b> and stores the result in ACC. Hexadecimal 2A is denary 42, so the equivalent operand is <b>#42</b>. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Opcode → <b>ADD</b> <em>[1]</em></li>
+            <li>Operand → <b>&amp;2A</b> <em>[1]</em></li>
+            <li>Number base → <b>hexadecimal</b> <em>[1]</em></li>
+            <li>Destination register → <b>ACC</b> <em>[1]</em></li>
+            <li>Operation → Add the operand to the value in ACC and store the result in ACC. <em>[1]</em></li>
+            <li>Equivalent denary operand → <b>#42</b>, since 2 × 16 + 10 = 42. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -61,12 +78,28 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l20-3", marks: 5, lines: 4,
         prompt: <><b>Give the instruction group for each example.</b><p>LDD 200 · IN · SUB #4 · JPN LOOP · CMI 300</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>Data movement · input and output · arithmetic · unconditional and conditional instructions · compare instructions.</b> <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Data movement <em>[1]</em></li>
+            <li>Input and output <em>[1]</em></li>
+            <li>Arithmetic <em>[1]</em></li>
+            <li>Unconditional and conditional instructions <em>[1]</em></li>
+            <li>Compare instructions. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l20-4", marks: 5, lines: 5,
         prompt: <><b>State the exact effect of each instruction.</b><p>LDR #3 · MOV IX · INC ACC · CMP #65 · OUT</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>LDR #3</b> loads 3 into IX. <b>MOV IX</b> copies ACC to IX. <b>INC ACC</b> adds 1 to ACC. <b>CMP #65</b> records whether ACC equals 65. <b>OUT</b> displays the character whose ASCII value is in ACC. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>LDR #3</b> loads 3 into IX. <em>[1]</em></li>
+            <li><b>MOV IX</b> copies ACC to IX. <em>[1]</em></li>
+            <li><b>INC ACC</b> adds 1 to ACC. <em>[1]</em></li>
+            <li><b>CMP #65</b> records whether ACC equals 65. <em>[1]</em></li>
+            <li><b>OUT</b> displays the character whose ASCII value is in ACC. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -76,17 +109,36 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l20-5", marks: 3, lines: 4,
         prompt: <><b>Using this list, give one valid instruction for each group.</b><p>LDR #n · STO address · ADD address · INC register · JPE address · OUT</p><p>Use the data movement, arithmetic and conditional jump groups.</p><p className="question-source">Adapted from 9618/11 O/N 2023 · Q8(b)(i)</p></>,
-        answer: <p>One valid set is <b>LDR #50</b>, <b>ADD 100</b> and <b>JPE 96</b>. Alternatives include <b>STO 201</b> for data movement and <b>INC IX</b> for arithmetic. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Data movement → <b>LDR #50</b> or <b>STO 201</b> <em>[1]</em></li>
+            <li>Arithmetic → <b>ADD 100</b> or <b>INC IX</b> <em>[1]</em></li>
+            <li>Conditional jump → <b>JPE 96</b> <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l20-6", marks: 3, lines: 3,
         prompt: <><b>Name the instruction groups for loading ACC, incrementing IX and branching to another address.</b><p className="question-source">Adapted from 9618/13 O/N 2025 · Q6(c)</p></>,
-        answer: <p><b>Data movement · arithmetic operations · conditional and unconditional (jump) instructions.</b> <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Data movement <em>[1]</em></li>
+            <li>Arithmetic operations <em>[1]</em></li>
+            <li>Conditional and unconditional (jump) instructions. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l20-7", marks: 4, lines: 4,
         prompt: <><b>Give one valid instruction for each group listed below.</b><p>Input/output · arithmetic · jump · compare.</p><p className="question-source">Adapted from 9618/12 O/N 2021 · Q8(b)(ii)</p></>,
-        answer: <p>One valid set is <b>IN</b>, <b>INC ACC</b>, <b>JPN 120</b> and <b>CMP 100</b>. Accept any valid instruction from each group. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints note="One example per instruction group · 1 mark each">
+            <li><code>IN</code></li>
+            <li><code>INC ACC</code></li>
+            <li><code>JPN 120</code></li>
+            <li><code>CMP 100</code></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -105,7 +157,13 @@ const homework = (
     challenge={{
       id: "l20-challenge",
       prompt: <p>Start with ACC = 65 for each instruction. Explain the different effects of OUT, ADD #1 and MOV IX without tracing a full program.</p>,
-      answer: <p><b>OUT</b> displays the ASCII character A and leaves ACC unchanged. <b>ADD #1</b> changes ACC to 66. <b>MOV IX</b> copies 65 from ACC into IX and leaves ACC unchanged.</p>,
+      answer: (
+        <MarkPoints>
+          <li><b>OUT</b> displays the ASCII character A and leaves ACC unchanged.</li>
+          <li><b>ADD #1</b> changes ACC to 66.</li>
+          <li><b>MOV IX</b> copies 65 from ACC into IX and leaves ACC unchanged.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );
@@ -277,7 +335,12 @@ export default function Lesson20Client() {
           <p className="reading-question"><b>Name the instruction group</b> for each action. <strong>[3]</strong></p>
           <ol><li>Load a value into ACC.</li><li>Increment IX.</li><li>Branch to another instruction address.</li></ol>
           <Reveal id="groups" visible={revealed.has("groups")} onToggle={toggleReveal} label="mark scheme">
-            <p>1. Data movement. 2. Arithmetic operations. 3. Unconditional and conditional instructions (jumps). One mark each. The other groups are input/output and compare.</p>
+            <MarkPoints>
+              <li>Data movement <em>[1]</em></li>
+              <li>Arithmetic operations <em>[1]</em></li>
+              <li>Unconditional and conditional instructions (jumps) <em>[1]</em></li>
+            </MarkPoints>
+            <p className="reading-note">The other groups are input/output and compare.</p>
           </Reveal>
           <p className="reading-note">Homework 20 · 20 core marks · 10 optional marks</p>
         </article>
@@ -299,7 +362,11 @@ export default function Lesson20Client() {
             <div><dt>Conditional jump</dt><dd><code>JPE</code></dd></div>
           </dl>
           <Reveal id="op" visible={revealed.has("op")} onToggle={toggleReveal} label="mark scheme">
-            <p>Possible answers are <code>LDR #50</code>, <code>INC IX</code> and <code>JPE 96</code>. Award one mark for each complete instruction.</p>
+            <MarkPoints note="One possible set · 1 mark per complete instruction">
+              <li><code>LDR #50</code></li>
+              <li><code>INC IX</code></li>
+              <li><code>JPE 96</code></li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -316,7 +383,12 @@ export default function Lesson20Client() {
           <p className="reading-question">A table already lists <code>LDM #2</code> under data movement. Give an example for each remaining group. <strong>[4]</strong></p>
           <ol><li>Input and output of data</li><li>Arithmetic operations</li><li>Unconditional and conditional instructions</li><li>Compare instructions</li></ol>
           <Reveal id="examples" visible={revealed.has("examples")} onToggle={toggleReveal} label="mark scheme">
-            <p>One possible set is <code>OUT</code>, <code>INC ACC</code>, <code>JPN 100</code> and <code>CMP 100</code>, in that order. One mark each.</p>
+            <MarkPoints note="One possible set in order · 1 mark each">
+              <li><code>OUT</code></li>
+              <li><code>INC ACC</code></li>
+              <li><code>JPN 100</code></li>
+              <li><code>CMP 100</code></li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),

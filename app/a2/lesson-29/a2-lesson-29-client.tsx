@@ -57,7 +57,7 @@ const spec = {
         { label: "Position", text: "Which command moves the file pointer and which reads the record?" },
         { label: "Both branches", text: "Ensure the file closes whichever message you print." },
       ],
-      answer: "OPENFILE Stock FOR RANDOM\nSEEK Stock, Pos\nGETRECORD Stock, Item\nIF Item = \"\" THEN\n   OUTPUT \"Empty\"\nELSE\n   OUTPUT Item\nENDIF\nCLOSEFILE Stock",
+      answer: { checks: ["Open for random access. Seek to Pos before reading.", "Distinguish an empty record from a stored value, display the appropriate output and close the file."], code: "OPENFILE Stock FOR RANDOM\nSEEK Stock, Pos\nGETRECORD Stock, Item\nIF Item = \"\" THEN\n   OUTPUT \"Empty\"\nELSE\n   OUTPUT Item\nENDIF\nCLOSEFILE Stock" },
     },
     {
       source: "9618/41 M/J 2025 Q2(c)",
@@ -67,7 +67,7 @@ const spec = {
         { label: "Mode", text: "Preserve the existing contents. Close the file after the loop." },
         { label: "Output", text: "Convert each integer to text and include a line break." },
       ],
-      answer: "def store(scores, name):\n    try:\n        with open(name, \"a\") as f:\n            for score in scores:\n                f.write(str(score) + \"\\n\")\n    except OSError:\n        print(\"Cannot save scores\")",
+      answer: { checks: ["Append the scores without overwriting old lines.", "Write one score per line, close the file and report an I/O failure."], code: "def store(scores, name):\n    try:\n        with open(name, \"a\") as f:\n            for score in scores:\n                f.write(str(score) + \"\\n\")\n    except OSError:\n        print(\"Cannot save scores\")" },
     },
   ],
   pitfalls: [
@@ -119,18 +119,18 @@ const spec = {
           {
             marks: 3, lines: 2,
             prompt: "Choose an open mode for each task. Inspect an existing file, replace a report, and add a score while keeping earlier scores.",
-            answer: "READ for inspection, WRITE to replace the report and APPEND to add a score at the end.",
+            answer: ["READ opens the existing file for inspection.", "WRITE replaces the old report.", "APPEND adds a score at the end."],
           },
           {
             marks: 3, lines: 2,
             prompt: "Describe how a serial file stores new records and give one suitable use.",
-            answer: "Store records in order of arrival. Append each new record at the end. A log of student arrivals is one suitable use.",
+            answer: ["Store records in order of arrival.", "Append each new record at the end.", "A log of student arrivals is one suitable use."],
             source: "9618/32 O/N 2024 Q2(a)–(b)",
           },
           {
             marks: 4, lines: 5,
             prompt: "Write a Python function readData(name) that reads an existing text file of any length and returns a list of its lines without newline characters. Close the file.",
-            answer: "def readData(name):\n    rows = []\n    with open(name, \"r\") as f:\n        for line in f:\n            rows.append(line.rstrip(\"\\n\"))\n    return rows",
+            answer: { checks: ["Start with an empty list. Read the named file and remove each line ending.", "Close the file and return the list in its original order."], code: "def readData(name):\n    rows = []\n    with open(name, \"r\") as f:\n        for line in f:\n            rows.append(line.rstrip(\"\\n\"))\n    return rows" },
             source: "9618/41 M/J 2025 Q2(a)",
           },
         ],
@@ -143,19 +143,19 @@ const spec = {
           {
             marks: 3,
             prompt: "How does a sequential file order its records? Explain how a random file can locate and update one record directly.",
-            answer: "A sequential file orders records by a key. A random file uses the key to determine an address. Seek to the address and overwrite the selected record in place.",
+            answer: ["A sequential file orders records by a key.", "A random file uses the key to determine an address.", "Seek to the address and overwrite the selected record in place."],
             source: "9618/31 O/N 2023 Q4(a)",
           },
           {
             marks: 3,
             prompt: "Outline how to store a name in the first empty slot of a random file with slots 0 to 99. Report when the file is full.",
-            answer: "Open for random access. For slots 0 to 99, SEEK and GETRECORD. At the first empty slot, seek back, PUTRECORD and stop searching. Report “File full” only if all 100 were occupied. Close the file.",
+            answer: ["Open for random access.", "For slots 0 to 99, SEEK and GETRECORD.", "At the first empty slot, seek back, PUTRECORD and stop searching.", "Report “File full” only if all 100 were occupied.", "Close the file."],
             source: "9618/33 M/J 2025 Q11",
           },
           {
             marks: 4,
             prompt: "Explain how to avoid unexpected program termination when an exception occurs. Give two different causes.",
-            answer: "Put the risky operation in a try block. A matching except handler can report the problem and return control safely. A user might enter letters for a number, or a disconnected drive might interrupt a write.",
+            answer: ["Put the risky operation in a try block.", "A matching except handler can report the problem and return control safely.", "A user might enter letters for a number, or a disconnected drive might interrupt a write."],
             source: "9618/32 O/N 2025 Q10(a)–(b)",
           },
         ],
@@ -168,12 +168,12 @@ const spec = {
           {
             marks: 3, lines: 6,
             prompt: "Write Python to convert one line of input to an integer. Print “Invalid” for non-integers, “Out of range” for scores outside 0 to 100, and the score otherwise.",
-            answer: "try:\n    score = int(input())\n    if 0 <= score <= 100:\n        print(score)\n    else:\n        print(\"Out of range\")\nexcept ValueError:\n    print(\"Invalid\")",
+            answer: { checks: ["Convert the input inside the try block and catch invalid integers.", "Check both inclusive limits before displaying the score or the range warning."], code: "try:\n    score = int(input())\n    if 0 <= score <= 100:\n        print(score)\n    else:\n        print(\"Out of range\")\nexcept ValueError:\n    print(\"Invalid\")" },
           },
           {
             marks: 5, lines: 8,
             prompt: "Write a Python procedure report(rows). Each row holds three integers. Replace results.txt with one comma-separated row per line. Handle file errors.",
-            answer: "def report(rows):\n    try:\n        with open(\"results.txt\", \"w\") as f:\n            for a, b, c in rows:\n                f.write(f\"{a},{b},{c}\\n\")\n    except OSError:\n        print(\"Cannot write report\")",
+            answer: { checks: ["Replace the old report, writing one comma-separated row per line.", "Ensure the file closes and report an I/O failure."], code: "def report(rows):\n    try:\n        with open(\"results.txt\", \"w\") as f:\n            for a, b, c in rows:\n                f.write(f\"{a},{b},{c}\\n\")\n    except OSError:\n        print(\"Cannot write report\")" },
             source: "9618/42 O/N 2025 Q3(d)",
           },
           {

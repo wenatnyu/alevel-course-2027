@@ -1,0 +1,28 @@
+.paper-reading .as-example .algo-side { display: grid; gap: .85em; min-width: 0; }
+.as-example .algo-side > p { font-size: .94em; }
+.as-example .algo-side > :is(figure, table) { color: var(--type); font-size: max(17px, .86em); }
+.algo-trace { width: 100%; color: var(--type); border-collapse: collapse; font-size: .95em; font-variant-numeric: tabular-nums; }
+.algo-trace :is(td, th) { text-align: left; padding: .36em .48em; border-bottom: 1px solid var(--hairline); }
+.algo-trace th { color: var(--heading); }
+.algo-trace tbody th { font-weight: 500; }
+.algo-trace tr[data-highlight] > * { background: #e9f5f1; color: #006055; font-weight: 600; }
+.algo-trace caption, .algo-side figcaption { text-align: left; font-weight: 600; color: var(--accent); padding-bottom: .48em; }
+.algo-stores { display: grid; gap: 1.4em; }
+.algo-stores figcaption { white-space: pre-wrap; color: var(--teal); margin-top: .4em; font-size: .9em; }
+.algo-side button { color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; min-height: 42px; }
+.algo-values, .algo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .2em; margin: .4em 0 .65em; }
+.algo-grid { grid-template-columns: repeat(3,1fr); max-width: 11em; }
+.algo-values span, .algo-grid span { background: #f2f5fb; font-size: 1.22em; padding: .22em; text-align: center; }
+.algo-side [data-cursor="true"] { color: white; background: var(--accent); font-weight: 600; }
+.algo-map { width: 100%; height: auto; fill: var(--heading); text-anchor: middle; font: 600 18px Inter, sans-serif; }
+.algo-boxes, .algo-chain { display: flex; align-items: center; gap: .5em; margin: .35em 0 .65em; flex-wrap: wrap; }
+.algo-boxes span, .algo-boxes i { padding: .25em; display: flex; gap: .15em; }
+.algo-boxes span { border: 1.5px solid var(--accent); }
+.algo-boxes b { width: .22em; height: 1.45em; background: var(--accent); clip-path: polygon(50% 0,100% 20%,100% 100%,0 100%,0 20%); }
+.algo-boxes i b { background: var(--warm); }
+.algo-chain span:not(:last-child)::after { content: " →"; color: var(--teal); }
+.as-example .algo-side > svg + p { margin: 0; }
+@media (max-width: 600px) {
+  .as-example .algo-trace { font-size: 16px; }
+  .as-example .algo-trace :is(td, th) { padding-inline: .25em; }
+}

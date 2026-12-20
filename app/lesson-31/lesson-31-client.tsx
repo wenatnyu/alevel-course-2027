@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -87,25 +88,77 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Choosing a data check", subtitle: "Validation, verification and rule types", marks: 10,
     questions: [
-      { id: "l31-1", marks: 4, lines: 4, prompt: <><b>Distinguish validation from verification and explain how each supports data integrity.</b></>, answer: <p><strong>Validation</strong> checks whether input follows rules/is reasonable and rejects or flags values that fail. <strong>Verification</strong> checks that entered data matches the source/original. Both reduce errors reaching stored/processed data, but neither guarantees that a plausible matching source value is true. <em>[2 + 2]</em></p> },
-      { id: "l31-2", marks: 4, lines: 3, prompt: <><b>Name the most specific validation check for each rule.</b><p>(i) must not be blank; (ii) exactly eight characters; (iii) begins with two letters then four digits; (iv) appears in the registered Course table.</p></>, answer: <p>(i) <strong>presence</strong>; (ii) <strong>length</strong>; (iii) <strong>format</strong>; (iv) <strong>existence</strong>. <em>[1 each]</em></p> },
-      { id: "l31-3", marks: 2, lines: 2, prompt: <><b>Distinguish a range check from a limit check.</b></>, answer: <p>A range check uses both a lower and upper boundary; a limit check compares with one boundary/maximum/minimum. Boundaries may be inclusive as specified. <em>[1 each]</em></p> },
+      { id: "l31-1", marks: 4, lines: 4, prompt: <><b>Distinguish validation from verification and explain how each supports data integrity.</b></>, answer: (
+        <MarkPoints note="Neither check guarantees the original source is correct.">
+          <li><strong>Validation</strong> checks whether input follows rules or is reasonable. It rejects or flags invalid values before they are stored. <em>[2]</em></li>
+          <li><strong>Verification</strong> compares the entry with the source. It helps catch copying errors before data is used. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l31-2", marks: 4, lines: 3, prompt: <><b>Name the most specific validation check for each rule.</b><p>(i) must not be blank; (ii) exactly eight characters; (iii) begins with two letters then four digits; (iv) appears in the registered Course table.</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Presence <em>[1]</em></li>
+          <li>(ii) Length <em>[1]</em></li>
+          <li>(iii) Format <em>[1]</em></li>
+          <li>(iv) Existence <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l31-3", marks: 2, lines: 2, prompt: <><b>Distinguish a range check from a limit check.</b></>, answer: (
+        <MarkPoints note="Boundaries may be inclusive if specified.">
+          <li>A <strong>range check</strong> uses both a lower and an upper boundary. <em>[1]</em></li>
+          <li>A <strong>limit check</strong> uses one boundary, either a minimum or a maximum. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Design and use the checks", subtitle: "Inputs, double entry and a supplied check-digit algorithm", marks: 10,
     questions: [
-      { id: "l31-4", marks: 4, lines: 4, prompt: <><b>A concert form collects Age (12–18), EmailAddress and TicketCode (two letters followed by four digits).</b><p>Choose two fields and describe one suitable validation check for each.</p></>, answer: <p>Examples: <strong>Age—range check</strong>, accept only 12 ≤ Age ≤ 18; <strong>EmailAddress—presence check</strong>, reject blank input; <strong>TicketCode—format check</strong>, require LLDDDD. Award named suitable check plus explicit rule for each field. <em>[2 + 2]</em></p> },
-      { id: "l31-5", marks: 3, lines: 3, prompt: <><b>Compare visual checking with double entry verification.</b></>, answer: <p>Visual checking displays/reads back the entered value so a person compares it with the source; it can miss an error. Double entry requires the value to be entered twice, usually independently, and the computer compares both versions; matching repeated mistakes can still pass. <em>[3]</em></p> },
-      { id: "l31-6", marks: 3, lines: 3, prompt: <><b>Calculate the check digit and complete code for 4725.</b><p>Multiply alternate digits by 1,3,1,3. Add the products. Choose a final digit that makes the total a multiple of 10.</p></>, answer: <p>4×1 + 7×3 + 2×1 + 5×3 = 4 + 21 + 2 + 15 = <strong>42</strong>. The next multiple of 10 is 50, so the check digit is <strong>8</strong> and the full code is <strong>47258</strong>. <em>[working, digit, code]</em></p> },
+      { id: "l31-4", marks: 4, lines: 4, prompt: <><b>A concert form collects Age (12–18), EmailAddress and TicketCode (two letters followed by four digits).</b><p>Choose two fields and describe one suitable validation check for each.</p></>, answer: (
+        <MarkPoints note="Choose two fields. Each earns 1 mark for a suitable check and 1 for the rule.">
+          <li><strong>Age · range check.</strong> Accept only 12 ≤ Age ≤ 18.</li>
+          <li><strong>EmailAddress · presence check.</strong> Reject blank input.</li>
+          <li><strong>TicketCode · format check.</strong> Require two letters followed by four digits (LLDDDD).</li>
+        </MarkPoints>
+      ) },
+      { id: "l31-5", marks: 3, lines: 3, prompt: <><b>Compare visual checking with double entry verification.</b></>, answer: (
+        <MarkPoints>
+          <li>Visual checking displays/reads back the entered value so a person compares it with the source</li>
+          <li>It can miss an error.</li>
+          <li>Double entry requires the value to be entered twice, usually independently, and the computer compares both versions</li>
+          <li>Matching repeated mistakes can still pass.</li>
+        </MarkPoints>
+      ) },
+      { id: "l31-6", marks: 3, lines: 3, prompt: <><b>Calculate the check digit and complete code for 4725.</b><p>Multiply alternate digits by 1,3,1,3. Add the products. Choose a final digit that makes the total a multiple of 10.</p></>, answer: (
+        <MarkPoints note="Working, digit, code">
+          <li>4×1 + 7×3 + 2×1 + 5×3 = 4 + 21 + 2 + 15 = <strong>42</strong>.</li>
+          <li>The next multiple of 10 is 50, so the check digit is <strong>8</strong> and the full code is <strong>47258</strong>.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 and original practice", subtitle: "Recognise checks from their algorithmic evidence", marks: 10,
     questions: [
-      { id: "l31-7", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name a different validation method for each algorithm.</b><p>(i) Reject values below 1 or above 26. (ii) Accept only R, G or B. (iii) Search all characters and reject text without an @ symbol.</p><p className="question-source">Adapted from 9618/13 O/N 2025 Q7(e)</p></>, answer: <p>(i) <strong>range check</strong>; (ii) <strong>existence check</strong>; (iii) <strong>format check</strong>. <em>[1 each]</em></p> },
-      { id: "l31-8", marks: 4, lines: 4, prompt: <><b>A product code must contain exactly nine characters and exist in ProductTable.</b><p>Explain what each check tests and why a code of the right length might still be rejected.</p></>, answer: <p>A <strong>length check</strong> rejects values that are not nine characters, but a nine-character invented code could pass. An <strong>existence check</strong> confirms a match in ProductTable; together they reject malformed and unknown values and better protect integrity. <em>[1 per check, 1 per explanation]</em></p> },
-      { id: "l31-9", marks: 3, lines: 3, prompt: <><b>A user twice enters the wrong but plausible date, 12/06/2027, instead of 21/06/2027. Explain why validation and double-entry verification can both pass.</b></>, answer: <p>The wrong date has a valid format and plausible day/month/year, so validation passes. The same wrong value was entered twice, so the two entries match and verification passes. These checks reduce errors but cannot prove real-world accuracy/truth. <em>[3]</em></p> },
+      { id: "l31-7", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name a different validation method for each algorithm.</b><p>(i) Reject values below 1 or above 26. (ii) Accept only R, G or B. (iii) Search all characters and reject text without an @ symbol.</p><p className="question-source">Adapted from 9618/13 O/N 2025 Q7(e)</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Range check <em>[1]</em></li>
+          <li>(ii) Existence check <em>[1]</em></li>
+          <li>(iii) Format check <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l31-8", marks: 4, lines: 4, prompt: <><b>A product code must contain exactly nine characters and exist in ProductTable.</b><p>Explain what each check tests and why a code of the right length might still be rejected.</p></>, answer: (
+        <MarkPoints note="1 mark for each check and 1 for each explanation">
+          <li>A <strong>length check</strong> rejects values that are not nine characters, but a nine-character invented code could pass.</li>
+          <li>An <strong>existence check</strong> confirms a match in ProductTable; together they reject malformed and unknown values and better protect integrity.</li>
+        </MarkPoints>
+      ) },
+      { id: "l31-9", marks: 3, lines: 3, prompt: <><b>A user twice enters the wrong but plausible date, 12/06/2027, instead of 21/06/2027. Explain why validation and double-entry verification can both pass.</b></>, answer: (
+        <MarkPoints>
+          <li>The wrong date has a valid format and plausible day/month/year, so validation passes.</li>
+          <li>The same wrong value was entered twice, so the two entries match and verification passes.</li>
+          <li>These checks reduce errors but cannot prove real-world accuracy/truth.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -263,7 +316,11 @@ export default function Lesson31Client() {
             <li>Loop through the text and reject it if it contains no @ symbol.</li>
           </ol>
           <Reveal id="algorithms" visible={revealed.has("algorithms")} onToggle={toggleReveal} label="mark scheme">
-            <p><b>1</b> Range. <b>2</b> Existence, using the allowed set. <b>3</b> Format, testing one part of the required pattern.</p>
+            <MarkPoints>
+              <li>Range</li>
+              <li>Existence, using the allowed set</li>
+              <li>Format, testing one part of the required pattern</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -357,7 +414,13 @@ export default function Lesson31Client() {
       challenge={{
         id: "l31-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> Design a value that passes presence, length, format and existence checks but is still the wrong input for the user. Explain why every check passes.</p>,
-        answer: <p>Example: the intended registered course is CS1024, but the user selects CS2048, which is another real course. It is non-blank, has the correct six-character format/length and exists in the Course table, yet it is not the intended course. This demonstrates that validation tests rules, not intention or truth.</p>
+        answer: (
+          <MarkPoints>
+            <li>Example: the intended registered course is CS1024, but the user selects CS2048, which is another real course.</li>
+            <li>It is non-blank, has the correct six-character format/length and exists in the Course table, yet it is not the intended course.</li>
+            <li>This demonstrates that validation tests rules, not intention or truth.</li>
+          </MarkPoints>
+        )
       }}
     />
   );

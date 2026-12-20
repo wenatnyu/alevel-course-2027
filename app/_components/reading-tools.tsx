@@ -55,15 +55,16 @@ export function Reveal({ id, visible, onToggle, children, label = "mark scheme" 
   );
 }
 
-export function IllustratedSlide({ title, showLabel, backLabel, illustration, children, className = "" }: {
+export function IllustratedSlide({ title, showLabel, backLabel, illustration, children, className = "", initiallyShown = false }: {
   title: string;
   showLabel: string;
   backLabel: string;
   illustration: ReactNode;
   children: ReactNode;
   className?: string;
+  initiallyShown?: boolean;
 }) {
-  const [showing, setShowing] = useState(false);
+  const [showing, setShowing] = useState(initiallyShown);
   return (
     <article className={`reading-slide ${className}`}>
       <div className="reading-heading">

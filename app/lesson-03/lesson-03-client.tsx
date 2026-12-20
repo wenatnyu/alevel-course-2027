@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -121,35 +122,62 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><Mark>PAST PAPER · 9618/12 M/J 2023 Q4(b)</Mark><p><b>Give the 8-bit one’s complement representation of -120.</b></p><p>Show the positive binary value before taking the complement.</p><p className="question-source">Adapted from 9618/12 M/J 2023 · Q4(b)</p></>,
-        answer: <p>+120 = <strong>0111 1000</strong>. Invert every bit to obtain <strong>1000 0111</strong>. <em>[1 working; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>+120 = <strong>0111 1000</strong>. <em>[1]</em></li>
+            <li>Invert every bit to obtain <strong>1000 0111</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-2",
         marks: 2,
         lines: 3,
         prompt: <><b>Give the 8-bit two’s complement representation of -37.</b><p>Show both complement steps.</p></>,
-        answer: <p>+37 = 0010 0101; one’s complement = 1101 1010; add 1 = <strong>1101 1011</strong>. <em>[1 valid method; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for a valid method and 1 for the answer">
+            <li>+37 = 0010 0101</li>
+            <li>One’s complement = 1101 1010</li>
+            <li>Add 1 = <strong>1101 1011</strong>.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-3",
         marks: 2,
         lines: 3,
         prompt: <><b>Convert the 8-bit two’s complement integer 1110 0010 to denary.</b><p>Show your working.</p></>,
-        answer: <p>Invert and add 1: 1110 0010 -&gt; 0001 1101 + 1 = 0001 1110 = 30. The original value is <strong>-30</strong>. <em>[1 working; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Invert and add 1: 1110 0010 -&gt; 0001 1101 + 1 = 0001 1110 = 30. <em>[1]</em></li>
+            <li>The original value is <strong>-30</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-4",
         marks: 2,
         lines: 2,
         prompt: <><b>State the smallest and largest 8-bit two’s complement integers.</b><p>Give each bit pattern and its denary value.</p></>,
-        answer: <p>Smallest: <strong>1000 0000 = -128</strong>. Largest: <strong>0111 1111 = +127</strong>. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Smallest: <strong>1000 0000 = -128</strong>. <em>[1]</em></li>
+            <li>Largest: <strong>0111 1111 = +127</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-5",
         marks: 2,
         lines: 3,
         prompt: <><b>Give two differences between one’s complement and two’s complement signed representations.</b></>,
-        answer: <p>One’s complement is formed by inverting the bits; two’s complement inverts and then adds 1. One’s complement has two zero codes and an 8-bit range of -127 to +127; two’s complement has one zero and a range of -128 to +127. <em>[1 per valid difference]</em></p>,
+        answer: (
+          <MarkPoints note="Choose two differences. Each comparison earns 1 mark.">
+            <li><b>Method.</b> One’s complement inverts the bits. Two’s complement inverts the bits and adds 1.</li>
+            <li><b>Zero.</b> One’s complement has two zero codes, two’s complement only one.</li>
+            <li><b>Range.</b> In 8 bits, one’s complement represents −127 to +127 and two’s complement represents −128 to +127.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -164,28 +192,50 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><b>Complete the unsigned binary addition.</b><p>1011 0000 + 0001 1011</p></>,
-        answer: <p><strong>1100 1011</strong>. Show the carried 1s above the appropriate columns. The unsigned result is 203, so it fits in 8 bits. <em>[1 working; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Add from the right, carrying a 1 from the 16s column to the 32s column and again to the 64s column. <em>[1]</em></li>
+            <li>1011 0000 + 0001 1011 = <strong>1100 1011</strong>. The result is 203, which fits in 8 bits. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-7",
         marks: 3,
         lines: 4,
         prompt: <><b>Add all three unsigned 8-bit values and include any overflow bit.</b><p>1001 1110 + 0110 0001 + 0001 1001</p></>,
-        answer: <p>The complete sum is <strong>(1) 0001 1000</strong>. In an 8-bit register the stored result is 0001 1000 and the leading 1 is the overflow bit. <em>[1 carries; 1 result; 1 overflow identified]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Show the carries. The first two values sum to 1111 1111, then add 0001 1001. <em>[1]</em></li>
+            <li>The complete sum is (1) 0001 1000. The register stores <strong>0001 1000</strong>. <em>[1]</em></li>
+            <li>The extra leading 1 is the overflow bit. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-8",
         marks: 3,
         lines: 4,
         prompt: <><b>Subtract denary 23 from the 8-bit two’s complement integer 0100 1010.</b><p>Use addition of the two’s complement of 23.</p></>,
-        answer: <p>23 = 0001 0111, so -23 = 1110 1001. Then 0100 1010 + 1110 1001 = (1) 0011 0011. Discard the final carry: <strong>0011 0011 = 51</strong>. <em>[1 negative operand; 1 addition; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>23 = 0001 0111, so -23 = 1110 1001. <em>[1]</em></li>
+            <li>Then 0100 1010 + 1110 1001 = (1) 0011 0011. <em>[1]</em></li>
+            <li>Discard the final carry: <strong>0011 0011 = 51</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-9",
         marks: 2,
         lines: 3,
         prompt: <><b>Name and describe the error that may occur when binary arithmetic is performed in a fixed-width register.</b></>,
-        answer: <p><strong>Overflow.</strong> It occurs when the correct result is outside the range that can be represented using the available number of bits, so the stored bit pattern represents an incorrect value. <em>[1 name; 1 description]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Overflow</strong> <em>[1]</em></li>
+            <li>The result is outside the range that can be represented by the available bits, so the stored pattern is incorrect. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -200,21 +250,38 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><b>Complete both BCD conversions.</b><p>(a) 108<sub>10</sub> to BCD &nbsp;&nbsp; (b) BCD 1000 0110 0101 to denary</p></>,
-        answer: <p><b>(a)</b> <strong>0001 0000 1000</strong> &nbsp;&nbsp; <b>(b)</b> <strong>865</strong>. Each group of four bits represents one decimal digit. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> <strong>0001 0000 1000</strong> <em>[1]</em></li>
+            <li><b>(b)</b> <strong>865</strong>. Each group of four bits represents one decimal digit. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-11",
         marks: 2,
         lines: 3,
         prompt: <><b>Give one practical application of BCD and justify why BCD is suitable.</b></>,
-        answer: <p>Example: a <strong>digital clock</strong>. Its output contains separate decimal digits, so converting each stored BCD nibble to the displayed digit is straightforward. Financial values are also acceptable when linked to exact decimal digits and avoidance of binary rounding error. <em>[1 application; 1 linked justification]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for the application and 1 for the linked justification">
+            <li>Example: a <strong>digital clock</strong>.</li>
+            <li>Its output contains separate decimal digits, so converting each stored BCD nibble to the displayed digit is straightforward.</li>
+            <li>Financial values are also acceptable when linked to exact decimal digits and avoidance of binary rounding error.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l3-12",
         marks: 4,
         lines: 4,
         prompt: <><b>Complete the mixed representation check.</b><p>(a) Write -196 as a 12-bit two’s complement integer. [1]</p><p>(b) Convert denary 964 to BCD. [1]</p><p>(c) Add signed 8-bit values 0110 0100 and 0011 1100; state whether overflow occurs. [2]</p></>,
-        answer: <p><b>(a)</b> 1111 0011 1100. <b>(b)</b> 1001 0110 0100. <b>(c)</b> 1010 0000; <strong>signed overflow</strong> occurs because +100 + +60 = +160, outside -128 to +127, and two positive operands produced a negative-sign bit. <em>[1 + 1 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> 1111 0011 1100. <em>[1]</em></li>
+            <li><b>(b)</b> 1001 0110 0100. <em>[1]</em></li>
+            <li><b>(c)</b> 1010 0000; <strong>signed overflow</strong> occurs because +100 + +60 = +160, outside -128 to +127, and two positive operands produced a negative-sign bit. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Sequence } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -63,25 +64,81 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Identity before permission", subtitle: "Accounts, passwords and authentication", marks: 10,
     questions: [
-      { id: "l30-1", marks: 4, lines: 4, prompt: <><b>Distinguish authentication from authorisation. Use a school network example.</b></>, answer: <p><strong>Authentication</strong> checks that a user is who they claim to be, for example a student supplies a password and fingerprint. <strong>Authorisation</strong> decides what an authenticated account may access/do, for example the student can read their folder but cannot edit staff records. <em>[2 definitions + 2 linked examples]</em></p> },
-      { id: "l30-2", marks: 3, lines: 3, prompt: <><b>Explain why a long, unique passphrase plus a second authentication factor is safer than one short reused password.</b></>, answer: <p>Length increases the number of possible guesses; uniqueness stops one breached service exposing other accounts; a second factor means the stolen password alone is insufficient. <em>[3]</em></p> },
-      { id: "l30-3", marks: 3, lines: 3, prompt: <><b>Give one advantage and two limitations of biometric authentication.</b></>, answer: <p>Advantage: tied to the user and difficult to forget/share casually. Limitations include false acceptance/rejection, sensor cost, injury/environment affecting readings, and biometric templates being difficult to replace after compromise. <em>[1 + any 2]</em></p> },
+      { id: "l30-1", marks: 4, lines: 4, prompt: <><b>Distinguish authentication from authorisation. Use a school network example.</b></>, answer: (
+        <MarkPoints note="2 definitions + 2 linked examples">
+          <li><strong>Authentication</strong> checks that a user is who they claim to be, for example a student supplies a password and fingerprint.</li>
+          <li><strong>Authorisation</strong> decides what an authenticated account may access/do, for example the student can read their folder but cannot edit staff records.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-2", marks: 3, lines: 3, prompt: <><b>Explain why a long, unique passphrase plus a second authentication factor is safer than one short reused password.</b></>, answer: (
+        <MarkPoints>
+          <li>Length increases the number of possible guesses</li>
+          <li>Uniqueness stops one breached service exposing other accounts</li>
+          <li>a second factor means the stolen password alone is insufficient.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-3", marks: 3, lines: 3, prompt: <><b>Give one advantage and two limitations of biometric authentication.</b></>, answer: (
+        <><MarkPoints note="One advantage · 1 mark">
+          <li>Biometric data is tied to the user and is difficult to forget or share casually.</li>
+        </MarkPoints>
+        <MarkPoints note="Any two limitations · 2 marks">
+          <li>The system can falsely accept or reject a user.</li>
+          <li>Sensors can be expensive.</li>
+          <li>Injury or environmental conditions may affect readings.</li>
+          <li>Compromised biometric data is difficult to replace.</li>
+        </MarkPoints></>
+      ) },
     ],
   },
   {
     code: "B", title: "Choosing protective measures", subtitle: "Network, endpoint and data protection", marks: 10,
     questions: [
-      { id: "l30-4", marks: 3, lines: 3, prompt: <><b>Describe how a firewall protects a network and state one limitation.</b></>, answer: <p>It monitors incoming/outgoing network traffic, compares packets/connections with configured rules and allows or blocks them. It cannot stop every malicious attachment, trusted insider or social-engineering attack. <em>[2 operation + 1 limitation]</em></p> },
-      { id: "l30-5", marks: 3, lines: 3, prompt: <><b>Describe how anti-virus or anti-spyware software restricts risk.</b></>, answer: <p>It scans files/memory/activity for known signatures or suspicious behaviour, uses regularly updated definitions/rules, and blocks, quarantines or removes detected malware. <em>[3]</em></p> },
-      { id: "l30-6", marks: 4, lines: 4, prompt: <><b>Explain how encryption and access rights protect the same payroll file in different ways.</b></>, answer: <p><strong>Encryption</strong> transforms plaintext into ciphertext using a key, so intercepted/stolen data is unreadable without the correct key. <strong>Access rights</strong> allow only authorised accounts specified operations such as read/write/delete. Encryption protects content; rights restrict actions through the system. <em>[2 + 2]</em></p> },
+      { id: "l30-4", marks: 3, lines: 3, prompt: <><b>Describe how a firewall protects a network and state one limitation.</b></>, answer: (
+        <MarkPoints note="2 marks for operation and 1 for a limitation">
+          <li>It monitors incoming/outgoing network traffic, compares packets/connections with configured rules and allows or blocks them.</li>
+          <li>It cannot stop every malicious attachment, trusted insider or social-engineering attack.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-5", marks: 3, lines: 3, prompt: <><b>Describe how anti-virus or anti-spyware software restricts risk.</b></>, answer: (
+        <MarkPoints>
+          <li>Scan files, memory or activity for signatures and suspicious behaviour.</li>
+          <li>Use regularly updated definitions or detection rules.</li>
+          <li>Block, quarantine or remove detected malware.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-6", marks: 4, lines: 4, prompt: <><b>Explain how encryption and access rights protect the same payroll file in different ways.</b></>, answer: (
+        <MarkPoints>
+          <li><strong>Encryption</strong> uses a key to transform plaintext into ciphertext. An interceptor cannot read the contents without the right key. <em>[2]</em></li>
+          <li><strong>Access rights</strong> restrict authorised accounts to specified operations, such as reading, writing or deleting files. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Digital signatures and protection software", marks: 10,
     questions: [
-      { id: "l30-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a digital signature can authenticate a transmitted document and show whether it changed.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(a)</p></>, answer: <p>The sender hashes the document to produce a digest, signs it with the sender’s private key and sends the document and signature. The receiver verifies the signature using the corresponding public key and compares the signed digest with a fresh digest of the received document. A match supports origin and integrity. <em>[5]</em></p> },
-      { id: "l30-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name and describe two types of software that protect a computer against network threats.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(b)</p></>, answer: <p><strong>Anti-virus</strong> scans for known virus patterns and quarantines infected files. A <strong>firewall</strong> checks traffic against rules and blocks unauthorised connections. <em>[1 per correct name and action]</em></p> },
-      { id: "l30-9", marks: 3, lines: 3, prompt: <><b>A school uses passwords and a firewall but pupils can still overwrite staff files.</b><p>Identify the missing control and explain two settings it needs.</p></>, answer: <p>Configure <strong>access rights/permissions</strong>. Pupil accounts should have no access or read-only access to staff areas, while authorised staff groups receive the minimum read/write rights needed; delete/admin rights should be more restricted. <em>[1 + 2]</em></p> },
+      { id: "l30-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a digital signature can authenticate a transmitted document and show whether it changed.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(a)</p></>, answer: (
+        <MarkPoints>
+          <li>The sender hashes the document to produce a digest, signs it with the sender’s private key and sends the document and signature.</li>
+          <li>The receiver verifies the signature using the corresponding public key and compares the signed digest with a fresh digest of the received document.</li>
+          <li>A match supports origin and integrity.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Name and describe two types of software that protect a computer against network threats.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q6(b)</p></>, answer: (
+        <MarkPoints note="1 mark per correct name and action">
+          <li><strong>Anti-virus</strong> scans for known virus patterns and quarantines infected files.</li>
+          <li>A <strong>firewall</strong> checks traffic against rules and blocks unauthorised connections.</li>
+        </MarkPoints>
+      ) },
+      { id: "l30-9", marks: 3, lines: 3, prompt: <><b>A school uses passwords and a firewall but pupils can still overwrite staff files.</b><p>Identify the missing control and explain two settings it needs.</p></>, answer: (
+        <><MarkPoints>
+          <li><strong>Control.</strong> Configure access rights or permissions. <em>[1]</em></li>
+        </MarkPoints>
+        <MarkPoints note="Settings · 2 marks">
+          <li>Give pupil accounts no access or read-only access to staff areas.</li>
+          <li>Give authorised staff groups only the read and write permissions needed. Restrict delete and administrator rights further.</li>
+        </MarkPoints></>
+      ) },
     ],
   },
 ];
@@ -144,11 +201,15 @@ export default function Lesson30Client() {
       content: (
         <article className="reading-slide reading-compact">
           <h2>What evidence can a user provide?</h2>
-          <dl className="reading-list sw-notes">
-            <div><dt>Password</dt><dd>Use a long, unique passphrase. Reusing one password can put several accounts at risk if it is disclosed.</dd></div>
-            <div><dt>Biometrics</dt><dd>Compare a fingerprint or facial scan with an enrolled template. Users cannot forget a fingerprint, but a sensor can reject a valid user.</dd></div>
-            <div><dt>Combined check</dt><dd>Require two different kinds of evidence, such as a password and a security token. A password alone is then insufficient.</dd></div>
-          </dl>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Factor</th><th scope="col">Example</th><th scope="col">Limitation</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Something you know</th><td>A password or passphrase</td><td>A reused password can expose several accounts.</td></tr>
+              <tr><th scope="row">Something you have</th><td>A registered security token</td><td>The owner may lose it.</td></tr>
+              <tr><th scope="row">Something you are</th><td>A fingerprint compared with a stored biometric template</td><td>A sensor may reject a valid user.</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Two factors</strong> combine different kinds of evidence. A password and a security token qualify. A password and a PIN both rely on knowledge.</p>
         </article>
       ),
     },
@@ -334,7 +395,12 @@ export default function Lesson30Client() {
       challenge={{
         id: "l30-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> A signed document is sent without encryption. State what a successful signature check proves and what it does not prove.</p>,
-        answer: <p>It supports that the signature was produced with the sender&apos;s corresponding private key and that the received document matches the signed digest, so origin/authenticity and integrity are supported. It does <strong>not</strong> prove confidentiality: anyone able to access the unencrypted document may read it.</p>
+        answer: (
+          <MarkPoints>
+            <li>It supports that the signature was produced with the sender&apos;s corresponding private key and that the received document matches the signed digest, so origin/authenticity and integrity are supported.</li>
+            <li>It does <strong>not</strong> prove confidentiality: anyone able to access the unencrypted document may read it.</li>
+          </MarkPoints>
+        )
       }}
     />
   );

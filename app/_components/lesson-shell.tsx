@@ -125,11 +125,13 @@ export function Mark({ children }: { children: ReactNode }) {
 
 export function InlineAnswer({
   id,
+  marks,
   visible,
   onToggle,
   children,
 }: {
   id: string;
+  marks?: number;
   visible: boolean;
   onToggle: (id: string) => void;
   children: ReactNode;
@@ -148,7 +150,10 @@ export function InlineAnswer({
         {visible ? "Hide answer" : "Show answer"}
       </button>
       <aside id={panelId} className={visible ? "inline-answer visible" : "inline-answer"} hidden={!visible}>
-        <span>MARK SCHEME</span>
+        <span className="mark-heading">
+          {marks === undefined ? "Sample solution" : "Mark scheme"}
+          {marks !== undefined && <small>{marks} {marks === 1 ? "mark" : "marks"}</small>}
+        </span>
         <div>{children}</div>
       </aside>
     </div>
@@ -266,7 +271,7 @@ export function HomeworkSheet({
                   <div className={`writing-lines lines-${question.lines ?? 3}`} aria-hidden="true">
                     {Array.from({ length: question.lines ?? 3 }, (_, index) => <span key={index} />)}
                   </div>
-                  <InlineAnswer id={question.id} visible={revealedAnswers.has(question.id)} onToggle={toggleAnswer}>
+                  <InlineAnswer id={question.id} marks={question.marks} visible={revealedAnswers.has(question.id)} onToggle={toggleAnswer}>
                     {question.answer}
                   </InlineAnswer>
                 </li>

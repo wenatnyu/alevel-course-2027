@@ -75,7 +75,7 @@ const spec = {
         { label: "First", text: "Where does traversal begin?" },
         { label: "Next", text: "Which field controls the next visit?" },
       ],
-      answer: "Copy HeadPointer into a current index. Repeat while that index is non-zero. Output the current node’s Data field. Replace the index with the node’s Pointer field and return to the test.",
+      answer: ["Copy HeadPointer into a current index.", "Repeat while that index is non-zero.", "Output the current node’s Data field.", "Replace the index with the node’s Pointer field and return to the test."],
     },
     {
       source: "9618/22 O/N 2023 · Q3(b)",
@@ -85,7 +85,7 @@ const spec = {
         { label: "Free node", text: "Keep the link to F2 available." },
         { label: "Active nodes", text: "Identify the old successor of D32." },
       ],
-      answer: "Save the free successor F2. Store D6 in F1 and link that node to D11. Move the free pointer to F2. Make D32 point to the new D6 node.",
+      answer: ["Save the free successor F2.", "Store D6 in F1 and link that node to D11.", "Move the free pointer to F2.", "Make D32 point to the new D6 node."],
     },
   ],
   retrieval: ["How can an array implement a linked list?", "Why use a linked list for frequent insertions?", "What happens if the free pointer is null?"],
@@ -100,14 +100,14 @@ const spec = {
         questions: [
           {
             prompt: "Define node, head pointer and null pointer.",
-            answer: "A node contains data and a link. The head pointer identifies the first active node. Null indicates no node.",
+            answer: ["A node contains data and a link.", "The head pointer identifies the first active node.", "Null indicates no node."],
             marks: 3,
             lines: 3,
           },
-          { prompt: "Head = 3. Next[3] = 1, Next[1] = 4, Next[4] = −1. Give the three indices in visit order.", answer: "3 → 1 → 4. The next link is null.", marks: 3, lines: 2 },
+          { prompt: "Head = 3. Next[3] = 1, Next[1] = 4, Next[4] = −1. Give the three indices in visit order.", answer: ["3 → 1 → 4.", "The next link is null."], marks: 3, lines: 2 },
           {
             prompt: "Explain why reading slots 1, 2, 3, 4 in order can give the wrong output for this list.",
-            answer: "Physical indices describe storage. The logical chain starts at index 3. It continues by links to 1 and then 4. Slot 2 is outside the active list.",
+            answer: ["Physical indices describe storage.", "The logical chain starts at index 3.", "It continues by links to 1 and then 4.", "Slot 2 is outside the active list."],
             marks: 4,
             lines: 4,
           },
@@ -118,16 +118,16 @@ const spec = {
         title: "Changing the list",
         subtitle: "",
         questions: [
-          { prompt: "Rename one node in an unsorted list. What changes and what stays the same?", answer: "Update the node’s data. Keep all links and pointers unchanged.", marks: 2, lines: 2 },
+          { prompt: "Rename one node in an unsorted list. What changes and what stays the same?", answer: ["Update the node’s data.", "Keep all links and pointers unchanged."], marks: 2, lines: 2 },
           {
             prompt: "The active chain is 1 → 4 → 2. The free chain is 3 → 5. Insert Bea after node 1.",
-            answer: "Take node 3 and move Free to 5. Write Bea at 3. Point 3 to 4. Change the link at 1 to 3.",
+            answer: ["Take node 3 and move Free to 5.", "Write Bea at 3.", "Point 3 to 4.", "Change the link at 1 to 3."],
             marks: 4,
             lines: 4,
           },
           {
             prompt: "After inserting Bea, remove node 4 and return it to the free list. Give both chains.",
-            answer: "Point 3 to 2. Link 4 to 5. Set the free pointer to 4. The active chain is 1 → 3 → 2. The free chain is 4 → 5.",
+            answer: ["Point 3 to 2.", "Link 4 to 5.", "Set the free pointer to 4.", "The active chain is 1 → 3 → 2.", "The free chain is 4 → 5."],
             marks: 4,
             lines: 4,
           },
@@ -140,21 +140,21 @@ const spec = {
         questions: [
           {
             prompt: "List[1:200] stores Data and Pointer fields. HeadPointer is the first node index. Null is 0. Describe a complete traversal in four steps. Use words only.",
-            answer: "Set the current index to HeadPointer. Repeat while it is non-zero. Output the current Data field. Move to the stored Pointer index and repeat the test.",
+            answer: ["Set the current index to HeadPointer.", "Repeat while it is non-zero.", "Output the current Data field.", "Move to the stored Pointer index and repeat the test."],
             marks: 4,
             lines: 4,
             source: "9618/23 O/N 2024 Q3(c)",
           },
           {
             prompt: "D32 links to D11. The free list begins F1 → F2. Describe four changes to insert D6 between D32 and D11.",
-            answer: "Save F2 and store D6 in F1. Link D6 to D11. Set the free pointer to F2. Link D32 to D6.",
+            answer: ["Save F2 and store D6 in F1.", "Link D6 to D11.", "Set the free pointer to F2.", "Link D32 to D6."],
             marks: 4,
             lines: 4,
             source: "9618/22 O/N 2023 Q3(b)",
           },
           {
             prompt: "Choose a structure for a fixed grid of seat flags and one for saving attendance between runs.",
-            answer: "A 2D BOOLEAN array represents the grid. A text file stores the register persistently.",
+            answer: ["A 2D BOOLEAN array represents the grid.", "A text file stores the register persistently."],
             marks: 2,
             lines: 2,
           },
@@ -163,7 +163,7 @@ const spec = {
     ],
     challenge: {
       prompt: "The first node is also the last active node. Describe how to delete it.",
-      answer: "Set HeadPointer to null. Point the old head to the previous free chain and make it the new FreePointer.",
+      answer: ["Set HeadPointer to null.", "Point the old head to the previous free chain and make it the new FreePointer."],
     },
   },
   sourceSummary: "Syllabus 10.4 · Coursebook Chapter 13, pp.229–238 · Cambridge 9618 Pseudocode Guide 2027–2029.",

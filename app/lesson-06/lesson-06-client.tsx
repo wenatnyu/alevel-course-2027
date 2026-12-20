@@ -9,8 +9,10 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
+import { ShadeExample } from "../_components/as-visuals";
 
 function TransferExample() {
   return (
@@ -117,21 +119,37 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><b>Explain two reasons why files are compressed.</b></>,
-        answer: <p>Compression can reduce the <strong>storage space</strong> required and reduce the amount of data that must be transferred, so transmission or download can be <strong>faster</strong> and use less bandwidth/data allowance. Award any two distinct benefits. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints note="Any two distinct benefits">
+            <li>A smaller file takes up less storage space.</li>
+            <li>Fewer bytes can be transferred in less time at a given data rate.</li>
+            <li>A smaller download uses less of the user’s data allowance.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l6-2",
         marks: 4,
         lines: 4,
         prompt: <><b>Distinguish lossless compression from lossy compression.</b><p>Refer to discarded data and whether the original can be recovered.</p></>,
-        answer: <p><strong>Lossless</strong> compression does not discard information, so decoding can reconstruct the original file exactly. <strong>Lossy</strong> compression permanently removes or modifies some information, so the exact original cannot be reconstructed. <em>[1 data retained/lost + 1 recovery point for each method]</em></p>,
+        answer: (
+          <MarkPoints note="For each method, explain what happens to the data [1] and whether it can be recovered [1].">
+            <li><strong>Lossless</strong> compression does not discard information, so decoding can reconstruct the original file exactly.</li>
+            <li><strong>Lossy</strong> compression permanently removes or modifies some information, so the exact original cannot be reconstructed.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l6-3",
         marks: 4,
         lines: 4,
         prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) A sound file is compressed by reducing its sampling rate. State whether this is lossy or lossless and justify. [2]</b></p><p><b>(b) Explain why lossless compression is more appropriate than lossy compression for a text file. [2]</b></p><p className="question-source">Adapted from 9618/12 O/N 2025 Q6(a) + 9618/12 O/N 2022 Q8(c)(ii)</p></>,
-        answer: <p><b>(a) Lossy:</b> samples are permanently removed, so the original cannot be reconstructed exactly. <b>(b) Lossless:</b> all characters/data are required; losing data could corrupt the text or change its meaning. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a) Lossy:</b> samples are permanently removed, so the original cannot be reconstructed exactly. <em>[2]</em></li>
+            <li><b>(b) Lossless:</b> all characters/data are required; losing data could corrupt the text or change its meaning. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -146,28 +164,50 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>This question uses the pair (count, value).</b><p>Use RLE to encode: R R R R R B B W W W W G G G</p></>,
-        answer: <p>The runs are five R, two B, four W and three G, so the encoding is <strong>(5,R) (2,B) (4,W) (3,G)</strong>. <em>[1 correct runs; 1 counts; 1 values/order; 1 complete encoding]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Identify the runs <strong>RRRRR BB WWWW GGG</strong>. <em>[1]</em></li>
+            <li>The counts are 5, 2, 4 and 3. <em>[1]</em></li>
+            <li>The values in order are R, B, W and G. <em>[1]</em></li>
+            <li>The complete encoding is <strong>(5,R) (2,B) (4,W) (3,G)</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l6-5",
         marks: 2,
         lines: 3,
         prompt: <><b>Decode this RLE data using (count, value):</b><p>(3,A) (1,B) (4,C)</p></>,
-        answer: <p><strong>A A A B C C C C</strong>. Each pair gives the number of consecutive copies followed by the stored value. <em>[1 A/B run; 1 C run]</em></p>,
+        answer: (
+          <MarkPoints note="Read each pair as the count followed by the value.">
+            <li>The first two runs give <strong>A A A B</strong>. <em>[1]</em></li>
+            <li>The final run gives <strong>C C C C</strong>. The full sequence is <strong>A A A B C C C C</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l6-6",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain when RLE is effective and when it may increase file size.</b></>,
-        answer: <p>RLE is effective when there are <strong>long runs of the same value</strong>. With frequent changes, many count/value pairs are required and their overhead may use <strong>more data than the original</strong>. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>RLE is effective when there are <strong>long runs of the same value</strong>. <em>[1]</em></li>
+            <li>With frequent changes, many count/value pairs are required and their overhead may use <strong>more data than the original</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l6-7",
         marks: 2,
         lines: 3,
         prompt: <><b>State one suitable compression change for a bitmap and one for a sound file.</b></>,
-        answer: <p>Suitable examples include: use <strong>RLE</strong> for repeated bitmap pixel colours, or reduce bitmap resolution/colour depth; for sound, reduce the <strong>sampling rate or sampling resolution</strong>, or use RLE when consecutive sample values repeat. <em>[1 specific method per file type]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>Bitmap</b> — use RLE for repeated colours, or reduce resolution or colour depth. <em>[1]</em></li>
+            <li><b>Sound</b> — reduce the sampling rate or resolution, or use RLE for consecutive identical samples. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -182,14 +222,33 @@ const homeworkSections: HomeworkSection[] = [
         marks: 5,
         lines: 5,
         prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>An image is compressed before it is transferred online.</b></p><p>(a) State three benefits of using lossy rather than lossless compression. [3]</p><p>(b) Explain how RLE can compress the bitmap data. [2]</p><p className="question-source">Adapted from 9618/13 M/J 2024 · Q2(b)(i)–(ii)</p></>,
-        answer: <p><b>(a)</b> Any three: <strong>less storage than lossless</strong>, <strong>faster transfer/download than lossless</strong>, <strong>less bandwidth</strong>, or <strong>less data allowance used</strong>. <b>(b)</b> Identify <strong>consecutive pixels with the same colour</strong>, then store the colour/pattern and the <strong>number of repetitions</strong> rather than every pixel separately. <em>[3 + 2]</em></p>,
+        answer: (
+          <><MarkPoints note="(a) Any three benefits compared with lossless compression · 3 marks">
+            <li>Less storage space</li>
+            <li>Faster transfers or downloads</li>
+            <li>Lower bandwidth requirement for the same transfer time</li>
+            <li>Less data allowance used</li>
+          </MarkPoints>
+          <MarkPoints note="(b) Run-length encoding · 2 marks">
+            <li>Identify consecutive pixels with the same colour.</li>
+            <li>Store the colour and repetition count together.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l6-9",
         marks: 5,
         lines: 5,
         prompt: <><b>Describe one suitable way that each file type can be compressed:</b><p>text, bitmap image, vector graphic and sound.</p><p>For one example, explain why the method is lossy or lossless.</p></>,
-        answer: <p><strong>Text:</strong> use RLE for consecutive repeated characters or shorter codes for frequent symbols. <strong>Bitmap:</strong> use RLE for repeated pixel colours, or reduce resolution/colour depth lossily. <strong>Vector:</strong> apply lossless text/pattern coding to repeated drawing-list or markup tokens. <strong>Sound:</strong> use RLE for repeated samples, or lossily reduce sampling rate/resolution. The explanation must correctly link discarded information to lossy, or exact recovery to lossless. <em>[1 specific method per file type; 1 valid category explanation]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark per file type for a suitable method, plus 1 for explaining the compression category">
+            <li><strong>Text:</strong> use RLE for consecutive repeated characters or shorter codes for frequent symbols.</li>
+            <li><strong>Bitmap:</strong> use RLE for repeated pixel colours, or reduce resolution/colour depth lossily.</li>
+            <li><strong>Vector:</strong> apply lossless text/pattern coding to repeated drawing-list or markup tokens.</li>
+            <li><strong>Sound:</strong> use RLE for repeated samples, or lossily reduce sampling rate/resolution.</li>
+            <li>The explanation must correctly link discarded information to lossy, or exact recovery to lossless.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -236,17 +295,17 @@ export default function Lesson06Client() {
       source: "Coursebook pp.21–23, lossless and lossy compression and reduced colour depth.",
       reference: "Textbook pp. 21–23",
       content: (
-        <article className="reading-slide">
+        <article className="reading-slide reading-compact">
           <h2>Can we recover the original?</h2>
           <table className="reading-comparison">
             <thead><tr><th scope="col">Question</th><th scope="col">Lossless</th><th scope="col">Lossy</th></tr></thead>
             <tbody>
-              <tr><th scope="row">How?</th><td>Encode patterns more efficiently while retaining all information.</td><td>Discard some information permanently to reduce the size.</td></tr>
-              <tr><th scope="row">Example</th><td>Store a repeated pixel value once with its count.</td><td>Replace several similar shades of grey with a single shade.</td></tr>
-              <tr><th scope="row">After decoding</th><td>Every original value is restored exactly.</td><td>The decoder cannot recover the original shades.</td></tr>
+              <tr><th scope="row">How?</th><td>Encode patterns without losing data.</td><td>Discard some detail permanently.</td></tr>
+              <tr><th scope="row">Example</th><td>Store a pixel value and its run length.</td><td>Merge similar shades of grey.</td></tr>
+              <tr><th scope="row">After decoding</th><td>Every pixel value is restored exactly.</td><td>The original shades are lost.</td></tr>
             </tbody>
           </table>
-          <p className="reading-note">Even if two pictures look identical, their pixel values can differ.</p>
+          <ShadeExample />
         </article>
       ),
     },
@@ -474,7 +533,12 @@ export default function Lesson06Client() {
       challenge={{
         id: "l6-challenge",
         prompt: <p>A 16-pixel row alternates black and white throughout. Encode it using (count, colour), then explain why RLE may make this representation larger rather than smaller.</p>,
-        answer: <p>The encoding needs 16 separate runs: <strong>(1,B) (1,W)</strong> repeated eight times. Every one-pixel run needs both a count and a value, so the added counts can create more data than storing the original pixel values.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The encoding needs 16 separate runs: <strong>(1,B) (1,W)</strong> repeated eight times.</li>
+            <li>Every one-pixel run needs both a count and a value, so the added counts can create more data than storing the original pixel values.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { CycleTrace, InterruptTrace } from "../_components/cpu-diagrams";
 import "../_components/reading.css";
 import "../_components/cpu-diagrams.css";
@@ -10,23 +11,77 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Fetch, decode and execute", subtitle: "Keep addresses separate from memory contents", marks: 10,
     questions: [
-      { id: "l19-1", marks: 4, lines: 4, prompt: <><b>Put these fetch transfers in order and explain each one.</b><p>CIR ← [MDR] · MDR ← [[MAR]] · MAR ← [PC] · PC ← [PC] + 1</p></>, answer: <p><b>1</b> MAR ← [PC]: copy next-instruction address. <b>2</b> MDR ← [[MAR]]: fetch contents at that address. <b>3</b> PC ← [PC]+1: prepare next sequential address; this can occur alongside step 2. <b>4</b> CIR ← [MDR]: copy fetched instruction for decoding. <em>[1 each]</em></p> },
-      { id: "l19-2", marks: 6, lines: 5, prompt: <><b>Describe a complete fetch-decode-execute cycle after the instruction reaches CIR.</b></>, answer: <p>The CU decodes the opcode and identifies any operand/address; it sends control signals; required data may be fetched into a register; the ALU or another component performs the operation; a result may be stored in ACC/memory and flags updated; the next cycle begins using PC unless a jump/interrupt changes it. <em>[Any six developed points]</em></p> },
+      { id: "l19-1", marks: 4, lines: 4, prompt: <><b>Put these fetch transfers in order and explain each one.</b><p>CIR ← [MDR] · MDR ← [[MAR]] · MAR ← [PC] · PC ← [PC] + 1</p></>, answer: (
+        <MarkPoints>
+          <li><b>MAR ← [PC]</b> copies the address of the next instruction. <em>[1]</em></li>
+          <li><b>MDR ← [[MAR]]</b> fetches the contents at that address. <em>[1]</em></li>
+          <li><b>PC ← [PC] + 1</b> prepares the next sequential address. This can happen during the fetch. <em>[1]</em></li>
+          <li><b>CIR ← [MDR]</b> copies the fetched instruction for decoding. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l19-2", marks: 6, lines: 5, prompt: <><b>Describe a complete fetch-decode-execute cycle after the instruction reaches CIR.</b></>, answer: (
+        <MarkPoints note="Any six developed points">
+          <li>The CU decodes the opcode and identifies any operand/address</li>
+          <li>It sends control signals</li>
+          <li>Required data may be fetched into a register</li>
+          <li>The ALU or another component performs the operation</li>
+          <li>a result may be stored in ACC/memory and flags updated</li>
+          <li>The next cycle begins using PC unless a jump/interrupt changes it.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Register transfer notation", subtitle: "Square brackets mean contents", marks: 10,
     questions: [
-      { id: "l19-3", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write the fetch stage using register transfer notation.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(ii)</p></>, answer: <p><strong>MAR ← [PC]</strong>; <strong>PC ← [PC] + 1</strong>; <strong>MDR ← [[MAR]]</strong>; <strong>CIR ← [MDR]</strong>, with the transfers in a valid fetch order. <em>[4]</em></p> },
-      { id: "l19-4", marks: 6, lines: 5, prompt: <><b>Interpret each item in MDR ← [[MAR]].</b><p>Explain MDR, MAR, [MAR], [[MAR]], and the arrow; then state whether the transfer is a read or write.</p></>, answer: <p>MDR is the destination register; MAR holds an address; [MAR] means the contents of MAR—the address; [[MAR]] means the contents of the memory location at that address; ← means the value on the right is copied to the left; this is a <b>memory read</b>. <em>[1 each]</em></p> },
+      { id: "l19-3", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write the fetch stage using register transfer notation.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(ii)</p></>, answer: (
+        <MarkPoints>
+          <li><strong>MAR ← [PC]</strong></li>
+          <li><strong>PC ← [PC] + 1</strong></li>
+          <li><strong>MDR ← [[MAR]]</strong></li>
+          <li><strong>CIR ← [MDR]</strong>, with the transfers in a valid fetch order.</li>
+        </MarkPoints>
+      ) },
+      { id: "l19-4", marks: 6, lines: 5, prompt: <><b>Interpret each item in MDR ← [[MAR]].</b><p>Explain MDR, MAR, [MAR], [[MAR]], and the arrow; then state whether the transfer is a read or write.</p></>, answer: (
+        <MarkPoints>
+          <li>MDR is the destination register <em>[1]</em></li>
+          <li>MAR holds an address <em>[1]</em></li>
+          <li>[MAR] means the contents of MAR—the address <em>[1]</em></li>
+          <li>[[MAR]] means the contents of the memory location at that address <em>[1]</em></li>
+          <li>← means the value on the right is copied to the left <em>[1]</em></li>
+          <li>This is a <b>memory read</b>. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Interrupt handling", subtitle: "Detection, priority, state, ISR and return", marks: 10,
     questions: [
-      { id: "l19-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how an input-device interrupt is detected and handled.</b><p className="question-source">Adapted from 9618/12 M/J 2025 Q1(c)</p></>, answer: <p>At the start/end of an F-E cycle, pending interrupts and their priority are checked. For a sufficiently high-priority interrupt, register contents are saved on the stack and the relevant ISR is called. After it finishes, further higher-priority interrupts are checked; otherwise state is restored and the next F-E cycle continues. <em>[Any four]</em></p> },
-      { id: "l19-6", marks: 2, lines: 3, prompt: <><b>Give two different causes of interrupts.</b></>, answer: <p>For example: input ready, I/O request, timer signal, user interaction, hardware fault, runtime error or out-of-bounds access. <em>[Any two]</em></p> },
-      { id: "l19-7", marks: 4, lines: 4, prompt: <><b>Explain why processor state is saved before an ISR and restored afterwards.</b></>, answer: <p>The interrupted program has partially completed work; registers contain its current values/next address. Saving prevents the ISR overwriting that context. Restoring returns those values and PC, allowing execution to resume correctly rather than restart or continue from the wrong place. <em>[4 linked points]</em></p> },
+      { id: "l19-5", marks: 4, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how an input-device interrupt is detected and handled.</b><p className="question-source">Adapted from 9618/12 M/J 2025 Q1(c)</p></>, answer: (
+        <MarkPoints note="Any four">
+          <li>At the start/end of an F-E cycle, pending interrupts and their priority are checked.</li>
+          <li>For a sufficiently high-priority interrupt, register contents are saved on the stack and the relevant ISR is called.</li>
+          <li>After it finishes, further higher-priority interrupts are checked</li>
+          <li>Otherwise state is restored and the next F-E cycle continues.</li>
+        </MarkPoints>
+      ) },
+      { id: "l19-6", marks: 2, lines: 3, prompt: <><b>Give two different causes of interrupts.</b></>, answer: (
+        <MarkPoints note="Any two causes">
+          <li>Input ready or an I/O request</li>
+          <li>A timer signal</li>
+          <li>User interaction</li>
+          <li>A hardware fault</li>
+          <li>A run-time error or out-of-bounds access</li>
+        </MarkPoints>
+      ) },
+      { id: "l19-7", marks: 4, lines: 4, prompt: <><b>Explain why processor state is saved before an ISR and restored afterwards.</b></>, answer: (
+        <MarkPoints note="4 linked points">
+          <li>The interrupted program has partially completed work</li>
+          <li>Registers contain its current values/next address.</li>
+          <li>Saving prevents the ISR overwriting that context.</li>
+          <li>Restoring returns those values and PC, allowing execution to resume correctly rather than restart or continue from the wrong place.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -286,7 +341,13 @@ export default function Lesson19Client() {
   ];
 
   const homework = <HomeworkSheet lessonNumber="19" title="Fetch-Execute Cycle, RTN and Interrupts" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.87-90 / PDF pp.94-97 + PAPER 1" instructions="Use square brackets consistently in register transfer notation. For an interrupt answer, write a sequence from cycle-boundary detection through saved state and ISR to restoration and resumption. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
-    challenge={{ id: "l19-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why MDR ← [[MAR]] and PC ← [PC] + 1 can occur together without either transfer using the wrong address.</p>, answer: <p>MAR already contains the address of the instruction being fetched. The memory read uses MAR, while the increment changes PC to prepare the next sequential address. They use different source/destination registers.</p> }}
+    challenge={{ id: "l19-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why MDR ← [[MAR]] and PC ← [PC] + 1 can occur together without either transfer using the wrong address.</p>, answer: (
+      <MarkPoints>
+        <li>MAR already contains the address of the instruction being fetched.</li>
+        <li>The memory read uses MAR, while the increment changes PC to prepare the next sequential address.</li>
+        <li>They use different source/destination registers.</li>
+      </MarkPoints>
+    ) }}
   />;
 
   return <LessonShell lessonNumber="19" minimal defaultCoreOnly

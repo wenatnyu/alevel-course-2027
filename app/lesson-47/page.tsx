@@ -75,7 +75,7 @@ const spec = {
         { label: "Comparison", text: "Which two indices will you inspect?" },
         { label: "Efficiency", text: "Which positions are already final?" },
       ],
-      answer: "Repeat passes while swaps occur and more than one value remains. In each pass, loop through adjacent pairs by index. If left exceeds right, save left, copy right to left and copy the saved value to right. Reduce the upper limit by one.",
+      answer: ["Repeat passes while swaps occur and more than one value remains.", "In each pass, loop through adjacent pairs by index.", "If left exceeds right, save left, copy right to left and copy the saved value to right.", "Reduce the upper limit by one."],
     },
     {
       source: "9618/22 O/N 2022 · Q7(b)",
@@ -85,7 +85,7 @@ const spec = {
         { label: "Save", text: "Which string would be lost?" },
         { label: "Swap", text: "Use the same indices." },
       ],
-      answer: "TempStr ← ErrText[J]\nErrText[J] ← ErrText[J + 1]\nErrText[J + 1] ← TempStr",
+      answer: { checks: ["Save the left value before replacing it with the right value.", "Write the saved value into the right position."], code: "TempStr ← ErrText[J]\nErrText[J] ← ErrText[J + 1]\nErrText[J + 1] ← TempStr" },
     },
   ],
   retrieval: ["Why can one pass leave the array unsorted?", "What does a pass with no swaps prove?", "Why swap the associated names too?"],
@@ -100,19 +100,19 @@ const spec = {
         questions: [
           {
             prompt: "Start with 7, 2, 9, 4. Show the array after each comparison in one ascending pass.",
-            answer: "2, 7, 9, 4 → 2, 7, 9, 4 → 2, 7, 4, 9. The middle comparison leaves the order unchanged.",
+            answer: ["2, 7, 9, 4 → 2, 7, 9, 4 → 2, 7, 4, 9.", "The middle comparison leaves the order unchanged."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Sort 3, 1, 2 in ascending order. Show each pass and explain when to stop.",
-            answer: "Pass 1 gives 1, 2, 3 with swaps. Pass 2 keeps 1, 2, 3. The swap flag stays false, so stop.",
+            answer: ["Pass 1 gives 1, 2, 3 with swaps.", "Pass 2 keeps 1, 2, 3.", "The swap flag stays false, so stop."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Explain two changes that reduce unnecessary comparisons.",
-            answer: "Shorten each pass by one because the sorted tail grows. Stop after a pass with no swaps because the active range is already ordered.",
+            answer: ["Shorten each pass by one because the sorted tail grows.", "Stop after a pass with no swaps because the active range is already ordered."],
             marks: 4,
             lines: 4,
           },
@@ -123,16 +123,16 @@ const spec = {
         title: "Pseudocode",
         subtitle: "",
         questions: [
-          { prompt: "Use Temp to exchange A[I] and A[I + 1].", answer: "Temp ← A[I]\nA[I] ← A[I + 1]\nA[I + 1] ← Temp", marks: 3, lines: 3 },
+          { prompt: "Use Temp to exchange A[I] and A[I + 1].", answer: { checks: ["Save the left value before replacing it with the right value.", "Write the saved value into the right position."], code: "Temp ← A[I]\nA[I] ← A[I + 1]\nA[I + 1] ← Temp" }, marks: 3, lines: 3 },
           {
             prompt: "Give the descending comparison. Explain why the last I is EndPos − 1.",
-            answer: "Compare A[I] < A[I + 1]. The right index is I + 1. Stopping at EndPos − 1 keeps both elements in range.",
+            answer: ["Compare A[I] < A[I + 1].", "The right index is I + 1.", "Stopping at EndPos − 1 keeps both elements in range."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Write one ascending pass over A[1:10]. Set Swapped to FALSE before the loop and TRUE on a swap. You may use CALL SwapPair(I) to swap adjacent values.",
-            answer: "Swapped ← FALSE\nFOR I ← 1 TO 9\n   IF A[I] > A[I + 1] THEN\n      CALL SwapPair(I)\n      Swapped ← TRUE\n   ENDIF\nNEXT I",
+            answer: { checks: ["Reset the flag before checking all nine adjacent pairs.", "Swap out-of-order pairs and set the flag only when a swap occurs."], code: "Swapped ← FALSE\nFOR I ← 1 TO 9\n   IF A[I] > A[I + 1] THEN\n      CALL SwapPair(I)\n      Swapped ← TRUE\n   ENDIF\nNEXT I" },
             marks: 4,
             lines: 7,
           },
@@ -145,14 +145,14 @@ const spec = {
         questions: [
           {
             prompt: "In structured English, explain how to sort a 1D array in ascending order using an efficient bubble sort. Include the swap.",
-            answer: "Repeat passes. Use an index to compare adjacent values up to the current boundary. If left exceeds right, save left, copy right to left and put the saved value on the right. Decrease the boundary after each pass. Stop when no swap occurs or one value remains.",
+            answer: ["Repeat passes.", "Use an index to compare adjacent values up to the current boundary.", "If left exceeds right, save left, copy right to left and put the saved value on the right.", "Decrease the boundary after each pass.", "Stop when no swap occurs or one value remains."],
             marks: 6,
             lines: 6,
             source: "9618/21 O/N 2021 Q2(a)",
           },
           {
             prompt: "ErrCode[J] and ErrCode[J + 1] have swapped. Write three assignments to swap their matching ErrText values.",
-            answer: "TempStr ← ErrText[J]\nErrText[J] ← ErrText[J + 1]\nErrText[J + 1] ← TempStr",
+            answer: { checks: ["Save the left value before replacing it with the right value.", "Write the saved value into the right position."], code: "TempStr ← ErrText[J]\nErrText[J] ← ErrText[J + 1]\nErrText[J + 1] ← TempStr" },
             marks: 3,
             lines: 3,
             source: "9618/22 O/N 2022 Q7(b)",
@@ -163,7 +163,7 @@ const spec = {
     ],
     challenge: {
       prompt: "Sort paired entries A 4 and B 4. What changes if the comparison uses >= instead of >?",
-      answer: "Equal scores exchange places. The result B 4, A 4 reverses their original order. The strict comparison preserves it.",
+      answer: ["Equal scores exchange places.", "The result B 4, A 4 reverses their original order.", "The strict comparison preserves it."],
     },
   },
   sourceSummary: "Syllabus 10.2 · Coursebook Chapter 13, pp.215–218 · Cambridge 9618 Pseudocode Guide 2027–2029.",

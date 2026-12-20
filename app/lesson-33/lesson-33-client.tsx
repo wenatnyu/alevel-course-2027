@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { StakeholderView, TestSchedule } from "../_components/ethics-diagrams";
 import "../_components/reading.css";
 import "../_components/ethics-reading.css";
@@ -13,17 +14,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l33-1", marks: 4, lines: 4,
         prompt: <><b>Explain two purposes of ethics for a computing professional.</b></>,
-        answer: <p>Ethical principles guide decisions where no specific rule covers the situation. They help protect the public by requiring professionals to consider the harm their work might cause. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Ethical principles guide decisions where no specific rule covers the situation. <em>[2]</em></li>
+            <li>They help protect the public by requiring professionals to consider the harm their work might cause. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-2", marks: 3, lines: 3,
         prompt: <><b>Distinguish law, organisational policy and professional ethics.</b></>,
-        answer: <p>Law can be enforced by public authorities. Policy sets an organisation’s internal rules. Ethics provides principles for deciding what a professional should do. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Law can be enforced by public authorities. <em>[1]</em></li>
+            <li>Policy sets an organisation’s internal rules. <em>[1]</em></li>
+            <li>Ethics provides principles for deciding what a professional should do. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-3", marks: 3, lines: 3,
         prompt: <><b>A manager asks a developer to hide a known safety defect.</b><p>Explain why following orders is insufficient.</p></>,
-        answer: <p>The developer remains responsible for the decision. Hiding the defect could endanger users. They should record the fault and raise it with the person responsible for release. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The developer remains responsible for the decision.</li>
+            <li>Hiding the defect could endanger users.</li>
+            <li>They should record the fault and raise it with the person responsible for release.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -33,17 +51,35 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l33-4", marks: 4, lines: 4,
         prompt: <><b>Explain four benefits of joining a professional ethical body.</b></>,
-        answer: <p>Guidance can help resolve a difficult decision. Training updates skills. Contacts can lead to employment. Experienced members can advise on unfamiliar problems. <em>[1 per developed benefit]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark per developed benefit">
+            <li>Guidance can help resolve a difficult decision.</li>
+            <li>Training updates skills.</li>
+            <li>Contacts can lead to employment.</li>
+            <li>Experienced members can advise on unfamiliar problems.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-5", marks: 3, lines: 3,
         prompt: <><b>Describe how BCS and IEEE support ethical computing practice.</b></>,
-        answer: <p>Both are professional bodies. They publish codes setting out standards of behaviour, encourage members to maintain their skills and support professional discussion to help members make responsible decisions. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Both are professional bodies.</li>
+            <li>They publish codes setting out standards of behaviour, encourage members to maintain their skills and support professional discussion to help members make responsible decisions.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-6", marks: 3, lines: 3,
         prompt: <><b>State three questions a developer should ask before releasing a facial recognition attendance system.</b></>,
-        answer: <p>How often does the system misidentify pupils? Who can access their images? How can a pupil challenge an incorrect record? <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>How often does the system misidentify pupils? <em>[1]</em></li>
+            <li>Who can access their images? <em>[1]</em></li>
+            <li>How can a pupil challenge an incorrect record? <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -53,17 +89,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l33-7", marks: 4, lines: 4,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain why a computing professional should act ethically towards colleagues and the public.</b><p className="question-source">Adapted from 9618/12 O/N 2024 Q5(a)</p></>,
-        answer: <p><strong>Colleagues</strong> should be treated fairly and given credit so they feel valued. For <strong>the public</strong>, the professional should make honest claims about software so that users can trust the information they receive. <em>[2 per group]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks per group">
+            <li><strong>Colleagues</strong> should be treated fairly and given credit so they feel valued.</li>
+            <li>For <strong>the public</strong>, the professional should make honest claims about software so that users can trust the information they receive.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-8", marks: 3, lines: 3,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe three possible consequences of not joining a professional ethical body.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q3(d)</p></>,
-        answer: <p>The programmer may have fewer training opportunities, miss contacts that could lead to work and have less access to advice on ethical decisions. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Fewer opportunities to attend training. <em>[1]</em></li>
+            <li>Fewer professional contacts who could help find work. <em>[1]</em></li>
+            <li>Less access to advice on ethical decisions. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l33-9", marks: 3, lines: 3,
         prompt: <><b>An app can collect unnecessary location data to improve advertising revenue.</b><p>Recommend an ethical action and justify it.</p></>,
-        answer: <p>Keep the extra collection switched off. The company might earn more, but users could lose privacy. Explain the purpose clearly and give users a genuine choice before collecting additional data. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Keep the extra collection switched off.</li>
+            <li>The company might earn more, but users could lose privacy.</li>
+            <li>Explain the purpose clearly and give users a genuine choice before collecting additional data.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -320,7 +373,12 @@ export default function Lesson33Client() {
       challenge={{
         id: "l33-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> A developer finds that an accessibility feature creates a small security risk for every user. Recommend a response and say when to review it.</p>,
-        answer: <p>Compare the accessibility benefit with the likelihood and severity of harm. Work with users and the security team to redesign the feature, provide an accessible alternative and review after testing or if a new incident is reported.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Compare the accessibility benefit with the likelihood and severity of harm.</li>
+            <li>Work with users and the security team to redesign the feature, provide an accessible alternative and review after testing or if a new incident is reported.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

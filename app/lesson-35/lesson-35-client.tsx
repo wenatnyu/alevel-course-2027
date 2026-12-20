@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { EnergyUse, ReadLabel } from "../_components/ethics-diagrams";
 import "../_components/reading.css";
 import "../_components/ethics-reading.css";
@@ -13,17 +14,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l35-1", marks: 2, lines: 2,
         prompt: <><b>Define artificial intelligence.</b></>,
-        answer: <p>A computer performs a task normally associated with human intelligence, such as drawing a conclusion from evidence or recognising an object in an image. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A computer performs a task normally associated with human intelligence.</li>
+            <li>Examples include drawing a conclusion from evidence or recognising an object in an image.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l35-2", marks: 4, lines: 4,
         prompt: <><b>An accessibility app reads a bus timetable aloud. It says “six” instead of “eight”.</b><p>Describe the roles of OCR, language processing and speech synthesis. Suggest where the mistake could begin.</p></>,
-        answer: <p>OCR converts pixel patterns into characters. Language processing interprets the text, such as the time of departure. Speech synthesis creates the audio. OCR might have misread a blurred 8 as 6. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>OCR converts pixel patterns into characters.</li>
+            <li>Language processing interprets the text, such as the time of departure.</li>
+            <li>Speech synthesis creates the audio.</li>
+            <li>OCR might have misread a blurred 8 as 6.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l35-3", marks: 4, lines: 4,
         prompt: <><b>For each situation, identify an AI task and a decision a human should review.</b><p>(i) Hospital scan triage. (ii) Bank transaction monitoring.</p></>,
-        answer: <p>Image recognition flags scans for review and a clinician evaluates the findings. A bank’s AI flags unusual payments and staff check whether the payments were authorised. <em>[2 per situation]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks per situation">
+            <li>Image recognition flags scans for review and a clinician evaluates the findings.</li>
+            <li>A bank’s AI flags unusual payments and staff check whether the payments were authorised.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -33,17 +51,32 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l35-4", marks: 4, lines: 4,
         prompt: <><b>Explain one positive and one negative social impact of an AI translation assistant.</b></>,
-        answer: <p>Translation can help people understand a lesson in an unfamiliar language and participate in class. A mistranslation may mislead a pupil and cause them to follow the wrong instructions. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Translation can help people understand a lesson in an unfamiliar language and participate in class. <em>[2]</em></li>
+            <li>A mistranslation may mislead a pupil and cause them to follow the wrong instructions. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l35-5", marks: 3, lines: 3,
         prompt: <><b>Explain one positive and one negative economic impact of workplace AI.</b></>,
-        answer: <p>Handling routine queries automatically can lower the cost per query. Some support staff may lose paid hours or need new training, reducing their income or increasing the employer’s costs. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Handling routine queries automatically can lower the cost per query.</li>
+            <li>Some support staff may lose paid hours or need new training, reducing their income or increasing the employer’s costs.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l35-6", marks: 3, lines: 3,
         prompt: <><b>Explain one way AI could help the environment and two ways it could cause harm.</b></>,
-        answer: <p>AI can reduce wasted heating in empty rooms. Computing equipment consumes electricity and replacing it creates electronic waste. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>AI can reduce wasted heating in empty rooms.</li>
+            <li>Computing equipment consumes electricity and replacing it creates electronic waste.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -53,12 +86,28 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l35-7", marks: 6, lines: 6,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A shopper photographs a product label. Explain how AI turns the words into speech in a chosen language. [4]</b><p>State two social benefits. [2]</p><p className="question-source">Adapted from 9618/12 M/J 2025 Q3(a)–(b)</p></>,
-        answer: <p>OCR locates characters and converts pixels into letters. Language processing groups letters into words and translates them. Text-to-speech generates the audio waveform. Shoppers with limited sight can identify products and those unfamiliar with the original language can understand the label. <em>[4 + 2]</em></p>,
+        answer: (
+          <><MarkPoints note="From image to speech · 4 marks">
+            <li>Optical character recognition locates characters and converts pixels into letters.</li>
+            <li>Language processing groups the letters into words.</li>
+            <li>A translation system converts the text to the chosen language.</li>
+            <li>Text-to-speech software generates the audio waveform.</li>
+          </MarkPoints>
+          <MarkPoints note="Social benefits · 2 marks">
+            <li>Shoppers with limited sight can identify products.</li>
+            <li>Shoppers unfamiliar with the original language can understand the label.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l35-8", marks: 4, lines: 4,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe two social impacts of students using AI to complete homework.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q8(c)</p></>,
-        answer: <p>Relying on generated solutions may reduce independent practice, so pupils may struggle with new problems. Extra explanations allow learners to work at their own pace and may increase confidence. Other developed social effects can earn credit. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints note="Other developed social effects can also earn credit.">
+            <li>Relying on generated solutions may reduce independent practice, so pupils may struggle with new problems.</li>
+            <li>Extra explanations let learners work at their own pace and may increase confidence.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -164,10 +213,13 @@ export default function Lesson35Client() {
         <article className="reading-slide reading-compact">
           <h2>What changes for workers and employers?</h2>
           <p>A shop uses AI to answer routine product questions. An <b>economic impact</b> affects costs, income, jobs or productivity.</p>
-          <dl className="reading-list ethics-list">
-            <div><dt>Shop owner</dt><dd>Staff can answer more queries in an hour, but the shop pays for the system and training.</dd></div>
-            <div><dt>Employees</dt><dd>Routine work may shrink. Some employees can learn to check translations, while others may lose paid hours.</dd></div>
-          </dl>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Who?</th><th scope="col">Possible gain</th><th scope="col">Possible cost</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Shop owner</th><td>More queries answered per hour</td><td>Software fees and staff training</td></tr>
+              <tr><th scope="row">Employees</th><td>New skills in checking translations</td><td>Fewer paid hours for routine work</td></tr>
+            </tbody>
+          </table>
           <p className="reading-question">What should the owner measure before claiming that the system saves money?</p>
           <Reveal id="cost" visible={revealed.has("cost")} onToggle={toggleReveal} label="answer">
             <p>Compare the value of staff time saved with the fees, training costs and time spent correcting errors.</p>

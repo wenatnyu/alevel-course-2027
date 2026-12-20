@@ -75,7 +75,7 @@ const spec = {
         { label: "Starting point", text: "Who has the whole file at the start?" },
         { label: "Distribution", text: "What can a peer do after receiving just one piece?" },
       ],
-      answer: "BitTorrent uses a peer-to-peer network. An initial seed shares the complete file in pieces. Downloaders obtain different pieces directly from other peers. As each piece arrives, its recipient can upload that piece to another peer.",
+      answer: ["BitTorrent uses a peer-to-peer network.", "An initial seed shares the complete file in pieces.", "Downloaders obtain different pieces directly from other peers.", "As each piece arrives, its recipient can upload that piece to another peer."],
     },
     {
       source: "9618/31 O/N 2025 · Q3(b)",
@@ -85,7 +85,7 @@ const spec = {
         { label: "Outgoing", text: "Which protocol relays mail between servers?" },
         { label: "Incoming", text: "Which protocol keeps a shared view of a server mailbox?" },
       ],
-      answer: "SMTP sends mail from a client to its mail server or relays it between mail servers. IMAP gives devices access to the server mailbox and synchronises changes across those devices.",
+      answer: ["SMTP sends mail from a client to its mail server or relays it between mail servers.", "IMAP gives devices access to the server mailbox and synchronises changes across those devices."],
     },
   ],
   retrieval: ["What does a web server send after an HTTP request?", "What can Dan do with POP3?", "What makes a BitTorrent peer a seed?"],
@@ -106,31 +106,31 @@ const spec = {
       {
         code: "A", title: "Choose the service", subtitle: "",
         questions: [
-          { prompt: "State what HTTP and IMAP each allow a user to do.", answer: "HTTP lets a browser request and receive web resources. IMAP lets a user access and synchronise a mailbox stored on a server.", marks: 2, source: "9618/32 O/N 2025 Q3(a)" },
-          { prompt: "Name a protocol for uploading a file to a server and another for relaying mail. Explain each transfer.", answer: "FTP uploads a file from a client to a file server. SMTP relays messages from the sending mail server to the receiving mail server.", marks: 4, source: "9618/32 O/N 2024 Q5(a)" },
-          { prompt: "Contrast POP3 and IMAP for someone using a phone and laptop. Recommend one protocol and justify it.", answer: "POP3 downloads messages for local use. IMAP gives both devices access to the server mailbox. Choose IMAP so that a message marked as read on one device also appears read on the other.", marks: 4 },
+          { prompt: "State what HTTP and IMAP each allow a user to do.", answer: ["HTTP lets a browser request and receive web resources.", "IMAP lets a user access and synchronise a mailbox stored on a server."], marks: 2, source: "9618/32 O/N 2025 Q3(a)" },
+          { prompt: "Name a protocol for uploading a file to a server and another for relaying mail. Explain each transfer.", answer: ["FTP uploads a file from a client to a file server.", "SMTP relays messages from the sending mail server to the receiving mail server."], marks: 4, source: "9618/32 O/N 2024 Q5(a)" },
+          { prompt: "Contrast POP3 and IMAP for someone using a phone and laptop. Recommend one protocol and justify it.", answer: ["POP3 downloads messages for local use.", "IMAP gives both devices access to the server mailbox.", "Choose IMAP so that a message marked as read on one device also appears read on the other."], marks: 4 },
         ],
       },
       {
         code: "B", title: "Mail and file sharing", subtitle: "",
         questions: [
-          { prompt: "Name one protocol for sending email and one for receiving it in a mail app.", answer: "Send using SMTP. Retrieve using POP3 or access the mailbox using IMAP.", marks: 2, source: "9618/32 M/J 2024 Q2(b)" },
-          { prompt: "A browser displays webmail. Explain two different exchanges that let a message from another school appear there.", answer: "SMTP relays the message between the schools’ mail servers. The browser requests the webmail page using HTTP, normally secured as HTTPS. The web server returns the requested page or message data.", marks: 4 },
-          { prompt: "Lee holds pieces A and B. Kim holds B and C. The file consists of A, B and C. Explain how both peers can finish without contacting the initial seed.", answer: "Lee sends A to Kim. Kim sends C to Lee. Both already have B. Both can now assemble the complete file and share it as seeds.", marks: 4 },
+          { prompt: "Name one protocol for sending email and one for receiving it in a mail app.", answer: ["Send using SMTP.", "Retrieve using POP3 or access the mailbox using IMAP."], marks: 2, source: "9618/32 M/J 2024 Q2(b)" },
+          { prompt: "A browser displays webmail. Explain two different exchanges that let a message from another school appear there.", answer: ["SMTP relays the message between the schools’ mail servers.", "The browser requests the webmail page using HTTP, normally secured as HTTPS.", "The web server returns the requested page or message data."], marks: 4 },
+          { prompt: "Lee holds pieces A and B. Kim holds B and C. The file consists of A, B and C. Explain how both peers can finish without contacting the initial seed.", answer: ["Lee sends A to Kim.", "Kim sends C to Lee.", "Both already have B.", "Both can now assemble the complete file and share it as seeds."], marks: 4 },
         ],
       },
       {
         code: "C", title: "Explain the exchange", subtitle: "Paper 3 practice",
         questions: [
-          { prompt: "Identify and describe three application protocols. Choose one each for web pages, local email retrieval and peer-to-peer sharing.", answer: "HTTP transfers web resources between a browser and a web server. POP3 downloads mail from a mail server to a client. BitTorrent lets peers exchange pieces of a file directly.", marks: 6, lines: 7, source: "9618/33 O/N 2025 Q4" },
-          { prompt: "Explain the peer-to-peer part of BitTorrent file sharing.", answer: "Users’ computers act as peers on a network. They exchange file pieces directly with each other. A single central file server need not supply every copy.", marks: 3, lines: 4, source: "9618/32 M/J 2024 Q2(c)" },
+          { prompt: "Identify and describe three application protocols. Choose one each for web pages, local email retrieval and peer-to-peer sharing.", answer: ["HTTP transfers web resources between a browser and a web server.", "POP3 downloads mail from a mail server to a client.", "BitTorrent lets peers exchange pieces of a file directly."], marks: 6, lines: 7, source: "9618/33 O/N 2025 Q4" },
+          { prompt: "Explain the peer-to-peer part of BitTorrent file sharing.", answer: ["Users’ computers act as peers on a network.", "They exchange file pieces directly with each other.", "A single central file server need not supply every copy."], marks: 3, lines: 4, source: "9618/32 M/J 2024 Q2(c)" },
           { prompt: "A peer has the entire file but closes the client and stops sharing. Is it still acting as a seed?", answer: "No. A seed must make the complete file available to other peers.", marks: 1, lines: 2 },
         ],
       },
     ],
     challenge: {
       prompt: "Textbook extension, p. 337. A tracker lists peers in a swarm. If none of those peers has piece C, can the tracker supply it merely because it lists them?",
-      answer: "No. In this model a tracker helps peers find one another. It does not store the file pieces. A peer with C must return before the others can finish.",
+      answer: ["No. In this model a tracker helps peers find one another.", "It does not store the file pieces.", "A peer with C must return before the others can finish."],
     },
   },
   sourceSummary: "Syllabus 14.1, p. 33 · Coursebook Chapter 17, pp. 335–337.",

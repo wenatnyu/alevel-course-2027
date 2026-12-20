@@ -74,7 +74,7 @@ const spec = {
         { label: "Random value", text: "RAND(100) returns a real value from 0 up to, but excluding, 100." },
         { label: "Loop", text: "Which steps happen for every attempt?" },
       ],
-      answer: "DECLARE Secret : INTEGER\nDECLARE Guess : INTEGER\nSecret ← INT(RAND(100)) + 1\nREPEAT\n   OUTPUT \"Guess from 1 to 100\"\n   INPUT Guess\n   IF Guess > Secret THEN\n      OUTPUT \"Too high\"\n   ENDIF\n   IF Guess < Secret THEN\n      OUTPUT \"Too low\"\n   ENDIF\nUNTIL Guess = Secret\nOUTPUT \"Correct\"",
+      answer: { checks: ["Declare integers and generate one secret in the range 1–100.", "Prompt and repeat until the guess matches. Handle both kinds of miss.", "Print success once, after the loop."], code: "DECLARE Secret : INTEGER\nDECLARE Guess : INTEGER\nSecret ← INT(RAND(100)) + 1\nREPEAT\n   OUTPUT \"Guess from 1 to 100\"\n   INPUT Guess\n   IF Guess > Secret THEN\n      OUTPUT \"Too high\"\n   ENDIF\n   IF Guess < Secret THEN\n      OUTPUT \"Too low\"\n   ENDIF\nUNTIL Guess = Secret\nOUTPUT \"Correct\"" },
     },
     {
       source: "9618/21 M/J 2025 · Q1(b)",
@@ -83,7 +83,7 @@ const spec = {
       cues: [
         { label: "Nested actions", text: "INPUT stores a value. The IF contains a second statement." },
       ],
-      answer: "A assignment. B iteration. C assignment and iteration, as INPUT stores a value each time. D selection and assignment. E selection. Award one mark per fully correct row.",
+      answer: ["A → Assignment. [1]", "B → Iteration. [1]", "C → Assignment and iteration, as INPUT stores a value each time. [1]", "D → Selection and assignment. [1]", "E → Selection. [1]"],
     },
   ],
   retrieval: [
@@ -116,17 +116,17 @@ const spec = {
         questions: [
           {
             prompt: "Explain sequence, selection and iteration.",
-            answer: "Sequence runs statements in order. Selection chooses a path using a condition. Iteration repeats steps.",
+            answer: ["Sequence runs statements in order.", "Selection chooses a path using a condition.", "Iteration repeats steps."],
             marks: 3,
           },
           {
             prompt: "Write a condition for ages 12 to 18 inclusive with permission. Use Age and the Boolean HasPermission.",
-            answer: "(Age >= 12) AND (Age <= 18) AND HasPermission",
+            answer: ["Include both boundaries with >= 12 and <= 18.", "Require permission as well. The full expression is (Age >= 12) AND (Age <= 18) AND HasPermission."],
             marks: 3,
           },
           {
             prompt: "Choose and justify a loop for each task. Read exactly five scores. Ask for a score until it is valid.",
-            answer: "Use FOR for the known count of five. Use REPEAT for validation because at least one input must occur before the check.",
+            answer: ["Use FOR for the known count of five.", "Use REPEAT for validation because at least one input must occur before the check."],
             marks: 4,
           },
         ],
@@ -138,13 +138,13 @@ const spec = {
         questions: [
           {
             prompt: "Draw and label the flowchart symbols for start or end, input or output, processing and a decision.",
-            answer: "Use an oval or rounded terminator, parallelogram, rectangle and diamond respectively.",
+            answer: ["Start or end → oval or rounded terminator", "Input or output → parallelogram", "Processing → rectangle", "Decision → diamond"],
             marks: 4,
             lines: 5,
           },
           {
             prompt: "Mark is an integer. Read it until it is in the range 0 to 100 inclusive. Output Pass for at least 50, otherwise Retry. Write pseudocode.",
-            answer: "REPEAT\n   INPUT Mark\nUNTIL (Mark >= 0) AND (Mark <= 100)\nIF Mark >= 50 THEN\n   OUTPUT \"Pass\"\nELSE\n   OUTPUT \"Retry\"\nENDIF",
+            answer: { checks: ["Repeat until the input lies between 0 and 100 inclusive.", "Use the validated mark for the comparison with 50."], code: "REPEAT\n   INPUT Mark\nUNTIL (Mark >= 0) AND (Mark <= 100)\nIF Mark >= 50 THEN\n   OUTPUT \"Pass\"\nELSE\n   OUTPUT \"Retry\"\nENDIF" },
             marks: 6,
             lines: 8,
           },
@@ -157,14 +157,14 @@ const spec = {
         questions: [
           {
             prompt: "Write pseudocode with declarations. Pick a random integer from 1 to 100 inclusive. Repeatedly prompt for a guess. Report too high or too low after each miss and announce success when correct. RAND(x) gives a real from 0 up to but excluding x.",
-            answer: "DECLARE Secret : INTEGER\nDECLARE Guess : INTEGER\nSecret ← INT(RAND(100)) + 1\nREPEAT\n   OUTPUT \"Guess from 1 to 100\"\n   INPUT Guess\n   IF Guess > Secret THEN\n      OUTPUT \"Too high\"\n   ENDIF\n   IF Guess < Secret THEN\n      OUTPUT \"Too low\"\n   ENDIF\nUNTIL Guess = Secret\nOUTPUT \"Correct\"",
+            answer: { checks: ["Declare integers and generate one secret in the range 1–100.", "Prompt and repeat until the guess matches. Handle both kinds of miss.", "Print success once, after the loop."], code: "DECLARE Secret : INTEGER\nDECLARE Guess : INTEGER\nSecret ← INT(RAND(100)) + 1\nREPEAT\n   OUTPUT \"Guess from 1 to 100\"\n   INPUT Guess\n   IF Guess > Secret THEN\n      OUTPUT \"Too high\"\n   ENDIF\n   IF Guess < Secret THEN\n      OUTPUT \"Too low\"\n   ENDIF\nUNTIL Guess = Secret\nOUTPUT \"Correct\"" },
             marks: 8,
             lines: 14,
             source: "9618/21 M/J 2025 Q3",
           },
           {
             prompt: "Explain why the secret must be generated before the loop and the guess read inside it.",
-            answer: "The target must stay the same. Each new guess must be read so the stopping condition can change.",
+            answer: ["The target must stay the same.", "Each new guess must be read so the stopping condition can change."],
             marks: 2,
           },
         ],

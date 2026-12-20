@@ -59,13 +59,13 @@ const spec = {
       source: "9618/23 M/J 2025 · Q6(a)–(b), selected parts", marks: "4 MARKS",
       prompt: "State one difference between a procedure and a function. Write headers for Sub_Part1A, which receives integer R and performs an action, and Sub_Part2A, which takes real T and returns a Boolean.",
       cues: [{ label: "Header", text: "Which module needs RETURNS?" }],
-      answer: "// A function returns one value. A procedure does not.\nPROCEDURE Sub_Part1A(R : INTEGER)\nFUNCTION Sub_Part2A(T : REAL) RETURNS BOOLEAN",
+      answer: { checks: ["Distinguish a procedure from a function by its return value.", "Match the parameter types and include the function return type."], code: "// A function returns one value. A procedure does not.\nPROCEDURE Sub_Part1A(R : INTEGER)\nFUNCTION Sub_Part2A(T : REAL) RETURNS BOOLEAN" },
     },
     {
       source: "9618/23 M/J 2025 · Q1(a)", marks: "5 MARKS",
       prompt: "A sports centre program uses modules with local variables. Give two reasons to use modules, one difference between local and global scope and two advantages of local variables.",
       cues: [{ label: "Modules", text: "Think about repeated tasks and testing." }, { label: "Scope", text: "Which code can change each variable?" }],
-      answer: "Modules can be reused and tested separately. A local variable is accessible only inside its module, while a global is available across the program. Local names can be reused elsewhere and accidental changes from other modules are prevented.",
+      answer: ["Modules can be reused and tested separately.", "A local variable is accessible only inside its module, while a global is available across the program.", "Local names can be reused elsewhere and accidental changes from other modules are prevented."],
     },
   ],
   retrieval: [
@@ -92,18 +92,18 @@ const spec = {
     instructions: "Write complete headers with typed parameters. State a return type for each function.",
     sections: [
       { code: "A", title: "Read the interface", subtitle: "Find inputs and results", questions: [
-        { prompt: "In FUNCTION Pass2(Count : INTEGER) RETURNS BOOLEAN, identify the function name, parameter and result type.", answer: "Pass2 is the function name. Count is the parameter. BOOLEAN is the return type.", marks: 3, lines: 3, source: "9618/23 O/N 2025 Q1(b)(ii), with one extra label" },
-        { prompt: "Explain why a function suits a price calculation and a procedure suits printing a receipt. Distinguish their calls.", answer: "A function returns a price for use in an expression. A procedure performs the printing action. Invoke the procedure with CALL.", marks: 3, lines: 3 },
-        { prompt: "Write calls to display a menu using procedure Menu() and store the result of function Double(6) in Score. Double returns twice its integer input. Give Score and explain whether the assignment displays it.", answer: "CALL Menu()\nScore ← Double(6)\n// Score is 12. Assignment stores the result without displaying it.", marks: 4, lines: 4 },
+        { prompt: "In FUNCTION Pass2(Count : INTEGER) RETURNS BOOLEAN, identify the function name, parameter and result type.", answer: ["Pass2 is the function name.", "Count is the parameter.", "BOOLEAN is the return type."], marks: 3, lines: 3, source: "9618/23 O/N 2025 Q1(b)(ii), with one extra label" },
+        { prompt: "Explain why a function suits a price calculation and a procedure suits printing a receipt. Distinguish their calls.", answer: ["A function returns a price for use in an expression.", "A procedure performs the printing action.", "Invoke the procedure with CALL."], marks: 3, lines: 3 },
+        { prompt: "Write calls to display a menu using procedure Menu() and store the result of function Double(6) in Score. Double returns twice its integer input. Give Score and explain whether the assignment displays it.", answer: { checks: ["Call the procedure directly.", "Store the function result in Score."], code: "CALL Menu()\nScore ← Double(6)\n// Score is 12. Assignment stores the result without displaying it." }, marks: 4, lines: 4 },
       ] },
       { code: "B", title: "Write the modules", subtitle: "Use RETURN or OUTPUT", questions: [
-        { prompt: "Define ShowName to accept a string Name and display it. Call it with the text Ada.", answer: "PROCEDURE ShowName(Name : STRING)\n   OUTPUT Name\nENDPROCEDURE\nCALL ShowName(\"Ada\")", marks: 3, lines: 4 },
-        { prompt: "Write a function Square that returns the square of an integer. Output its result for 7.", answer: "FUNCTION Square(N : INTEGER) RETURNS INTEGER\n   RETURN N * N\nENDFUNCTION\nOUTPUT Square(7)", marks: 4, lines: 5 },
-        { prompt: "Correct CALL Square(5) so it adds the result to Total. Give the new Total if it starts at 4 and explain the change.", answer: "Total ← Total + Square(5). The function returns 25, so Total becomes 29. Function calls belong in expressions.", marks: 3, lines: 3 },
+        { prompt: "Define ShowName to accept a string Name and display it. Call it with the text Ada.", answer: { checks: ["Declare the STRING parameter and output it in the procedure.", "Use CALL with the example argument."], code: "PROCEDURE ShowName(Name : STRING)\n   OUTPUT Name\nENDPROCEDURE\nCALL ShowName(\"Ada\")" }, marks: 3, lines: 4 },
+        { prompt: "Write a function Square that returns the square of an integer. Output its result for 7.", answer: { checks: ["Accept an INTEGER and return an INTEGER.", "Return the square and output the result of the function call."], code: "FUNCTION Square(N : INTEGER) RETURNS INTEGER\n   RETURN N * N\nENDFUNCTION\nOUTPUT Square(7)" }, marks: 4, lines: 5 },
+        { prompt: "Correct CALL Square(5) so it adds the result to Total. Give the new Total if it starts at 4 and explain the change.", answer: ["Total ← Total + Square(5).", "The function returns 25, so Total becomes 29.", "Function calls belong in expressions."], marks: 3, lines: 3 },
       ] },
       { code: "C", title: "Paper 2 and extra reading", subtitle: "The scope questions extend syllabus 11.3", questions: [
-        { prompt: "Give one difference between procedures and functions. Write headers for Sub_Part1A, an action taking integer R, and Sub_Part2A, a Boolean function taking real T.", answer: "// A function returns a value. A procedure does not.\nPROCEDURE Sub_Part1A(R : INTEGER)\nFUNCTION Sub_Part2A(T : REAL) RETURNS BOOLEAN", marks: 4, lines: 4, source: "9618/23 M/J 2025 Q6(a)–(b), selected parts" },
-        { prompt: "Beyond the syllabus. Give two benefits of modules, distinguish local and global variables and give two benefits of local variables.", answer: "Modules support reuse and isolated testing. A local variable is visible only inside its module, while globals are program-wide. Local variables allow name reuse and avoid accidental changes from other modules.", marks: 5, lines: 5, source: "9618/23 M/J 2025 Q1(a)" },
+        { prompt: "Give one difference between procedures and functions. Write headers for Sub_Part1A, an action taking integer R, and Sub_Part2A, a Boolean function taking real T.", answer: { checks: ["Distinguish a procedure from a function by its return value.", "Match the parameter types and include the function return type."], code: "// A function returns a value. A procedure does not.\nPROCEDURE Sub_Part1A(R : INTEGER)\nFUNCTION Sub_Part2A(T : REAL) RETURNS BOOLEAN" }, marks: 4, lines: 4, source: "9618/23 M/J 2025 Q6(a)–(b), selected parts" },
+        { prompt: "Beyond the syllabus. Give two benefits of modules, distinguish local and global variables and give two benefits of local variables.", answer: ["Modules support reuse and isolated testing.", "A local variable is visible only inside its module, while globals are program-wide.", "Local variables allow name reuse and avoid accidental changes from other modules."], marks: 5, lines: 5, source: "9618/23 M/J 2025 Q1(a)" },
         { prompt: "A function prints TRUE but has no RETURN statement. What must it add to send TRUE to its caller?", answer: "RETURN TRUE", marks: 1, lines: 2 },
       ] },
     ],

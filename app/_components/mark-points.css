@@ -1,0 +1,48 @@
+.mark-points {
+  color: var(--type, #1c2431);
+  overflow-wrap: anywhere;
+  line-height: 1.48;
+}
+.mark-points > .mark-points__note {
+  margin: 0 0 .32em;
+  color: var(--teal, #00695d);
+  font-weight: 600;
+}
+.mark-points > ul { margin: 0; padding-inline-start: 1.15em; list-style: disc; }
+.mark-points > ul > li { padding-left: .18em; position: relative; }
+.mark-points > ul > li + li { margin-top: .25em; }
+.mark-points > ul > li::marker { color: var(--teal, #00695d); }
+.mark-points > ul > li:has(> em:last-child) { padding-right: 2.6em; }
+.mark-points > ul > li > em:last-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--teal, #00695d);
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mark-points b { color: var(--heading, #182d54); font-weight: 600; }
+.mark-points + .mark-points, .mark-points + pre, pre + .mark-points { margin-top: .75em; }
+.reading-lesson .inline-answer .mark-points + pre { margin-top: .65em; }
+.reading-lesson .inline-answer .mark-points__note { font-size: inherit; }
+.reading-lesson .homework-page .inline-answer > .mark-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5em;
+  font: 600 1em/1.45 Inter, sans-serif;
+  letter-spacing: normal;
+  color: var(--teal);
+}
+.mark-heading small { font-size: .92em; font-weight: 500; }
+@media print {
+  .reading-lesson .homework-page .inline-answer > .mark-heading { display: none; }
+  .mark-points { line-height: 1.32; }
+  .mark-points > .mark-points__note { margin-bottom: .25mm; break-after: avoid; }
+  .mark-points > ul > li { break-inside: avoid; padding-left: 0; }
+  .mark-points > ul > li + li { margin-top: 0; }
+  .mark-points > ul > li::marker { color: black; }
+  .mark-points + .mark-points, pre + .mark-points,
+  .reading-lesson .inline-answer .mark-points + pre { margin-top: .7mm; }
+}

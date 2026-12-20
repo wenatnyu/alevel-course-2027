@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { DeviceChoices, DevicePath } from "../_components/device-illustrations";
 import "../_components/reading.css";
+import { RecordingPath } from "../_components/as-visuals";
 import "../_components/device-illustrations.css";
 import "./visuals.css";
 
@@ -65,21 +67,39 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Distinguish an input device from an output device.</b><p>Give one suitable example of each.</p></>,
-        answer: <p>An <strong>input device</strong> sends data or instructions into a computer, for example a microphone. An <strong>output device</strong> receives data from the computer and presents a result or causes an action, for example a speaker. <em>[1 purpose + 1 example each]</em></p>,
+        answer: (
+          <MarkPoints note="Each device earns 1 mark for its purpose and 1 for an example.">
+            <li>An <strong>input device</strong> sends data or instructions into a computer, for example a microphone.</li>
+            <li>An <strong>output device</strong> receives data from the computer and presents a result or causes an action, for example a speaker.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-2",
         marks: 4,
         lines: 4,
         prompt: <><b>Explain two differences between primary storage and secondary storage.</b></>,
-        answer: <p>Primary storage is directly accessible by the processor and holds instructions or data currently needed. Secondary storage is used for longer-term retention. Secondary storage is normally non-volatile. It generally offers greater capacity but slower access than primary memory. <em>[Any two paired differences, 2 marks each]</em></p>,
+        answer: (
+          <MarkPoints note="Any two paired differences · 2 marks per comparison">
+            <li><strong>Purpose.</strong> Primary storage holds data and instructions currently needed by the processor. Secondary storage retains them for longer.</li>
+            <li><strong>Access.</strong> The CPU can access primary memory directly. Data in secondary storage normally needs to be loaded into memory first.</li>
+            <li><strong>Capacity and speed.</strong> Secondary storage typically has greater capacity and slower access than primary memory.</li>
+            <li><strong>Retention.</strong> Secondary storage is usually non-volatile. Working RAM loses its contents without power.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-3",
         marks: 2,
         lines: 3,
         prompt: <><b>What makes a storage medium removable?</b><p>Give one example.</p></>,
-        answer: <p>It can be physically detached from one device and transported or connected elsewhere, for example a USB flash drive, memory card or optical disc. “Removable” describes portability. These examples all provide secondary storage. <em>[1 definition, 1 example]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for the definition and 1 for an example">
+            <li>It can be physically detached from one device and transported or connected elsewhere, for example a USB flash drive, memory card or optical disc.</li>
+            <li>“Removable” describes portability.</li>
+            <li>These examples all provide secondary storage.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -94,21 +114,41 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>Describe four characteristics of an embedded system.</b></>,
-        answer: <p>It is built into a larger device and performs a small set of dedicated tasks. It includes a processor, memory and input/output. It normally runs firmware with limited resources. Other valid characteristics include low power use or little user reprogramming. <em>[1 each, max 4]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark each · maximum 4">
+            <li>It is built into a larger device and performs a small set of dedicated tasks.</li>
+            <li>It includes a processor, memory and input/output.</li>
+            <li>It normally runs firmware with limited resources.</li>
+            <li>Other valid characteristics include low power use or little user reprogramming.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-5",
         marks: 4,
         lines: 4,
         prompt: <><b>Explain how a buffer helps when a fast computer sends data to a slower printer.</b></>,
-        answer: <p>The buffer temporarily stores data sent at computer speed. The printer removes data at its own slower rate, so the processor can continue other work and the printer is not overloaded. The buffer absorbs short bursts. The print speed stays the same. <em>[1 each for storage, rates, release and benefit]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark each for storage, rates, release and benefit">
+            <li>The buffer temporarily stores data sent at computer speed.</li>
+            <li>The printer removes data at its own slower rate, so the processor can continue other work and the printer is not overloaded.</li>
+            <li>The buffer absorbs short bursts.</li>
+            <li>The print speed stays the same.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-6",
         marks: 2,
         lines: 3,
         prompt: <><b>Correct the claim.</b><p>“A buffer permanently increases the transfer speed of the slow device.”</p></>,
-        answer: <p>A buffer only stores data temporarily and smooths a mismatch or burst. Long-term throughput is still limited by the slower device. If data arrives too quickly for too long, the buffer can fill. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A buffer only stores data temporarily and smooths a mismatch or burst.</li>
+            <li>Long-term throughput is still limited by the slower device.</li>
+            <li>If data arrives too quickly for too long, the buffer can fill.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -123,21 +163,41 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><p><b>A video doorbell is an embedded system. Identify two characteristics that show this.</b></p><p className="question-source">Adapted from 9618/11 M/J 2024 Q2(a). [2]</p></>,
-        answer: <p>It performs specific doorbell/security tasks. Its camera or sensors are built into a larger product. Its processor, memory, storage and software are dedicated to those tasks. Limited processing needs allow a dedicated microprocessor. <em>[1 each, max 2]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark each · maximum 2">
+            <li>It performs specific doorbell/security tasks.</li>
+            <li>Its camera or sensors are built into a larger product.</li>
+            <li>Its processor, memory, storage and software are dedicated to those tasks.</li>
+            <li>Limited processing needs allow a dedicated microprocessor.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-8",
         marks: 3,
         lines: 4,
         prompt: <><p><b>Explain how a buffer is used while a computer writes data to an optical disc.</b></p><p className="question-source">Adapted from 9618/11 O/N 2024 Q3(d)(ii). [3]</p></>,
-        answer: <p>The computer and writer operate at different speeds. Data is placed in a temporary buffer quickly, then supplied to the writer at its slower rate. This prevents overload and lets the computer continue processing. <em>[Any three distinct points]</em></p>,
+        answer: (
+          <MarkPoints note="Any three distinct points">
+            <li>The computer and writer operate at different speeds.</li>
+            <li>Data is placed in a temporary buffer quickly, then supplied to the writer at its slower rate.</li>
+            <li>This prevents overload and lets the computer continue processing.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l11-9",
         marks: 5,
         lines: 5,
         prompt: <><b>A smart thermostat stores its firmware, current sensor values and a year of temperature history.</b><p>Classify the system and state where each item should be stored. Justify each choice.</p></>,
-        answer: <p>It is an <strong>embedded system</strong> because it is built into a larger product for a dedicated control task. Firmware belongs in non-volatile primary memory such as ROM. Current values belong in RAM for fast working access. Long-term history belongs in non-volatile secondary storage because it needs greater capacity and must survive power loss. <em>[1 for classification, 3 for locations, 1 for justification]</em></p>,
+        answer: (
+          <MarkPoints note="Classification [1] · Locations [3] · Justification [1]">
+            <li>It is an <strong>embedded system</strong> because it is built into a larger product for a dedicated control task.</li>
+            <li>Firmware belongs in non-volatile primary memory such as ROM.</li>
+            <li>Current values belong in RAM for fast working access.</li>
+            <li>Long-term history belongs in non-volatile secondary storage because it needs greater capacity and must survive power loss.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -184,11 +244,9 @@ export default function Lesson11Client() {
         <article className="reading-slide reading-compact">
           <h2>Where does the recording go?</h2>
           <p>The processor needs fast access to instructions and data while it runs the recording app.</p>
-          <dl className="reading-list">
-            <div><dt>Primary memory</dt><dd>The processor can access it directly. RAM holds the running app and the latest samples. ROM can hold startup instructions.</dd></div>
-            <div><dt>Secondary storage</dt><dd>The app saves the file to flash storage. It stays there when the phone loses power.</dd></div>
-          </dl>
-          <p>To play the message, the app reads the saved samples back into <strong>RAM</strong>.</p>
+          <RecordingPath />
+          <p><strong>Primary memory</strong> is directly accessible to the processor. RAM holds the running app and samples. ROM can hold startup instructions.</p>
+          <p><strong className="reading-second">Secondary storage</strong> keeps the saved file when the phone loses power.</p>
         </article>
       ),
     },
@@ -303,8 +361,11 @@ export default function Lesson11Client() {
           <p className="reading-question"><b>(a)</b> A video doorbell contains an embedded system. Identify two characteristics that show this. <strong>[2]</strong></p>
           <p className="reading-question"><b>(b)</b> Explain how a buffer helps a computer write data to an optical disc. <strong>[3]</strong></p>
           <Reveal id="devices" visible={revealed.has("devices")} onToggle={toggleReveal}>
-            <p><b>(a)</b> The camera is built into the doorbell. Its processor runs dedicated security tasks.</p>
-            <p><b>(b)</b> The two devices work at different speeds. The computer puts data into temporary memory quickly. The writer takes it at its own slower rate.</p>
+            <MarkPoints>
+              <li><b>(a)</b> The camera is built into the doorbell. Its processor runs dedicated security tasks.</li>
+              <li><b>(b)</b> The computer and the writer run at different speeds.</li>
+              <li>The computer puts data in temporary memory quickly. The writer reads it at its own slower rate.</li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 11 · 20 core marks · 10 optional marks</p>
         </article>
@@ -380,7 +441,15 @@ export default function Lesson11Client() {
       challenge={{
         id: "l11-challenge",
         prompt: <p>Design the data path in a wildlife camera from sensor input to long-term storage. Include one reason for a buffer.</p>,
-        answer: <p>Light reaches an image sensor, which inputs digital image data. The processor applies instructions held in primary memory. A buffer temporarily holds frames when capture and writing rates differ. Non-volatile secondary storage retains the files. A removable memory card would also allow physical transfer.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Light reaches an image sensor, which inputs digital image data.</li>
+            <li>The processor applies instructions held in primary memory.</li>
+            <li>A buffer temporarily holds frames when capture and writing rates differ.</li>
+            <li>Non-volatile secondary storage retains the files.</li>
+            <li>A removable memory card would also allow physical transfer.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

@@ -9,7 +9,9 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
+import { PhotoSlide } from "../_components/device-photos";
 import "./visuals.css";
 
 const cablePage = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/textbook/rendered/lesson-09/page-02.webp`;
@@ -148,21 +150,41 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 3,
         prompt: <><b>Describe what is meant by Ethernet and explain why modern switched Ethernet normally has no collisions.</b></>,
-        answer: <p>Ethernet is a family of <strong>wired LAN standards/protocols</strong> defining local data transmission. In modern Ethernet, each device has a dedicated full-duplex link to a switch, so devices do not compete on one shared medium. <em>[1 standard; 1 wired LAN/data transmission; 1 dedicated/full-duplex link]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Ethernet is a family of <strong>standards</strong>. <em>[1]</em></li>
+            <li>It defines data transmission over a <strong>wired LAN</strong>. <em>[1]</em></li>
+            <li>Modern Ethernet gives each device a dedicated full-duplex link to a switch, avoiding competition for one shared medium. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-2",
         marks: 3,
         lines: 4,
         prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>Describe how Ethernet deals with collisions using CSMA/CD.</b></p><p className="question-source">Original practice · Syllabus 2.1</p></>,
-        answer: <p>Any three: listen to/sense the medium; transmit only when idle; detect a collision and abort/send a jamming signal; wait a random back-off time; retry; increase the wait after repeated collisions. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints note="Any three">
+            <li>Listen to/sense the medium</li>
+            <li>Transmit only when idle</li>
+            <li>Detect a collision and abort/send a jamming signal</li>
+            <li>Wait a random back-off time</li>
+            <li>Retry</li>
+            <li>Increase the wait after repeated collisions.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-3",
         marks: 4,
         lines: 5,
         prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) Describe how CSMA/CD manages a detected collision. [2]</b></p><p><b>(b) Identify two drawbacks of CSMA/CD. [2]</b></p><p className="question-source">Adapted from 9618/13 M/J 2024 Q5(c)(i)-(ii).</p></>,
-        answer: <p><b>(a)</b> Abort transmission/send a jamming signal, wait for a random back-off time, then retry; increase the wait after repeated collisions. <b>(b)</b> Valid drawbacks include unpredictable or very long waits, no node priority, poor scalability as nodes increase, or high power consumption. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> Abort transmission/send a jamming signal, wait for a random back-off time, then retry; increase the wait after repeated collisions. <em>[2]</em></li>
+            <li><b>(b)</b> Valid drawbacks include unpredictable or very long waits, no node priority, poor scalability as nodes increase, or high power consumption. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -177,14 +199,25 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><b>Distinguish the internet from the World Wide Web.</b></>,
-        answer: <p>The <strong>internet</strong> is the global infrastructure/network of interconnected networks that carries data. The <strong>WWW</strong> is a distributed collection of linked web pages/resources accessed over the internet, normally with a browser. The web is one internet service; the terms are not synonyms. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The <strong>internet</strong> is the global infrastructure/network of interconnected networks that carries data.</li>
+            <li>The <strong>WWW</strong> is a distributed collection of linked web pages/resources accessed over the internet, normally with a browser.</li>
+            <li>The web is one internet service; the terms are not synonyms.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-5",
         marks: 2,
         lines: 3,
         prompt: <><Mark>EXAM-STYLE ORIGINAL</Mark><p><b>State one role for each item:</b></p><p>(a) modem [1] &nbsp; (b) dedicated line [1]</p><p className="question-source">Original practice · Syllabus 2.1</p></>,
-        answer: <p><b>Modem:</b> converts digital data to/from analogue signals for transmission over a telephone line. <b>Dedicated line:</b> provides a direct/private connection, allowing faster transmission. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>Modem:</b> converts digital data to/from analogue signals for transmission over a telephone line. <em>[1]</em></li>
+            <li><b>Dedicated line:</b> provides a direct/private connection, allowing faster transmission. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-5b",
@@ -198,7 +231,12 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 5,
         prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>Describe the roles of (a) routers [2] and (b) the PSTN [2] in internet transmission.</b></p><p className="question-source">Adapted from 9618/12 M/J 2024 Q3(c)(i)-(ii).</p></>,
-        answer: <p><b>Router:</b> receives a packet, examines its destination IP address/routing table and forwards it towards the destination. <b>PSTN:</b> provides communication lines and switching centres; signals may be converted into a form suitable for the particular line and may travel in both directions. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a) Router.</b> It checks the destination IP address of a packet, uses the routing table to choose the next hop and forwards the packet. <em>[2]</em></li>
+            <li><b>(b) PSTN.</b> It provides communication lines and switching centres. Signals may be converted to suit the line and may travel in both directions. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -213,21 +251,39 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><Mark>ADAPTED FROM PAST PAPER</Mark><p><b>(a) State what is meant by bit streaming. [1]</b></p><p><b>(b) Give two differences between real-time and on-demand streaming. [2]</b></p><p className="question-source">Adapted from 9618/11 M/J 2024 Q2(e)(i)-(ii).</p></>,
-        answer: <p><b>(a)</b> A continuous, ordered flow of bits over a communication path. <b>(b)</b> Real-time content is delivered as it is produced, whereas on-demand content is pre-recorded and requested at a chosen time. On-demand can normally be paused/replayed; a basic live stream normally follows the source continuously. <em>[1 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> A continuous, ordered flow of bits over a communication path. <em>[1]</em></li>
+            <li><b>(b)</b> Real-time content is delivered as it is produced, whereas on-demand content is pre-recorded and requested at a chosen time. On-demand can normally be paused/replayed; a basic live stream normally follows the source continuously. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-8",
         marks: 4,
         lines: 4,
         prompt: <><b>Explain how a buffer supports smooth video streaming.</b></>,
-        answer: <p>Incoming media bits are stored temporarily in a <strong>buffer</strong> before playback. The player consumes data from it at the required playback bit rate. Stored data absorbs short variations or delays in delivery; if the buffer empties, playback pauses/stutters while it refills. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Incoming media bits are stored temporarily in a <strong>buffer</strong> before playback.</li>
+            <li>The player consumes data from it at the required playback bit rate.</li>
+            <li>Stored data absorbs short variations or delays in delivery</li>
+            <li>If the buffer empties, playback pauses/stutters while it refills.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l9-9",
         marks: 3,
         lines: 4,
         prompt: <><b>A stream needs 6 Mbit/s, but a connection sustains only 4 Mbit/s.</b><p>Explain the likely effect and give one remedy.</p></>,
-        answer: <p>The player removes data faster than the network replaces it, so the buffer eventually <strong>underflows</strong> and playback stalls. A sustainable remedy is to use a lower/adaptive-bit-rate compressed stream or increase the connection&apos;s sustained throughput. <em>[1 rate comparison; 1 effect; 1 remedy]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The player removes data faster than the network replaces it. <em>[1]</em></li>
+            <li>The buffer eventually <strong>underflows</strong> and playback stalls. <em>[1]</em></li>
+            <li>Use a lower or adaptive bit rate, or increase the sustained throughput of the connection. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -323,12 +379,11 @@ export default function Lesson09Client() {
       source: "Coursebook 2.05, pp.36–37. Full-duplex links provide context for the syllabus treatment of collisions.",
       reference: "Textbook pp. 36–37",
       content: (
-        <article className="reading-slide">
-          <h2>Ethernet and collisions</h2>
+        <PhotoSlide key="ethernet" device="ethernet" title="Ethernet and collisions" back="Compare links">
           <p><strong>Ethernet</strong> is a family of wired LAN standards (IEEE 802.3). It defines how devices send data in units called <strong>frames</strong>.</p>
           <EthernetLinks />
           <p className="reading-note">Shared, half-duplex Ethernet uses CSMA/CD to manage collisions.</p>
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -532,7 +587,15 @@ export default function Lesson09Client() {
       challenge={{
         id: "l9-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> Trace a live video packet from a school computer to a remote viewer. Use Ethernet, router, ISP infrastructure, buffer and player in a technically correct sequence.</p>,
-        answer: <p>The source sends data over its local <strong>Ethernet</strong> link to a switch/router. The router examines destination information and forwards packets through ISP/internet routers. At the viewer, ordered media bits enter a <strong>buffer</strong>; the player removes, decodes and plays them at the required bit rate. Short delivery variations are absorbed while buffered data remains.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The source sends data over its local <strong>Ethernet</strong> link to a switch/router.</li>
+            <li>The router examines destination information and forwards packets through ISP/internet routers.</li>
+            <li>At the viewer, ordered media bits enter a <strong>buffer</strong></li>
+            <li>The player removes, decodes and plays them at the required bit rate.</li>
+            <li>Short delivery variations are absorbed while buffered data remains.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -158,15 +159,65 @@ function StarQuestionDiagram() {
 
 const homeworkSections: HomeworkSection[] = [
   { code: "A", title: "Topologies and packet paths", subtitle: "Authentic Paper 1 questions · core slides 03–07", marks: 11, questions: [
-    { id: "l8-1", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A local area network (LAN) has five computers, one switch and one server.</p><b>Complete the following diagram to show how these devices are connected in a star topology.</b><StarQuestionDiagram/><p className="question-source">9618/12 O/N 2025 · Q5(b) · diagram redrawn for print clarity</p></>, answer: <p>All five computers connect <strong>directly to the switch</strong>, with no computer-to-computer links <em>[1]</em>. The server connects <strong>directly to the switch</strong> <em>[1]</em>.</p> },
-    { id: "l8-2", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Describe how packets are transmitted between two hosts using a star topology.</b><p className="question-source">9618/12 O/N 2025 · Q5(c)</p></>, answer: <p>The sending device sends packets to the switch <em>[1]</em>. The switch checks the destination address on each packet <em>[1]</em> and sends it only to the intended receiver <em>[1]</em>.</p> },
-    { id: "l8-3", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>In one building there are five computers connected in a mesh topology.</p><b>Describe what is meant by a mesh topology.</b><p className="question-source">9618/13 M/J 2023 · Q2(b)(i)</p></>, answer: <p>All computers connect to at least one other device <em>[1]</em>; there are multiple routes between devices / computers can relay packets towards the destination <em>[1]</em>.</p> },
-    { id: "l8-4", marks: 2, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Give two advantages of using a mesh topology instead of a bus topology.</b><p className="question-source">9618/13 M/J 2023 · Q2(b)(ii)</p></>, answer: <p>Any two: another route remains if a line fails; fewer/no collisions; a new node can be added without interrupting others; a dedicated connection can improve security. <em>[1 each, max 2]</em></p> },
-    { id: "l8-5", marks: 2, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A new classroom is being set up with 20 computers and a switch.</p><b>Explain one advantage of implementing a star topology instead of a bus topology in the new classroom.</b><p className="question-source">9618/11 O/N 2023 · Q2(d)</p></>, answer: <p>One advantage <em>[1]</em> plus a linked explanation <em>[1]</em>. For example: more resilient because one cable failure affects only one computer; fewer collisions because each computer has its own link; easier to add/fault-find nodes because each connection is independent.</p> },
+    { id: "l8-1", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A local area network (LAN) has five computers, one switch and one server.</p><b>Complete the following diagram to show how these devices are connected in a star topology.</b><StarQuestionDiagram/><p className="question-source">9618/12 O/N 2025 · Q5(b) · diagram redrawn for print clarity</p></>, answer: (
+      <MarkPoints>
+        <li>Connect all five computers <strong>directly to the switch</strong>, with no computer-to-computer links. <em>[1]</em></li>
+        <li>Connect the server <strong>directly to the switch</strong>. <em>[1]</em></li>
+      </MarkPoints>
+    ) },
+    { id: "l8-2", marks: 3, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Describe how packets are transmitted between two hosts using a star topology.</b><p className="question-source">9618/12 O/N 2025 · Q5(c)</p></>, answer: (
+      <MarkPoints>
+        <li>The sending device sends the packets to the switch. <em>[1]</em></li>
+        <li>The switch checks the destination address on each packet. <em>[1]</em></li>
+        <li>It forwards each packet to the intended receiver only. <em>[1]</em></li>
+      </MarkPoints>
+    ) },
+    { id: "l8-3", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>In one building there are five computers connected in a mesh topology.</p><b>Describe what is meant by a mesh topology.</b><p className="question-source">9618/13 M/J 2023 · Q2(b)(i)</p></>, answer: (
+      <MarkPoints>
+        <li>Each computer connects to at least one other device. <em>[1]</em></li>
+        <li>Multiple routes exist between devices, so computers can relay packets towards the destination. <em>[1]</em></li>
+      </MarkPoints>
+    ) },
+    { id: "l8-4", marks: 2, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Give two advantages of using a mesh topology instead of a bus topology.</b><p className="question-source">9618/13 M/J 2023 · Q2(b)(ii)</p></>, answer: (
+      <MarkPoints note="Any two benefits · 1 mark each">
+        <li>An alternative route remains if a link fails.</li>
+        <li>There are fewer or no collisions.</li>
+        <li>A new node can be added without interrupting others.</li>
+        <li>A dedicated connection can improve security.</li>
+      </MarkPoints>
+    ) },
+    { id: "l8-5", marks: 2, lines: 5, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A new classroom is being set up with 20 computers and a switch.</p><b>Explain one advantage of implementing a star topology instead of a bus topology in the new classroom.</b><p className="question-source">9618/11 O/N 2023 · Q2(d)</p></>, answer: (
+      <MarkPoints note="Choose one advantage [1] and link it to a reason [1].">
+        <li><strong>Resilience.</strong> A cable failure affects only the computer connected by that cable.</li>
+        <li><strong>Fewer collisions.</strong> Each computer has its own link.</li>
+        <li><strong>Easy expansion or fault finding.</strong> Each connection is independent.</li>
+      </MarkPoints>
+    ) },
   ]},
   { code: "B", title: "Cloud computing", subtitle: "Authentic Paper 1 questions · core slides 08–09", marks: 12, questions: [
-    { id: "l8-6", marks: 6, lines: 8, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A company uses cloud computing.</p><p><b>(a)</b> Define cloud computing. [1]</p><p><b>(b)</b> State what is meant by a public cloud and a private cloud. [2]</p><p><b>(c)</b> Give two benefits and one drawback of using cloud computing. [3]</p><p className="question-source">9618/13 M/J 2022 · Q8(a)–(c)</p></>, answer: <p><b>(a)</b> Accessing a service/files/software on a remote server <em>[1]</em>. <b>(b)</b> Public: third-party services offered over the public internet / available to customers with suitable access <em>[1]</em>. Private: services available only to selected users or one organisation <em>[1]</em>. <b>(c)</b> Two benefits: access anywhere, provider-managed security/backup, no need for specific hardware/software, easy sharing/collaboration <em>[2]</em>. One drawback: depends on internet/server/provider security or backup <em>[1]</em>.</p> },
-    { id: "l8-7", marks: 6, lines: 9, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A company sells online Computer Science courses to students in different countries. The courses are stored on a public cloud.</p><p><b>(i)</b> Explain why the company uses a public cloud to store these courses. [2]</p><p><b>(ii)</b> Describe two disadvantages of storing data on a public cloud compared to storing data on a server in a Local Area Network (LAN). [4]</p><p className="question-source">9618/13 O/N 2023 · Q3(a)(i)–(ii)</p></>, answer: <p><b>(i)</b> Courses are available to anyone / over the internet; shared infrastructure can reduce cost. Any two published points <em>[2]</em>. <b>(ii)</b> Develop two: loss of control because data is remote; reliance on the provider for backup/security; reliable internet is required; recurring provider costs compared with a locally owned server. <em>[4]</em>.</p> },
+    { id: "l8-6", marks: 6, lines: 8, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A company uses cloud computing.</p><p><b>(a)</b> Define cloud computing. [1]</p><p><b>(b)</b> State what is meant by a public cloud and a private cloud. [2]</p><p><b>(c)</b> Give two benefits and one drawback of using cloud computing. [3]</p><p className="question-source">9618/13 M/J 2022 · Q8(a)–(c)</p></>, answer: (
+      <><MarkPoints>
+        <li><b>(a)</b> The user accesses files, software or a service on a remote server. <em>[1]</em></li>
+        <li><b>(b) Public cloud.</b> A third party offers its services to customers over the public internet. <em>[1]</em></li>
+        <li><b>(b) Private cloud.</b> Access is limited to selected users or one organisation. <em>[1]</em></li>
+      </MarkPoints>
+      <MarkPoints note="(c) Give two benefits [2] and one drawback [1].">
+        <li>Benefits include access from different locations, provider-managed backups or security, less need for specific hardware or software and easy file sharing.</li>
+        <li>A drawback is dependence on internet access, server availability or the provider’s security or backup arrangements.</li>
+      </MarkPoints></>
+    ) },
+    { id: "l8-7", marks: 6, lines: 9, prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A company sells online Computer Science courses to students in different countries. The courses are stored on a public cloud.</p><p><b>(i)</b> Explain why the company uses a public cloud to store these courses. [2]</p><p><b>(ii)</b> Describe two disadvantages of storing data on a public cloud compared to storing data on a server in a Local Area Network (LAN). [4]</p><p className="question-source">9618/13 O/N 2023 · Q3(a)(i)–(ii)</p></>, answer: (
+      <><MarkPoints note="(i) Two reasons · 2 marks">
+        <li>Students in different countries can access the courses online.</li>
+        <li>Shared infrastructure can reduce costs.</li>
+      </MarkPoints>
+      <MarkPoints note="(ii) Explain two disadvantages · 4 marks">
+        <li>The company has less control because the provider stores its files remotely.</li>
+        <li>Recovery may depend on the provider’s backups and security arrangements.</li>
+        <li>An internet outage can block access even if the LAN is working.</li>
+        <li>Recurring provider fees can add up over time compared with owning a local server.</li>
+      </MarkPoints></>
+    ) },
   ]},
 ];
 
@@ -373,9 +424,11 @@ export default function Lesson08Client() {
           <p className="reading-question">(i) <b>Explain</b> why the company uses a public cloud to store these courses. <strong>[2]</strong></p>
           <p className="reading-question">(ii) <b>Describe two disadvantages</b> of storing data on a public cloud compared to storing data on a server in a Local Area Network (LAN). <strong>[4]</strong></p>
           <Reveal id="cloud" visible={revealed.has("cloud")} onToggle={toggleReveal}>
-            <p><strong>(i)</strong> Students can study online worldwide. Sharing servers can reduce costs.</p>
-            <p><strong>(ii)</strong> Staff need reliable internet. An outage can block access even if the LAN still works.</p>
-            <p>The company has less control over its data because it may depend on the provider for backups.</p>
+            <MarkPoints>
+              <li><b>(i)</b> Students worldwide can access the courses. Shared servers can reduce costs.</li>
+              <li><b>(ii)</b> An internet outage blocks access even if the company’s LAN is still working.</li>
+              <li><b>(ii)</b> The company has less control over its data when the provider manages backups.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),

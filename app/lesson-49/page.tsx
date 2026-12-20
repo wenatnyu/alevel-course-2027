@@ -75,7 +75,7 @@ const spec = {
         { label: "Loop", text: "What condition allows another read?" },
         { label: "Order", text: "Which of X, Y and Z holds the oldest retained line?" },
       ],
-      answer: "Open Result.txt for READ. While there are unread lines, read the next one and perform the shifts. Close the file. Output X, Y and Z in order. The shifts discard the oldest line while preserving the order of the last three.",
+      answer: ["Open Result.txt for READ.", "While there are unread lines, read the next one and perform the shifts.", "Close the file.", "Output X, Y and Z in order.", "The shifts discard the oldest line while preserving the order of the last three."],
     },
     {
       source: "9618/22 O/N 2023 · Q6(a)",
@@ -85,7 +85,7 @@ const spec = {
         { label: "Mode", text: "Create a fresh file." },
         { label: "Content", text: "Use & to join two strings." },
       ],
-      answer: "OPENFILE FileName FOR WRITE\nWRITEFILE FileName, \"This is File \" & FileName\nCLOSEFILE FileName",
+      answer: { checks: ["Open the file for writing and concatenate the text with FileName.", "Write the line and close the same file."], code: "OPENFILE FileName FOR WRITE\nWRITEFILE FileName, \"This is File \" & FileName\nCLOSEFILE FileName" },
     },
   ],
   retrieval: ["What does persistence mean?", "When is EOF true immediately after opening?", "When would APPEND be wrong?"],
@@ -100,19 +100,19 @@ const spec = {
         questions: [
           {
             prompt: "Why save an attendance register to a file at the end of the day? Give three reasons.",
-            answer: "The array in memory is lost when the program ends. The saved file persists. A later run can reload it without retyping the names.",
+            answer: ["The array in memory is lost when the program ends.", "The saved file persists.", "A later run can reload it without retyping the names."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Choose a mode for loading settings, replacing a report and adding a line to a log.",
-            answer: "READ loads the settings. WRITE replaces the report. APPEND extends the log.",
+            answer: ["READ loads the settings.", "WRITE replaces the report.", "APPEND extends the log."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "An opened file contains Ada, a blank line and Mo. Give EOF before reading and after each of three reads.",
-            answer: "FALSE initially. FALSE after reading Ada. FALSE after the blank line. TRUE after Mo.",
+            answer: ["FALSE initially.", "FALSE after reading Ada.", "FALSE after the blank line.", "TRUE after Mo."],
             marks: 4,
             lines: 4,
           },
@@ -125,19 +125,19 @@ const spec = {
         questions: [
           {
             prompt: "Replace Message.txt with one line containing the value of Message.",
-            answer: "OPENFILE \"Message.txt\" FOR WRITE\nWRITEFILE \"Message.txt\", Message\nCLOSEFILE \"Message.txt\"",
+            answer: { checks: ["Use WRITE to replace the file.", "Write Message and close the file."], code: "OPENFILE \"Message.txt\" FOR WRITE\nWRITEFILE \"Message.txt\", Message\nCLOSEFILE \"Message.txt\"" },
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Add NewName as the last line of Names.txt without losing existing lines.",
-            answer: "OPENFILE \"Names.txt\" FOR APPEND\nWRITEFILE \"Names.txt\", NewName\nCLOSEFILE \"Names.txt\"",
+            answer: { checks: ["Use APPEND to preserve the existing names.", "Write NewName as a new line and close the file."], code: "OPENFILE \"Names.txt\" FOR APPEND\nWRITEFILE \"Names.txt\", NewName\nCLOSEFILE \"Names.txt\"" },
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Write pseudocode to read and output every line of Notes.txt. The string Line is declared.",
-            answer: "OPENFILE \"Notes.txt\" FOR READ\nWHILE NOT EOF(\"Notes.txt\")\n   READFILE \"Notes.txt\", Line\n   OUTPUT Line\nENDWHILE\nCLOSEFILE \"Notes.txt\"",
+            answer: { checks: ["Open for reading and check for end of file before each read.", "Output every line and close the file after the loop."], code: "OPENFILE \"Notes.txt\" FOR READ\nWHILE NOT EOF(\"Notes.txt\")\n   READFILE \"Notes.txt\", Line\n   OUTPUT Line\nENDWHILE\nCLOSEFILE \"Notes.txt\"" },
             marks: 4,
             lines: 6,
           },
@@ -150,25 +150,25 @@ const spec = {
         questions: [
           {
             prompt: "Result.txt has at least three lines. On each read, copy Y to X, Z to Y and the new line to Z. Describe the file operations and explain why X, Y, Z give the last three lines in order.",
-            answer: "Open for READ. Repeat while EOF is false, reading the next line and applying the shifts. Close the file. Each shift removes the oldest retained line, keeping the most recent three in their original order.",
+            answer: ["Open for READ.", "Repeat while EOF is false, reading the next line and applying the shifts.", "Close the file.", "Each shift removes the oldest retained line, keeping the most recent three in their original order."],
             marks: 5,
             lines: 5,
             source: "9618/21 O/N 2024 Q3(a–b)",
           },
           {
             prompt: "FileName holds \"Data.007\". Create this file and use FileName to write \"This is File Data.007\". Close it.",
-            answer: "OPENFILE FileName FOR WRITE\nWRITEFILE FileName, \"This is File \" & FileName\nCLOSEFILE FileName",
+            answer: { checks: ["Open the file for writing and concatenate the text with FileName.", "Write the line and close the same file."], code: "OPENFILE FileName FOR WRITE\nWRITEFILE FileName, \"This is File \" & FileName\nCLOSEFILE FileName" },
             marks: 3,
             lines: 3,
             source: "9618/22 O/N 2023 Q6(a)",
           },
-          { prompt: "The four lines are A, B, C and D. What do X, Y and Z hold after the third and fourth reads?", answer: "After three, A, B, C. After four, B, C, D.", marks: 2, lines: 2 },
+          { prompt: "The four lines are A, B, C and D. What do X, Y and Z hold after the third and fourth reads?", answer: ["After three, A, B, C.", "After four, B, C, D."], marks: 2, lines: 2 },
         ],
       },
     ],
     challenge: {
       prompt: "Explain a simple text representation for one record per line.",
-      answer: "Convert fields to strings if needed, join them with a chosen separator and write one record per line. Choose a separator that cannot appear inside a field so the file can be read back reliably.",
+      answer: ["Convert fields to strings if needed, join them with a chosen separator and write one record per line.", "Choose a separator that cannot appear inside a field so the file can be read back reliably."],
     },
   },
   sourceSummary: "Syllabus 10.3 · Coursebook Chapter 13, pp.226–227 · Cambridge 9618 Pseudocode Guide 2027–2029.",

@@ -1,5 +1,8 @@
-import { directoryHref } from "../_data/chapter-resources";
-import { formatPrintedPages, getA2TextbookResource, getTextbookResource } from "../_data/textbook-resources";
+"use client";
+
+import { ReaderHeading, ReaderNavigation, ResourcePages } from "./resource-reader";
+import { directoryHref, getChapterForLesson } from "../_data/chapter-resources";
+import { A2_TEXTBOOK_RESOURCES, TEXTBOOK_RESOURCES, formatPrintedPages, getA2TextbookResource, getTextbookResource } from "../_data/textbook-resources";
 
 type TextbookReaderProps = { lesson: string; stage?: "AS" | "A2" };
 
@@ -23,55 +26,55 @@ export function TextbookReader({ lesson, stage = "AS" }: TextbookReaderProps) {
   const resource = stage === "A2" ? getA2TextbookResource(lesson) : getTextbookResource(lesson);
   if (!resource) return null;
   const { chapter, title, printedPages } = resource;
-  const compact = stage === "A2";
-  const focus = compact && readingFocus[lesson];
-  const lessonHref = stage === "A2"
-    ? asset(`/a2/lesson-${lesson}/`)
-    : asset(`/lesson-${lesson}/`);
-  const resourcePrefix = stage === "A2" ? "/textbook/a2" : "/textbook";
-  const renderPrefix = stage === "A2" ? "/textbook/rendered/a2" : "/textbook/rendered";
-  const noteAnchor = stage === "A2" ? `a2-${chapter}` : `as-${chapter}`;
+  const textbook = stage === "A2" ? A2_TEXTBOOK_RESOURCES : TEXTBOOK_RESOURCES;
+  const focus = stage === "A2" && readingFocus[lesson];
+  const lessonHref = directoryHref(stage) + `lesson-${lesson}/`;
+  const prefix = stage === "A2" ? "a2/" : "";
+  const noteAnchor = `${stage.toLowerCase()}-${chapter}`;
+  const hasExternalNotes = getChapterForLesson(stage, lesson)?.externalHref;
+
+  const picker = (
+    <select
+      className="resource-lesson-picker"
+      aria-label="Textbook by lesson"
+      value={lesson}
+      onChange={event => window.location.assign(asset(`/textbook/${prefix}lesson-${event.currentTarget.value}/`))}
+    >
+      {textbook.map(item => (
+        <option value={item.lesson} key={item.lesson}>{stage} Lesson {item.lesson} · {item.title}</option>
+      ))}
+    </select>
+  );
 
   return (
-    <main className="textbook-reader" data-compact={compact || undefined}>
-      <header className="textbook-bar">
-        {compact ? <a href={directoryHref(stage, chapter)}>A2 · Chapter {chapter}</a> : <a href={lessonHref}><b>CS</b><span>Cambridge 9618<br />{stage} Lesson {lesson}</span></a>}
-        <nav>
-          <a href={lessonHref}>{compact ? `Lesson ${lesson}` : "Back to lesson"}</a>
-          <a href={asset(`/notes/chapters/#${noteAnchor}`)}>{compact ? (chapter >= 19 ? "Notes" : "ZNotes") : `Chapter ${chapter} notes`}</a>
-          {!compact && <a href={directoryHref(stage, chapter)}>Directory</a>}
-        </nav>
-      </header>
-
-      <section className="textbook-hero">
-        {compact ? (
-          <div>
-            <h1>{title}</h1>
-            <p>Coursebook · pp. {formatPrintedPages(printedPages)}
-              {focus && focus.map(([label, page]) => <a key={page} href={`#page-${page}`}>{label} · p. {page} ↓</a>)}
-            </p>
-          </div>
-        ) : <div><span>COURSEBOOK READING · {stage} LESSON {lesson}</span><h1>{title}</h1><p>Chapter {chapter} · printed pages {formatPrintedPages(printedPages)}</p></div>}
-        <a href={asset(`${resourcePrefix}/lesson-${lesson}.pdf`)} target="_blank" rel="noreferrer">{compact ? "Open PDF" : "Open / download PDF"}</a>
-      </section>
-
-      <section className="textbook-pages" aria-label={`Lesson ${lesson} coursebook reading`}>
-        {!compact && <div className="textbook-reading-note"><b>READ IN ORDER</b><span>{printedPages.length} original coursebook pages · page numbers are preserved</span></div>}
-        {printedPages.map((printedPage, index) => (
-          <figure key={`${printedPage}-${index}`} id={`page-${printedPage}`}>
-            <img
-              src={asset(`${renderPrefix}/lesson-${lesson}/page-${String(index + 1).padStart(2, "0")}.webp`)}
-              alt={`Lesson ${lesson} coursebook extract, printed page ${printedPage}`}
-              width={compact ? 1061 : undefined}
-              height={compact ? 1446 : undefined}
-              loading={index === 0 ? "eager" : "lazy"}
-            />
-            <figcaption>Lesson {lesson} · coursebook printed p.{printedPage}</figcaption>
-          </figure>
-        ))}
-      </section>
-
-      <footer><b>CLASSROOM USE</b><p>This is a limited extract from the coursebook supplied by the teacher, shown for authorised classroom reading. Copyright and original page design remain with the publisher. Do not redistribute these files.</p></footer>
+    <main className="textbook-reader" data-compact="true">
+      <ReaderNavigation stage={stage} chapter={chapter} picker={picker}>
+        <a href={lessonHref}>Slides</a>
+        <a href={lessonHref + "?view=homework"}>Homework</a>
+        <span aria-current="page">Textbook</span>
+        <a href={asset(`/notes/chapters/#${noteAnchor}`)}>{hasExternalNotes ? "Notes" : "ZNotes"}</a>
+      </ReaderNavigation>
+      <ReaderHeading
+        title={title}
+        description={`${stage} · Chapter ${chapter} · Lesson ${lesson} · pp. ${formatPrintedPages(printedPages)}`}
+        pdf={asset(`/textbook/${prefix}lesson-${lesson}.pdf`)}
+      />
+      {focus && <nav className="resource-focus resource-width" aria-label="Jump to topic">
+        {focus.map(([label, page]) => <a key={page} href={`#page-${page}`}>{label} · p. {page}</a>)}
+      </nav>}
+      <ResourcePages
+        label={`${stage} Lesson ${lesson} coursebook extract`}
+        pages={printedPages.map((number, index) => ({
+          number,
+          src: asset(`/textbook/rendered/${prefix}lesson-${lesson}/page-${String(index + 1).padStart(2, "0")}.webp`),
+          caption: `Coursebook · p. ${number}`,
+          width: 1061,
+          height: 1446,
+        }))}
+      >
+        This extract from the teacher’s coursebook is for authorised classroom reading.
+        The publisher retains the copyright and original page design. Do not redistribute these files.
+      </ResourcePages>
     </main>
   );
 }

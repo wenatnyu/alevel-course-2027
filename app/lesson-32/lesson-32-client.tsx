@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Sequence } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -143,25 +144,78 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Byte parity", subtitle: "Calculate, detect and state the limit", marks: 10,
     questions: [
-      { id: "l32-1", marks: 2, lines: 2, prompt: <><b>State the rule for an even parity bit and for an odd parity bit.</b></>, answer: <p><strong>Even parity:</strong> choose the parity bit so the complete transmitted unit contains an even number of 1s. <strong>Odd parity:</strong> choose it so the complete unit contains an odd number of 1s. <em>[1 each]</em></p> },
-      { id: "l32-2", marks: 4, lines: 3, prompt: <><b>Add the required parity bit at the right of each seven-bit item.</b><p>(i) 1011010 using even parity &nbsp; (ii) 1100101 using odd parity</p><p>(iii) 0000001 using even parity &nbsp; (iv) 1111111 using odd parity</p></>, answer: <p>(i) has four 1s → <strong>0</strong>; (ii) has four 1s and odd is required → <strong>1</strong>; (iii) has one 1 and even is required → <strong>1</strong>; (iv) has seven 1s, already odd → <strong>0</strong>. <em>[1 each]</em></p> },
-      { id: "l32-3", marks: 4, lines: 4, prompt: <><b>Explain why a single parity bit detects any one-bit change but can fail to detect two changed bits.</b></>, answer: <p>One flipped bit changes the number of 1s by one and reverses the parity, so the check fails. Two flips may change the count by zero or two, preserving the expected parity, so the error can pass undetected. Parity detects an odd number of bit changes, not every error. <em>[4]</em></p> },
+      { id: "l32-1", marks: 2, lines: 2, prompt: <><b>State the rule for an even parity bit and for an odd parity bit.</b></>, answer: (
+        <MarkPoints>
+          <li><strong>Even parity:</strong> choose the parity bit so the complete transmitted unit contains an even number of 1s. <em>[1]</em></li>
+          <li><strong>Odd parity:</strong> choose it so the complete unit contains an odd number of 1s. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l32-2", marks: 4, lines: 3, prompt: <><b>Add the required parity bit at the right of each seven-bit item.</b><p>(i) 1011010 using even parity &nbsp; (ii) 1100101 using odd parity</p><p>(iii) 0000001 using even parity &nbsp; (iv) 1111111 using odd parity</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Four 1s, even parity → <strong>0</strong> <em>[1]</em></li>
+          <li>(ii) Four 1s, odd parity → <strong>1</strong> <em>[1]</em></li>
+          <li>(iii) One 1, even parity → <strong>1</strong> <em>[1]</em></li>
+          <li>(iv) Seven 1s, odd parity → <strong>0</strong> <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l32-3", marks: 4, lines: 4, prompt: <><b>Explain why a single parity bit detects any one-bit change but can fail to detect two changed bits.</b></>, answer: (
+        <MarkPoints>
+          <li>One flipped bit changes the number of 1s by one and reverses the parity, so the check fails.</li>
+          <li>Two flips may change the count by zero or two, preserving the expected parity, so the error can pass undetected.</li>
+          <li>Parity detects an odd number of bit changes, not every error.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Blocks and checksums", subtitle: "Locate an intersection; compare a recalculated total", marks: 10,
     questions: [
-      { id: "l32-4", marks: 4, lines: 4, prompt: <><b>In an even-parity block, row 3 fails and column 2 fails; all other rows/columns pass.</b><p>Identify the most likely erroneous bit and explain the evidence.</p></>, answer: <p>The likely error is at the <strong>intersection of row 3 and column 2</strong>. That changed bit makes both its row and its column contain the wrong parity while the others remain correct. Under the single-bit-error assumption, flipping that bit restores both checks. <em>[location + three linked points]</em></p> },
-      { id: "l32-5", marks: 4, lines: 4, prompt: <><b>A stated checksum algorithm adds byte values and takes the remainder modulo 256.</b><p>Calculate the checksum for 100, 55 and 240. The receiver obtains 100, 55 and 241; show how the error is detected.</p></>, answer: <p>Sender: 100 + 55 + 240 = 395; 395 MOD 256 = <strong>139</strong>. Receiver: 100 + 55 + 241 = 396; 396 MOD 256 = <strong>140</strong>. Since 140 ≠ transmitted 139, an error is detected. <em>[4]</em></p> },
-      { id: "l32-6", marks: 2, lines: 2, prompt: <><b>State what a receiver should do after a parity or checksum mismatch.</b></>, answer: <p>Reject/flag the corrupted block and request retransmission (or use an agreed error-handling procedure). The check normally detects; it cannot in general reconstruct corrupted data. <em>[2]</em></p> },
+      { id: "l32-4", marks: 4, lines: 4, prompt: <><b>In an even-parity block, row 3 fails and column 2 fails; all other rows/columns pass.</b><p>Identify the most likely erroneous bit and explain the evidence.</p></>, answer: (
+        <MarkPoints note="Location + three linked points">
+          <li>The likely error is at the <strong>intersection of row 3 and column 2</strong>.</li>
+          <li>That changed bit makes both its row and its column contain the wrong parity while the others remain correct.</li>
+          <li>Under the single-bit-error assumption, flipping that bit restores both checks.</li>
+        </MarkPoints>
+      ) },
+      { id: "l32-5", marks: 4, lines: 4, prompt: <><b>A stated checksum algorithm adds byte values and takes the remainder modulo 256.</b><p>Calculate the checksum for 100, 55 and 240. The receiver obtains 100, 55 and 241; show how the error is detected.</p></>, answer: (
+        <MarkPoints>
+          <li>Sender: 100 + 55 + 240 = 395; 395 MOD 256 = <strong>139</strong>.</li>
+          <li>Receiver: 100 + 55 + 241 = 396; 396 MOD 256 = <strong>140</strong>.</li>
+          <li>Since 140 ≠ transmitted 139, an error is detected.</li>
+        </MarkPoints>
+      ) },
+      { id: "l32-6", marks: 2, lines: 2, prompt: <><b>State what a receiver should do after a parity or checksum mismatch.</b></>, answer: (
+        <MarkPoints>
+          <li>Reject/flag the corrupted block and request retransmission (or use an agreed error-handling procedure).</li>
+          <li>The check normally detects</li>
+          <li>It cannot in general reconstruct corrupted data.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 and original practice", subtitle: "Parity calculation and checksum description", marks: 10,
     questions: [
-      { id: "l32-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Use even parity with the parity bit at the right.</b><p>(i) Supply the missing bit in <code>{questionData}?</code>. [1]</p><p>(ii) Circle the single changed data bit in the received block. P is the parity byte. [1]</p><ReceivedBytes /><p className="question-source">Adapted from 9618/12 O/N 2025 Q6(c)</p></>, answer: <p>(i) Four 1s, so the missing bit is <strong>0</strong>. (ii) <strong>Row 2, column 5</strong> contains a 0 that should be 1. This row and column both have an odd number of 1s. <em>[1 each]</em></p> },
-      { id: "l32-8", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe how a checksum is used to check transferred data.</b><p className="question-source">Adapted from 9618/11 M/J 2025 Q7(c)</p></>, answer: <p>The sender calculates a checksum from the data and transmits it with the data; the receiver recalculates the checksum using the same algorithm; the values are compared and a mismatch indicates an error. <em>[3]</em></p> },
-      { id: "l32-9", marks: 5, lines: 5, prompt: <><b>Choose one method per task. [3] Justify (ii) and (iii). [2]</b><p>(i) check the final digit of a typed product code; (ii) locate one changed bit in a small transferred block; (iii) check a large transferred file with a compact value.</p></>, answer: <p>(i) <strong>check digit validation</strong>, recalculate from the code and compare. (ii) <strong>block parity</strong>, failing row/column intersect at the likely bit. (iii) <strong>checksum</strong>, calculate/send/recalculate a compact value for the whole data. Award one mark per method and one for each explanation in (ii) and (iii). <em>[5]</em></p> },
+      { id: "l32-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Use even parity with the parity bit at the right.</b><p>(i) Supply the missing bit in <code>{questionData}?</code>. [1]</p><p>(ii) Circle the single changed data bit in the received block. P is the parity byte. [1]</p><ReceivedBytes /><p className="question-source">Adapted from 9618/12 O/N 2025 Q6(c)</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Four 1s, so the missing bit is <strong>0</strong>. <em>[1]</em></li>
+          <li>(ii) <strong>Row 2, column 5</strong> contains a 0 that should be 1. This row and column both have an odd number of 1s. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l32-8", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe how a checksum is used to check transferred data.</b><p className="question-source">Adapted from 9618/11 M/J 2025 Q7(c)</p></>, answer: (
+        <MarkPoints>
+          <li>The sender calculates a checksum from the data and transmits it with the data</li>
+          <li>The receiver recalculates the checksum using the same algorithm</li>
+          <li>The values are compared and a mismatch indicates an error.</li>
+        </MarkPoints>
+      ) },
+      { id: "l32-9", marks: 5, lines: 5, prompt: <><b>Choose one method per task. [3] Justify (ii) and (iii). [2]</b><p>(i) check the final digit of a typed product code; (ii) locate one changed bit in a small transferred block; (iii) check a large transferred file with a compact value.</p></>, answer: (
+        <MarkPoints note="1 mark per method, plus 1 for each explanation in (ii) and (iii).">
+          <li>(i) <strong>Check digit validation.</strong> Recalculate the check digit from the code and compare it with the typed digit. <em>[1]</em></li>
+          <li>(ii) <strong>Block parity.</strong> The failing row and column intersect at the likely error. <em>[2]</em></li>
+          <li>(iii) <strong>Checksum.</strong> Calculate and send a compact value for the file. Recalculate it on receipt and compare the two values. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -402,7 +456,13 @@ export default function Lesson32Client() {
       challenge={{
         id: "l32-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> In a rectangular even-parity block, four data bits at the corners of an imaginary rectangle are flipped. Explain why every affected row and column can still pass.</p>,
-        answer: <p>Each of the two affected rows contains two flipped bits, so its number of 1s changes by an even amount and even parity can remain satisfied. The same is true for each of the two affected columns. The rectangular four-bit pattern therefore demonstrates that two-dimensional parity cannot detect every multi-bit error.</p>
+        answer: (
+          <MarkPoints>
+            <li>Each of the two affected rows contains two flipped bits, so its number of 1s changes by an even amount and even parity can remain satisfied.</li>
+            <li>The same is true for each of the two affected columns.</li>
+            <li>The rectangular four-bit pattern therefore demonstrates that two-dimensional parity cannot detect every multi-bit error.</li>
+          </MarkPoints>
+        )
       }}
     />
   );

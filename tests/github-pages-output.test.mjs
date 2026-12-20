@@ -10,8 +10,29 @@ const escapedSiteUrl = siteUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const assetUrlPattern = new RegExp(`${escapedSiteUrl}/_next/static/`);
 
 test("includes the local illustrations for networking and hardware", async () => {
-  for (const asset of ["images/networking/server-racks.jpg", "images/networking/five-port-switch.jpg", "textbook/rendered/lesson-09/page-02.webp", "textbook/rendered/lesson-13/page-01.webp", "textbook/rendered/lesson-13/page-06.webp"]) {
+  const devices = ["ethernet", "flash", "hdd", "memory", "nozzle", "processor"];
+  for (const asset of [
+    ...devices.map(name => `images/devices/${name}.jpg`),
+    "images/networking/server-racks.jpg", "images/networking/five-port-switch.jpg",
+    "textbook/rendered/lesson-09/page-02.webp", "textbook/rendered/lesson-13/page-01.webp",
+    "textbook/rendered/lesson-13/page-06.webp",
+  ]) {
     assert.ok((await stat(new URL(asset, outputRoot))).size > 0, asset);
+  }
+});
+
+test("textbooks and chapter notes share page navigation and downloadable local PDFs", async () => {
+  for (const [slug, pdf] of [
+    ["textbook/lesson-13", "textbook/lesson-13.pdf"],
+    ["textbook/a2/lesson-28", "textbook/a2/lesson-28.pdf"],
+    ["notes/chapters", "notes/as-theory/chapter-01.pdf"],
+  ]) {
+    const html = await readFile(new URL(`${slug}/index.html`, outputRoot), "utf8");
+    assert.ok(html.includes('class="resource-header"'), slug);
+    assert.ok(html.includes('aria-label="Go to page"'), slug);
+    assert.ok(html.includes('aria-label="Download PDF"'), slug);
+    assert.ok(html.includes(`href="/alevel-course-2027/${pdf}"`), slug);
+    await access(new URL(pdf, outputRoot));
   }
 });
 

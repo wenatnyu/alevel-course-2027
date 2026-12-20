@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { DeviceChoices, DevicePath } from "../_components/device-illustrations";
 import "../_components/reading.css";
 import "../_components/device-illustrations.css";
@@ -78,12 +79,29 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l14-1", marks: 4, lines: 4,
         prompt: <><b>Distinguish a monitoring system from a control system.</b><p>Include the role of output in each.</p></>,
-        answer: <p>A <strong>monitoring system</strong> senses, records or displays conditions for a person or another system. Its output does not automatically alter the measured process. A <strong>control system</strong> processes sensor data and automatically sends signals to actuators, changing the process. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Monitoring.</strong> The system senses, records or displays a condition for a person or another system. Its output does not automatically change the process. <em>[2]</em></li>
+            <li><strong>Control.</strong> The system processes sensor data and automatically signals actuators to change the process. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l14-2", marks: 6, lines: 5,
         prompt: <><b>Define sensor, actuator and feedback.</b><p>Give a use for each of three different sensor types from the syllabus.</p></>,
-        answer: <p>A <strong>sensor</strong> detects a physical property and produces a signal. An <strong>actuator</strong> converts a control signal into physical action. <strong>Feedback</strong> is the new measured state returned to the controller after an action. A temperature sensor measures the air temperature in a greenhouse. A pressure sensor detects a load on a plate. An infrared detector senses a broken beam. A sound sensor measures noise level. <em>[3 definitions, 3 appropriate examples]</em></p>,
+        answer: (
+          <><MarkPoints note="Definitions · 3 marks">
+            <li>A <strong>sensor</strong> detects a physical property and produces a signal.</li>
+            <li>An <strong>actuator</strong> turns a control signal into physical action.</li>
+            <li><strong>Feedback</strong> is the measured state returned to the controller after an action.</li>
+          </MarkPoints>
+          <MarkPoints note="Any three sensor uses · 3 marks">
+            <li>A temperature sensor measures greenhouse air temperature.</li>
+            <li>A pressure sensor detects a load on a plate.</li>
+            <li>An infrared detector senses a broken beam.</li>
+            <li>A sound sensor measures noise level.</li>
+          </MarkPoints></>
+        ),
       },
     ],
   },
@@ -93,12 +111,26 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l14-3", marks: 6, lines: 5,
         prompt: <><b>A greenhouse must remain at 24 °C.</b><p>Describe one complete feedback cycle when the temperature falls to 21 °C.</p></>,
-        answer: <p>The temperature sensor measures 21 °C and sends data to the processor. The processor compares 21 °C with the 24 °C target and signals a relay to switch on the heater. Heating raises the temperature. The sensor measures the changed temperature again. The controller reduces or stops heating when the target is reached. <em>[6 linked stages]</em></p>,
+        answer: (
+          <MarkPoints note="Six linked stages">
+            <li>A temperature sensor measures 21 °C and sends the reading to the processor.</li>
+            <li>The processor compares 21 °C with the target of 24 °C.</li>
+            <li>It signals a relay to switch the heater on.</li>
+            <li>The air temperature rises.</li>
+            <li>The sensor measures the new temperature and sends it back.</li>
+            <li>The controller reduces or stops heating once the target is reached.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l14-4", marks: 4, lines: 4,
         prompt: <><b>A river station records water pressure and sends an alert to staff.</b><p>Explain why this is monitoring, then state one change that would make it control.</p></>,
-        answer: <p>It is monitoring because it senses/records a condition and alerts a person, but does not automatically change the river system. It becomes control if the processor automatically operates an actuator, for example opening a sluice gate, and then uses new sensor readings as feedback. <em>[2 monitoring, 2 valid change]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>Monitoring.</b> The station detects pressure and alerts a person. It does not automatically change river conditions. <em>[2]</em></li>
+            <li><b>Change to control.</b> The processor could operate an actuator to open a sluice gate and use fresh readings as feedback. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -108,12 +140,33 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l14-5", marks: 4, lines: 4,
         prompt: <><b>A restaurant robot navigates to a table.</b><p>(a) Identify two sensors and give one matching navigation use for each. [2]</p><p>(b) Describe how feedback is used in a control system. [2]</p><p className="question-source">Adapted from 9618/13 M/J 2024 Q7(a),(c).</p></>,
-        answer: <p><b>(a)</b> A pressure sensor detects a collision. An infrared sensor detects an obstacle ahead. Also accept a sound sensor to detect a spoken command. <b>(b)</b> The result of an action affects the next sensor input. The controller checks the new reading against its criterion and adjusts the motors automatically. <em>[2 + 2]</em></p>,
+        answer: (
+          <><MarkPoints note="(a) Any two sensor–use pairs · 2 marks">
+            <li>A pressure sensor detects collisions.</li>
+            <li>An infrared sensor detects an obstacle ahead.</li>
+            <li>A sound sensor detects a spoken command.</li>
+          </MarkPoints>
+          <MarkPoints note="(b) Feedback · 2 marks">
+            <li>The result of a previous action affects the next sensor input.</li>
+            <li>The controller compares that reading with its target and adjusts the motors automatically.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l14-6", marks: 6, lines: 5,
         prompt: <><b>Design a control loop for an automatic water tank.</b><p>Name a sensor and actuator, then describe four linked processing/feedback steps.</p></>,
-        answer: <p>A pressure sensor at the bottom of the tank indicates the water level. The controller compares the reading with the target. If it is low, the controller switches on an inlet pump. As the water rises, the pressure increases. The sensor sends a new reading and the controller stops the pump when the target is reached. <em>[1 sensor, 1 actuator, 4 linked stages]</em></p>,
+        answer: (
+          <><MarkPoints>
+            <li><b>Sensor.</b> A pressure sensor at the bottom indicates water level. <em>[1]</em></li>
+            <li><b>Actuator.</b> An inlet pump adds water to the tank. <em>[1]</em></li>
+          </MarkPoints>
+          <MarkPoints note="Four linked stages · 4 marks">
+            <li>Compare the pressure reading with the target.</li>
+            <li>Switch on the pump if the reading is too low.</li>
+            <li>The water rises, increasing pressure. The sensor sends a new reading.</li>
+            <li>Stop the pump when the reading reaches the target.</li>
+          </MarkPoints></>
+        ),
       },
     ],
   },
@@ -280,8 +333,10 @@ export default function Lesson14Client() {
           <p className="reading-question"><b>(a)</b> Name two suitable sensors and give a use for each. <strong>[2]</strong></p>
           <p className="reading-question"><b>(b)</b> Is this monitoring or control? Explain your answer. <strong>[2]</strong></p>
           <Reveal id="bridge" visible={revealed.has("bridge")} onToggle={toggleReveal}>
-            <p><b>(a)</b> An infrared beam checks the height limit. A pressure sensor on a weighing plate checks the load.</p>
-            <p><b>(b)</b> Monitoring. The sign only warns the driver. No actuator automatically changes the process or affects the next sensor input.</p>
+            <MarkPoints>
+              <li><b>(a)</b> An infrared beam checks vehicle height. A pressure sensor on a weighing plate checks the load. <em>[2]</em></li>
+              <li><b>(b)</b> This is <strong>monitoring</strong>. The sign only warns the driver. No actuator automatically changes the process or affects the next sensor input. <em>[2]</em></li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 14 · 20 core marks · 10 optional marks</p>
         </article>
@@ -355,7 +410,13 @@ export default function Lesson14Client() {
       challenge={{
         id: "l14-challenge",
         prompt: <p>A control system can oscillate around its target. Explain how repeated feedback could reduce this problem.</p>,
-        answer: <p>Measure the result after each adjustment. Compare the new reading with the target and reduce the actuator response as the gap narrows. This can limit overshoot.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Measure the result after each adjustment.</li>
+            <li>Compare the new reading with the target and reduce the actuator response as the gap narrows.</li>
+            <li>This can limit overshoot.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

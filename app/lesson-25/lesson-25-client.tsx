@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Sequence, StepControls } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -68,25 +69,87 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Why an operating system?", subtitle: "Explain the platform between users, programs and hardware", marks: 10,
     questions: [
-      { id: "l25-1", marks: 4, lines: 4, prompt: <><b>A school PC cannot load its usual operating system.</b><p>Explain two facilities that the user would lose and why each facility matters.</p></>, answer: <p>Any two developed pairs, for example: no <strong>user interface</strong>, so the user cannot conveniently communicate with the computer; no <strong>program-hardware interface</strong>, so applications would need to control hardware directly; no resource management, so processes could conflict for memory, processor time or devices. <em>[1 facility + 1 explanation each]</em></p> },
-      { id: "l25-2", marks: 6, lines: 5, prompt: <><b>Distinguish system software from application software.</b><p>Give one example of each and explain how they interact when a user prints a document.</p></>, answer: <p><strong>System software</strong> operates or supports the computer, for example an OS or device driver. <strong>Application software</strong> performs a user task, for example a word processor. The application sends a print request to the OS; the OS uses the printer driver, schedules access to the device and transfers the output. <em>[2 definitions; 2 examples; 2 interaction]</em></p> },
+      { id: "l25-1", marks: 4, lines: 4, prompt: <><b>A school PC cannot load its usual operating system.</b><p>Explain two facilities that the user would lose and why each facility matters.</p></>, answer: (
+        <MarkPoints note="Any two developed pairs, for example · 1 facility + 1 explanation each">
+          <li>No <strong>user interface</strong>, so the user cannot conveniently communicate with the computer</li>
+          <li>No <strong>program-hardware interface</strong>, so applications would need to control hardware directly</li>
+          <li>No resource management, so processes could conflict for memory, processor time or devices.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-2", marks: 6, lines: 5, prompt: <><b>Distinguish system software from application software.</b><p>Give one example of each and explain how they interact when a user prints a document.</p></>, answer: (
+        <MarkPoints note="Definitions [2] · Examples [2] · Interaction [2]">
+          <li><strong>System software</strong> operates or supports the computer, for example an OS or device driver.</li>
+          <li><strong>Application software</strong> performs a user task, for example a word processor.</li>
+          <li>The application sends a print request to the OS</li>
+          <li>The OS uses the printer driver, schedules access to the device and transfers the output.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "The five management tasks", subtitle: "Apply memory, file, security, hardware and process management", marks: 10,
     questions: [
-      { id: "l25-3", marks: 3, lines: 3, prompt: <><b>A program tries to write into memory allocated to another process.</b><p>Describe how memory management protects the system.</p></>, answer: <p>The OS allocates each process an appropriate area of memory, records which locations are in use and prevents one process accessing another process&apos;s protected locations. <em>[3]</em></p> },
-      { id: "l25-4", marks: 3, lines: 3, prompt: <><b>A user saves coursework into a named folder.</b><p>State three file-management tasks involved.</p></>, answer: <p>Valid tasks include applying a file-naming convention, maintaining the directory/folder structure, recording the file location, enforcing access permissions, and supporting create/save/delete operations. <em>[any 3]</em></p> },
-      { id: "l25-5", marks: 2, lines: 2, prompt: <><b>A printer and webcam are connected.</b><p>State two hardware-management tasks.</p></>, answer: <p>Install/use the appropriate device drivers; manage communication and access to the devices; handle their hardware interrupts. <em>[any 2]</em></p> },
-      { id: "l25-6", marks: 2, lines: 2, prompt: <><b>Three applications are open together.</b><p>State two process-management tasks.</p></>, answer: <p>Schedule processor time between processes and resolve conflicts when processes request the same resource. Accept allocating resources or ensuring fair access. <em>[any 2]</em></p> },
+      { id: "l25-3", marks: 3, lines: 3, prompt: <><b>A program tries to write into memory allocated to another process.</b><p>Describe how memory management protects the system.</p></>, answer: (
+        <MarkPoints>
+          <li>The OS allocates a suitable area of memory to each process.</li>
+          <li>It tracks which locations are in use.</li>
+          <li>It protects one process’s memory from unauthorised access by other processes.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-4", marks: 3, lines: 3, prompt: <><b>A user saves coursework into a named folder.</b><p>State three file-management tasks involved.</p></>, answer: (
+        <MarkPoints note="Any three tasks">
+          <li>Apply a file-naming convention.</li>
+          <li>Maintain the directory structure.</li>
+          <li>Record where the file is stored.</li>
+          <li>Enforce access permissions.</li>
+          <li>Support creating, saving or deleting files.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-5", marks: 2, lines: 2, prompt: <><b>A printer and webcam are connected.</b><p>State two hardware-management tasks.</p></>, answer: (
+        <MarkPoints note="Any 2 points">
+          <li>Install/use the appropriate device drivers</li>
+          <li>Manage communication and access to the devices</li>
+          <li>Handle their hardware interrupts.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-6", marks: 2, lines: 2, prompt: <><b>Three applications are open together.</b><p>State two process-management tasks.</p></>, answer: (
+        <MarkPoints note="Any two tasks">
+          <li>Schedule processor time between processes.</li>
+          <li>Resolve conflicts over shared resources.</li>
+          <li>Allocate resources to processes.</li>
+          <li>Ensure fair access.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Recent 2025 operating-system question forms", marks: 10,
     questions: [
-      { id: "l25-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A newly purchased computer includes an operating system.</b><p>Describe five purposes of the OS.</p><p className="question-source">Adapted from 9618/11 M/J 2025 Q6(b)</p></>, answer: <p>Award one mark per valid purpose: provide a user interface; manage memory; manage files; manage hardware/input/output; manage processes/processor time; manage security. Developed details are also creditworthy, up to <strong>5</strong>. <em>[5]</em></p> },
-      { id: "l25-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two tasks carried out by hardware management.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(a)(i)</p></>, answer: <p>Install driver software for devices; manage communication between devices; manage hardware interrupts. <em>[any 2]</em></p> },
-      { id: "l25-9", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Memory management is already given.</b><p>Name three other key management tasks performed by an OS.</p><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(d)</p></>, answer: <p><strong>File management; security management; hardware/peripheral or input/output management; process management.</strong> <em>[any 3]</em></p> },
+      { id: "l25-7", marks: 5, lines: 5, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>A newly purchased computer includes an operating system.</b><p>Describe five purposes of the OS.</p><p className="question-source">Adapted from 9618/11 M/J 2025 Q6(b)</p></>, answer: (
+        <MarkPoints note="One mark per valid purpose. Developed details can also earn credit, up to 5 marks.">
+          <li>Provide a user interface.</li>
+          <li>Manage memory.</li>
+          <li>Manage files.</li>
+          <li>Manage hardware and input/output.</li>
+          <li>Manage processes and processor time.</li>
+          <li>Manage security.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two tasks carried out by hardware management.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(a)(i)</p></>, answer: (
+        <MarkPoints note="Any 2 points">
+          <li>Install driver software for devices</li>
+          <li>Manage communication between devices</li>
+          <li>Manage hardware interrupts.</li>
+        </MarkPoints>
+      ) },
+      { id: "l25-9", marks: 3, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Memory management is already given.</b><p>Name three other key management tasks performed by an OS.</p><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(d)</p></>, answer: (
+        <MarkPoints note="Any 3 points">
+          <li>File management</li>
+          <li>Security management</li>
+          <li>Hardware/peripheral or input/output management</li>
+          <li>Process management.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -279,7 +342,12 @@ export default function Lesson25Client() {
           <h2>Name three more management tasks</h2>
           <p className="reading-question">Memory management is one OS task. Name <b>three other</b> key management tasks. <strong>[3]</strong></p>
           <Reveal id="other" visible={revealed.has("other")} onToggle={toggleReveal} label="mark scheme">
-            <p>Any three of <strong>file</strong>, <strong>security</strong>, <strong>hardware</strong> and <strong>process</strong> management.</p>
+            <MarkPoints note="Any three management categories">
+              <li>File management</li>
+              <li>Security management</li>
+              <li>Hardware management</li>
+              <li>Process management</li>
+            </MarkPoints>
             <p className="reading-note">Managing the printer and managing the keyboard both belong to hardware management. They count as one category.</p>
           </Reveal>
         </article>
@@ -336,7 +404,15 @@ export default function Lesson25Client() {
       challenge={{
         id: "l25-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> A video call, virus scan and backup run together while a student prints. Explain how three OS management tasks interact to keep the system responsive and safe.</p>,
-        answer: <p>Process management schedules processor time between the call, scan, backup and print process. Memory management allocates and protects their working areas. Hardware management coordinates camera, microphone, storage and printer through drivers and interrupts. Security management controls permissions, and file management coordinates files read or written. Any three linked explanations are valid.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Process management schedules processor time between the call, scan, backup and print process.</li>
+            <li>Memory management allocates and protects their working areas.</li>
+            <li>Hardware management coordinates camera, microphone, storage and printer through drivers and interrupts.</li>
+            <li>Security management controls permissions, and file management coordinates files read or written.</li>
+            <li>Any three linked explanations are valid.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, DataPath } from "../_components/asm-tools";
 import "../_components/reading.css";
 import "../_components/asm-reading.css";
@@ -50,12 +51,28 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l21-1", marks: 5, lines: 5,
         prompt: <><b>State how the operand is used in each addressing mode.</b><p>Immediate · direct · indirect · indexed · relative</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>Immediate:</b> operand is the data. <b>Direct:</b> operand is the address of the data. <b>Indirect:</b> operand addresses a location that stores the address of the data. <b>Indexed:</b> effective address = operand + IX. <b>Relative:</b> effective address = base address + signed offset/distance. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>Immediate:</b> operand is the data. <em>[1]</em></li>
+            <li><b>Direct:</b> operand is the address of the data. <em>[1]</em></li>
+            <li><b>Indirect:</b> operand addresses a location that stores the address of the data. <em>[1]</em></li>
+            <li><b>Indexed:</b> effective address = operand + IX. <em>[1]</em></li>
+            <li><b>Relative:</b> effective address = base address + signed offset/distance. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l21-2", marks: 5, lines: 5,
         prompt: <><b>Calculate each result.</b><p>IX=4; M[20]=7, M[21]=40, M[24]=99, M[40]=13. Give the ACC after LDM #20, LDD 20, LDI 21 and LDX 20. Then give the target address for base 200 with relative offset +6.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>LDM #20 → 20; LDD 20 → 7; LDI 21 → M[M[21]]=M[40]=13; LDX 20 → M[20+4]=M[24]=99; relative target → 200+6=206.</b> <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>LDM #20 → 20 <em>[1]</em></li>
+            <li>LDD 20 → 7 <em>[1]</em></li>
+            <li>LDI 21 → M[M[21]]=M[40]=13 <em>[1]</em></li>
+            <li>LDX 20 → M[20+4]=M[24]=99 <em>[1]</em></li>
+            <li>Relative target → 200+6=206. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -65,12 +82,23 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l21-3", marks: 4, lines: 5,
         prompt: <><b>IX=2 and M[98]=8, M[99]=16, M[100]=3, M[101]=98, M[102]=32.</b><p>(i) State what relative addressing means. [1] (ii) Give the ACC after each independent instruction: LDM #98; LDI 101; LDX 100. [3]</p><p className="question-source">Adapted from 9618/12 O/N 2025 · Q3(a)(i) and (b)</p></>,
-        answer: <p><b>(i)</b> The operand is an offset added to a base address. <b>(ii)</b> <code>98</code>, <code>8</code>, <code>32</code>. For LDI, M[101]=98 then M[98]=8; for LDX, 100+IX=102 then M[102]=32. <em>[1+3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(i)</b> The operand is an offset added to a base address. <em>[1]</em></li>
+            <li><b>(ii)</b> <code>98</code>, <code>8</code>, <code>32</code>. For LDI, M[101]=98 then M[98]=8; for LDX, 100+IX=102 then M[102]=32. <em>[3]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l21-4", marks: 6, lines: 5,
         prompt: <><b>For direct, indirect and indexed addressing, give the effective address and the loaded value.</b><p>Use operand 30, IX = 3, M[30] = 50, M[33] = 9 and M[50] = 12. Show how you obtain each address.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>Direct:</b> EA=30, load M[30]=50. <b>Indirect:</b> EA=M[30]=50, load M[50]=12. <b>Indexed:</b> EA=30+3=33, load M[33]=9. <em>[1 address formation + 1 loaded value for each]</em></p>,
+        answer: (
+          <MarkPoints note="Each mode earns 1 mark for the address calculation and 1 for the loaded value.">
+            <li><b>Direct:</b> EA=30, load M[30]=50.</li>
+            <li><b>Indirect:</b> EA=M[30]=50, load M[50]=12.</li>
+            <li><b>Indexed:</b> EA=30+3=33, load M[33]=9.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -80,17 +108,35 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l21-5", marks: 3, lines: 4,
         prompt: <><b>Complete three addressing-mode descriptions.</b><p>The operand holds the address of the data; the operand holds an address that stores the address of the data; the operand is the data.</p><p className="question-source">Adapted from 9618/12 M/J 2023 · Q3(b)</p></>,
-        answer: <p><b>Direct; indirect; immediate</b>, in that order. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>1. Direct <em>[1]</em></li>
+            <li>2. Indirect <em>[1]</em></li>
+            <li>3. Immediate <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l21-6", marks: 3, lines: 5,
         prompt: <><b>A program runs LDD 10, ADD 12 and CMP 14. These instructions use direct addressing. M[10]=12, M[12]=10 and M[14]=22.</b><p>(i) Explain the effect of changing LDD 10 to LDM #10. [1] (ii) Identify and describe one addressing mode other than direct or immediate. [2]</p><p className="question-source">Adapted from 9618/12 M/J 2025 · Q7(a)(ii)-(iii)</p></>,
-        answer: <p><b>(i)</b> ACC starts with 10. ADD 12 gives 20, so the comparison with 22 fails. <b>(ii)</b> One valid answer is indirect addressing. The operand points to a location that stores the data address. Also accept indexed (operand + IX) or relative (base + offset). <em>[1+2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(i)</b> ACC starts with 10. ADD 12 gives 20, so the comparison with 22 fails. <em>[1]</em></li>
+            <li><b>(ii)</b> One valid answer is indirect addressing. The operand points to a location that stores the data address. Also accept indexed (operand + IX) or relative (base + offset). <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l21-7", marks: 4, lines: 4,
         prompt: <><b>Correct both statements. Give an example instruction for each correction.</b><p>“Immediate addressing follows one pointer.” “Direct addressing adds IX to the operand.”</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>Immediate addressing uses the <strong>operand itself as data</strong>, for example <code>LDM #7</code>. Direct addressing uses the <strong>operand as the data address</strong>, for example <code>LDD 40</code>. Following a pointer is indirect; adding IX is indexed. <em>[2 corrections; 2 examples]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks for corrections and 2 for examples">
+            <li>Immediate addressing uses the <strong>operand itself as data</strong>, for example <code>LDM #7</code>.</li>
+            <li>Direct addressing uses the <strong>operand as the data address</strong>, for example <code>LDD 40</code>.</li>
+            <li>Following a pointer is indirect</li>
+            <li>Adding IX is indexed.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -109,7 +155,12 @@ const homework = (
     challenge={{
       id: "l21-challenge",
       prompt: <p>Explain why indexed addressing is useful when accessing consecutive elements of an array.</p>,
-      answer: <p>The operand can hold the fixed base address while IX holds a changing displacement. Incrementing IX selects successive locations without changing the instruction itself.</p>,
+      answer: (
+        <MarkPoints>
+          <li>The operand can hold the fixed base address while IX holds a changing displacement.</li>
+          <li>Incrementing IX selects successive locations without changing the instruction itself.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );
@@ -256,7 +307,11 @@ export default function Lesson21Client() {
           <p className="reading-question"><b>Name the addressing mode</b> in each case. <strong>[3]</strong></p>
           <ol><li>The operand holds the address of the data.</li><li>The operand identifies a location containing the address of the data.</li><li>The operand is the data itself.</li></ol>
           <Reveal id="terms" visible={revealed.has("terms")} onToggle={toggleReveal} label="mark scheme">
-            <p>1. Direct (<code>LDD 30</code>). 2. Indirect (<code>LDI 30</code>). 3. Immediate (<code>LDM #30</code>). One mark for each name.</p>
+            <MarkPoints note="One mark for each name">
+              <li>Direct (<code>LDD 30</code>)</li>
+              <li>Indirect (<code>LDI 30</code>)</li>
+              <li>Immediate (<code>LDM #30</code>)</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -277,7 +332,11 @@ export default function Lesson21Client() {
           </tbody></table>
           <p><code>LDM #98</code>  ·  <code>LDI 101</code>  ·  <code>LDX 100</code></p>
           <Reveal id="load" visible={revealed.has("load")} onToggle={toggleReveal} label="mark scheme">
-            <p>The literal gives <strong>98</strong>. M[101] points to M[98], giving <strong>8</strong>. Address 100 + 2 holds <strong>32</strong>. One mark each.</p>
+            <MarkPoints>
+              <li>The literal gives <strong>98</strong>. <em>[1]</em></li>
+              <li>M[101] points to M[98], giving <strong>8</strong>. <em>[1]</em></li>
+              <li>Address 100 + 2 holds <strong>32</strong>. <em>[1]</em></li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 21 · 20 core marks · 10 optional marks</p>
         </article>
@@ -298,7 +357,10 @@ export default function Lesson21Client() {
             <p className="reading-question">What changes if the program begins with <code>LDM #10</code>? <strong>[1]</strong></p>
           </div>
           <Reveal id="change" visible={revealed.has("change")} onToggle={toggleReveal} label="mark scheme">
-            <p>The first load now gives 10 instead of 12. The sum is 20, so the comparison with 22 is false. Award one mark for the changed load or its correct consequence.</p>
+            <MarkPoints note="Award 1 mark for the changed load or its correct consequence.">
+              <li>The first load now gives 10 instead of 12.</li>
+              <li>The sum is 20, so the comparison with 22 is false.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),

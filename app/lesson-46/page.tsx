@@ -76,7 +76,7 @@ const spec = {
         { label: "Storage", text: "How many identifiers are needed?" },
         { label: "Traversal", text: "How can one loop visit every value?" },
       ],
-      answer: "One identifier stores all the values. A loop can process them by index, simplifying the algorithm.\nDECLARE Data : ARRAY[1:120] OF REAL",
+      answer: { checks: ["One identifier stores all the values.", "A loop can process them by index, simplifying the algorithm.", "Declare one array with the required bounds and element type."], code: "DECLARE Data : ARRAY[1:120] OF REAL" },
     },
     {
       source: "9618/21 O/N 2022 · Q3",
@@ -86,7 +86,7 @@ const spec = {
         { label: "Start", text: "What if every value is negative?" },
         { label: "Finish", text: "When is the largest value certain?" },
       ],
-      answer: "Create an integer maximum and copy the first element into it. Loop over indices 2 to 200. Compare each value with the maximum and replace it when the value is larger. Output the maximum after the loop.",
+      answer: ["Create an integer maximum and copy the first element into it.", "Loop over indices 2 to 200.", "Compare each value with the maximum and replace it when the value is larger.", "Output the maximum after the loop."],
     },
   ],
   retrieval: ["Why can an array hold records?", "How many elements are in ARRAY[0:7]?", "How does the five-element search avoid Data[6]?"],
@@ -99,11 +99,11 @@ const spec = {
         title: "Array foundations",
         subtitle: "",
         questions: [
-          { prompt: "For ARRAY[-2:6], state both bounds and the size.", answer: "Lower bound −2, upper bound 6, size 6 − (−2) + 1 = 9.", marks: 3, lines: 3 },
-          { prompt: "Declare Ages for 25 integers, indexed from 1. Store 16 in the fifth element.", answer: "DECLARE Ages : ARRAY[1:25] OF INTEGER\nAges[5] ← 16", marks: 3, lines: 2 },
+          { prompt: "For ARRAY[-2:6], state both bounds and the size.", answer: ["Lower bound → −2", "Upper bound → 6", "Number of elements → 6 − (−2) + 1 = 9"], marks: 3, lines: 3 },
+          { prompt: "Declare Ages for 25 integers, indexed from 1. Store 16 in the fifth element.", answer: { checks: ["Select the bounds 1 to 25 and type INTEGER.", "Assign 16 to element 5."], code: "DECLARE Ages : ARRAY[1:25] OF INTEGER\nAges[5] ← 16" }, marks: 3, lines: 2 },
           {
             prompt: "Assume Ages is filled. Count entries of at least 18 and output the result. I and Count are integers.",
-            answer: "Count ← 0\nFOR I ← 1 TO 25\n   IF Ages[I] >= 18 THEN\n      Count ← Count + 1\n   ENDIF\nNEXT I\nOUTPUT Count",
+            answer: { checks: ["Initialise the count and visit all 25 ages.", "Increment only for values of at least 18 and output the final count."], code: "Count ← 0\nFOR I ← 1 TO 25\n   IF Ages[I] >= 18 THEN\n      Count ← Count + 1\n   ENDIF\nNEXT I\nOUTPUT Count" },
             marks: 4,
             lines: 7,
           },
@@ -114,16 +114,16 @@ const spec = {
         title: "Linear search",
         subtitle: "",
         questions: [
-          { prompt: "Data[1:5] holds 8, 3, 6, 1, 6. List the indices tested to find the first 6.", answer: "The search visits 1, 2, 3 and stops at the first match.", marks: 3, lines: 2 },
+          { prompt: "Data[1:5] holds 8, 3, 6, 1, 6. List the indices tested to find the first 6.", answer: ["Visit indices 1, 2 and 3 in order.", "Stop at the first match."], marks: 3, lines: 2 },
           {
             prompt: "A search advances I until Data[I] equals Target. Explain the risk if Target is absent.",
-            answer: "Every comparison fails. I reaches 6. Reading Data[6] is out of bounds and may cause a run-time error.",
+            answer: ["Every comparison fails.", "I reaches 6.", "Reading Data[6] is out of bounds and may cause a run-time error."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Write a loop to find the first Target in Codes[1:50]. I starts at 1 and Position at 0. Leave Position at 0 if absent.",
-            answer: "WHILE I <= 50 AND Position = 0\n   IF Codes[I] = Target THEN\n      Position ← I\n   ENDIF\n   I ← I + 1\nENDWHILE",
+            answer: { checks: ["Stay within the array and stop once Position has changed.", "Record the first matching index and advance the search on a miss."], code: "WHILE I <= 50 AND Position = 0\n   IF Codes[I] = Target THEN\n      Position ← I\n   ENDIF\n   I ← I + 1\nENDWHILE" },
             marks: 4,
             lines: 6,
           },
@@ -136,14 +136,14 @@ const spec = {
         questions: [
           {
             prompt: "Explain two advantages of an array over 30 separate variables. Declare Data for 120 decimal values.",
-            answer: "One identifier groups related values. A loop can visit them by index.\nDECLARE Data : ARRAY[1:120] OF REAL",
+            answer: { checks: ["One identifier groups related values.", "A loop can visit them by index.", "Declare one array with the required bounds and element type."], code: "DECLARE Data : ARRAY[1:120] OF REAL" },
             marks: 4,
             lines: 4,
             source: "9618/23 O/N 2023 Q2(b–c)",
           },
           {
             prompt: "Describe in words how to output the largest of 200 unique integers in Data[1:200].",
-            answer: "Set an integer maximum to the first element. Loop over indices 2 to 200. Compare each value with the maximum and replace it if larger. Output the maximum after the loop.",
+            answer: ["Set an integer maximum to the first element.", "Loop over indices 2 to 200.", "Compare each value with the maximum and replace it if larger.", "Output the maximum after the loop."],
             marks: 5,
             lines: 5,
             source: "9618/21 O/N 2022 Q3",
@@ -154,7 +154,7 @@ const spec = {
     ],
     challenge: {
       prompt: "Modify a linear search so it counts every occurrence rather than stopping at the first.",
-      answer: "Initialise Count to 0, traverse the complete valid range and increment Count whenever the current element equals Target. Do not use Found to stop early.",
+      answer: ["Initialise Count to 0, traverse the complete valid range and increment Count whenever the current element equals Target.", "Do not use Found to stop early."],
     },
   },
   sourceSummary: "Syllabus 10.2 · Coursebook Chapter 13, pp.212–215 · Cambridge 9618 Pseudocode Guide 2027–2029.",

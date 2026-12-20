@@ -79,7 +79,7 @@ const spec = {
         { label: "Empty", text: "Which slot receives the first push?" },
         { label: "Access", text: "When is a pop permitted?" },
       ],
-      answer: "SP = 1 and OnStack = 0. A pop cannot access an unused slot. A push writes a new value before the slot can be read.",
+      answer: ["SP = 1 and OnStack = 0.", "A pop cannot access an unused slot.", "A push writes a new value before the slot can be read."],
     },
     {
       source: "9618/23 O/N 2023 · Q3(a)",
@@ -89,7 +89,7 @@ const spec = {
         { label: "Order", text: "Fill consecutive positions." },
         { label: "Ends", text: "Locate the first and last items." },
       ],
-      answer: "Slots 2 to 6 contain D3, D4, D1, D2 and D5 respectively. FrontOfQueue = 2, EndOfQueue = 6.",
+      answer: ["Slots 2 to 6 contain D3, D4, D1, D2 and D5 respectively.", "FrontOfQueue = 2, EndOfQueue = 6."],
     },
   ],
   retrieval: ["How does an ADT differ from an array implementation?", "Which ADT suits print jobs served by arrival time?", "How can you edit the top item of a stack?"],
@@ -104,19 +104,19 @@ const spec = {
         questions: [
           {
             prompt: "Define an abstract data type and name one operation for a stack.",
-            answer: "An ADT specifies a collection of data together with permitted operations. Push adds to a stack.",
+            answer: ["An ADT specifies a collection of data together with permitted operations.", "Push adds to a stack."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Explain why a text editor uses a stack for Undo.",
-            answer: "Each action is pushed onto the top. Undo pops the latest action first. Earlier actions remain for later undo operations.",
+            answer: ["Each action is pushed onto the top.", "Undo pops the latest action first.", "Earlier actions remain for later undo operations."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Why use a queue for print jobs served by arrival time? State where both operations happen.",
-            answer: "Jobs join at the rear and leave at the front. This gives FIFO order, so a later job cannot overtake an earlier one.",
+            answer: ["Jobs join at the rear and leave at the front.", "This gives FIFO order, so a later job cannot overtake an earlier one."],
             marks: 4,
             lines: 4,
           },
@@ -129,19 +129,19 @@ const spec = {
         questions: [
           {
             prompt: "The stack is A, B, C with C on top. Pop, push D, pop. Give both returned items and the final stack.",
-            answer: "First pop returns C. The second returns D. A and B remain, with B on top.",
+            answer: ["First pop returns C.", "The second returns D.", "A and B remain, with B on top."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "A queue holds A, B, C from front to rear. Dequeue, enqueue D, dequeue. Give both outputs and the final queue.",
-            answer: "A leaves first, then B. C is at the front and D is at the rear.",
+            answer: ["A leaves first, then B.", "C is at the front and D is at the rear."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "A circular queue has slots 1 to 5. C and D occupy slots 4 and 5. Rear is the last occupied index. Enqueue E. Give the position, Front, Rear and Count.",
-            answer: "E wraps into slot 1. Front = 4, Rear = 1, Count = 3.",
+            answer: ["E wraps into slot 1.", "Front = 4, Rear = 1, Count = 3."],
             marks: 4,
             lines: 4,
           },
@@ -154,21 +154,21 @@ const spec = {
         questions: [
           {
             prompt: "A stack grows from slot 1 to 60. SP indicates the next free position. Give the initial SP and OnStack count, then explain why the cells need no initial values.",
-            answer: "SP = 1 and OnStack = 0. Unused cells cannot be popped. Each cell is written by a push before it can be read.",
+            answer: ["SP = 1 and OnStack = 0.", "Unused cells cannot be popped.", "Each cell is written by a push before it can be read."],
             marks: 3,
             lines: 3,
             source: "9618/22 O/N 2024 Q3(a)",
           },
           {
             prompt: "Slots 1 to 8 hold a queue. Starting in slot 2, store D3, D4, D1, D2, D5 in order. Give the slot contents and the first and last occupied indices.",
-            answer: "Slots 2 to 6 hold D3, D4, D1, D2 and D5. FrontOfQueue = 2. EndOfQueue = 6.",
+            answer: ["Slots 2 to 6 hold D3, D4, D1, D2 and D5.", "FrontOfQueue = 2.", "EndOfQueue = 6."],
             marks: 3,
             lines: 3,
             source: "9618/23 O/N 2023 Q3(a)",
           },
           {
             prompt: "The queue is circular. Explain how to add one item when the rear currently points to the last occupied slot.",
-            answer: "Check Count is below 8. Advance the rear and wrap 9 to 1. Store the item at the new rear. Increase Count by one.",
+            answer: ["Check Count is below 8.", "Advance the rear and wrap 9 to 1.", "Store the item at the new rear.", "Increase Count by one."],
             marks: 4,
             lines: 4,
             source: "9618/23 O/N 2023 Q3(b)",
@@ -178,7 +178,7 @@ const spec = {
     ],
     challenge: {
       prompt: "A circular queue has five slots. Front points to the next item to remove. Rear points to the next free slot. If the indices coincide, how can Count distinguish a full queue from an empty one?",
-      answer: "Count is 0 when empty and 5 when full. This question uses a next-free rear pointer.",
+      answer: ["Count is 0 when empty and 5 when full.", "This question uses a next-free rear pointer."],
     },
   },
   sourceSummary: "Syllabus 10.4 · Coursebook Chapter 13, pp.227–229 · Cambridge 9618 Pseudocode Guide 2027–2029.",

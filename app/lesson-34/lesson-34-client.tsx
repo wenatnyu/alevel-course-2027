@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { LabLicences, LicenceChoice } from "../_components/ethics-diagrams";
 import "../_components/reading.css";
 import "../_components/ethics-reading.css";
@@ -13,17 +14,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l34-1", marks: 4, lines: 4,
         prompt: <><b>Distinguish copyright from a software licence.</b></>,
-        answer: <p>Copyright protects the rights holder’s original work, including control over copying. A licence gives specified permissions to a user and sets conditions such as an installation limit. <em>[2 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Copyright protects the rights holder’s original work, including control over copying. <em>[2]</em></li>
+            <li>A licence gives specified permissions to a user and sets conditions such as an installation limit. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-2", marks: 3, lines: 3,
         prompt: <><b>Explain why copyright legislation is needed for software.</b></>,
-        answer: <p>It recognises ownership of original code, gives the rights holder a way to challenge unauthorised copying and helps protect potential income from distribution. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Recognises ownership of original code.</li>
+            <li>Enables the rights holder to challenge unauthorised copying.</li>
+            <li>Helps protect potential income from distribution.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-3", marks: 3, lines: 3,
         prompt: <><b>A school buys one copy and wants to install it on 200 computers.</b><p>Explain what the school should check before proceeding.</p></>,
-        answer: <p>Buying a copy does not give unlimited installation rights. Check the device or user limit in the licence. If it is insufficient, obtain permission covering all required installations. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Buying a copy does not give unlimited installation rights.</li>
+            <li>Check the device or user limit in the licence.</li>
+            <li>If it is insufficient, obtain permission covering all required installations.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -33,27 +51,53 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l34-4", marks: 2, lines: 2,
         prompt: <><b>Describe the Free Software Foundation view of free software.</b></>,
-        answer: <p>Users have the freedom to run, study, change and share the program. Access to source code is necessary for study and modification. A copy can still be sold. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Users have the freedom to run, study, change and share the program.</li>
+            <li>Access to source code is necessary for study and modification.</li>
+            <li>A copy can still be sold.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-5", marks: 2, lines: 2,
         prompt: <><b>Describe software distributed under an OSI-approved licence.</b></>,
-        answer: <p>The source is available. The licence allows users to modify and redistribute the software under its conditions. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The source is available.</li>
+            <li>The licence allows users to modify and redistribute the software under its conditions.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-6", marks: 2, lines: 2,
         prompt: <><b>Describe shareware.</b></>,
-        answer: <p>The user can try software for a limited time or with limited features. Full or continued use may require payment or registration. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The user can try software for a limited time or with limited features.</li>
+            <li>Full or continued use may require payment or registration.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-7", marks: 2, lines: 2,
         prompt: <><b>Describe a typical paid commercial licence for proprietary software.</b></>,
-        answer: <p>A fee grants specified use, often with a limit on users or installations. The supplier usually keeps the source private and restricts changes or redistribution. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A fee grants specified use, often with a limit on users or installations.</li>
+            <li>The supplier usually keeps the source private and restricts changes or redistribution.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l34-8", marks: 2, lines: 2,
         prompt: <><b>Explain how open-source software can be commercial.</b></>,
-        answer: <p>The open-source licence permits modification and redistribution. A business can still sell copies or charge customers for maintenance. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The open-source licence permits modification and redistribution.</li>
+            <li>A business can still sell copies or charge customers for maintenance.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -63,12 +107,29 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l34-9", marks: 6, lines: 6,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe copyright, open source, shareware and a software licence. [4]</b><p>Describe the purpose of a code of conduct. [2]</p><p className="question-source">Adapted from 9618/12 O/N 2025 Q2(a)–(b)</p></>,
-        answer: <p><strong>Copyright</strong> protects ownership of original work. <strong>Open source</strong> permits copying, modification and redistribution under licence. <strong>Shareware</strong> offers a trial or limited features before payment may be needed. A <strong>licence</strong> defines rights of use. A <strong>code of conduct</strong> sets expectations and helps staff follow good practice, preserving public trust. <em>[4 + 2]</em></p>,
+        answer: (
+          <><MarkPoints note="Key terms · 4 marks">
+            <li><strong>Copyright</strong> protects ownership of original work.</li>
+            <li><strong>Open source</strong> permits copying, modification and redistribution under licence.</li>
+            <li><strong>Shareware</strong> offers a trial or limited features before payment may be needed.</li>
+            <li>A <strong>licence</strong> defines rights of use.</li>
+          </MarkPoints>
+          <MarkPoints note="Code of conduct · 2 marks">
+            <li>It sets expectations for professional behaviour.</li>
+            <li>It helps staff follow good practice, preserving public trust.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l34-10", marks: 4, lines: 4,
         prompt: <><b>A company wants to inspect and adapt code, share its new version and obtain specialist support.</b><p>Recommend a licensing route and explain what it must check.</p></>,
-        answer: <p>Choose an open-source or free software licence. It gives access to source code for inspection and changes. Check the conditions for redistributing the modified program and obtain an agreement covering specialist support. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Choose an open-source or free software licence.</li>
+            <li>It gives access to source code for inspection and changes.</li>
+            <li>Check the conditions for redistributing the modified program and obtain an agreement covering specialist support.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -324,7 +385,12 @@ export default function Lesson34Client() {
       challenge={{
         id: "l34-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> Explain how a program can be commercial, open source and protected by copyright at the same time.</p>,
-        answer: <p>The rights holder retains copyright and issues an open-source licence that allows changes and redistribution under its terms. A company can earn money from distributing copies, customising the software or providing support.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The rights holder retains copyright and issues an open-source licence that allows changes and redistribution under its terms.</li>
+            <li>A company can earn money from distributing copies, customising the software or providing support.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

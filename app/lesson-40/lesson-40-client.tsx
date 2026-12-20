@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices } from "../_components/software-tools";
 import { BandTable, Rows, Sql, bands } from "../_components/sql-tools";
 import "../_components/reading.css";
@@ -126,17 +127,36 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l40-1", marks: 4, lines: 4,
         prompt: <><b>Explain the role of SELECT, FROM, WHERE and ORDER BY.</b></>,
-        answer: <p>SELECT lists the columns or expressions returned. FROM names the source tables. WHERE filters rows. ORDER BY sorts the result, ascending by default. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>SELECT lists the columns or expressions returned. <em>[1]</em></li>
+            <li>FROM names the source tables. <em>[1]</em></li>
+            <li>WHERE filters rows. <em>[1]</em></li>
+            <li>ORDER BY sorts the result, ascending by default. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l40-2", marks: 3, lines: 3,
         prompt: <><b>BAND contains four sizes, 3, 2, 5 and 2.</b> Give the results of SUM(NumberOfMembers), COUNT(*) and AVG(NumberOfMembers).</>,
-        answer: <p>SUM adds the values to give 12. COUNT(*) gives 4 rows. AVG divides 12 by 4 to give 3. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>SUM adds the values to give 12. <em>[1]</em></li>
+            <li>COUNT(*) gives 4 rows. <em>[1]</em></li>
+            <li>AVG divides 12 by 4 to give 3. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l40-3", marks: 3, lines: 3,
         prompt: <><b>BAND_BOOKING lists Orbit twice and Pulse once.</b> Explain what GROUP BY does here and give both output rows.<pre className="db-code">{"SELECT BandName, COUNT(*) FROM BAND_BOOKING\nGROUP BY BandName ORDER BY BandName;"}</pre></>,
-        answer: <p>Rows with the same BandName form a group. COUNT(*) counts rows in each group. The output in order is Orbit, 2 then Pulse, 1. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Rows with the same BandName form a group.</li>
+            <li>COUNT(*) counts rows in each group.</li>
+            <li>The output in order is Orbit, 2 then Pulse, 1.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -146,22 +166,46 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l40-4", marks: 3, lines: 4,
         prompt: <><b>Write SQL to display each book title with its author’s name.</b> Use BOOK(Title, AuthorID) and AUTHOR(AuthorID, AuthorName).</>,
-        answer: <pre className="db-code">{"SELECT BOOK.Title, AUTHOR.AuthorName\nFROM BOOK INNER JOIN AUTHOR\nON BOOK.AuthorID = AUTHOR.AuthorID;"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Select the book title and author name.</li>
+            <li>Join BOOK and AUTHOR on their matching AuthorID fields.</li>
+          </MarkPoints>
+          <pre className="db-code">{"SELECT BOOK.Title, AUTHOR.AuthorName\nFROM BOOK INNER JOIN AUTHOR\nON BOOK.AuthorID = AUTHOR.AuthorID;"}</pre></>
+        ),
       },
       {
         id: "l40-5", marks: 3, lines: 3,
         prompt: <><b>Update the BOOK row with BookID 17.</b> Set the Boolean field InStock to FALSE.</>,
-        answer: <pre className="db-code">{"UPDATE BOOK\nSET InStock = FALSE\nWHERE BookID = 17;"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Set InStock to FALSE in BOOK.</li>
+            <li>Restrict the change to BookID 17.</li>
+          </MarkPoints>
+          <pre className="db-code">{"UPDATE BOOK\nSET InStock = FALSE\nWHERE BookID = 17;"}</pre></>
+        ),
       },
       {
         id: "l40-6", marks: 2, lines: 3,
         prompt: <><b>Insert one row into MEMBER(MemberID, MemberName, Active).</b> The values are 205, Ari Khan and TRUE.</>,
-        answer: <pre className="db-code">{"INSERT INTO MEMBER (MemberID, MemberName, Active)\nVALUES (205, 'Ari Khan', TRUE);"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Identify the MEMBER fields in order.</li>
+            <li>Match each value to its field and quote the text.</li>
+          </MarkPoints>
+          <pre className="db-code">{"INSERT INTO MEMBER (MemberID, MemberName, Active)\nVALUES (205, 'Ari Khan', TRUE);"}</pre></>
+        ),
       },
       {
         id: "l40-7", marks: 2, lines: 2,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Delete all completed placements.</b> The table is PLACEMENT and the Boolean field is Complete.<p className="question-source">Adapted from 9618/11 O/N 2025 Q2(c)(i)</p></>,
-        answer: <pre className="db-code">{"DELETE FROM PLACEMENT\nWHERE Complete = TRUE;"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Delete rows from PLACEMENT.</li>
+            <li>Restrict the deletion to completed placements.</li>
+          </MarkPoints>
+          <pre className="db-code">{"DELETE FROM PLACEMENT\nWHERE Complete = TRUE;"}</pre></>
+        ),
       },
     ],
   },
@@ -171,12 +215,24 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l40-8", marks: 5, lines: 6,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>List ProductID, ProductName and ComplaintDetails for ratings of 5 or less, highest rating first.</b><p>PRODUCT(ProductID, ProductName, Rating)</p><p>COMPLAINT(ComplaintID, ProductID, ComplaintDetails)</p><p className="question-source">Adapted from 9618/13 O/N 2025 Q5(c)</p></>,
-        answer: <pre className="db-code">{"SELECT PRODUCT.ProductID, PRODUCT.ProductName,\n       COMPLAINT.ComplaintDetails\nFROM PRODUCT INNER JOIN COMPLAINT\nON PRODUCT.ProductID = COMPLAINT.ProductID\nWHERE PRODUCT.Rating <= 5\nORDER BY PRODUCT.Rating DESC;"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Select the product ID, product name and complaint details.</li>
+            <li>Join both tables on the product identifier.</li>
+          </MarkPoints>
+          <pre className="db-code">{"SELECT PRODUCT.ProductID, PRODUCT.ProductName,\n       COMPLAINT.ComplaintDetails\nFROM PRODUCT INNER JOIN COMPLAINT\nON PRODUCT.ProductID = COMPLAINT.ProductID\nWHERE PRODUCT.Rating <= 5\nORDER BY PRODUCT.Rating DESC;"}</pre></>
+        ),
       },
       {
         id: "l40-9", marks: 4, lines: 5,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Write SQL to add this product.</b><p>PRODUCT(ProductID, ProductName, QuantityInBox, Cost, SupplierID)</p><p>Use 002323, Blue ball point 2mm, 50, 5.00 and SFX223, in that order. Both IDs are text.</p><p className="question-source">Adapted from 9618/13 M/J 2025 Q6(b)</p></>,
-        answer: <pre className="db-code">{"INSERT INTO PRODUCT\n  (ProductID, ProductName, QuantityInBox, Cost, SupplierID)\nVALUES ('002323', 'Blue ball point 2mm', 50, 5.00, 'SFX223');"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your query">
+            <li>Use the named PRODUCT fields in the correct order.</li>
+            <li>Quote text values and preserve the leading zeros in the product ID.</li>
+          </MarkPoints>
+          <pre className="db-code">{"INSERT INTO PRODUCT\n  (ProductID, ProductName, QuantityInBox, Cost, SupplierID)\nVALUES ('002323', 'Blue ball point 2mm', 50, 5.00, 'SFX223');"}</pre></>
+        ),
       },
       {
         id: "l40-10", marks: 1, lines: 2,

@@ -77,7 +77,7 @@ const spec = {
         { label: "Data", text: "Who hired what, when and for how long?" },
         { label: "Actions", text: "What changes when a car comes back?" },
       ],
-      answer: "Retain only details needed for car hire [1]. Store customer ID, car registration, start date and number of days [1 per pair]. Calculate the cost and record the return [2].",
+      answer: ["Retain only details needed for car hire [1].", "Store customer ID, car registration, start date and number of days [1 per pair].", "Calculate the cost and record the return [2]."],
     },
     {
       source: "9618/21 M/J 2025 · Q1(c)",
@@ -87,7 +87,7 @@ const spec = {
         { label: "Context", text: "Consider a delivery and a sale." },
         { label: "Benefit", text: "What could you test in isolation?" },
       ],
-      answer: "Split stock control into smaller tasks. Use separate modules to receive deliveries and subtract sales. Test each stock update independently, which helps isolate faults.",
+      answer: ["Split stock control into smaller tasks.", "Use separate modules to receive deliveries and subtract sales.", "Test each stock update independently, which helps isolate faults."],
     },
   ],
   retrieval: [
@@ -120,17 +120,17 @@ const spec = {
         questions: [
           {
             prompt: "Explain abstraction and give one benefit for a school route map.",
-            answer: "Keep facts needed to find a route and remove unnecessary detail. Showing only places and connections makes the route easier to follow.",
+            answer: ["Keep facts needed to find a route and remove unnecessary detail.", "Showing only places and connections makes the route easier to follow."],
             marks: 3,
           },
           {
             prompt: "Define decomposition. Explain how it helps a programmer build a large system.",
-            answer: "Break a complex problem into smaller tasks. Each can become a module and can be tested independently.",
+            answer: ["Break a complex problem into smaller tasks.", "Each can become a module and can be tested independently."],
             marks: 3,
           },
           {
             prompt: "For a map showing the fastest walk between classrooms, give two essential details and two you could omit.",
-            answer: "Keep paths between rooms and the time taken on each. Omit wall colours and furniture styles.",
+            answer: ["Keep paths between rooms and the time taken on each.", "Omit wall colours and furniture styles."],
             marks: 4,
           },
         ],
@@ -142,13 +142,13 @@ const spec = {
         questions: [
           {
             prompt: "A school stages several plays. Give four items to store for a seat booking so staff can check the ticket at the door.",
-            answer: "Show identifier, performance date and time, seat number and student ID.",
+            answer: ["Show identifier", "Performance date and time", "Seat number", "Student ID"],
             marks: 4,
           },
-          { prompt: "Decompose booking a seat into four tasks.", answer: "Collect the request, check availability, save the booking and issue the ticket.", marks: 4 },
+          { prompt: "Decompose booking a seat into four tasks.", answer: ["Collect the request.", "Check availability.", "Save the booking.", "Issue the ticket."], marks: 4 },
           {
             prompt: "Why is CheckAvailability a more useful module name than Screen2?",
-            answer: "It identifies the task and gives the programmer a specific behaviour to test.",
+            answer: ["It identifies the task.", "It gives the programmer a specific behaviour to test."],
             marks: 2,
           },
         ],
@@ -160,21 +160,21 @@ const spec = {
         questions: [
           {
             prompt: "A customer hires a car for a number of days. Explain abstraction, give four data items per hire and name two operations.",
-            answer: "Keep only information required for the hire [1]. Customer ID, registration, start date and duration [1 per pair]. Start a hire and record a return [2].",
+            answer: ["Keep only information required for the hire [1].", "Customer ID, registration, start date and duration [1 per pair].", "Start a hire and record a return [2]."],
             marks: 5,
             lines: 6,
             source: "9618/21 O/N 2022 Q2(a)–(b)",
           },
           {
             prompt: "Explain how decomposition helps develop a shop’s stock control system.",
-            answer: "Break the task into sub-problems. Create modules to add deliveries and deduct sales. Test each module separately to find errors.",
+            answer: ["Break the task into sub-problems.", "Create modules to add deliveries and deduct sales.", "Test each module separately to find errors."],
             marks: 3,
             lines: 3,
             source: "9618/21 M/J 2025 Q1(c)",
           },
           {
             prompt: "How does decomposition differ from stepwise refinement?",
-            answer: "Decomposition separates tasks. Refinement adds detail to a task until it can be implemented.",
+            answer: ["Decomposition separates tasks.", "Refinement adds detail to a task until it can be implemented."],
             marks: 2,
           },
         ],
@@ -182,7 +182,7 @@ const spec = {
     ],
     challenge: {
       prompt: "A map designed for walking is reused for a wheelchair route. Name one new detail and explain why it matters.",
-      answer: "Store whether a path uses stairs without a ramp. A connected path may be inaccessible.",
+      answer: ["Store whether a path uses stairs without a ramp.", "A connected path may be inaccessible."],
     },
   },
   sourceSummary: "Cambridge 9618 syllabus 2027–2029 section 9.1 · Coursebook Chapter 12 pp. 179–180 · Chapter 9 ZNotes · Paper 2 questions and mark schemes.",

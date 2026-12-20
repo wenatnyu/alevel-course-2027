@@ -1,0 +1,188 @@
+/* Shared by textbook extracts, chapter notes and the two practical chapters. */
+html:has(.textbook-reader, .chapter-library) { scroll-behavior: auto; }
+.textbook-reader, .chapter-library {
+  --accent: #344ec1;
+  --subtle: #566173;
+  --heading: #182d54;
+  --hairline: #e0e4eb;
+  --reader-width: min(1120px, 90vw);
+  --reader-top: 64px;
+  min-height: 100dvh;
+  color: #1c2431;
+  background: #fff;
+  font: 400 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.resource-width { width: var(--reader-width); margin-inline: auto; }
+:is(.textbook-reader, .chapter-library) :is(a, button, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+:is(.textbook-reader, .chapter-library) :is(a, button, select) {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 550;
+}
+:is(.textbook-reader, .chapter-library) :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:is(.textbook-reader, .chapter-library) select {
+  font-family: inherit;
+  line-height: inherit;
+  background: white;
+  border: 0;
+  padding: 0 2px;
+  text-overflow: ellipsis;
+  min-height: 40px;
+  max-width: 100%;
+}
+:is(.resource-pdf, .resource-tools) svg {
+  height: 18px;
+  width: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resource-header {
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  font-size: 15px;
+}
+.resource-header .resource-width, .resource-header nav, .resource-details,
+.resource-pdf, .resource-pdf a, .resource-tools, .resource-tools button {
+  display: flex;
+  align-items: center;
+}
+.resource-header .resource-width {
+  min-height: var(--reader-top);
+  border-bottom: 1px solid var(--hairline);
+  gap: 20px;
+}
+.resource-header .resource-width > a { color: #1c2431; font-weight: 600; }
+.resource-header .resource-width > a::after { content: "/"; margin-left: 20px; color: #a3abb9; font-weight: 400; }
+.resource-header .resource-width > select { color: #1c2431; font-weight: 500; min-width: 0; }
+.resource-header nav { gap: clamp(14px, 2vw, 28px); margin-left: auto; color: var(--subtle); }
+.resource-header nav :is(a, select) { font-weight: 450; color: inherit; white-space: nowrap; }
+.resource-header nav :is(a, select):hover { color: var(--accent); }
+.resource-header nav span[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.resource-heading { padding-block: 22px 10px; }
+.resource-heading h1 {
+  color: var(--heading);
+  font-weight: 620;
+  font-size: clamp(23px, 2.6vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.resource-details {
+  gap: 0 22px;
+  margin-top: 5px;
+  font-size: 15px;
+  color: var(--subtle);
+  flex-wrap: wrap;
+}
+.resource-details :is(span, a) { min-height: 36px; display: inline-flex; align-items: center; }
+.resource-pdf { margin-left: auto; gap: 10px; }
+.resource-pdf a { gap: 3px; }
+.resource-pdf a[download] { justify-content: center; width: 36px; }
+.resource-focus {
+  font-size: 15px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.resource-pages { padding: 0 0 20px; background: #f5f7fa; border-top: 1px solid var(--hairline); }
+.resource-tools {
+  position: sticky;
+  top: var(--reader-top);
+  z-index: 3;
+  background: #f5f7fa;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 15px;
+}
+.resource-pages .resource-tools select { background: transparent; }
+.resource-tools :is(button, select) { min-height: 44px; gap: 6px; }
+.resource-sheets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px 12px;
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+.resource-sheets figure {
+  margin: 0;
+  width: min(100%, 1061px);
+  min-width: 0;
+  scroll-margin-top: calc(var(--reader-top) + 48px);
+}
+.resource-sheets figure[data-column] { width: min(100%, 596px); }
+@media (min-width: 920px) {
+  .resource-sheets figure[data-column] { width: calc(50% - 6px); }
+}
+.resource-scan:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.resource-scan { overflow-x: auto; background: white; border: 1px solid var(--hairline); }
+.resource-scan img { display: block; width: 100%; height: auto; }
+.resource-sheets[data-zoom] img { width: max(150%, 1061px); max-width: none; }
+.resource-sheets[data-zoom] figure[data-column] img { width: max(150%, 596px); }
+.resource-sheets figcaption { margin-top: 6px; text-align: center; font-size: 14px; color: var(--subtle); }
+.resource-footer { padding-block: 20px 28px; color: var(--subtle); font-size: 14px; }
+@media screen and (max-width: 800px) {
+  .textbook-reader, .chapter-library { --reader-width: calc(100% - 32px); --reader-top: 88px; }
+  .resource-header .resource-width {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+    padding-block: 3px;
+  }
+  .resource-header .resource-width > a::after { margin-left: 12px; }
+  .resource-header .resource-width > select { width: 100%; }
+  .resource-header nav { grid-column: 1 / -1; width: 100%; justify-content: space-between; gap: 6px; }
+  .resource-header nav a, .resource-header nav span { display: inline-flex; align-items: center; min-height: 40px; }
+  .resource-heading { padding-block: 16px 8px; }
+  .resource-details, .resource-focus { column-gap: 16px; }
+  .resource-pdf { margin-left: 0; gap: 4px; }
+  .resource-sheets { width: 100%; }
+  .resource-scan { border-inline: none; }
+}
+@media screen and (max-width: 470px) {
+  .resource-header nav, .resource-details, .resource-focus { font-size: 14px; }
+  .resource-header nav { flex-wrap: wrap; }
+  .resource-header { position: static; }
+  .resource-tools { top: 0; }
+  .resource-sheets figure { scroll-margin-top: 48px; }
+}
+@media print {
+  .textbook-reader, .chapter-library { min-height: 0; }
+  .resource-header, .resource-heading, .resource-focus, .resource-tools,
+  .resource-sheets figcaption, .resource-footer { display: none; }
+  .resource-pages { background: white; border: none; padding: 0; }
+  .resource-sheets { display: block; width: 100%; }
+  .resource-sheets figure, .resource-sheets figure[data-column] {
+    width: 100%;
+    break-inside: avoid;
+    break-after: page;
+  }
+  .resource-sheets figure:last-child { break-after: auto; }
+  .resource-scan { overflow: visible; border: none; }
+  .resource-sheets .resource-scan img, .resource-sheets figure[data-column] .resource-scan img {
+    width: 100%;
+    max-width: 100%;
+    max-height: 97vh;
+    object-fit: contain;
+  }
+  .resource-sheets figure[data-column] .resource-scan img { width: 50%; margin-inline: auto; }
+}

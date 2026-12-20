@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -117,7 +118,13 @@ const homeworkSections: HomeworkSection[] = [
           <p>IPv4 has ____ groups of ____ bits, separated by full stops.</p>
           <p>Full IPv6 has ____ groups of ____ bits. Consecutive all-zero groups can be replaced by ____.</p>
           <p className="question-source">Adapted from 9618/11 M/J 2023 · Q4(d)(i)</p></>,
-        answer: <p>IPv4 has <strong>4</strong> groups of <strong>8</strong> bits. IPv6 has <strong>8</strong> groups of <strong>16</strong> bits. Use <code>::</code> for the zero run. <em>[1 per blank]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark per blank">
+            <li>IPv4 has <strong>4</strong> groups of <strong>8</strong> bits.</li>
+            <li>IPv6 has <strong>8</strong> groups of <strong>16</strong> bits.</li>
+            <li>Use <code>::</code> for the zero run.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-2", marks: 3, lines: 5,
@@ -125,13 +132,27 @@ const homeworkSections: HomeworkSection[] = [
           <p><b>(i)</b> State why the router has a public IP address. [1]</p>
           <p><b>(ii)</b> Identify two differences between IPv4 and IPv6 addresses other than the separators. [2]</p>
           <p className="question-source">Adapted from 9618/11 M/J 2024 · Q8(b)(i)–(ii)</p></>,
-        answer: <p><b>(i)</b> Other devices on the internet can address the router. <em>[1]</em> <b>(ii)</b> IPv4 has 32 bits and IPv6 has 128 bits. IPv4 usually uses denary and IPv6 usually uses hexadecimal. Also accept four groups versus eight in full form. <em>[1 per paired comparison, max 2]</em></p>,
+        answer: (
+          <><MarkPoints note="(i) Public address · 1 mark">
+            <li>Other devices on the internet can address the router.</li>
+          </MarkPoints>
+          <MarkPoints note="(ii) Any two paired comparisons · 1 mark each">
+            <li>IPv4 has 32 bits and IPv6 has 128 bits.</li>
+            <li>IPv4 usually uses denary and IPv6 usually uses hexadecimal.</li>
+            <li>In full form, IPv4 has four groups and IPv6 has eight.</li>
+          </MarkPoints></>
+        ),
       },
       {
         id: "l10-3", marks: 2, lines: 3,
         prompt: <><p>The server has the IP address <code>192.168.3.2</code></p><b>Explain why this is not an IPv6 address.</b>
           <p className="question-source">9618/12 O/N 2023 · Q7(a)</p></>,
-        answer: <p>It uses full stops in place of colons <em>[1]</em> and consists of four 8-bit groups, giving 32 bits instead of 128 <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>It uses full stops in place of colons. <em>[1]</em></li>
+            <li>It consists of four 8-bit groups, giving 32 bits instead of 128. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -144,19 +165,36 @@ const homeworkSections: HomeworkSection[] = [
         prompt: <><p>One site has split the network into several subnetworks. An IP address in a subnetwork is divided into two parts.</p>
           <b>Identify and describe the two parts of an IP address in a subnetwork.</b>
           <p className="question-source">9618/13 M/J 2023 · Q2(e)</p></>,
-        answer: <p>Name the <strong>network ID</strong> and <strong>host ID</strong> <em>[1]</em>. Interfaces in the same subnet share a network ID <em>[1]</em>. A host ID identifies a particular interface within that subnet <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Name the <strong>network ID</strong> and <strong>host ID</strong>. <em>[1]</em></li>
+            <li>Interfaces in the same subnet share a network ID. <em>[1]</em></li>
+            <li>The host ID identifies a particular interface within that subnet. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-5", marks: 4, lines: 6,
         prompt: <><p>The network makes use of subnetting.</p><b>Describe two benefits of subnetting a network.</b>
           <p className="question-source">9618/11 M/J 2023 · Q4(d)(ii)</p></>,
-        answer: <p>Local traffic can stay inside one subnet, reducing congestion elsewhere. Administrators can restrict traffic between subnets, so student devices cannot access staff records. Also accept easier maintenance if a change affects just one subnet. <em>[1 benefit + 1 explanation each, max 4]</em></p>,
+        answer: (
+          <MarkPoints note="Give two benefits. Each earns 1 mark for the benefit and 1 for its explanation.">
+            <li>Local traffic can stay inside one subnet, reducing congestion elsewhere.</li>
+            <li>Administrators can restrict traffic between subnets, so student devices cannot access staff records.</li>
+            <li>Also accept easier maintenance if a change affects just one subnet.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-6", marks: 2, lines: 3,
         prompt: <><p>A router has a public IP address and a private IP address.</p><b>State the purpose of a public IP address and a private IP address.</b>
           <p className="question-source">9618/13 O/N 2024 · Q9(d)(i)</p></>,
-        answer: <p>The public address identifies the router to other devices on the internet <em>[1]</em>. The private address identifies the router to devices on the LAN <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The public address identifies the router to other devices on the internet. <em>[1]</em></li>
+            <li>The private address identifies the router to devices on the LAN. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-7", marks: 1, lines: 2,
@@ -174,17 +212,36 @@ const homeworkSections: HomeworkSection[] = [
         id: "l10-8", marks: 4, lines: 4,
         prompt: <><b>Complete the missing names and descriptions.</b><IpTable />
           <p className="question-source">Adapted from 9618/12 O/N 2023 · Q7(d)</p></>,
-        answer: <p>(a) Public. (b) Fixed when the device rejoins the network. (c) Private. (d) May change when the device rejoins the network. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>(a) Public. <em>[1]</em></li>
+            <li>(b) Fixed when the device rejoins the network. <em>[1]</em></li>
+            <li>(c) Private. <em>[1]</em></li>
+            <li>(d) May change when the device rejoins the network. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-9", marks: 2, lines: 3,
         prompt: <><b>Identify the host name and path in this URL.</b><p><code>https://learn.example.org/course/unit1</code></p><p className="question-source">Original practice · Syllabus 2.1</p></>,
-        answer: <p>The host name is <code>learn.example.org</code> <em>[1]</em>. The path is <code>/course/unit1</code> <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Host name → <code>learn.example.org</code> <em>[1]</em></li>
+            <li>Path → <code>/course/unit1</code> <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l10-10", marks: 4, lines: 5,
         prompt: <><b>Explain how a browser uses a URL and DNS to access a resource on a web server.</b><p className="question-source">Original practice · Syllabus 2.1</p></>,
-        answer: <p>The browser extracts the host name <em>[1]</em>. It requests an IP address for that host from DNS <em>[1]</em>. It uses that address to connect to the server <em>[1]</em> and requests the resource at the specified path <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The browser extracts the host name. <em>[1]</em></li>
+            <li>It requests the host’s IP address from DNS. <em>[1]</em></li>
+            <li>It uses the address to connect to the server. <em>[1]</em></li>
+            <li>It requests the resource at the specified path. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -383,7 +440,11 @@ export default function Lesson10Client() {
             <div><dt>IPv6</dt><dd>In full form there are ____ groups of ____ bits. A run of all-zero groups can be replaced by ____.</dd></div>
           </dl>
           <Reveal id="formats" visible={revealed.has("formats")} onToggle={toggleReveal}>
-            <p><strong>IPv4</strong> uses 4 × 8 = 32 bits. <strong className="reading-second">IPv6</strong> uses 8 × 16 = 128 bits. A double colon (<code>::</code>) can stand for a run of zero groups.</p>
+            <MarkPoints>
+              <li><strong>IPv4</strong> uses 4 × 8 = 32 bits.</li>
+              <li><strong>IPv6</strong> uses 8 × 16 = 128 bits.</li>
+              <li>A double colon (<code>::</code>) can stand for a run of zero groups.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -444,7 +505,13 @@ export default function Lesson10Client() {
       challenge={{
         id: "l10-challenge",
         prompt: <p><strong>Textbook extension</strong> · What does /24 mean in <code>192.168.12.44/24</code>? Explain whether <code>192.168.20.10/24</code> belongs to the same subnet.</p>,
-        answer: <p>The first 24 bits identify the network. The last 8 identify the host. The network addresses are <code>192.168.12.0</code> and <code>192.168.20.0</code>, so the devices are on different subnets.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The first 24 bits identify the network.</li>
+            <li>The last 8 identify the host.</li>
+            <li>The network addresses are <code>192.168.12.0</code> and <code>192.168.20.0</code>, so the devices are on different subnets.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

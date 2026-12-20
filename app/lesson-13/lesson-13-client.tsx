@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { DeviceChoices, DeviceFigure, DevicePath } from "../_components/device-illustrations";
 import "../_components/reading.css";
+import { PhotoSlide } from "../_components/device-photos";
 import "../_components/device-illustrations.css";
 
 const diskStages = [
@@ -92,21 +94,42 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 5,
         prompt: <><b>Describe four stages in the principal operation of a laser printer.</b></>,
-        answer: <p>The printer gives the drum an electrostatic charge. A laser discharges selected points to form the page image. Charged toner sticks to that pattern. Toner transfers to oppositely charged paper. Heated pressure rollers fuse it to the paper. The drum is cleaned and reset. <em>[1 each, max 4]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark each · maximum 4">
+            <li>The printer gives the drum an electrostatic charge.</li>
+            <li>A laser discharges selected points to form the page image.</li>
+            <li>Charged toner sticks to that pattern.</li>
+            <li>Toner transfers to oppositely charged paper.</li>
+            <li>Heated pressure rollers fuse it to the paper.</li>
+            <li>The drum is cleaned and reset.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-2",
         marks: 3,
         lines: 4,
         prompt: <><b>Describe the principal operation of a 3D printer.</b></>,
-        answer: <p>Software slices a CAD model into layers. The printer creates one cross-section at a time using an additive process, then repeats at successive heights until the object is complete. A nozzle may deposit heated material, or a UV light may cure resin. <em>[Any three distinct points]</em></p>,
+        answer: (
+          <MarkPoints note="Any three distinct points">
+            <li>Software slices a CAD model into layers.</li>
+            <li>The printer creates one cross-section at a time using an additive process, then repeats at successive heights until the object is complete.</li>
+            <li>A nozzle may deposit heated material, or a UV light may cure resin.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-3",
         marks: 3,
         lines: 4,
         prompt: <><b>Explain how a microphone inputs sound and a speaker outputs sound.</b></>,
-        answer: <p>A microphone diaphragm vibrates and a transducer creates an analogue electrical signal, which an ADC samples into digital data. For output, a DAC creates an analogue signal. Current in the speaker coil moves a cone/diaphragm, producing sound waves. <em>[Input conversion, ADC, output conversion]</em></p>,
+        answer: (
+          <MarkPoints note="Input conversion, ADC, output conversion">
+            <li>A microphone diaphragm vibrates and a transducer creates an analogue electrical signal, which an ADC samples into digital data.</li>
+            <li>For output, a DAC creates an analogue signal.</li>
+            <li>Current in the speaker coil moves a cone/diaphragm, producing sound waves.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -121,21 +144,40 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><p><b>Fill in the four blanks about a magnetic hard disk drive.</b></p><p>The ____ rotate on a ____. An arm moves the ____ across the surface. As the head reads, changes in the ____ affect an electric current.</p><p className="question-source">Adapted from 9618/11 M/J 2025 Q6(a)(i). [4]</p></>,
-        answer: <p>The <strong>platters</strong> rotate on a <strong>spindle</strong>. An actuator positions a <strong>read/write head</strong>. As it reads, changes in the <strong>magnetic field</strong> affect the current. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints note="In order of the blanks">
+            <li><strong>Platters</strong> rotate in the disk drive. <em>[1]</em></li>
+            <li>The <strong>spindle</strong> is the shaft on which they rotate. <em>[1]</em></li>
+            <li>The actuator positions a <strong>read/write head</strong> over the surface. <em>[1]</em></li>
+            <li>Changes in the <strong>magnetic field</strong> affect the current as the head reads. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-5",
         marks: 3,
         lines: 4,
         prompt: <><b>Describe how data is read from a pressed optical disc.</b></>,
-        answer: <p>The disc spins while a low-power laser follows a spiral track. The pattern of pits and lands changes the intensity of reflected light. A photodiode detects the reflection changes and the electronics decode them as stored bits. <em>[1 laser/track, 1 reflection, 1 interpretation]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The disc spins while a low-power laser follows a spiral track. <em>[1]</em></li>
+            <li>The pattern of pits and lands changes the intensity of reflected light. <em>[1]</em></li>
+            <li>A photodiode detects the reflection changes and the electronics decode them as stored bits. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-6",
         marks: 3,
         lines: 4,
         prompt: <><b>Describe how a flash-memory cell stores and reads a bit.</b></>,
-        answer: <p>An electrical voltage moves electrons onto or off an insulated floating gate. Trapped charge changes the transistor’s threshold/conduction and remains without power. The controller applies a voltage, senses the current/threshold and interprets the state as data. <em>[1 charge, 1 non-volatile effect, 1 read]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark each for charge, retention without power and reading the value">
+            <li>An electrical voltage moves electrons onto or off an insulated floating gate.</li>
+            <li>Trapped charge changes the transistor’s threshold/conduction and remains without power.</li>
+            <li>The controller applies a voltage, senses the current/threshold and interprets the state as data.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -150,21 +192,42 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 5,
         prompt: <><p><b>Describe how a touchscreen detects a touch and uses it to select a menu item.</b></p><p className="question-source">Adapted from 9618/12 O/N 2025 Q8(b)(i). [4]</p></>,
-        answer: <p>Pressure on a resistive screen brings two conductive layers into contact and completes a circuit. Also accept a finger changing the capacitance in a capacitive grid. The controller calculates the x and y coordinates. The software finds the matching region and adds that item to the order. <em>[Up to 2 for detection, up to 2 for coordinates and selection]</em></p>,
+        answer: (
+          <MarkPoints note="Up to 2 for detection, up to 2 for coordinates and selection">
+            <li>Pressure on a resistive screen brings two conductive layers into contact and completes a circuit.</li>
+            <li>Also accept a finger changing the capacitance in a capacitive grid.</li>
+            <li>The controller calculates the x and y coordinates.</li>
+            <li>The software finds the matching region and adds that item to the order.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-8",
         marks: 4,
         lines: 4,
         prompt: <><b>Describe four features used in the principal operation of a VR headset.</b></>,
-        answer: <p>One or two displays show images through lenses. Separate eye views create depth. Speakers provide spatial/surround sound. Gyroscopes and accelerometers detect head direction and movement. Cameras may track position. The computer updates the rendered viewpoint from the sensor data. <em>[Any four]</em></p>,
+        answer: (
+          <MarkPoints note="Any four">
+            <li>One or two displays show images through lenses.</li>
+            <li>Separate eye views create depth.</li>
+            <li>Speakers provide spatial/surround sound.</li>
+            <li>Gyroscopes and accelerometers detect head direction and movement.</li>
+            <li>Cameras may track position.</li>
+            <li>The computer updates the rendered viewpoint from the sensor data.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l13-9",
         marks: 2,
         lines: 3,
         prompt: <><b>Choose a suitable device for each task.</b><p>(a) durable portable storage with no moving parts. (b) producing a physical prototype from a CAD model.</p></>,
-        answer: <p><b>(a)</b> Flash storage, such as a USB drive or memory card. <b>(b)</b> A 3D printer. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> Flash storage, such as a USB drive or memory card. <em>[1]</em></li>
+            <li><b>(b)</b> A 3D printer. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -190,15 +253,14 @@ export default function Lesson13Client() {
     {
       time: "4 min · cumulative 06", core: true,
       focus: "Connect movement, magnetic writing and electrical reading.",
-      prompt: "Locate the blue block. Ask what moves the head to a track and what brings a sector under the head.",
+      prompt: "Find the spindle and head in the photo. Select Read and write to locate the blue block. What moves the head to a track? What brings a sector under the head?",
       source: "Coursebook Figure 3.02 p.55 and discussion p.56. See 9618/11 M/J 2025 Q6(a)(i).",
       reference: "Textbook pp. 55–56",
       content: (
-        <article className="reading-slide reading-compact">
-          <h2>How does a magnetic hard disk work?</h2>
+        <PhotoSlide key="hdd" device="hdd" title="How does a magnetic hard disk work?" back="Read and write" startWithPhoto>
           <p>A hard disk drive (HDD) stores data in concentric <strong>tracks</strong> divided into <strong className="reading-second">sectors</strong>.</p>
           <DiskHead />
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -222,15 +284,14 @@ export default function Lesson13Client() {
       source: "Coursebook pp.57–58. Floating-gate storage is one example of a flash cell.",
       reference: "Textbook pp. 57–58",
       content: (
-        <article className="reading-slide reading-compact">
-          <h2>How does flash memory keep a bit?</h2>
+        <PhotoSlide key="flash" device="flash" title="How does flash memory keep a bit?" back="How a cell works">
           <p>Solid-state drives and memory cards use <strong>flash memory</strong>. They have no moving read/write head.</p>
           <dl className="reading-list">
             <div><dt>Program</dt><dd>A voltage moves electrons onto an insulated floating gate in a transistor. The trapped charge remains without power.</dd></div>
             <div><dt>Read</dt><dd>The charge changes the voltage needed to make the transistor conduct. The controller tests for current and decodes the bit.</dd></div>
             <div><dt>Erase</dt><dd>In NAND flash, the controller erases a whole block before reusing its pages. It writes new data a page at a time.</dd></div>
           </dl>
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -253,8 +314,7 @@ export default function Lesson13Client() {
       source: "Coursebook Figure 3.06 p.60 and p.61. See 9618/11 O/N 2025 Q10(a).",
       reference: "Textbook pp. 60–61",
       content: (
-        <article className="reading-slide reading-compact">
-          <h2>How does a 3D printer build an object?</h2>
+        <PhotoSlide key="nozzle" device="nozzle" title="How does a 3D printer build an object?" back="Printing steps">
           <DeviceFigure subject="ear">
             <ol>
               <li>Software slices a <strong>computer-aided design (CAD)</strong> model into thin cross-sections.</li>
@@ -264,7 +324,7 @@ export default function Lesson13Client() {
             <p className="reading-note">Fig. 3.06 · A 3D-printed bionic ear</p>
           </DeviceFigure>
           <p>This is <strong className="reading-second">additive manufacturing</strong>. Each layer adds material to the object.</p>
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -345,7 +405,14 @@ export default function Lesson13Client() {
           <h2>Which sensor detects a head turn?</h2>
           <p className="reading-question">Fill the four gaps in this description of a VR headset. <strong>[4]</strong></p>
           <p>One or two ____ show the scene. A ____ detects rotation so the computer can update the viewing ____. Digital ____ can help track position.</p>
-          <Reveal id="vr" visible={revealed.has("vr")} onToggle={toggleReveal}><p>Displays · gyroscope · direction · cameras</p></Reveal>
+          <Reveal id="vr" visible={revealed.has("vr")} onToggle={toggleReveal}>
+            <MarkPoints note="In order">
+              <li>Displays</li>
+              <li>Gyroscope</li>
+              <li>Direction</li>
+              <li>Cameras</li>
+            </MarkPoints>
+          </Reveal>
         </article>
       ),
     },
@@ -396,7 +463,15 @@ export default function Lesson13Client() {
       challenge={{
         id: "l13-challenge",
         prompt: <p>A museum scans an object, stores the model, edits it and prints a replica. Trace the data through one input device, primary memory, secondary storage and a 3D printer.</p>,
-        answer: <p>A scanner or camera captures data. The processor works on the model held in RAM. The saved CAD file is retained on secondary storage. Slicing software converts it into layers. The 3D printer builds each layer additively until the replica is complete.</p>,
+        answer: (
+          <MarkPoints>
+            <li>A scanner or camera captures data.</li>
+            <li>The processor works on the model held in RAM.</li>
+            <li>The saved CAD file is retained on secondary storage.</li>
+            <li>Slicing software converts it into layers.</li>
+            <li>The 3D printer builds each layer additively until the replica is complete.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

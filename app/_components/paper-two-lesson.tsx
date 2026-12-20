@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkQuestion, type HomeworkSection, type SlideData } from "./lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "./reading-tools";
-import { Code, Copy, Steps, Terms, type PaperLessonSpec } from "./paper-tools";
+import { Copy, Steps, Terms, PaperAnswer, type PaperLessonSpec } from "./paper-tools";
 import { Chapter9Lab, QuantityFlow } from "./ch9-labs";
 import { Chapter10Lab } from "./ch10-labs";
 import { Chapter11Lab } from "./ch11-labs";
@@ -11,6 +11,7 @@ import { Chapter12Figure, Chapter12Lab } from "./ch12-labs";
 import "./reading.css";
 import "./software.css";
 import "./paper-two-reading.css";
+import { PaperTwoExample } from "./paper-two-examples";
 
 export type PaperTwoLessonSpec = PaperLessonSpec<"9" | "10" | "11" | "12">;
 
@@ -42,7 +43,7 @@ function homeworkSections(spec: PaperTwoLessonSpec): HomeworkSection[] {
       answer: <>
         {spec.lessonNumber === "59" && q.source === "9618/23 O/N 2025 Q7(b)" &&
           <Chapter12Figure lesson={spec.lessonNumber} slide={8} />}
-        <Copy text={q.answer} />
+        <PaperAnswer value={q.answer} />
       </>,
     })),
   }));
@@ -91,7 +92,7 @@ export function PaperTwoLesson({ spec }: { spec: PaperTwoLessonSpec }) {
     const item = papers[i];
     return task("paper" + i, "Paper 2 practice · " + item.marks.toLowerCase(), item.prompt, <Terms items={item.cues} />,
       (lesson === "59" && i === 0) || (lesson === "60" && i === 1)
-        ? <Chapter12Figure lesson={lesson} slide={i === 0 ? 8 : 11} /> : <Copy text={item.answer} />);
+        ? <Chapter12Figure lesson={lesson} slide={i === 0 ? 8 : 11} /> : <PaperAnswer value={item.answer} />);
   }
 
   function review(id: string, questions: string[], answers: string[]) {
@@ -129,10 +130,7 @@ export function PaperTwoLesson({ spec }: { spec: PaperTwoLessonSpec }) {
       focus: model.title, prompt: model.note, source: book,
       content: slide(<>
         <h2>{model.title}</h2>
-        <div className={"paper-model" + (model.code.split("\n").length > 10 ? " paper-long" : "")}>
-          <Code text={model.code} />
-          <div><Chapter12Figure lesson={lesson} slide={3} /><p>{model.note}</p></div>
-        </div>
+        <PaperTwoExample lesson={lesson} model={model} />
       </>),
     },
     {
@@ -226,6 +224,6 @@ export function PaperTwoLesson({ spec }: { spec: PaperTwoLessonSpec }) {
       syllabusLabel={"SYLLABUS " + spec.syllabus + " · PAPER 2"} sourceLabel={spec.textbook + " + PAPER 2"}
       instructions={homework.instructions} sections={homeworkSections(spec)}
       challenge={{ id: "l" + lesson + "-challenge", prompt: <Copy text={homework.challenge.prompt} />,
-        answer: <Copy text={homework.challenge.answer} /> }} />}
+        answer: <PaperAnswer value={homework.challenge.answer} /> }} />}
   />;
 }

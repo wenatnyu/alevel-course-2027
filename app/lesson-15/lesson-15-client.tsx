@@ -2,6 +2,7 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { GateLab, Symbols } from "../_components/logic-diagrams";
 import "../_components/reading.css";
 import "../_components/logic-diagrams.css";
@@ -10,23 +11,70 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Gate functions", subtitle: "Use exact input conditions", marks: 10,
     questions: [
-      { id: "l15-1", marks: 6, lines: 5, prompt: <><b>Define the output condition for each gate.</b><p>NOT · AND · OR · NAND · NOR · XOR</p></>, answer: <p><b>NOT:</b> opposite of input. <b>AND:</b> 1 only when both inputs are 1. <b>OR:</b> 1 when at least one input is 1. <b>NAND:</b> 0 only when both are 1. <b>NOR:</b> 1 only when both are 0. <b>XOR:</b> 1 when inputs differ. <em>[1 each]</em></p> },
-      { id: "l15-2", marks: 4, lines: 4, prompt: <><b>Explain the difference between OR and XOR.</b><p>State the output of each for inputs 1,1 and 1,0.</p></>, answer: <p>OR is inclusive: it outputs 1 when one or both inputs are 1; XOR outputs 1 only when exactly one input is 1. For 1,1: OR=1, XOR=0. For 1,0: both output 1. <em>[2 distinction; 2 outputs]</em></p> },
+      { id: "l15-1", marks: 6, lines: 5, prompt: <><b>Define the output condition for each gate.</b><p>NOT · AND · OR · NAND · NOR · XOR</p></>, answer: (
+        <MarkPoints>
+          <li><b>NOT:</b> opposite of input. <em>[1]</em></li>
+          <li><b>AND:</b> 1 only when both inputs are 1. <em>[1]</em></li>
+          <li><b>OR:</b> 1 when at least one input is 1. <em>[1]</em></li>
+          <li><b>NAND:</b> 0 only when both are 1. <em>[1]</em></li>
+          <li><b>NOR:</b> 1 only when both are 0. <em>[1]</em></li>
+          <li><b>XOR:</b> 1 when inputs differ. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l15-2", marks: 4, lines: 4, prompt: <><b>Explain the difference between OR and XOR.</b><p>State the output of each for inputs 1,1 and 1,0.</p></>, answer: (
+        <MarkPoints note="2 marks for the distinction and 2 for the outputs">
+          <li>OR is inclusive: it outputs 1 when one or both inputs are 1</li>
+          <li>XOR outputs 1 only when exactly one input is 1.</li>
+          <li>For 1,1: OR=1, XOR=0.</li>
+          <li>For 1,0: both output 1.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Individual truth tables", subtitle: "Use binary row order and check complements", marks: 10,
     questions: [
-      { id: "l15-3", marks: 6, lines: 4, prompt: <><b>Write complete truth tables for NOT and AND.</b><p>Include headings and every input combination. NOT has one input; AND has two.</p></>, answer: <p><b>NOT:</b> 0→1, 1→0. <em>[2]</em> <b>AND</b> uses AB rows 00,01,10,11 and X=<strong>0,0,0,1</strong>. <em>[2 correct inputs; 2 correct outputs/headings]</em></p> },
-      { id: "l15-4", marks: 4, lines: 5, prompt: <><b>For AB in the order 00, 01, 10, 11, write the four outputs for OR, NAND, NOR and XOR.</b></>, answer: <p><b>OR:</b> 0,1,1,1. <b>NAND:</b> 1,1,1,0. <b>NOR:</b> 1,0,0,0. <b>XOR:</b> 0,1,1,0. <em>[1 per complete correct sequence]</em></p> },
+      { id: "l15-3", marks: 6, lines: 4, prompt: <><b>Write complete truth tables for NOT and AND.</b><p>Include headings and every input combination. NOT has one input; AND has two.</p></>, answer: (
+        <MarkPoints>
+          <li><b>NOT.</b> Input A → output X gives 0 → 1 and 1 → 0. <em>[2]</em></li>
+          <li><b>AND inputs.</b> Label A and B. Use the pairs 00, 01, 10, 11. <em>[2]</em></li>
+          <li><b>AND outputs.</b> Label X and enter 0, 0, 0, 1 in that order. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l15-4", marks: 4, lines: 5, prompt: <><b>For AB in the order 00, 01, 10, 11, write the four outputs for OR, NAND, NOR and XOR.</b></>, answer: (
+        <MarkPoints>
+          <li><b>OR:</b> 0,1,1,1. <em>[1]</em></li>
+          <li><b>NAND:</b> 1,1,1,0. <em>[1]</em></li>
+          <li><b>NOR:</b> 1,0,0,0. <em>[1]</em></li>
+          <li><b>XOR:</b> 0,1,1,0. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Gate language and a three-input expression", marks: 10,
     questions: [
-      { id: "l15-5", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the operation of NAND, NOR, XOR and OR.</b><p className="question-source">Adapted from 9618/12 M/J 2024 Q1(a)</p></>, answer: <p><b>NAND:</b> 0 only at 11. <b>NOR:</b> 1 only at 00. <b>XOR:</b> 1 when inputs differ. <b>OR:</b> 0 only at 00. <em>[1 each]</em></p> },
-      { id: "l15-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the output column for:</b><p>X = (A XOR B) NAND (A AND (B XOR C))</p><p>Use ABC rows 000 to 111.</p><p className="question-source">Adapted from 9618/12 O/N 2024 Q1(a)</p></>, answer: <p>Outputs in row order 000,001,010,011,100,101,110,111: <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>. <em>[1 first four; 1 final four]</em></p> },
-      { id: "l15-7", marks: 4, lines: 4, prompt: <><b>A student claims: “NAND is OR with a bubble, and XOR means one or more.”</b><p>Identify and correct both errors, then give the 11 output for NAND and XOR.</p></>, answer: <p>NAND is <strong>AND followed by NOT</strong>, not OR followed by NOT. XOR means <strong>exactly one</strong> input is 1, not one or more. At 11, NAND=0 and XOR=0. <em>[4]</em></p> },
+      { id: "l15-5", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the operation of NAND, NOR, XOR and OR.</b><p className="question-source">Adapted from 9618/12 M/J 2024 Q1(a)</p></>, answer: (
+        <MarkPoints>
+          <li><b>NAND:</b> 0 only at 11. <em>[1]</em></li>
+          <li><b>NOR:</b> 1 only at 00. <em>[1]</em></li>
+          <li><b>XOR:</b> 1 when inputs differ. <em>[1]</em></li>
+          <li><b>OR:</b> 0 only at 00. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l15-6", marks: 2, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the output column for:</b><p>X = (A XOR B) NAND (A AND (B XOR C))</p><p>Use ABC rows 000 to 111.</p><p className="question-source">Adapted from 9618/12 O/N 2024 Q1(a)</p></>, answer: (
+        <MarkPoints>
+          <li>ABC rows 000, 001, 010, 011 → <strong>1, 1, 1, 1</strong> <em>[1]</em></li>
+          <li>ABC rows 100, 101, 110, 111 → <strong>1, 0, 1, 1</strong> <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l15-7", marks: 4, lines: 4, prompt: <><b>A student claims: “NAND is OR with a bubble, and XOR means one or more.”</b><p>Identify and correct both errors, then give the 11 output for NAND and XOR.</p></>, answer: (
+        <MarkPoints>
+          <li>NAND is <strong>AND followed by NOT</strong>, not OR followed by NOT.</li>
+          <li>XOR means <strong>exactly one</strong> input is 1, not one or more.</li>
+          <li>At 11, NAND=0 and XOR=0.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -233,8 +281,10 @@ export default function Lesson15Client() {
           <p><strong>X = (A XOR B) NAND (A AND (B XOR C))</strong></p>
           <p>Use P = A XOR B, Q = B XOR C and R = A AND Q. Then evaluate P NAND R.</p>
           <Reveal id="trace" visible={revealed.has("trace")} onToggle={toggleReveal}>
-            <p>For 101, P = 1, Q = 1 and R = 1. This is the only row where both inputs to NAND are 1.</p>
-            <p>X in row order is <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>.</p>
+            <MarkPoints>
+              <li>For 101, P = 1, Q = 1 and R = 1. Only this row has two 1s entering NAND.</li>
+              <li>The X column in row order is <strong>1, 1, 1, 1, 1, 0, 1, 1</strong>.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -263,7 +313,14 @@ export default function Lesson15Client() {
   ];
 
   const homework = <HomeworkSheet lessonNumber="15" title="Logic Gates, Symbols, Functions & Truth Tables" marks={30} minutes={45} syllabusLabel="SYLLABUS 3.2 · p.18" sourceLabel="TEXTBOOK CH.4 · pp.66-71 + PAPER 1" instructions="Use input rows in binary order. State gate functions with exact conditions such as both, at least one, neither or different. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
-    challenge={{ id: "l15-challenge", prompt: <p><Mark>CHALLENGE</Mark> Can every output of AND, OR and XOR be inverted using only an output bubble? Name the resulting gates where the syllabus provides one.</p>, answer: <p>Yes: inversion complements every output. AND + NOT gives NAND; OR + NOT gives NOR. An inverted XOR is XNOR, but XNOR is not one of the six gates required by this syllabus section.</p> }}
+    challenge={{ id: "l15-challenge", prompt: <p><Mark>CHALLENGE</Mark> Can every output of AND, OR and XOR be inverted using only an output bubble? Name the resulting gates where the syllabus provides one.</p>, answer: (
+      <MarkPoints>
+        <li>Yes: inversion complements every output.</li>
+        <li>AND + NOT gives NAND</li>
+        <li>OR + NOT gives NOR.</li>
+        <li>An inverted XOR is XNOR, but XNOR is not one of the six gates required by this syllabus section.</li>
+      </MarkPoints>
+    ) }}
   />;
 
   return <LessonShell lessonNumber="15" minimal defaultCoreOnly

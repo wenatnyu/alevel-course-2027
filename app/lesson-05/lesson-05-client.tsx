@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -137,21 +138,41 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><b>Describe how a vector graphic is encoded.</b><p>Use the terms drawing list, drawing object and property.</p></>,
-        answer: <p>A vector file stores a <strong>drawing list</strong> of <strong>drawing objects</strong>. Each object is defined by <strong>properties</strong>, such as its coordinates, size, line style and fill colour. Software follows the list to redraw the image. <em>[1 per required term used correctly]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark per required term used correctly">
+            <li>A vector file stores a <strong>drawing list</strong> of <strong>drawing objects</strong>.</li>
+            <li>Each object is defined by <strong>properties</strong>, such as its coordinates, size, line style and fill colour.</li>
+            <li>Software follows the list to redraw the image.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-2",
         marks: 3,
         lines: 4,
         prompt: <><b>A simple icon contains a blue circle above a black vertical line.</b><p>Give three suitable items of data that its drawing list could store.</p></>,
-        answer: <p>Examples include: the circle&apos;s <strong>centre coordinates</strong>, <strong>radius</strong> and <strong>blue fill</strong>; and the line&apos;s <strong>start/end coordinates</strong>, thickness or black stroke colour. Award one mark for each relevant object/property value, to a maximum of three. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints note="Any three relevant properties · 1 mark each">
+            <li>Circle centre coordinates</li>
+            <li>Circle radius</li>
+            <li>Blue circle fill</li>
+            <li>Line start and end coordinates</li>
+            <li>Line thickness</li>
+            <li>Black stroke colour</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-3",
         marks: 4,
         lines: 4,
         prompt: <><b>Choose a suitable representation for each task and justify your choice.</b><p>(a) A company logo must be printed on both a pen and a billboard. [2]</p><p>(b) A detailed photograph of a forest is placed on a webpage. [2]</p></>,
-        answer: <p><b>(a) Vector:</b> the objects can be redrawn at different sizes without pixelation, so edges remain smooth. <b>(b) Bitmap:</b> a photograph contains many irregular colour and tonal variations that are naturally recorded as a pixel grid. <em>[1 choice + 1 linked reason each]</em></p>,
+        answer: (
+          <MarkPoints note="Each part earns 1 mark for the choice and 1 for a linked reason.">
+            <li><b>(a) Vector:</b> the objects can be redrawn at different sizes without pixelation, so edges remain smooth.</li>
+            <li><b>(b) Bitmap:</b> a photograph contains many irregular colour and tonal variations that are naturally recorded as a pixel grid.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -166,21 +187,40 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><b>Estimate the raw pixel data for a 1366 × 768 bitmap using 24 bits per pixel.</b><p>Give the result in bits, bytes and MiB.</p></>,
-        answer: <p>1366 × 768 × 24 = <strong>25,178,112 bits</strong>. Divide by 8 to obtain <strong>3,147,264 bytes</strong>. Divide by 1,024² to obtain <strong>3.001… MiB ≈ 3.00 MiB</strong>. <em>[1 bits; 1 bytes; 1 sensible magnitude]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>1366 × 768 × 24 = <strong>25,178,112 bits</strong>. <em>[1]</em></li>
+            <li>25,178,112 ÷ 8 = <strong>3,147,264 bytes</strong>. <em>[1]</em></li>
+            <li>3,147,264 ÷ 1,024² ≈ <strong>3.00 MiB</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-5",
         marks: 4,
         lines: 4,
         prompt: <><b>A 5 inch × 3 inch image is rendered at 72 pixels per inch and uses 24 bits per pixel.</b><p>Calculate the raw pixel data in bytes and KiB.</p></>,
-        answer: <p>Pixel dimensions: 5 × 72 = <strong>360</strong> and 3 × 72 = <strong>216</strong>. The image has 360 × 216 = 77,760 pixels. At 24 bits = 3 bytes per pixel: 77,760 × 3 = <strong>233,280 bytes</strong>. 233,280 ÷ 1,024 = <strong>227.8125 KiB ≈ 227.8 KiB</strong>. <em>[1 dimensions; 1 pixel count/method; 1 bytes; 1 KiB]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Pixel dimensions: 5 × 72 = <strong>360</strong> and 3 × 72 = <strong>216</strong>. <em>[1]</em></li>
+            <li>The image has 360 × 216 = 77,760 pixels. <em>[1]</em></li>
+            <li>At 24 bits = 3 bytes per pixel: 77,760 × 3 = <strong>233,280 bytes</strong>. <em>[1]</em></li>
+            <li>233,280 ÷ 1,024 = <strong>227.8125 KiB ≈ 227.8 KiB</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-6",
         marks: 3,
         lines: 4,
         prompt: <><b>A bitmap&apos;s width and height are both doubled, while its colour depth changes from 8 to 24 bits per pixel.</b><p>State the raw-size multiplier and explain why a real file may not equal the calculated value.</p></>,
-        answer: <p>Doubling both dimensions gives <strong>four times as many pixels</strong>; increasing 8 to 24 bits gives <strong>three times as many bits per pixel</strong>. The raw pixel data are therefore <strong>12 times larger</strong>. A real file also includes a <strong>file header/metadata</strong>, so the formula is an estimate of pixel data rather than the complete stored file. <em>[1 ×4 pixels; 1 final ×12 multiplier; 1 header explanation]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Doubling both dimensions gives <strong>four times as many pixels</strong>. <em>[1]</em></li>
+            <li>Changing from 8 to 24 bits per pixel triples the colour depth. Raw pixel data increases by <strong>4 × 3 = 12 times</strong>. <em>[1]</em></li>
+            <li>A real file also stores a header and metadata. This calculation estimates the pixel data alone. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -195,28 +235,48 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><b>Distinguish analogue data from digital data.</b></>,
-        answer: <p><strong>Analogue data</strong> can vary continuously across a range. <strong>Digital data</strong> uses discrete values represented in binary. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Analogue data</strong> can vary continuously across a range. <em>[1]</em></li>
+            <li><strong>Digital data</strong> uses discrete values represented in binary. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-8",
         marks: 2,
         lines: 4,
         prompt: <><b>Explain sampling rate and sampling resolution.</b><p>For each term, state what is measured or controlled.</p></>,
-        answer: <p><strong>Sampling rate</strong> is the number of amplitude samples taken per second. <strong>Sampling resolution</strong> is the number of bits used to store each sample. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Sampling rate</strong> is the number of amplitude samples taken per second. <em>[1]</em></li>
+            <li><strong>Sampling resolution</strong> is the number of bits used to store each sample. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-9",
         marks: 4,
         lines: 4,
         prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain why increasing sampling rate and sampling resolution improves the precision of a sound recording.</b></p><p className="question-source">Adapted from 9618/13 M/J 2023 Q3(c)(ii). [4]</p></>,
-        answer: <p>A higher <strong>sampling rate</strong> records the wave more often, leaving smaller time gaps so the digital waveform follows the analogue waveform more closely. A higher <strong>sampling resolution</strong> uses more bits and therefore more amplitude levels, so each stored amplitude is closer to the original and quantisation error is reduced. <em>[max 2 for rate; max 2 for resolution]</em></p>,
+        answer: (
+          <MarkPoints note="Max 2 for rate · max 2 for resolution">
+            <li>A higher <strong>sampling rate</strong> records the wave more often, leaving smaller time gaps so the digital waveform follows the analogue waveform more closely.</li>
+            <li>A higher <strong>sampling resolution</strong> uses more bits and therefore more amplitude levels, so each stored amplitude is closer to the original and quantisation error is reduced.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l5-10",
         marks: 2,
         lines: 4,
         prompt: <><Mark>DERIVED EXAM PRACTICE</Mark> <b>A 20-second mono recording is sampled at 8,000 Hz using 8 bits per sample.</b><p>Calculate its uncompressed size in bytes.</p><p className="question-source">Extension · Sound file size calculation</p></>,
-        answer: <p>8,000 × 20 × 8 = 1,280,000 bits. Divide by 8 to obtain <strong>160,000 bytes</strong>. This formula is useful derived practice; the syllabus explicitly requires the effects of rate and resolution rather than a sound-size calculation objective. <em>[1 method; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints note="Extension practice. The syllabus covers the effects of sample rate and resolution, without specifying this file-size calculation.">
+            <li>8,000 × 20 × 8 = 1,280,000 bits. <em>[1]</em></li>
+            <li>Divide by 8 to obtain <strong>160,000 bytes</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -492,7 +552,14 @@ export default function Lesson05Client() {
       challenge={{
         id: "l5-challenge",
         prompt: <p><Mark>DERIVED EXAM PRACTICE</Mark> A 30-second stereo recording is sampled at 44,100 Hz using 16 bits per sample per channel. Estimate its uncompressed size in MiB.</p>,
-        answer: <p>44,100 × 30 × 16 × 2 = 42,336,000 bits. Divide by 8 = 5,292,000 bytes; divide by 1,024² = <strong>about 5.05 MiB</strong>. Stereo uses two channels.</p>,
+        answer: (
+          <MarkPoints>
+            <li>44,100 × 30 × 16 × 2 = 42,336,000 bits.</li>
+            <li>Divide by 8 = 5,292,000 bytes</li>
+            <li>Divide by 1,024² = <strong>about 5.05 MiB</strong>.</li>
+            <li>Stereo uses two channels.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

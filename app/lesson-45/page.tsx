@@ -72,7 +72,7 @@ const spec = {
         { label: "Syntax", text: "Check the quotation marks." },
         { label: "Operator", text: "Which operation returns a truth value?" },
       ],
-      answer: "REAL, DATE, STRING, BOOLEAN. Division gives a real result. The quoted expression is text, so it is never evaluated.",
+      answer: ["REAL, DATE, STRING, BOOLEAN.", "Division gives a real result.", "The quoted expression is text, so it is never evaluated."],
     },
     {
       source: "9618/21 M/J 2021 · Q1(c)",
@@ -82,7 +82,7 @@ const spec = {
         { label: "Group", text: "Which fields describe one student?" },
         { label: "Type", text: "Can their types differ?" },
       ],
-      answer: "Use a record. It combines a STRING and an INTEGER under one identifier.",
+      answer: ["Use a record.", "It combines a STRING and an INTEGER under one identifier."],
     },
   ],
   retrieval: ["Why store a phone number as text?", "What does TYPE define?", "How could we store 30 books?"],
@@ -97,17 +97,17 @@ const spec = {
         questions: [
           {
             prompt: "Choose types for a seat count, a mean time in seconds and a paid flag.",
-            answer: "INTEGER stores a count. REAL allows fractional seconds. BOOLEAN stores paid or unpaid.",
+            answer: ["INTEGER stores a count.", "REAL allows fractional seconds.", "BOOLEAN stores paid or unpaid."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "A school stores the ID \"00417\". Select a type and give two reasons.",
-            answer: "STRING preserves the leading zeros. The ID identifies a student and requires no arithmetic.",
+            answer: ["STRING preserves the leading zeros.", "The ID identifies a student and requires no arithmetic."],
             marks: 3,
             lines: 3,
           },
-          { prompt: "Give an example of each type, in order. CHAR, STRING, BOOLEAN, DATE.", answer: "'Y', \"Yes\", TRUE, 09/09/2026 (day/month/year).", marks: 4, lines: 4 },
+          { prompt: "Give an example of each type, in order. CHAR, STRING, BOOLEAN, DATE.", answer: ["CHAR → 'Y'", "STRING → \"Yes\"", "BOOLEAN → TRUE", "DATE → 09/09/2026 (day/month/year)"], marks: 4, lines: 4 },
         ],
       },
       {
@@ -117,19 +117,19 @@ const spec = {
         questions: [
           {
             prompt: "Explain why a record suits one employee’s ID, name and pay.",
-            answer: "The three fields describe one employee. Their types can differ. One identifier groups them.",
+            answer: ["The three fields describe one employee.", "Their types can differ.", "One identifier groups them."],
             marks: 3,
             lines: 3,
           },
           {
             prompt: "Define EmployeeRecord with a text ID, a name and a salary that may contain a fraction.",
-            answer: "TYPE EmployeeRecord\n   DECLARE ID : STRING\n   DECLARE Name : STRING\n   DECLARE Salary : REAL\nENDTYPE",
+            answer: { checks: ["Define both text fields and the real salary field inside the record.", "Use ENDTYPE to finish the type."], code: "TYPE EmployeeRecord\n   DECLARE ID : STRING\n   DECLARE Name : STRING\n   DECLARE Salary : REAL\nENDTYPE" },
             marks: 4,
             lines: 5,
           },
           {
             prompt: "Declare Employee of that type. Input its name and set its salary to 2500.00.",
-            answer: "DECLARE Employee : EmployeeRecord\nINPUT Employee.Name\nEmployee.Salary ← 2500.00",
+            answer: { checks: ["Declare an EmployeeRecord variable.", "Qualify the name and salary with the record variable."], code: "DECLARE Employee : EmployeeRecord\nINPUT Employee.Name\nEmployee.Salary ← 2500.00" },
             marks: 3,
             lines: 3,
           },
@@ -142,21 +142,21 @@ const spec = {
         questions: [
           {
             prompt: "Give the types of X / Y, the date 27/10/2023, \"X / Y\" and Flag1 AND Flag2. All expressions are valid.",
-            answer: "REAL, DATE, STRING and BOOLEAN.",
+            answer: ["X / Y → REAL", "27/10/2023 → DATE", "\"X / Y\" → STRING", "Flag1 AND Flag2 → BOOLEAN"],
             marks: 4,
             lines: 4,
             source: "9618/23 O/N 2023 Q1(a)",
           },
           {
             prompt: "A student has a text name and an integer score. Name and justify a structure to store both.",
-            answer: "A record stores fields of different types under one identifier.",
+            answer: ["A record groups fields under one identifier.", "The fields may have different types."],
             marks: 3,
             lines: 3,
             source: "9618/21 M/J 2021 Q1(c)",
           },
           {
             prompt: "Declare Result of type StudentRecord, input its Score and output the same field.",
-            answer: "DECLARE Result : StudentRecord\nINPUT Result.Score\nOUTPUT Result.Score",
+            answer: { checks: ["Declare a StudentRecord variable.", "Input and output the same qualified Score field."], code: "DECLARE Result : StudentRecord\nINPUT Result.Score\nOUTPUT Result.Score" },
             marks: 3,
             lines: 3,
           },

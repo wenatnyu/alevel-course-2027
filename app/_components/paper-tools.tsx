@@ -1,17 +1,19 @@
 import { useId, useState } from "react";
 import type { HomeworkQuestion } from "./lesson-shell";
+import { MarkPoints } from "./mark-points";
 
 type Workspace = "grammar" | "circuit" | "full-adder" | "jk" | "map-abc" | "map-abcd" | "map-cdab";
 
 export type PaperCard = { label: string; text: string };
 export type PaperRow = { term: string; distinction: string; example: string };
-export type PaperQuestion = { prompt: string; answer: string; marks: number; source?: string; lines?: HomeworkQuestion["lines"]; workspace?: Workspace };
+type Solution = string | string[] | { checks: string[]; code: string };
+export type PaperQuestion = { prompt: string; answer: Solution; marks: number; source?: string; lines?: HomeworkQuestion["lines"]; workspace?: Workspace };
 type PaperPractice = {
   source: string;
   marks: string;
   prompt: string;
   cues: PaperCard[];
-  answer: string;
+  answer: Solution;
 };
 
 export type PaperLessonSpec<Chapter extends string> = {
@@ -45,7 +47,7 @@ export type PaperLessonSpec<Chapter extends string> = {
       { code: string; title: string; subtitle: string; questions: PaperQuestion[] },
       { code: string; title: string; subtitle: string; questions: PaperQuestion[] },
     ];
-    challenge: { prompt: string; answer: string };
+    challenge: { prompt: string; answer: Solution };
   };
   sourceSummary: string;
   sourceDetail: string;
@@ -66,6 +68,17 @@ export function Copy({ text, question = false }: { text: string; question?: bool
   if (!rest.length) return prose;
   if (!/^(?:async |def |class |if |else:|elif |for |while |with |try:|except |finally:)/.test(first) && /[.?:]$/.test(first) && !first.includes("←")) return <>{prose}<Code text={rest.join("\n")} /></>;
   return <Code text={text} />;
+}
+
+export function PaperAnswer({ value }: { value: Solution }) {
+  if (typeof value === "string") return <Copy text={value} />;
+  const points = Array.isArray(value) ? value : value.checks;
+  return <>
+    <MarkPoints note={Array.isArray(value) ? undefined : "Check your solution"}>
+      {points.map((text, i) => <li key={i}>{text}</li>)}
+    </MarkPoints>
+    {!Array.isArray(value) && <Code text={value.code} />}
+  </>;
 }
 
 export function Terms({ items }: { items: PaperCard[] }) {

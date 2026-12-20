@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices } from "../_components/software-tools";
 import { BandTable, Rows, Sql, bands } from "../_components/sql-tools";
 import "../_components/reading.css";
@@ -87,17 +88,36 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l39-1", marks: 3, lines: 3,
         prompt: <><b>Distinguish DDL, DML and SQL.</b></>,
-        answer: <p>DDL defines or changes the structure. DML reads or changes rows. SQL is the standard language that includes both sets of statements. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>DDL defines or changes the structure. <em>[1]</em></li>
+            <li>DML reads or changes rows. <em>[1]</em></li>
+            <li>SQL is the standard language that includes both sets of statements. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l39-2", marks: 4, lines: 4,
         prompt: <><b>Choose one SQL type for each field.</b> IsActive is yes or no. BirthDate is a calendar date. Score can include fractions. FamilyName holds up to 40 characters.</>,
-        answer: <p>IsActive uses BOOLEAN, BirthDate uses DATE, Score uses REAL and FamilyName uses VARCHAR(40). <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>IsActive → BOOLEAN <em>[1]</em></li>
+            <li>BirthDate → DATE <em>[1]</em></li>
+            <li>Score → REAL <em>[1]</em></li>
+            <li>FamilyName → VARCHAR(40) <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l39-3", marks: 3, lines: 3,
         prompt: <><b>Explain how primary and foreign keys protect data integrity.</b></>,
-        answer: <p>A primary key is unique and cannot be null, so every row is identifiable. A foreign key links to another key. Each non-null foreign-key value must match a referenced row. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A primary key is unique and cannot be null, so every row is identifiable.</li>
+            <li>A foreign key links to another key.</li>
+            <li>Each non-null foreign-key value must match a referenced row.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -107,17 +127,34 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l39-4", marks: 2, lines: 2,
         prompt: <><b>Write SQL to create a database called LibraryDB.</b></>,
-        answer: <pre className="db-code">{"CREATE DATABASE LibraryDB;"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your statement">
+            <li>Use CREATE DATABASE and the required database name.</li>
+          </MarkPoints>
+          <pre className="db-code">{"CREATE DATABASE LibraryDB;"}</pre></>
+        ),
       },
       {
         id: "l39-5", marks: 6, lines: 6,
         prompt: <><b>Create the AUTHOR table.</b> AuthorID is its integer primary key. AuthorName has up to 60 characters. BirthDate stores a calendar date.</>,
-        answer: <pre className="db-code">{"CREATE TABLE AUTHOR (\n  AuthorID INTEGER,\n  AuthorName VARCHAR(60),\n  BirthDate DATE,\n  PRIMARY KEY (AuthorID)\n);"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your statement">
+            <li>Declare the three named fields with the specified data types and string length.</li>
+            <li>Set AuthorID as the primary key.</li>
+          </MarkPoints>
+          <pre className="db-code">{"CREATE TABLE AUTHOR (\n  AuthorID INTEGER,\n  AuthorName VARCHAR(60),\n  BirthDate DATE,\n  PRIMARY KEY (AuthorID)\n);"}</pre></>
+        ),
       },
       {
         id: "l39-6", marks: 2, lines: 3,
         prompt: <><b>BOOK already contains AuthorID.</b> Add a foreign key that links it to AUTHOR.AuthorID.</>,
-        answer: <pre className="db-code">{"ALTER TABLE BOOK\nADD FOREIGN KEY (AuthorID)\nREFERENCES AUTHOR (AuthorID);"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your statement">
+            <li>Alter BOOK and name AuthorID as the foreign key.</li>
+            <li>Reference the matching AUTHOR primary key.</li>
+          </MarkPoints>
+          <pre className="db-code">{"ALTER TABLE BOOK\nADD FOREIGN KEY (AuthorID)\nREFERENCES AUTHOR (AuthorID);"}</pre></>
+        ),
       },
     ],
   },
@@ -127,17 +164,36 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l39-7", marks: 4, lines: 7,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Define STAFF using SQL.</b> Use the integer key StaffID, text fields StaffFirstName and StaffLastName, a one-letter Department and a yes/no flag RemoteWorker.<p className="question-source">Adapted from 9618/13 O/N 2025 Q5(b)</p></>,
-        answer: <pre className="db-code">{"CREATE TABLE STAFF (\n  StaffID INTEGER,\n  StaffFirstName VARCHAR(40),\n  StaffLastName VARCHAR(40),\n  Department CHARACTER,\n  RemoteWorker BOOLEAN,\n  PRIMARY KEY (StaffID)\n);"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your statement">
+            <li>Include every requested field, its type and any required string length.</li>
+            <li>Use StaffID as the primary key.</li>
+          </MarkPoints>
+          <pre className="db-code">{"CREATE TABLE STAFF (\n  StaffID INTEGER,\n  StaffFirstName VARCHAR(40),\n  StaffLastName VARCHAR(40),\n  Department CHARACTER,\n  RemoteWorker BOOLEAN,\n  PRIMARY KEY (StaffID)\n);"}</pre></>
+        ),
       },
       {
         id: "l39-8", marks: 2, lines: 3,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>EXAM_QUESTION has an ExamID field.</b> Use SQL to link it to the existing primary key ExamID in EXAM.<p className="question-source">Adapted from 9618/12 M/J 2024 Q4(c)</p></>,
-        answer: <pre className="db-code">{"ALTER TABLE EXAM_QUESTION\nADD FOREIGN KEY (ExamID)\nREFERENCES EXAM (ExamID);"}</pre>,
+        answer: (
+          <><MarkPoints note="Check your statement">
+            <li>Alter EXAM_QUESTION and identify ExamID as the foreign key.</li>
+            <li>Reference EXAM and its matching key.</li>
+          </MarkPoints>
+          <pre className="db-code">{"ALTER TABLE EXAM_QUESTION\nADD FOREIGN KEY (ExamID)\nREFERENCES EXAM (ExamID);"}</pre></>
+        ),
       },
       {
         id: "l39-9", marks: 4, lines: 4,
         prompt: <><b>Describe the result of this query.</b><pre className="db-code">{"SELECT StaffLastName FROM STAFF\nWHERE RemoteWorker = TRUE\nORDER BY StaffLastName;"}</pre></>,
-        answer: <p>It reads STAFF, keeps rows where RemoteWorker is true, returns only the last names and sorts them in ascending order. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Read the STAFF table. <em>[1]</em></li>
+            <li>Keep rows where RemoteWorker is true. <em>[1]</em></li>
+            <li>Return only the last names. <em>[1]</em></li>
+            <li>Sort them in ascending order. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -225,7 +281,11 @@ export default function Lesson39Client() {
       content: (
         <article className="reading-slide db-lesson reading-compact">
           <h2>Where does the foreign key go?</h2>
-          <p>One band can appear at many bookings. Each row of <b>BAND_BOOKING</b> records one appearance. Both tables already contain BandName.</p>
+          <p>One band can appear at many bookings. Each highlighted row references the same band.</p>
+          <div className="db-split">
+            <Rows label="BAND · primary key" fields={["BandName", "NumberOfMembers"]} rows={[["Orbit", 5], ["Kite", 2]]} focus={[0]} highlights={[0]} />
+            <Rows label="BAND_BOOKING · foreign key to BAND" fields={["BandName", "BookingID"]} rows={[["Orbit", "B1"], ["Orbit", "B2"]]} focus={[0]} highlights={[0, 1]} />
+          </div>
           <div className="db-split">
             <Sql>{"ALTER TABLE BAND_BOOKING\nADD FOREIGN KEY (BandName)\nREFERENCES BAND (BandName);"}</Sql>
             <div>

@@ -77,7 +77,7 @@ const spec = {
         { label: "Position", text: "Start at the first element." },
         { label: "Control", text: "Count elements visited, including blanks." },
       ],
-      answer: "1. Open the file to append.\n2. Set the index to the first position.\n3. Read the item at this index.\n4. If non-empty, write it on a new line.\n5. Advance and repeat from 3 until all 65\n   positions have been checked.\n6. Close the file.",
+      answer: ["1. Open the file to append.", "2. Set the index to the first position.", "3. Read the item at this index.", "4. If non-empty, write it on a new line.", "5. Advance and repeat from 3 until all 65 positions have been checked.", "6. Close the file."],
     },
     {
       source: "9618/23 O/N 2025 · Q2(b)",
@@ -86,7 +86,7 @@ const spec = {
       cues: [
         { label: "What decision is made?", text: "A blank item must be skipped." },
       ],
-      answer: "Selection tests whether each string is empty. Only non-empty strings are written. Sequence is also valid if you explain why the steps must happen in order.",
+      answer: ["Selection tests whether each string is empty.", "Only non-empty strings are written.", "Sequence is also valid if you explain why the steps must happen in order."],
     },
   ],
   retrieval: [
@@ -119,17 +119,17 @@ const spec = {
         questions: [
           {
             prompt: "Explain stepwise refinement and its purpose.",
-            answer: "Start with a broad solution. Repeatedly expand its steps into smaller instructions until they can be programmed.",
+            answer: ["Start with a broad solution.", "Repeatedly expand its steps into smaller instructions until they can be programmed."],
             marks: 3,
           },
           {
             prompt: "A pattern has centred rows of 1, 3 and 5 stars. State the leading spaces for each row, the increase in stars and the stopping rule.",
-            answer: "Use 2, 1 and 0 spaces. Add two stars per row. Stop after printing the five-star row.",
+            answer: ["Use 2, 1 and 0 spaces.", "Add two stars per row.", "Stop after printing the five-star row."],
             marks: 3,
           },
           {
             prompt: "Refine “calculate the order total” for a list of items. Each has a unit price and a quantity.",
-            answer: "Set the total to zero. Visit each item. Multiply its unit price by its quantity and add the product to the total. Display the total after all items.",
+            answer: ["Set the total to zero.", "Visit each item.", "Multiply its unit price by its quantity and add the product to the total.", "Display the total after all items."],
             marks: 4,
           },
         ],
@@ -141,16 +141,16 @@ const spec = {
         questions: [
           {
             prompt: "A taxi charges 4 plus 2 per kilometre. Distances may be fractional. Give names and types for the distance, base fare, rate and final fare.",
-            answer: "DistanceKm REAL, BaseFare REAL, RatePerKm REAL and TotalFare REAL. Integers are also suitable for the two fixed whole-number prices in this example.",
+            answer: ["DistanceKm REAL, BaseFare REAL, RatePerKm REAL and TotalFare REAL.", "Integers are also suitable for the two fixed whole-number prices in this example."],
             marks: 4,
           },
           {
             prompt: "Refine the calculation in English. A journey over 20 km receives a 10% discount on the whole fare.",
-            answer: "Input the distance. Add 4 to twice the distance. If the distance exceeds 20 km, multiply the result by 0.90. Display the final fare.",
+            answer: ["Input the distance.", "Add 4 to twice the distance.", "If the distance exceeds 20 km, multiply the result by 0.90.", "Display the final fare."],
             marks: 4,
             lines: 5,
           },
-          { prompt: "Trace the final fares at 20 km and 21 km.", answer: "At 20 km the fare stays 44. At 21 km the fare is 46 × 0.90 = 41.40.", marks: 2 },
+          { prompt: "Trace the final fares at 20 km and 21 km.", answer: ["At 20 km the fare stays 44.", "At 21 km the fare is 46 × 0.90 = 41.40."], marks: 2 },
         ],
       },
       {
@@ -160,21 +160,21 @@ const spec = {
         questions: [
           {
             prompt: "A 1D array contains 65 strings. Append every non-empty string to an existing file on its own line. Give up to six English steps. Do not use pseudocode.",
-            answer: "1. Open the file to append. 2. Start at position one. 3. Read the current item. 4. If non-empty, write it on a new line. 5. Move on and repeat from step 3 until all 65 positions are checked. 6. Close the file.",
+            answer: ["1. Open the file to append.", "2. Start at position one.", "3. Read the current item.", "4. If non-empty, write it on a new line.", "5. Move on and repeat from step 3 until all 65 positions are checked.", "6. Close the file."],
             marks: 6,
             lines: 8,
             source: "9618/23 O/N 2025 Q2(a)",
           },
           {
             prompt: "Besides iteration, name one construct used in the algorithm above and explain its role.",
-            answer: "Selection tests whether the string is empty before writing it. Alternatively, sequence ensures the file opens before writing begins.",
+            answer: ["Selection tests whether the string is empty before writing it.", "Alternatively, sequence ensures the file opens before writing begins."],
             marks: 2,
             lines: 2,
             source: "9618/23 O/N 2025 Q2(b)",
           },
           {
             prompt: "The index advances only after a write. What goes wrong at an empty string? How should the step change?",
-            answer: "The loop remains at the empty string. Advance after checking each item, outside the decision.",
+            answer: ["The loop remains at the empty string.", "Advance after checking each item, outside the decision."],
             marks: 2,
           },
         ],
@@ -182,7 +182,7 @@ const spec = {
     ],
     challenge: {
       prompt: "For a centred pyramid of width 7, list the four pairs of leading spaces and stars. Give a general rule for the spaces in a row.",
-      answer: "The pairs are (3, 1), (2, 3), (1, 5) and (0, 7). Use (base width − stars in this row) ÷ 2.",
+      answer: ["The pairs are (3, 1), (2, 3), (1, 5) and (0, 7).", "Use (base width − stars in this row) ÷ 2."],
     },
   },
   sourceSummary: "Cambridge 9618 syllabus 2027–2029 section 9.2 · Coursebook Chapter 12 pp. 199–208 · Chapter 9 ZNotes · Paper 2 questions and mark schemes.",

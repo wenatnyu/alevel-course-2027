@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Sequence } from "../_components/software-tools";
 import "../_components/reading.css";
+import { SharedLibrary } from "../_components/as-visuals";
 import "../_components/software.css";
 import "./visuals.css";
 
@@ -48,25 +50,82 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Choose the utility", subtitle: "Match each maintenance problem to a precise utility", marks: 10,
     questions: [
-      { id: "l26-1", marks: 2, lines: 2, prompt: <><b>Define utility software.</b></>, answer: <p>A utility is system software that performs a maintenance, protection or optimisation task. It may come with the OS or be installed separately. It can run on demand or on a schedule. <em>[any 2]</em></p> },
-      { id: "l26-2", marks: 6, lines: 5, prompt: <><b>Name the most appropriate utility for each need:</b><p>(i) prepare a reused disk; (ii) detect malware; (iii) place split magnetic-disk file blocks together; (iv) find bad sectors; (v) reduce an email attachment; (vi) create a restorable second copy.</p></>, answer: <p>(i) <strong>disk formatter</strong>; (ii) <strong>virus checker</strong>; (iii) <strong>defragmentation software</strong>; (iv) <strong>disk contents analysis/disk repair software</strong>; (v) <strong>file compression software</strong>; (vi) <strong>backup software</strong>. <em>[1 each]</em></p> },
-      { id: "l26-3", marks: 2, lines: 3, prompt: <><b>Explain why a virus checker needs regular updates.</b></>, answer: <p>New malware appears after the utility is released, so the checker needs new signatures/patterns or detection rules to recognise it. <em>[1 new malware; 1 updated detection information]</em></p> },
+      { id: "l26-1", marks: 2, lines: 2, prompt: <><b>Define utility software.</b></>, answer: (
+        <MarkPoints note="Any 2 points">
+          <li>A utility is system software that performs a maintenance, protection or optimisation task.</li>
+          <li>It may come with the OS or be installed separately.</li>
+          <li>It can run on demand or on a schedule.</li>
+        </MarkPoints>
+      ) },
+      { id: "l26-2", marks: 6, lines: 5, prompt: <><b>Name the most appropriate utility for each need:</b><p>(i) prepare a reused disk; (ii) detect malware; (iii) place split magnetic-disk file blocks together; (iv) find bad sectors; (v) reduce an email attachment; (vi) create a restorable second copy.</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Disk formatter <em>[1]</em></li>
+          <li>(ii) Virus checker <em>[1]</em></li>
+          <li>(iii) Defragmentation software <em>[1]</em></li>
+          <li>(iv) Disk contents analysis or disk repair software <em>[1]</em></li>
+          <li>(v) File compression software <em>[1]</em></li>
+          <li>(vi) Backup software <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l26-3", marks: 2, lines: 3, prompt: <><b>Explain why a virus checker needs regular updates.</b></>, answer: (
+        <MarkPoints>
+          <li>New malware appears after the utility is released. <em>[1]</em></li>
+          <li>The checker needs updated signatures or detection rules to recognise it. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Libraries and DLLs", subtitle: "Explain reuse, linking and the dependency trade-off", marks: 10,
     questions: [
-      { id: "l26-4", marks: 3, lines: 3, prompt: <><b>Explain three benefits of using a program-library routine.</b></>, answer: <p>Any three: saves coding time because code is pre-written; saves testing time because a routine is already tested/documented; increases reliability; provides complex functionality the programmer may not be able to write; can improve readability because a named routine is called. <em>[3]</em></p> },
-      { id: "l26-5", marks: 4, lines: 4, prompt: <><b>Contrast copying a library routine into every executable with using a DLL.</b></>, answer: <p>A copied/static routine becomes part of each executable, increasing storage and possibly duplicating it in memory. A DLL remains separate; executables include a link and processes can share one loaded copy, reducing executable size and memory use. <em>[2 static; 2 DLL]</em></p> },
-      { id: "l26-6", marks: 3, lines: 3, prompt: <><b>Describe one benefit and one risk of replacing a DLL with a newer version.</b></>, answer: <p><strong>Benefit:</strong> programs using the shared routine can receive a fix or improvement without each executable being rebuilt. <strong>Risk:</strong> the new DLL may be missing, incompatible, corrupt or buggy, causing dependent programs to fail or give incorrect results. <em>[1 benefit; 1 risk; 1 developed consequence]</em></p> },
+      { id: "l26-4", marks: 3, lines: 3, prompt: <><b>Explain three benefits of using a program-library routine.</b></>, answer: (
+        <MarkPoints note="Any three">
+          <li>Saves coding time because code is pre-written</li>
+          <li>Saves testing time because a routine is already tested/documented</li>
+          <li>Increases reliability</li>
+          <li>Provides complex functionality the programmer may not be able to write</li>
+          <li>Can improve readability because a named routine is called.</li>
+        </MarkPoints>
+      ) },
+      { id: "l26-5", marks: 4, lines: 4, prompt: <><b>Contrast copying a library routine into every executable with using a DLL.</b></>, answer: (
+        <MarkPoints note="2 marks for static linking and 2 for a DLL">
+          <li>A copied/static routine becomes part of each executable, increasing storage and possibly duplicating it in memory.</li>
+          <li>A DLL remains separate</li>
+          <li>Executables include a link and processes can share one loaded copy, reducing executable size and memory use.</li>
+        </MarkPoints>
+      ) },
+      { id: "l26-6", marks: 3, lines: 3, prompt: <><b>Describe one benefit and one risk of replacing a DLL with a newer version.</b></>, answer: (
+        <MarkPoints note="1 mark each for a benefit, a risk and a developed consequence">
+          <li><strong>Benefit:</strong> programs using the shared routine can receive a fix or improvement without each executable being rebuilt.</li>
+          <li><strong>Risk:</strong> the new DLL may be missing, incompatible, corrupt or buggy, causing dependent programs to fail or give incorrect results.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Utility and program-library forms from 2025", marks: 10,
     questions: [
-      { id: "l26-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Image files on a restaurant touchscreen have become corrupted.</b><p>Identify two utilities that could recover the images.</p><p className="question-source">Adapted from 9618/12 O/N 2025 Q8(b)(ii)</p></>, answer: <p><strong>Disk repair/disk contents analysis software</strong> and <strong>backup software</strong>. <em>[1 each]</em></p> },
-      { id: "l26-8", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how program libraries benefit a programmer during development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(b)</p></>, answer: <p>Any three: save programming time through pre-written code; save testing time because routines are tested/documented; improve reliability; provide complex procedures; routines may be updated or improved. <em>[3]</em></p> },
-      { id: "l26-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit and one drawback of library routines.</b><p>Develop each point.</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(b)</p></>, answer: <p><strong>Benefit:</strong> for example, less code is written because the routine is pre-written, reducing development time. <strong>Drawback:</strong> for example, compatibility or quality is not guaranteed, so the routine may cause unexpected errors or require editing and retesting. <em>[1 point + 1 development each]</em></p> },
+      { id: "l26-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Image files on a restaurant touchscreen have become corrupted.</b><p>Identify two utilities that could recover the images.</p><p className="question-source">Adapted from 9618/12 O/N 2025 Q8(b)(ii)</p></>, answer: (
+        <MarkPoints>
+          <li>Disk repair or disk contents analysis software <em>[1]</em></li>
+          <li>Backup software <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l26-8", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how program libraries benefit a programmer during development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(b)</p></>, answer: (
+        <MarkPoints note="Any three">
+          <li>Save programming time through pre-written code</li>
+          <li>Save testing time because routines are tested/documented</li>
+          <li>Improve reliability</li>
+          <li>Provide complex procedures</li>
+          <li>Routines may be updated or improved.</li>
+        </MarkPoints>
+      ) },
+      { id: "l26-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit and one drawback of library routines.</b><p>Develop each point.</p><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(b)</p></>, answer: (
+        <MarkPoints note="Each point earns 1 mark, plus 1 for developing it.">
+          <li><strong>Benefit:</strong> for example, less code is written because the routine is pre-written, reducing development time.</li>
+          <li><strong>Drawback:</strong> for example, compatibility or quality is not guaranteed, so the routine may cause unexpected errors or require editing and retesting.</li>
+        </MarkPoints>
+      ) },
       { id: "l26-10", marks: 1, lines: 2, prompt: <><b>A large log file must be transmitted but remain bit-for-bit exact.</b><p>Name the relevant utility action.</p></>, answer: <p>Use <strong>lossless file compression</strong>, then decompress at the destination. <em>[1]</em></p> },
     ],
   },
@@ -182,12 +241,7 @@ export default function Lesson26Client() {
         <article className="reading-slide reading-compact">
           <h2>Can two programs share one routine?</h2>
           <p>A <b>dynamic link library (DLL)</b> stores compiled routines in a separate file. A program links to the routines when it loads or runs.</p>
-          <dl className="reading-list sw-notes">
-            <div><dt>Menu app</dt><dd>Calls <code>Resize</code> from <b>Images.dll</b> to display a dish.</dd></div>
-            <div><dt>Booking app</dt><dd>Calls the same routine from <b>Images.dll</b> to display a room.</dd></div>
-            <div><dt>Shared code</dt><dd>Both apps can use one installed copy. The operating system can also share the code in memory.</dd></div>
-          </dl>
-          <p className="reading-note">A missing or incompatible DLL can prevent either app from working.</p>
+          <SharedLibrary />
         </article>
       ),
     },
@@ -319,7 +373,13 @@ export default function Lesson26Client() {
       challenge={{
         id: "l26-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> Explain why replacing many copied library routines with one DLL can reduce storage and memory use, yet make the programs less independent.</p>,
-        answer: <p>Copied routines are included in every executable and may be loaded separately for every process. With a DLL, executables hold a small link and processes can use one shared loaded copy. This saves storage and memory, but every dependent program relies on that separate DLL remaining present, compatible and correct.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Copied routines are included in every executable and may be loaded separately for every process.</li>
+            <li>With a DLL, executables hold a small link and processes can use one shared loaded copy.</li>
+            <li>This saves storage and memory, but every dependent program relies on that separate DLL remaining present, compatible and correct.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

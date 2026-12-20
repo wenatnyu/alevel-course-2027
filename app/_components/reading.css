@@ -241,7 +241,13 @@ body:has(.reading-lesson [data-window-mode]) { overflow: hidden; }
 }
 .reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .slide-frame { flex: auto; display: grid; align-items: center; max-height: none; width: 100%; }
 .reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-slide { min-height: 0; padding: 3vh 0 6vh; }
-.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-controls { flex: none; color: var(--subtle); font-size: clamp(15px, 1.2vw, 22px); }
+.reading-lesson .deck-shell:is(:fullscreen, [data-window-mode]) .reading-controls {
+  flex: none;
+  width: 100%;
+  padding-inline: 0;
+  color: var(--subtle);
+  font-size: clamp(15px, 1.2vw, 22px);
+}
 
 /* Keep the pager in view on classroom projectors with little vertical space. */
 @media (min-width: 901px) and (max-height: 840px) {

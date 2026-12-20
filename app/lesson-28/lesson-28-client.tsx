@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Listing, Sequence, StepControls } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -77,25 +78,78 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "IDE feature families", subtitle: "Name the feature and explain its benefit", marks: 10,
     questions: [
-      { id: "l28-1", marks: 2, lines: 2, prompt: <><b>Define an Integrated Development Environment (IDE).</b></>, answer: <p>An IDE is one software environment that integrates tools to enter/edit, translate/run, test and debug program source code. <em>[1 integrated environment; 1 relevant tools]</em></p> },
-      { id: "l28-2", marks: 4, lines: 4, prompt: <><b>Describe two presentation features of an IDE and give one benefit of each.</b></>, answer: <p>Examples: <strong>prettyprinting/automatic indentation or formatting</strong> makes structure easier to read and errors easier to spot; <strong>syntax colouring</strong> distinguishes language elements; <strong>expand/collapse code blocks</strong> hides detail and reduces scrolling. Award feature plus matching benefit for each. <em>[4]</em></p> },
-      { id: "l28-3", marks: 4, lines: 4, prompt: <><b>Contrast a context-sensitive prompt with a dynamic syntax check.</b></>, answer: <p>A context-sensitive prompt predicts valid keywords/identifiers or gives help appropriate to the current insertion point, helping the programmer enter code. A dynamic syntax check analyses code while it is typed and highlights/reports invalid syntax, helping locate errors early. <em>[2 each]</em></p> },
+      { id: "l28-1", marks: 2, lines: 2, prompt: <><b>Define an Integrated Development Environment (IDE).</b></>, answer: (
+        <MarkPoints>
+          <li>An IDE brings development tools together in one software environment. <em>[1]</em></li>
+          <li>Its tools let users edit, translate, run, test and debug source code. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l28-2", marks: 4, lines: 4, prompt: <><b>Describe two presentation features of an IDE and give one benefit of each.</b></>, answer: (
+        <MarkPoints note="Choose two features. Link each feature to a benefit.">
+          <li><strong>Prettyprinting</strong> automatically formats and indents code, making structure clearer and errors easier to spot.</li>
+          <li><strong>Syntax colouring</strong> helps distinguish language elements.</li>
+          <li><strong>Expanding and collapsing blocks</strong> hides detail and reduces scrolling.</li>
+        </MarkPoints>
+      ) },
+      { id: "l28-3", marks: 4, lines: 4, prompt: <><b>Contrast a context-sensitive prompt with a dynamic syntax check.</b></>, answer: (
+        <MarkPoints>
+          <li>A context-sensitive prompt predicts valid keywords/identifiers or gives help appropriate to the current insertion point, helping the programmer enter code. <em>[2]</em></li>
+          <li>A dynamic syntax check analyses code while it is typed and highlights/reports invalid syntax, helping locate errors early. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Debugging in the IDE", subtitle: "Use breakpoints, stepping and variable inspection", marks: 10,
     questions: [
-      { id: "l28-4", marks: 3, lines: 3, prompt: <><b>Explain how a breakpoint helps investigate a logic error.</b></>, answer: <p>The programmer marks a chosen source line; execution runs normally until that point and then pauses; the programmer can inspect state or step through the suspicious section rather than tracing from the start. <em>[3]</em></p> },
-      { id: "l28-5", marks: 4, lines: 4, prompt: <><b>A loop produces the wrong total. Explain how single stepping and a variable watch can locate the cause.</b></>, answer: <p>Execute one statement at a time through each iteration; display the current values of the total, index and input value; compare each value with the expected result; identify the first statement/iteration where the value becomes incorrect. <em>[4]</em></p> },
-      { id: "l28-6", marks: 3, lines: 3, prompt: <><b>Name the most useful IDE feature for each need:</b><p>(i) reduce scrolling in a long procedure; (ii) list identifiers valid at the cursor; (iii) stop just before a faulty calculation.</p></>, answer: <p>(i) <strong>expand/collapse code blocks</strong>; (ii) <strong>context-sensitive prompts/auto-completion</strong>; (iii) <strong>breakpoint</strong>. <em>[1 each]</em></p> },
+      { id: "l28-4", marks: 3, lines: 3, prompt: <><b>Explain how a breakpoint helps investigate a logic error.</b></>, answer: (
+        <MarkPoints>
+          <li>The programmer marks a chosen source line</li>
+          <li>Execution runs normally until that point and then pauses</li>
+          <li>The programmer can inspect state or step through the suspicious section rather than tracing from the start.</li>
+        </MarkPoints>
+      ) },
+      { id: "l28-5", marks: 4, lines: 4, prompt: <><b>A loop produces the wrong total. Explain how single stepping and a variable watch can locate the cause.</b></>, answer: (
+        <MarkPoints>
+          <li>Execute one statement at a time through each iteration</li>
+          <li>Display the current values of the total, index and input value</li>
+          <li>Compare each value with the expected result</li>
+          <li>Identify the first statement/iteration where the value becomes incorrect.</li>
+        </MarkPoints>
+      ) },
+      { id: "l28-6", marks: 3, lines: 3, prompt: <><b>Name the most useful IDE feature for each need:</b><p>(i) reduce scrolling in a long procedure; (ii) list identifiers valid at the cursor; (iii) stop just before a faulty calculation.</p></>, answer: (
+        <MarkPoints>
+          <li>(i) Expand or collapse code blocks <em>[1]</em></li>
+          <li>(ii) Context-sensitive prompts or auto-completion <em>[1]</em></li>
+          <li>(iii) Breakpoint <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 + Chapter 5 consolidation", subtitle: "Keep IDE categories precise and connect the system-software chain", marks: 10,
     questions: [
-      { id: "l28-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Identify two presentation features in a typical IDE.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(c)</p></>, answer: <p>Any two published answers: <strong>prettyprint</strong>; <strong>expanding and collapsing code blocks</strong>; <strong>automatic/smart indentation or formatting</strong>. <em>[2]</em></p> },
-      { id: "l28-8", marks: 6, lines: 5, prompt: <><b>A student writes, tests and distributes a file-compression program.</b><p>Explain the role of (i) the OS, (ii) a program library/DLL and (iii) a language translator in this process.</p></>, answer: <p><strong>OS:</strong> supplies the interface and manages memory, files, hardware and processes while the program is developed/run. <strong>Library/DLL:</strong> supplies a reusable tested compression routine that can be linked/called. <strong>Translator:</strong> an interpreter can support incremental testing, while a compiler can produce the final executable. <em>[2 each]</em></p> },
-      { id: "l28-9", marks: 2, lines: 3, prompt: <><b>A syntax check reports no errors, but the program calculates the wrong answer.</b><p>Name two IDE debugging features that should be used next.</p></>, answer: <p>Any two of <strong>breakpoints</strong>, <strong>single stepping</strong>, and <strong>variable watch/report window</strong>. <em>[2]</em></p> },
+      { id: "l28-7", marks: 2, lines: 2, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Identify two presentation features in a typical IDE.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q5(c)</p></>, answer: (
+        <MarkPoints note="Any two published answers">
+          <li><strong>prettyprint</strong></li>
+          <li><strong>expanding and collapsing code blocks</strong></li>
+          <li><strong>automatic/smart indentation or formatting</strong>.</li>
+        </MarkPoints>
+      ) },
+      { id: "l28-8", marks: 6, lines: 5, prompt: <><b>A student writes, tests and distributes a file-compression program.</b><p>Explain the role of (i) the OS, (ii) a program library/DLL and (iii) a language translator in this process.</p></>, answer: (
+        <MarkPoints>
+          <li><strong>OS:</strong> supplies the interface and manages memory, files, hardware and processes while the program is developed/run. <em>[2]</em></li>
+          <li><strong>Library/DLL:</strong> supplies a reusable tested compression routine that can be linked/called. <em>[2]</em></li>
+          <li><strong>Translator:</strong> an interpreter can support incremental testing, while a compiler can produce the final executable. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l28-9", marks: 2, lines: 3, prompt: <><b>A syntax check reports no errors, but the program calculates the wrong answer.</b><p>Name two IDE debugging features that should be used next.</p></>, answer: (
+        <MarkPoints note="Any two features">
+          <li>Breakpoints</li>
+          <li>Single stepping</li>
+          <li>Variable watch or report window</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -341,7 +395,13 @@ export default function Lesson28Client() {
       challenge={{
         id: "l28-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> A program is syntactically valid but gives the correct output for small inputs and the wrong output for large inputs. Design a three-step IDE debugging investigation.</p>,
-        answer: <p>Set a breakpoint immediately before the calculation or loop where values change. Run a failing large input and inspect relevant variables in a watch/report window. Single-step through the calculation, comparing actual and expected values after each statement until the first divergence identifies the faulty condition, operation or boundary.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Set a breakpoint immediately before the calculation or loop where values change.</li>
+            <li>Run a failing large input and inspect relevant variables in a watch/report window.</li>
+            <li>Single-step through the calculation, comparing actual and expected values after each statement until the first divergence identifies the faulty condition, operation or boundary.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

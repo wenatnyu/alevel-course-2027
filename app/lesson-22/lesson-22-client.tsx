@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { HomeworkSheet, LessonShell, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, DataPath, Steps } from "../_components/asm-tools";
 import "../_components/reading.css";
 import "../_components/asm-reading.css";
@@ -63,12 +64,27 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l22-1", marks: 6, lines: 5,
         prompt: <><b>State whether each action occurs in pass 1, pass 2 or both.</b><p>Read the source one line at a time; remove comments/whitespace; validate opcodes; add labels to the symbol table; substitute label addresses; generate object code.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>Both; pass 1; pass 1; pass 1; pass 2; pass 2.</b> <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Both <em>[1]</em></li>
+            <li>Pass 1 <em>[1]</em></li>
+            <li>Pass 1 <em>[1]</em></li>
+            <li>Pass 1 <em>[1]</em></li>
+            <li>Pass 2 <em>[1]</em></li>
+            <li>Pass 2. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l22-2", marks: 4, lines: 4,
         prompt: <><b>Explain why two passes are needed when a program contains a forward reference.</b><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>A forward reference uses a label before its definition has been scanned. Pass 1 reads the whole source and records each label with its address in a symbol table. Pass 2 can then look up the earlier reference, substitute the address and generate object/machine code. <em>[4 linked points]</em></p>,
+        answer: (
+          <MarkPoints note="4 linked points">
+            <li>A forward reference uses a label before its definition has been scanned.</li>
+            <li>Pass 1 reads the whole source and records each label with its address in a symbol table.</li>
+            <li>Pass 2 can then look up the earlier reference, substitute the address and generate object/machine code.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -78,12 +94,26 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l22-3", marks: 3, lines: 4,
         prompt: <><b>Match each action to the first pass, second pass or both.</b><p>generate object code; read source line by line; remove whitespace; add labels to the symbol table.</p><p className="question-source">Adapted from 9618/12 M/J 2023 · Q3(a)</p></>,
-        answer: <p>Generate object code → <b>second</b>. Read source line by line → <b>both</b>. Remove whitespace and add labels to the symbol table → <b>first</b>. The published scheme awards the final mark only when both of those last actions are linked to pass 1. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Generate object code → <b>second</b>.</li>
+            <li>Read source line by line → <b>both</b>.</li>
+            <li>Remove whitespace and add labels to the symbol table → <b>first</b>.</li>
+            <li>The published scheme awards the final mark only when both of those last actions are linked to pass 1.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l22-4", marks: 2, lines: 4,
         prompt: <><b>State which pass or passes perform each task.</b><p>remove comments; read the assembly program line by line; generate object code; check that an opcode is in the instruction set.</p><p className="question-source">Adapted from 9618/11 O/N 2022 · Q6(c)</p></>,
-        answer: <p><b>Remove comments—first; read line by line—both; generate object code—second; check opcode—first.</b> <em>[2: one mark for each correct pair of rows in the original table]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for each correct pair of rows in the original table">
+            <li>Remove comments—first</li>
+            <li>Read line by line—both</li>
+            <li>Generate object code—second</li>
+            <li>Check opcode—first.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l22-5", marks: 1, lines: 2,
@@ -93,7 +123,14 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l22-6", marks: 4, lines: 4,
         prompt: <><b>Pass 1 assigns addresses 0–5 to five instructions followed by one data item.</b><p>The labels are LOOP on instruction address 1 and TOTAL on data address 5. Write the two symbol-table entries and state what happens to <code>JMP LOOP</code> and <code>STO TOTAL</code> in pass 2.</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p>Symbol table: <b>LOOP → 1; TOTAL → 5</b>. In pass 2, the label operands are replaced with their addresses: <code>JMP 1</code> and <code>STO 5</code>, before object code is generated. <em>[1 each entry; 1 each substitution]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Symbol table entry → LOOP = 1 <em>[1]</em></li>
+            <li>Symbol table entry → TOTAL = 5 <em>[1]</em></li>
+            <li>Pass 2 substitutes the address in <code>JMP 1</code>. <em>[1]</em></li>
+            <li>Pass 2 substitutes the address in <code>STO 5</code>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -103,7 +140,15 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l22-7", marks: 10, lines: 5,
         prompt: <><b>Apply a two-pass assembler to this source, starting at address 0.</b><pre className="asm-source">      LDM #3{"\n"}      STO COUNT{"\n"}LOOP: LDD COUNT{"\n"}      DEC ACC{"\n"}      STO COUNT{"\n"}      CMP #0{"\n"}      JPN LOOP{"\n"}      END{"\n"}COUNT: 0</pre><p>(a) Assign addresses. [2] (b) Give the symbol table. [2] (c) Identify every forward reference. [2] (d) Give all label substitutions made in pass 2. [3] (e) State the pass-2 output. [1]</p><p className="question-source">Original practice · Syllabus 4.2</p></>,
-        answer: <p><b>(a)</b> Lines occupy addresses 0–8 in order. <b>(b)</b> LOOP = 2 and COUNT = 8. <b>(c)</b> COUNT is a forward reference in <code>STO COUNT</code>, <code>LDD COUNT</code> and the later <code>STO COUNT</code> at addresses 1, 2 and 4 respectively. LOOP in JPN is a backward reference. <b>(d)</b> STO 8, LDD 8, STO 8 and JPN 2. <b>(e)</b> Object/machine code. <em>[10]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> Lines occupy addresses 0–8 in order.</li>
+            <li><b>(b)</b> LOOP = 2 and COUNT = 8.</li>
+            <li><b>(c)</b> COUNT is a forward reference in <code>STO COUNT</code>, <code>LDD COUNT</code> and the later <code>STO COUNT</code> at addresses 1, 2 and 4 respectively. LOOP in JPN is a backward reference.</li>
+            <li><b>(d)</b> STO 8, LDD 8, STO 8 and JPN 2.</li>
+            <li><b>(e)</b> Object/machine code.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -122,7 +167,12 @@ const homework = (
     challenge={{
       id: "l22-challenge",
       prompt: <p>A label is defined twice. Explain why this must be reported as an assembler error.</p>,
-      answer: <p>A symbol table requires one unambiguous address for each label. Two definitions would give the same symbolic operand two possible targets, so the assembler cannot substitute a unique address safely.</p>,
+      answer: (
+        <MarkPoints>
+          <li>A symbol table requires one unambiguous address for each label.</li>
+          <li>Two definitions would give the same symbolic operand two possible targets, so the assembler cannot substitute a unique address safely.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );
@@ -271,7 +321,12 @@ export default function Lesson22Client() {
           <p className="reading-question">Start at address 10. Give both symbol table entries and resolve both label operands. <strong>[4]</strong></p>
           <pre>{`       LDD COUNT\n       CMP #0\n       JPE DONE\n       INC ACC\nDONE:  END\nCOUNT: 5`}</pre>
           <Reveal id="apply" visible={revealed.has("apply")} onToggle={toggleReveal} label="mark scheme">
-            <p><strong>DONE → 14</strong> and <strong>COUNT → 15</strong>. The instructions become <code>LDD 15</code> and <code>JPE 14</code>. One mark per entry and one per replacement.</p>
+            <MarkPoints>
+              <li>DONE → 14 <em>[1]</em></li>
+              <li>COUNT → 15 <em>[1]</em></li>
+              <li><code>LDD 15</code> <em>[1]</em></li>
+              <li><code>JPE 14</code> <em>[1]</em></li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -288,7 +343,11 @@ export default function Lesson22Client() {
           <p className="reading-question"><b>Match each action to its pass or passes.</b> <strong>[3]</strong></p>
           <ol><li>Generate object code.</li><li>Read the source one line at a time.</li><li>Remove unnecessary whitespace.</li><li>Add labels to the symbol table.</li></ol>
           <Reveal id="passes" visible={revealed.has("passes")} onToggle={toggleReveal} label="mark scheme">
-            <p>1. Second pass [1]. 2. Both passes [1]. 3 and 4. First pass [1 for both].</p>
+            <MarkPoints>
+              <li>Row 1 → second pass <em>[1]</em></li>
+              <li>Row 2 → both passes <em>[1]</em></li>
+              <li>Rows 3 and 4 → first pass for both <em>[1]</em></li>
+            </MarkPoints>
           </Reveal>
           <p className="reading-note">Homework 22 · 20 core marks · 10 optional marks</p>
         </article>
@@ -306,7 +365,12 @@ export default function Lesson22Client() {
           <p className="reading-question">For each task, choose first pass, second pass or both. <strong>[2]</strong></p>
           <ol><li>Remove comments.</li><li>Read the program line by line.</li><li>Generate object code.</li><li>Check whether the opcode belongs to the instruction set.</li></ol>
           <Reveal id="checks" visible={revealed.has("checks")} onToggle={toggleReveal} label="mark scheme">
-            <p>First, both, second, first. Award one mark for each correct pair of rows.</p>
+            <MarkPoints note="1 mark for each correct pair of rows">
+              <li>Row 1 → first</li>
+              <li>Row 2 → both</li>
+              <li>Row 3 → second</li>
+              <li>Row 4 → first</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),

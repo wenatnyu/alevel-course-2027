@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choose, Relation } from "../_components/model-diagrams";
 import "../_components/reading.css";
 import "../_components/model-reading.css";
@@ -95,17 +96,37 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l36-1", marks: 4, lines: 4,
         prompt: <><b>Explain two limitations of storing customer data in separate department files.</b></>,
-        answer: <p>Any two developed pairs: duplicated data creates redundancy and wastes storage; copies can disagree after only one is updated, causing inconsistency; file structures are tied to programs, so a format change requires program changes; sharing and complex retrieval are difficult; separate files make central access control and validation harder. <em>[2 × 2]</em></p>,
+        answer: (
+          <MarkPoints note="Any two developed pairs">
+            <li>Duplicated data creates redundancy and wastes storage</li>
+            <li>Copies can disagree after only one is updated, causing inconsistency</li>
+            <li>File structures are tied to programs, so a format change requires program changes</li>
+            <li>Sharing and complex retrieval are difficult</li>
+            <li>Separate files make central access control and validation harder.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-2", marks: 4, lines: 4,
         prompt: <><b>Define entity, attribute, tuple and table in a relational database.</b></>,
-        answer: <p>An <strong>entity</strong> is a distinguishable real-world object/type about which data is stored; an <strong>attribute</strong> is one property of that entity; a <strong>tuple</strong> is one row representing one entity instance; a <strong>table</strong> is the relation containing rows and columns for an entity type. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>An <strong>entity</strong> is a distinguishable real-world object/type about which data is stored</li>
+            <li>An <strong>attribute</strong> is one property of that entity</li>
+            <li>a <strong>tuple</strong> is one row representing one entity instance</li>
+            <li>a <strong>table</strong> is the relation containing rows and columns for an entity type.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-3", marks: 2, lines: 2,
         prompt: <><b>State two properties of a suitable primary key.</b></>,
-        answer: <p>It must uniquely identify each record and must not be null. A stable value is preferable because other tables may rely on it. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>It must uniquely identify each record and must not be null.</li>
+            <li>A stable value is preferable because other tables may rely on it.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -115,17 +136,37 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l36-4", marks: 4, lines: 4,
         prompt: <><b>A school stores pupil details and tutor details in one repeated spreadsheet. Explain two relational-database improvements.</b></>,
-        answer: <p>Put tutor data once in a TUTOR table and reference it from PUPIL using TutorID, reducing duplicated tutor details. A single update then keeps all pupils linked to the current tutor details. The DBMS can also enforce types/validation and give different users views/access rights. Award two developed improvements. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints note="Explain two improvements.">
+            <li>Store tutor data once in TUTOR. Reference it from PUPIL using TutorID to reduce duplication.</li>
+            <li>A single update then keeps all pupils linked to the current tutor details.</li>
+            <li>The DBMS can enforce data types and validation rules to reject invalid entries.</li>
+            <li>Different views and access rights let users see only the data they need.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-5", marks: 3, lines: 3,
         prompt: <><b>Distinguish candidate, primary and secondary keys.</b></>,
-        answer: <p>A candidate key is a minimal set of fields that uniquely identifies each row. One candidate key is selected as the primary key. In the coursebook, a secondary key is a candidate key that was not chosen as the primary key. It can still be used for retrieval. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A candidate key is a minimal set of fields that uniquely identifies each row.</li>
+            <li>One candidate key is selected as the primary key.</li>
+            <li>In the coursebook, a secondary key is a candidate key that was not chosen as the primary key.</li>
+            <li>It can still be used for retrieval.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-6", marks: 3, lines: 3,
         prompt: <><b>Explain how a foreign key and referential integrity work together.</b></>,
-        answer: <p>A foreign key stores a value that references a key in another table. Referential integrity requires every non-null foreign-key value to match an existing referenced key, preventing invalid links/orphan records. A controlled update/delete may be rejected or cascaded. <em>[3]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>A foreign key stores a value that references a key in another table.</li>
+            <li>Referential integrity requires every non-null foreign-key value to match an existing referenced key, preventing invalid links/orphan records.</li>
+            <li>A controlled update/delete may be rejected or cascaded.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -135,17 +176,37 @@ const homeworkSections: HomeworkSection[] = [
       {
         id: "l36-7", marks: 4, lines: 4,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a relational database addresses two limitations of a file-based approach.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q4(a)</p></>,
-        answer: <p>Give two paired points. Examples: linked tables store an item once, reducing redundancy; changing one stored value makes the current value available everywhere, reducing inconsistency; separation of data from programs reduces program-data dependency; SQL enables more flexible queries; views/access rights restrict what users see. <em>[2 × 2]</em></p>,
+        answer: (
+          <MarkPoints note="Give two paired points. Examples">
+            <li>Linked tables store an item once, reducing redundancy</li>
+            <li>Changing one stored value makes the current value available everywhere, reducing inconsistency</li>
+            <li>Separation of data from programs reduces program-data dependency</li>
+            <li>SQL enables more flexible queries</li>
+            <li>Views/access rights restrict what users see.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-8", marks: 4, lines: 4,
         prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Define entity, tuple, secondary key and foreign key.</b><p className="question-source">Adapted from 9618/13 M/J 2023 Q4(b)</p></>,
-        answer: <p><strong>Entity:</strong> object/type about which data is stored. <strong>Tuple:</strong> one row/record for an instance. <strong>Secondary key:</strong> non-primary field/key used to locate records. <strong>Foreign key:</strong> field that references a key in another table and creates the link. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Entity:</strong> object/type about which data is stored.</li>
+            <li><strong>Tuple:</strong> one row/record for an instance.</li>
+            <li><strong>Secondary key:</strong> non-primary field/key used to locate records.</li>
+            <li><strong>Foreign key:</strong> field that references a key in another table and creates the link.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l36-9", marks: 2, lines: 2,
         prompt: <><b>StudentID and SchoolEmail are required and unique. Email addresses can change. Which are the candidate keys in STUDENT(StudentID, SchoolEmail, FamilyName)? Choose the more stable primary key.</b></>,
-        answer: <p>StudentID and SchoolEmail can both be candidate keys if each is unique. StudentID is normally the safer primary key because it is compact, controlled by the system and less likely to change. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>StudentID and SchoolEmail can both be candidate keys if each is unique.</li>
+            <li>StudentID is normally the safer primary key because it is compact, controlled by the system and less likely to change.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -163,7 +224,12 @@ const homework = (
     challenge={{
       id: "l36-challenge",
       prompt: <p><Mark>CHALLENGE</Mark> Explain why TutorID may appear in several PUPIL records even when unnecessary duplication has been removed.</p>,
-      answer: <p>Foreign keys repeat referenced key values so that tables can be related. This controlled repetition preserves the link and is different from duplicating descriptive facts such as a tutor phone number in many student rows.</p>,
+      answer: (
+        <MarkPoints>
+          <li>Foreign keys repeat referenced key values so that tables can be related.</li>
+          <li>This controlled repetition preserves the link and is different from duplicating descriptive facts such as a tutor phone number in many student rows.</li>
+        </MarkPoints>
+      ),
     }}
   />
 );

@@ -10,6 +10,7 @@ import {
 } from "../_components/lesson-shell";
 
 import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -91,21 +92,40 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A company has a LAN (local area network).</p><b>Give two benefits of connecting computers to a LAN.</b><p className="question-source">9618/12 M/J 2023 · Q1(a)</p></>,
-        answer: <p>Award one mark for each distinct benefit, to a maximum of two: sharing files/data or communicating between devices; sharing hardware/software resources; central management such as backup or security. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints note="Any two distinct benefits · 1 mark each">
+            <li>Share files or data, or communicate between devices.</li>
+            <li>Share hardware or software resources.</li>
+            <li>Manage backups or security centrally.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l7-2",
         marks: 2,
         lines: 3,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Give two characteristics of a LAN.</b><p className="question-source">9618/12 M/J 2023 · Q1(b)</p></>,
-        answer: <p>It covers a small geographical area <em>[1]</em>; its infrastructure is privately owned / is not controlled by an external organisation <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>A LAN covers a small geographical area. <em>[1]</em></li>
+            <li>The infrastructure is privately owned or controlled locally. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l7-3",
         marks: 2,
         lines: 4,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Identify two differences between a WAN and a LAN (local area network).</b><p className="question-source">9618/13 M/J 2023 · Q2(a)</p></>,
-        answer: <p>Any two paired differences accepted by the published mark scheme: a WAN covers a larger geographical area; it may use public or leased infrastructure rather than privately owned infrastructure; it is usually slower; it normally has greater security exposure; and it uses different long-distance connections. <em>[1 per paired difference]</em></p>,
+        answer: (
+          <MarkPoints note="Any two paired differences · 1 mark per comparison">
+            <li>A WAN covers a larger area than a LAN.</li>
+            <li>A WAN can use public or leased infrastructure. A LAN is usually privately owned.</li>
+            <li>A WAN is often slower than a LAN.</li>
+            <li>A WAN generally has greater exposure to external security threats.</li>
+            <li>A WAN needs long-distance links between sites. A LAN connects devices locally.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -120,14 +140,28 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 6,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A bank allows customers to access their accounts using an application that they can download onto a device such as a smartphone. The system is a client-server model.</p><b>Describe the roles of the different devices in this model.</b><p className="question-source">9618/11 M/J 2024 · Q5(a)</p></>,
-        answer: <p>Identify the bank system as the <strong>server</strong> <em>[1]</em> and state that it receives/processes requests <em>[1]</em>. Identify the smartphone/application as the <strong>client</strong> <em>[1]</em> and state that it sends a request, waits for the response and outputs/displays it <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The bank system is the <strong>server</strong>. <em>[1]</em></li>
+            <li>It receives and processes requests. <em>[1]</em></li>
+            <li>The smartphone app is the <strong>client</strong>. <em>[1]</em></li>
+            <li>It sends a request, waits for the reply and displays the result. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l7-5",
         marks: 4,
         lines: 7,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>A computer game lets users play from any computer with internet access using a web browser. The game allows users to interact with other users.</p><b>Explain why the statement ‘This computer game uses a client-server model’ is correct.</b><p className="question-source">9618/13 M/J 2025 · Q3(c)</p></>,
-        answer: <p>A web server stores the data for each player <em>[1]</em>. Each player&apos;s computer or browser is a client <em>[1]</em> that sends requests over the internet <em>[1]</em>. The server performs the required action/updates game data and sends the result back to the player <em>[1]</em>. <strong>Maximum 4 marks.</strong></p>,
+        answer: (
+          <MarkPoints>
+            <li>A web server stores each player’s data. <em>[1]</em></li>
+            <li>Each player’s computer or browser is a client. <em>[1]</em></li>
+            <li>The client sends requests over the internet. <em>[1]</em></li>
+            <li>The server performs the action or updates the game data and returns the result. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -142,21 +176,42 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 4,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>Melinda and her friends set up a peer-to-peer network between their computers to share data.</p><b>Describe the key features of a peer-to-peer network.</b><p className="question-source">9618/11 M/J 2021 · Q4(a)</p></>,
-        answer: <p>Any two: all computers have equal status; each computer can provide access to resources/data; data is distributed; computers communicate and share resources directly; each computer is responsible for its own security. <em>[2]</em></p>,
+        answer: (
+          <MarkPoints note="Any two features · 1 mark each">
+            <li>All computers have equal status.</li>
+            <li>Each computer can provide access to data or resources.</li>
+            <li>Data is distributed across the network.</li>
+            <li>Computers communicate and share resources directly.</li>
+            <li>Each computer manages its own security.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l7-7",
         marks: 4,
         lines: 7,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><b>Describe two drawbacks to Melinda and her friends of using a peer-to-peer network.</b><p className="question-source">9618/11 M/J 2021 · Q4(b)</p></>,
-        answer: <p>Award up to two marks for each linked drawback. Examples: no central security management, so the network is only as secure as its weakest computer; no central backup, so an unbacked-up file may be lost; no central file/software management, so versions can become inconsistent; a computer may slow down while serving others; a computer must remain switched on for its shared files to be available. <em>[4]</em></p>,
+        answer: (
+          <MarkPoints note="Explain two drawbacks · up to 2 marks per linked explanation">
+            <li><strong>No central security.</strong> One poorly protected computer can put the network at risk.</li>
+            <li><strong>No central backup.</strong> Melinda may lose a file if nobody has backed it up.</li>
+            <li><strong>No central file management.</strong> Friends may work on inconsistent versions.</li>
+            <li><strong>Processing overhead.</strong> A computer may slow down while serving other users.</li>
+            <li><strong>Availability.</strong> Shared files are inaccessible when the computer hosting them is off.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l7-8",
         marks: 2,
         lines: 4,
         prompt: <><Mark>PAST PAPER · VERBATIM</Mark><p>The network runs as a thick-client model.</p><b>Describe what is meant by a thick-client model.</b><p className="question-source">9618/12 M/J 2023 · Q1(e)</p></>,
-        answer: <p>The server performs only minimal/some processing for the client <em>[1]</em>; clients do most of their own processing or work independently because most resources are installed locally <em>[1]</em>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The server does relatively little processing for the client. <em>[1]</em></li>
+            <li>The client does most processing locally and can work independently because most resources are installed on it. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },

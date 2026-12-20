@@ -75,7 +75,7 @@ const spec = {
         { label: "Dimensions", text: "How many rows per card?" },
         { label: "Type", text: "Which type can also store asterisks?" },
       ],
-      answer: "DECLARE CardNumber : ARRAY[1:100,1:2] OF STRING",
+      answer: { checks: ["Declare CardNumber with 100 rows and two columns, indexed from 1.", "Use STRING as the element type."], code: "DECLARE CardNumber : ARRAY[1:100,1:2] OF STRING" },
     },
     {
       source: "9618/22 O/N 2024 · Q8(a)",
@@ -85,7 +85,7 @@ const spec = {
         { label: "Conditions", text: "Both requirements must hold." },
         { label: "Update", text: "Which field identifies the owner?" },
       ],
-      answer: "IF Character[I].Player = 0 AND Character[I].Role = \"Builder\" THEN\n   Character[I].Player ← 3\nENDIF",
+      answer: { checks: ["Test availability and the Builder role on the same record.", "Make the required change only inside that branch."], code: "IF Character[I].Player = 0 AND Character[I].Role = \"Builder\" THEN\n   Character[I].Player ← 3\nENDIF" },
     },
   ],
   retrieval: ["Compare Board[2,3] with Player[2].Score.", "Why multiply rows by columns?", "How could we store a weekly timetable?"],
@@ -98,11 +98,11 @@ const spec = {
         title: "Grid operations",
         subtitle: "",
         questions: [
-          { prompt: "Declare a 7 × 5 INTEGER array A with indices starting at 1. Assign 9 to row 2, column 4.", answer: "DECLARE A : ARRAY[1:7,1:5] OF INTEGER\nA[2,4] ← 9", marks: 3, lines: 2 },
-          { prompt: "Calculate the number of cells in ARRAY[3:8,0:4]. Show the two dimensions.", answer: "8 − 3 + 1 = 6 rows. 4 − 0 + 1 = 5 columns. There are 30 cells.", marks: 3, lines: 3 },
+          { prompt: "Declare a 7 × 5 INTEGER array A with indices starting at 1. Assign 9 to row 2, column 4.", answer: { checks: ["Declare both dimensions in the correct order with integer elements.", "Use both indices in the assignment."], code: "DECLARE A : ARRAY[1:7,1:5] OF INTEGER\nA[2,4] ← 9" }, marks: 3, lines: 2 },
+          { prompt: "Calculate the number of cells in ARRAY[3:8,0:4]. Show the two dimensions.", answer: ["8 − 3 + 1 = 6 rows.", "4 − 0 + 1 = 5 columns.", "There are 30 cells."], marks: 3, lines: 3 },
           {
             prompt: "Use nested loops to set every cell of Grid[1:10,1:12] to FALSE. Counters R and C are declared.",
-            answer: "FOR R ← 1 TO 10\n   FOR C ← 1 TO 12\n      Grid[R,C] ← FALSE\n   NEXT C\nNEXT R",
+            answer: { checks: ["Visit every row and every column with nested loops.", "Set each Boolean cell to FALSE."], code: "FOR R ← 1 TO 10\n   FOR C ← 1 TO 12\n      Grid[R,C] ← FALSE\n   NEXT C\nNEXT R" },
             marks: 4,
             lines: 5,
           },
@@ -113,16 +113,16 @@ const spec = {
         title: "Records",
         subtitle: "",
         questions: [
-          { prompt: "Why is a weekly grid of subject names suitable for a 2D array?", answer: "Day and period provide two indices. Every cell stores a string.", marks: 2, lines: 2 },
+          { prompt: "Why is a weekly grid of subject names suitable for a 2D array?", answer: ["Day and period provide two indices.", "Every cell stores a string."], marks: 2, lines: 2 },
           {
             prompt: "Define ResultRecord with a text ID and integer Mark. Declare 200 Results.",
-            answer: "TYPE ResultRecord\n   DECLARE ID : STRING\n   DECLARE Mark : INTEGER\nENDTYPE\nDECLARE Results : ARRAY[1:200] OF ResultRecord",
+            answer: { checks: ["Define the record with a text ID and an integer Mark.", "Use the record type as the element type of the array."], code: "TYPE ResultRecord\n   DECLARE ID : STRING\n   DECLARE Mark : INTEGER\nENDTYPE\nDECLARE Results : ARRAY[1:200] OF ResultRecord" },
             marks: 4,
             lines: 5,
           },
           {
             prompt: "Use I to loop through Results and output each ID whose Mark is at least 60.",
-            answer: "FOR I ← 1 TO 200\n   IF Results[I].Mark >= 60 THEN\n      OUTPUT Results[I].ID\n   ENDIF\nNEXT I",
+            answer: { checks: ["Visit all 200 records and test the Mark field.", "Output the ID only when the mark is at least 60."], code: "FOR I ← 1 TO 200\n   IF Results[I].Mark >= 60 THEN\n      OUTPUT Results[I].ID\n   ENDIF\nNEXT I" },
             marks: 4,
             lines: 5,
           },
@@ -135,21 +135,21 @@ const spec = {
         questions: [
           {
             prompt: "Declare CardNumber with 100 rows. Each row stores the original and masked card numbers as strings.",
-            answer: "DECLARE CardNumber : ARRAY[1:100,1:2] OF STRING",
+            answer: { checks: ["Declare CardNumber with 100 rows and two columns, indexed from 1.", "Use STRING as the element type."], code: "DECLARE CardNumber : ARRAY[1:100,1:2] OF STRING" },
             marks: 2,
             lines: 2,
             source: "9618/22 O/N 2024 Q2(b)(i)",
           },
           {
             prompt: "Character[1:45] contains records with Player, Role and Name. Player 0 means free. Output every available Builder’s name.",
-            answer: "FOR I ← 1 TO 45\n   IF Character[I].Player = 0 AND Character[I].Role = \"Builder\" THEN\n      OUTPUT Character[I].Name\n   ENDIF\nNEXT I",
+            answer: { checks: ["Test availability and the Builder role on the same record.", "Make the required change only inside that branch."], code: "FOR I ← 1 TO 45\n   IF Character[I].Player = 0 AND Character[I].Role = \"Builder\" THEN\n      OUTPUT Character[I].Name\n   ENDIF\nNEXT I" },
             marks: 4,
             lines: 6,
             source: "9618/22 O/N 2024 Q8(a)",
           },
           {
             prompt: "Instead, assign only the first available Builder to player 3. Explain how to stop and how to report failure.",
-            answer: "Start with a false flag. On a match, set Player to 3, set the flag to true and stop the search. After the scan, report unavailability if the flag is still false.",
+            answer: ["Start with a false flag.", "On a match, set Player to 3, set the flag to true and stop the search.", "After the scan, report unavailability if the flag is still false."],
             marks: 4,
             lines: 5,
             source: "9618/22 O/N 2024 Q8(a)",
@@ -159,7 +159,7 @@ const spec = {
     ],
     challenge: {
       prompt: "Explain how to traverse a 2D array stored with non-1 lower bounds.",
-      answer: "Use each dimension’s declared bounds for its loop. The cell remains Grid[Row,Col].",
+      answer: ["Use each dimension’s declared bounds for its loop.", "The cell remains Grid[Row,Col]."],
     },
   },
   sourceSummary: "Syllabus 10.2 · Coursebook Chapter 13, pp.218–225 · Cambridge 9618 Pseudocode Guide 2027–2029.",

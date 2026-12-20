@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { IllustratedSlide, Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -109,28 +110,51 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>Explain how text is represented using a character set.</b></p><p className="question-source">Adapted from 9618/13 O/N 2025 · Q1(b)</p></>,
-        answer: <p>Each character has a <strong>unique code</strong>; each character in the text is replaced, in order, by its code and stored in binary. <em>[1 unique code; 1 sequential replacement]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Each character has a <strong>unique code</strong> <em>[1]</em></li>
+            <li>Each character in the text is replaced, in order, by its code and stored in binary. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-2",
         marks: 3,
         lines: 4,
         prompt: <><b>A supplied table gives A = 65, a = 97 and ! = 33.</b><p>Write each code as one 8-bit binary value.</p></>,
-        answer: <p><strong>A = 0100 0001</strong>, <strong>a = 0110 0001</strong>, <strong>! = 0010 0001</strong>. Convert the supplied denary values and retain the stated 8-bit width. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints note="Keep the specified 8-bit width.">
+            <li>A = 0100 0001 <em>[1]</em></li>
+            <li>a = 0110 0001 <em>[1]</em></li>
+            <li>! = 0010 0001 <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-3",
         marks: 3,
         lines: 3,
         prompt: <><b>Distinguish ASCII, extended ASCII and Unicode.</b></>,
-        answer: <p><strong>ASCII</strong> is a standard 7-bit set with 128 codes. <strong>Extended ASCII</strong> uses an 8th bit but has several incompatible variants. <strong>Unicode</strong> provides code points for characters from a far wider range of writing systems and symbols. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>ASCII</strong> is a standard 7-bit set with 128 codes. <em>[1]</em></li>
+            <li><strong>Extended ASCII</strong> uses an 8th bit but has several incompatible variants. <em>[1]</em></li>
+            <li><strong>Unicode</strong> provides code points for characters from a far wider range of writing systems and symbols. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-4",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain one reason Unicode is needed and correct this claim: “Unicode is always 16-bit.”</b></>,
-        answer: <p>ASCII cannot represent the full range of world scripts and symbols, so Unicode provides a much larger universal repertoire. Unicode is <strong>not one fixed-width encoding</strong>; encodings such as UTF-8 use a variable number of bytes. <em>[1 need; 1 correction]</em></p>,
+        answer: (
+          <MarkPoints note="1 mark for explaining the need for Unicode and 1 for correcting the claim">
+            <li>ASCII cannot represent the full range of world scripts and symbols, so Unicode provides a much larger universal repertoire.</li>
+            <li>Unicode is <strong>not one fixed-width encoding</strong></li>
+            <li>Encodings such as UTF-8 use a variable number of bytes.</li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -145,35 +169,64 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 4,
         prompt: <><b>Describe how a bitmapped image is encoded.</b></>,
-        answer: <p>The image is divided into a <strong>grid of pixels</strong>. A binary value is stored for the colour of <strong>each pixel</strong>, interpreted using a colour palette/model and metadata in the <strong>file header</strong>. <em>[1 grid/pixels; 1 binary colour values; 1 interpretation/header]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The image is divided into a <strong>grid of pixels</strong>. <em>[1]</em></li>
+            <li>A binary value stores the colour of <strong>each pixel</strong>. <em>[1]</em></li>
+            <li>The colour palette or model and metadata in the <strong>file header</strong> determine how those values are interpreted. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-6",
         marks: 3,
         lines: 3,
         prompt: <><b>State the maximum number of colours represented by colour depths of 1, 4 and 8 bits per pixel.</b></>,
-        answer: <p>Use <strong>2<sup>n</sup></strong>: 1 bit gives <strong>2</strong> colours; 4 bits gives <strong>16</strong>; 8 bits gives <strong>256</strong>. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Use <strong>2<sup>n</sup></strong>: 1 bit gives <strong>2</strong> colours <em>[1]</em></li>
+            <li>4 bits gives <strong>16</strong> <em>[1]</em></li>
+            <li>8 bits gives <strong>256</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-7",
         marks: 2,
         lines: 3,
         prompt: <><b>Distinguish image resolution from screen resolution.</b></>,
-        answer: <p><strong>Image resolution</strong> is the width × height in pixels stored for one image. <strong>Screen resolution</strong> is the width × height in pixels available on the display device. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>Image resolution</strong> is the width × height in pixels stored for one image. <em>[1]</em></li>
+            <li><strong>Screen resolution</strong> is the width × height in pixels available on the display device. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-8",
         marks: 2,
         lines: 3,
         prompt: <><b>Give two items of metadata that a bitmap file header may store.</b></>,
-        answer: <p>Any two suitable items, for example: <strong>image width/height</strong>, <strong>colour depth</strong>, file format/encoding method or colour-palette information. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints note="Any two suitable items · 1 mark each">
+            <li>Image width or height</li>
+            <li>Colour depth</li>
+            <li>File format or encoding method</li>
+            <li>Colour palette information</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-9",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain why magnifying a low-resolution bitmap can reveal a blocky edge.</b></>,
-        answer: <p>The image contains a <strong>fixed grid</strong> of pixels. Magnification makes each stored pixel cover a larger displayed area, so individual square pixels and stepped edges become visible. <em>[1 fixed pixels; 1 linked effect]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>The image contains a <strong>fixed grid</strong> of pixels. <em>[1]</em></li>
+            <li>Magnification makes each stored pixel cover a larger displayed area, so individual square pixels and stepped edges become visible. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -188,14 +241,27 @@ const homeworkSections: HomeworkSection[] = [
         marks: 4,
         lines: 4,
         prompt: <><b>An image changes from 800 × 600 at 8-bit colour to 1600 × 1200 at 24-bit colour.</b><p>Explain two effects on quality and two effects on uncompressed file size.</p></>,
-        answer: <p>More pixels can represent <strong>finer spatial detail</strong>; more bits per pixel can represent <strong>more colours/smoother colour changes</strong>. Pixel count becomes 4 times larger and colour depth 3 times larger, so the pixel data become <strong>12 times larger</strong>. Avoid claiming quality must improve if the source contains no extra detail. <em>[2 quality; 2 size]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks for image quality and 2 for file size">
+            <li>More pixels can represent <strong>finer spatial detail</strong>; more bits per pixel can represent <strong>more colours/smoother colour changes</strong>.</li>
+            <li>Pixel count becomes 4 times larger and colour depth 3 times larger, so the pixel data become <strong>12 times larger</strong>.</li>
+            <li>Avoid claiming quality must improve if the source contains no extra detail.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l4-11",
         marks: 4,
         lines: 4,
         prompt: <><b>A 32 × 16 monochrome icon uses 1 bit per pixel.</b><p>Calculate its raw pixel data in bits and bytes. Explain why the real file may be larger.</p></>,
-        answer: <p>32 × 16 × 1 = <strong>512 bits</strong>; 512 ÷ 8 = <strong>64 bytes</strong>. A real file also stores a <strong>file header/metadata</strong>. <em>[1 method; 1 bits; 1 bytes; 1 explanation]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>Method.</b> Multiply width × height × bits per pixel. <em>[1]</em></li>
+            <li><b>Bits.</b> 32 × 16 × 1 = <strong>512 bits</strong>. <em>[1]</em></li>
+            <li><b>Bytes.</b> 512 ÷ 8 = <strong>64 bytes</strong>. <em>[1]</em></li>
+            <li><b>File size.</b> A real file also stores a header with metadata. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -272,14 +338,20 @@ export default function Lesson04Client() {
       source: "Coursebook pp.15–16 · syllabus 1.1 · 9618/13 O/N 2025 Q1(c).",
       reference: "Textbook pp. 15–16",
       content: (
-        <article className="reading-slide">
+        <article className="reading-slide reading-compact">
           <h2>Can one message mix writing systems?</h2>
           <p>A student wants to send <strong>Hello, <span lang="zh">你好</span>, <bdi lang="ar">مرحبا</bdi></strong> in one message.</p>
-          <dl className="reading-list">
-            <div><dt>ASCII</dt><dd>Its 128 codes include English letters, digits, punctuation and controls. The Chinese and Arabic characters have no codes.</dd></div>
-            <div><dt>Extended ASCII</dt><dd>An eighth bit gives 256 positions. Different versions assign the extra positions to different characters.</dd></div>
-            <div><dt className="reading-second">Unicode</dt><dd>Each character has a unique number called a code point. One standard covers many writing systems and symbols.</dd></div>
-          </dl>
+          <table className="reading-comparison">
+            <thead><tr><th scope="col">Character</th><th scope="col">ASCII</th><th scope="col">Unicode code point</th></tr></thead>
+            <tbody>
+              {[..."H你م"].map((letter, i) => <tr key={letter}>
+                <th scope="row" lang={["en","zh","ar"][i]}>{letter}</th>
+                <td>{i === 0 ? "72" : "No code"}</td>
+                <td><strong className="reading-second">U+{letter.codePointAt(0)?.toString(16).toUpperCase().padStart(4,"0")}</strong></td>
+              </tr>)}
+            </tbody>
+          </table>
+          <p><strong>ASCII</strong> has 128 codes. Extended ASCII has 256, but the extra characters depend on the version. <strong className="reading-second">Unicode</strong> assigns a code point to each of these characters in one standard.</p>
           <p className="reading-note">An encoding such as UTF-8 specifies how to store the code points as bytes.</p>
         </article>
       ),
@@ -481,7 +553,12 @@ export default function Lesson04Client() {
       challenge={{
         id: "l4-challenge",
         prompt: <p>A bitmap uses 3 bits per pixel. Explain why exactly 7 colours can be used while one bit pattern remains unused.</p>,
-        answer: <p>Three bits give 2³ = <strong>8 possible codes</strong>. A palette may assign seven codes to colours and leave one code unused; colour depth states capacity, not a requirement to use every colour.</p>,
+        answer: (
+          <MarkPoints>
+            <li>Three bits give 2³ = <strong>8 possible codes</strong>.</li>
+            <li>A palette may assign seven codes to colours and leave one code unused; colour depth states capacity, not a requirement to use every colour.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

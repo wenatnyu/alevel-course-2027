@@ -86,7 +86,7 @@ const spec = {
       cues: [
         { label: "Rows C and D", text: "Consider the statement inside the block too." },
       ],
-      answer: "A assignment. B iteration. C assignment and iteration, as INPUT stores a value each time. D selection and assignment. E selection. Award one mark per fully correct row.",
+      answer: ["A → Assignment. [1]", "B → Iteration. [1]", "C → Assignment and iteration, as INPUT stores a value each time. [1]", "D → Selection and assignment. [1]", "E → Selection. [1]"],
     },
   ],
   retrieval: [
@@ -117,15 +117,15 @@ const spec = {
         title: "Names and values",
         subtitle: "Choose a name and type",
         questions: [
-          { prompt: "Define an algorithm.", answer: "A sequence of clearly defined steps that solves a problem.", marks: 2 },
+          { prompt: "Define an algorithm.", answer: ["The steps are clearly defined and ordered.", "Following them solves the problem."], marks: 2 },
           {
             prompt: "Explain why 7Days, Days Left and INPUT are unsuitable identifiers. Give one valid alternative for the first name.",
-            answer: "7Days starts with a digit. Days Left contains a space. INPUT is a keyword. Use DaysInWeek.",
+            answer: ["7Days starts with a digit.", "Days Left contains a space.", "INPUT is a keyword.", "Use DaysInWeek."],
             marks: 4,
           },
           {
             prompt: "A rectangle can have fractional dimensions. Make an identifier table for its length, width and area. Give each name, type and purpose.",
-            answer: "Length and Width are REAL inputs for the two dimensions. Area is the REAL output holding their product. Award one mark for each row and one for clearly separating inputs from the result.",
+            answer: ["Length → REAL input for the length. [1]", "Width → REAL input for the width. [1]", "Area → REAL output holding the product. [1]", "Clearly separate inputs from the result. [1]"],
             marks: 4,
             lines: 5,
           },
@@ -138,16 +138,16 @@ const spec = {
         questions: [
           {
             prompt: "Identify the input, processing and output when converting Celsius to Fahrenheit using F = C × 1.8 + 32.",
-            answer: "Input the Celsius temperature. Multiply it by 1.8 and add 32. Output the Fahrenheit result.",
+            answer: ["Input the Celsius temperature.", "Multiply it by 1.8 and add 32.", "Output the Fahrenheit result."],
             marks: 3,
           },
           {
             prompt: "Write pseudocode for the same conversion, including declarations.",
-            answer: "DECLARE Celsius : REAL\nDECLARE Fahrenheit : REAL\nINPUT Celsius\nFahrenheit ← Celsius * 1.8 + 32\nOUTPUT Fahrenheit",
+            answer: { checks: ["Declare the two real variables and read Celsius.", "Apply the conversion before displaying the Fahrenheit value."], code: "DECLARE Celsius : REAL\nDECLARE Fahrenheit : REAL\nINPUT Celsius\nFahrenheit ← Celsius * 1.8 + 32\nOUTPUT Fahrenheit" },
             marks: 5,
             lines: 5,
           },
-          { prompt: "Trace the conversion for 0 and 25 degrees Celsius.", answer: "0 gives 32.0 degrees Fahrenheit and 25 gives 77.0.", marks: 2 },
+          { prompt: "Trace the conversion for 0 and 25 degrees Celsius.", answer: ["0 °C → 32.0 °F", "25 °C → 77.0 °F"], marks: 2 },
         ],
       },
       {
@@ -157,14 +157,14 @@ const spec = {
         questions: [
           {
             prompt: "Give a variable name and type for each example. The category is \"Fruit\", sale date 20/02/2025, item cost 12.67 and availability TRUE.",
-            answer: "Category STRING, DateSold DATE, ItemCost REAL, ItemInStock BOOLEAN. Award one mark per correct pair.",
+            answer: ["Category → STRING [1]", "DateSold → DATE [1]", "ItemCost → REAL [1]", "ItemInStock → BOOLEAN [1]"],
             marks: 4,
             lines: 4,
             source: "9618/21 M/J 2025 Q1(a)",
           },
           {
             prompt: "For A–E, list all that apply in each extract. Choose from assignment, selection and iteration.\nA  Result ← CalculateTotal()\nB  WHILE IsClosed\nC  REPEAT\n      INPUT Value\n   UNTIL Sales[4] > Value\nD  IF Sales[Current] <= 150 THEN\n      Discount ← TRUE\n   ENDIF\nE  CASE OF Option",
-            answer: "A assignment. B iteration. C assignment and iteration, as INPUT stores a value each time. D selection and assignment. E selection. Award one mark per fully correct row.",
+            answer: ["A → Assignment. [1]", "B → Iteration. [1]", "C → Assignment and iteration, as INPUT stores a value each time. [1]", "D → Selection and assignment. [1]", "E → Selection. [1]"],
             marks: 5,
             lines: 5,
             source: "9618/21 M/J 2025 Q1(b)",

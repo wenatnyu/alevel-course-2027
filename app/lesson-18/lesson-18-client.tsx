@@ -2,33 +2,85 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { BusDiagram, PortExamples, WidthExample } from "../_components/cpu-diagrams";
 import "../_components/reading.css";
+import { CacheRead, CoreSchedule } from "../_components/as-visuals";
 import "../_components/cpu-diagrams.css";
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "The system bus", subtitle: "Name what each bus carries and its exam-model direction", marks: 10,
     questions: [
-      { id: "l18-1", marks: 6, lines: 5, prompt: <><b>Describe the address bus, data bus and control bus.</b><p>For each, state what it carries and its direction.</p></>, answer: <p><b>Address:</b> carries the address of a memory/I/O location from the CPU; unidirectional. <b>Data:</b> carries data/instructions between CPU, memory and I/O; bidirectional. <b>Control:</b> carries command, timing and status signals; bidirectional. <em>[2 each]</em></p> },
-      { id: "l18-2", marks: 4, lines: 4, prompt: <><b>Explain one effect of increasing address-bus width and one effect of increasing data-bus width.</b></>, answer: <p>An n-bit address bus can identify <b>2ⁿ locations</b>, so a wider address bus allows more memory locations to be addressed. A wider data bus transfers more bits in one operation, reducing the number of transfers for the same data and potentially increasing throughput. <em>[2 + 2]</em></p> },
+      { id: "l18-1", marks: 6, lines: 5, prompt: <><b>Describe the address bus, data bus and control bus.</b><p>For each, state what it carries and its direction.</p></>, answer: (
+        <MarkPoints>
+          <li><b>Address bus.</b> Carries a memory or I/O address from the CPU in one direction. <em>[2]</em></li>
+          <li><b>Data bus.</b> Carries data and instructions in both directions between the CPU, memory and I/O. <em>[2]</em></li>
+          <li><b>Control bus.</b> Carries command, timing and status signals in both directions. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l18-2", marks: 4, lines: 4, prompt: <><b>Explain one effect of increasing address-bus width and one effect of increasing data-bus width.</b></>, answer: (
+        <MarkPoints>
+          <li>An n-bit address bus can identify <b>2ⁿ locations</b>, so a wider address bus allows more memory locations to be addressed. <em>[2]</em></li>
+          <li>A wider data bus transfers more bits in one operation, reducing the number of transfers for the same data and potentially increasing throughput. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Performance and ports", subtitle: "Make a cause-and-effect link for every factor", marks: 10,
     questions: [
-      { id: "l18-3", marks: 4, lines: 4, prompt: <><b>Explain how clock speed and cache memory can affect computer performance.</b></>, answer: <p>A higher clock speed allows more F-E cycles each second, so more instructions/data may be processed. A larger/effective cache can hold more frequently used data/instructions close to the CPU, reducing access to slower RAM. <em>[2 each]</em></p> },
-      { id: "l18-4", marks: 3, lines: 3, prompt: <><b>Identify the most suitable syllabus port for each connection.</b><p>Digital monitor with sound · older analogue monitor · keyboard</p></>, answer: <p><b>HDMI</b> · <b>VGA</b> · <b>USB</b>. <em>[1 each]</em></p> },
-      { id: "l18-5", marks: 3, lines: 4, prompt: <><b>Explain why doubling the number of processor cores does not always double performance.</b></>, answer: <p>Software may not divide into parallel tasks; some instructions remain sequential; cores share resources such as cache/memory buses; another component may be the bottleneck. <em>[Any three]</em></p> },
+      { id: "l18-3", marks: 4, lines: 4, prompt: <><b>Explain how clock speed and cache memory can affect computer performance.</b></>, answer: (
+        <MarkPoints>
+          <li>A higher clock speed allows more F-E cycles each second, so more instructions/data may be processed. <em>[2]</em></li>
+          <li>A larger/effective cache can hold more frequently used data/instructions close to the CPU, reducing access to slower RAM. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l18-4", marks: 3, lines: 3, prompt: <><b>Identify the most suitable syllabus port for each connection.</b><p>Digital monitor with sound · older analogue monitor · keyboard</p></>, answer: (
+        <MarkPoints note="In order">
+          <li>HDMI <em>[1]</em></li>
+          <li>VGA <em>[1]</em></li>
+          <li>USB <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l18-5", marks: 3, lines: 4, prompt: <><b>Explain why doubling the number of processor cores does not always double performance.</b></>, answer: (
+        <MarkPoints note="Any three">
+          <li>Software may not divide into parallel tasks</li>
+          <li>Some instructions remain sequential</li>
+          <li>Cores share resources such as cache/memory buses</li>
+          <li>Another component may be the bottleneck.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Four recent mark-scheme patterns", marks: 10,
     questions: [
-      { id: "l18-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how the CU and system clock work together.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(i)</p></>, answer: <p>The clock produces timing signals; the CU uses each timing signal to synchronise processor activity by sending commands/signals along the control bus. <em>[2]</em></p> },
-      { id: "l18-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit of cache memory.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(b)</p></>, answer: <p>Cache is fast memory close to the CPU that stores frequently used data/instructions, so they can be accessed faster than from RAM. <em>[2 linked points]</em></p> },
-      { id: "l18-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how HDMI connects a peripheral.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(c)</p></>, answer: <p>HDMI can transmit digital audio and video through one cable and has high bandwidth; the data is sent as a stream of uncompressed digital signals. <em>[Any two]</em></p> },
-      { id: "l18-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain why a higher clock speed and a larger cache can improve performance.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q3(c)</p></>, answer: <p>Higher clock speed means more F-E cycles per second, allowing more instructions/data to be processed. Larger cache stores more frequently used instructions/data, reducing access to slower RAM. <em>[2 + 2]</em></p> },
+      { id: "l18-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how the CU and system clock work together.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(a)(i)</p></>, answer: (
+        <MarkPoints>
+          <li>The clock produces timing signals</li>
+          <li>The CU uses each timing signal to synchronise processor activity by sending commands/signals along the control bus.</li>
+        </MarkPoints>
+      ) },
+      { id: "l18-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe one benefit of cache memory.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(b)</p></>, answer: (
+        <MarkPoints>
+          <li>Cache stores frequently used instructions and data close to the CPU.</li>
+          <li>The processor can access them faster than it could from RAM.</li>
+        </MarkPoints>
+      ) },
+      { id: "l18-8", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how HDMI connects a peripheral.</b><p className="question-source">Adapted from 9618/13 M/J 2025 Q2(c)</p></>, answer: (
+        <MarkPoints note="Any two features">
+          <li>HDMI transmits digital audio and video over one cable.</li>
+          <li>It has high bandwidth.</li>
+          <li>It can carry uncompressed digital signals.</li>
+        </MarkPoints>
+      ) },
+      { id: "l18-9", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain why a higher clock speed and a larger cache can improve performance.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q3(c)</p></>, answer: (
+        <MarkPoints>
+          <li>Higher clock speed means more F-E cycles per second, allowing more instructions/data to be processed. <em>[2]</em></li>
+          <li>Larger cache stores more frequently used instructions/data, reducing access to slower RAM. <em>[2]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -124,10 +176,7 @@ export default function Lesson18Client() {
         <article className="reading-slide reading-compact">
           <h2>When do more cores help?</h2>
           <p>A <strong>core</strong> can execute its own instruction stream. Multiple cores can run independent tasks in parallel.</p>
-          <div className="reading-cases">
-            <section><h3>Resize four separate photos</h3><p>Four cores can each process a different photo. The work can finish sooner if the software divides it among them.</p></section>
-            <section><h3>Calculate a running balance</h3><p>Each update uses the previous result. These dependent steps run in order, so extra cores may sit idle.</p></section>
-          </div>
+          <CoreSchedule />
           <p className="reading-note">Cores may also have to share the same memory bus.</p>
         </article>
       ),
@@ -142,10 +191,7 @@ export default function Lesson18Client() {
         <article className="reading-slide reading-compact">
           <h2>How does cache reduce waiting?</h2>
           <p><strong>Cache</strong> is small, fast memory close to the CPU. It holds copies of frequently or recently used instructions and data.</p>
-          <div className="reading-cases">
-            <section><h3>First read of address 80</h3><p>If the word is missing from cache, the CPU waits for slower main memory. The system can keep a copy in cache.</p></section>
-            <section><h3>Next read of address 80</h3><p>If the copy is still present, the CPU reads it from cache. This saves a trip to main memory.</p></section>
-          </div>
+          <CacheRead />
           <p className="reading-note">A larger cache can keep more useful copies and reduce the average access time.</p>
         </article>
       ),
@@ -237,8 +283,10 @@ export default function Lesson18Client() {
           <p className="reading-question">Describe one benefit of cache memory. <strong>[2]</strong></p>
           <p className="reading-question">Explain how HDMI provides a connection to a peripheral. <strong>[2]</strong></p>
           <Reveal id="connections" visible={revealed.has("connections")} onToggle={toggleReveal}>
-            <p><strong>Cache</strong> stores frequently used instructions and data close to the CPU. Reading a cached copy is faster than reading from main memory.</p>
-            <p><strong>HDMI</strong> carries digital video and audio through a single high-bandwidth cable, for example to a television.</p>
+            <MarkPoints>
+              <li><strong>Cache</strong> stores frequently used instructions and data close to the CPU. Reading a cached copy is faster than reading from main memory.</li>
+              <li><strong>HDMI</strong> carries digital video and audio through a single high-bandwidth cable, for example to a television.</li>
+            </MarkPoints>
           </Reveal>
         </article>
       ),
@@ -267,7 +315,12 @@ export default function Lesson18Client() {
   ];
 
   const homework = <HomeworkSheet lessonNumber="18" title="Buses, Performance and Ports" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.83-86 / PDF pp.90-93 + PAPER 1" instructions="For every performance factor, write a cause-and-effect chain. For buses, always state both what is carried and the direction used in the Cambridge model. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
-    challenge={{ id: "l18-challenge", prompt: <p><Mark>CHALLENGE</Mark> A processor has a 24-bit address bus. How many distinct locations can it address, and why does this not state the amount of data transferred per operation?</p>, answer: <p><strong>2²⁴ = 16,777,216 locations.</strong> Address width selects locations; data transferred per operation depends on the separate data-bus width.</p> }}
+    challenge={{ id: "l18-challenge", prompt: <p><Mark>CHALLENGE</Mark> A processor has a 24-bit address bus. How many distinct locations can it address, and why does this not state the amount of data transferred per operation?</p>, answer: (
+      <MarkPoints>
+        <li><strong>2²⁴ = 16,777,216 locations.</strong> Address width selects locations</li>
+        <li>Data transferred per operation depends on the separate data-bus width.</li>
+      </MarkPoints>
+    ) }}
   />;
 
   return <LessonShell lessonNumber="18" minimal defaultCoreOnly

@@ -1,0 +1,34 @@
+.shade-example, .core-schedule, .dll-share, .cache-read { display: grid; gap: .55em; font-size: .95em; }
+.shade-example > div { display: grid; grid-template-columns: 7em repeat(8, 1fr); gap: 2px; align-items: center; }
+.shade-example span { text-align: center; font-size: .91em; padding: .43em 0; font-variant-numeric: tabular-nums; }
+.shade-example figcaption, .core-schedule caption { color: var(--subtle); font-size: .91em; text-align: left; }
+.as-demo-switch { display: flex; gap: 1.3em; flex-wrap: wrap; row-gap: .2em; }
+.as-demo-switch button, .dll-share button { min-height: 40px; cursor: pointer; font-size: .95em; }
+.as-demo-switch button[aria-pressed=true] { font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
+.core-schedule table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.core-schedule :is(td,th) { border-bottom: 1px solid var(--hairline); text-align: center; padding: .25em; }
+.core-schedule th { color: var(--heading); }
+.core-schedule td { color: var(--subtle); }
+.core-schedule td[data-busy=true] { background: #e6f4f0; color: #006457; font-weight: 550; }
+.dll-share { text-align: center; gap: .32em; }
+.dll-share svg { width: min(640px, 100%); height: auto; margin: auto; color: var(--heading); }
+.dll-programs { display: flex; justify-content: space-around; width: min(640px, 100%); margin: auto; }
+.dll-programs > span, .cache-flow > span { flex: 1; color: var(--accent); font-weight: 600; }
+.dll-programs small, .cache-flow small { color: var(--type); display: block; font-size: .91em; font-weight: 400; }
+.dll-share p { color: var(--teal); }
+.dll-share p[data-available=false] { color: var(--warm); }
+.dll-share button { justify-self: center; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.dll-share figcaption { text-align: left; }
+.cache-flow { display: flex; gap: 2.6em; margin-block: .65em; }
+.cache-flow span { position: relative; text-align: center; }
+.cache-flow span + span::before { content: "→"; position: absolute; left: -1.3em; top: 50%; font-size: 1.5em; transform: translate(-50%,-50%); color: var(--teal); }
+.cache-flow span[data-idle=true]::before { content: "×"; }
+.cache-flow span[data-idle=true], .cache-flow span[data-idle=true] small { color: var(--subtle); }
+@media (max-width: 700px) {
+  .cache-flow { flex-direction: column; gap: 2em; }
+  .cache-flow span + span::before { content: "↓"; left: 50%; top: -.68em; }
+  .shade-example > div { grid-template-columns: repeat(8, 1fr); }
+  .shade-example strong { grid-column: 1 / -1; }
+  .shade-example span { font-size: 15px; }
+  .core-schedule :is(td,th) { font-size: 15px; padding: .36em .08em; }
+}

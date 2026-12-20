@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -94,21 +95,38 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) State one difference between a tebibyte and a gigabyte. [1]</b></p><p><b>(b) State one difference between a kibibyte and a kilobyte. [1]</b></p><p className="question-source">Adapted from 9618/11 O/N 2024 Q1(a) + 9618/11 M/J 2023 Q3(d)(i)</p></>,
-        answer: <p><b>(a)</b> A tebibyte uses the binary scale (2<sup>40</sup> bytes / 1024 GiB), whereas a gigabyte uses the decimal scale (10<sup>9</sup> bytes). <b>(b)</b> A kibibyte is 1024 bytes; a kilobyte is 1000 bytes. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> A tebibyte uses the binary scale (2<sup>40</sup> bytes / 1024 GiB), whereas a gigabyte uses the decimal scale (10<sup>9</sup> bytes). <em>[1]</em></li>
+            <li><b>(b)</b> A kibibyte is 1024 bytes; a kilobyte is 1000 bytes. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-2",
         marks: 4,
         lines: 3,
         prompt: <><b>Complete the four facts.</b><p>1 kB = ___ B &nbsp; · &nbsp; 1 KiB = ___ B &nbsp; · &nbsp; 1 MB = ___ B &nbsp; · &nbsp; 1 MiB = ___ B</p></>,
-        answer: <p><strong>1,000 B; 1,024 B; 1,000,000 B; 1,048,576 B.</strong> <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>1 kB = 1,000 B <em>[1]</em></li>
+            <li>1 KiB = 1,024 B <em>[1]</em></li>
+            <li>1 MB = 1,000,000 B <em>[1]</em></li>
+            <li>1 MiB = 1,048,576 B <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-3",
         marks: 2,
         lines: 2,
         prompt: <><b>Explain the difference between b and B in a data quantity.</b><p>Then state how many bits are in one byte.</p></>,
-        answer: <p>Lower-case <strong>b means bit</strong>; upper-case <strong>B means byte</strong>. One byte contains <strong>8 bits</strong>. <em>[1 distinction; 1 relationship]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Lower-case <strong>b</strong> means bit and upper-case <strong>B</strong> means byte. <em>[1]</em></li>
+            <li>One byte contains <strong>8 bits</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -123,35 +141,62 @@ const homeworkSections: HomeworkSection[] = [
         marks: 2,
         lines: 3,
         prompt: <><b>Convert 34,560 B to KiB.</b><p>Show the divisor and give an exact answer.</p></>,
-        answer: <p>34,560 ÷ 1,024 = <strong>33.75 KiB</strong>. <em>[1 correct divisor; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Divide the byte count by <strong>1,024</strong> to get KiB. <em>[1]</em></li>
+            <li>34,560 ÷ 1,024 = <strong>33.75 KiB</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-5",
         marks: 3,
         lines: 3,
         prompt: <><b>Convert 3,456,000 B to MiB.</b><p>Give the answer to three decimal places.</p></>,
-        answer: <p>3,456,000 ÷ 1,024² = 3.295898… = <strong>3.296 MiB</strong>. <em>[1 multiplier; 1 calculation; 1 rounding]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>One MiB is 1,024² = 1,048,576 B. <em>[1]</em></li>
+            <li>3,456,000 ÷ 1,048,576 = 3.295898… MiB. <em>[1]</em></li>
+            <li>Round to <strong>3.296 MiB</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-6",
         marks: 3,
         lines: 3,
         prompt: <><b>A device has 4 GiB free. How many complete 2.4 MiB files will fit?</b><p>Show the common-unit conversion and round in the correct direction.</p></>,
-        answer: <p>4 GiB = 4 × 1,024 = 4,096 MiB. 4,096 ÷ 2.4 = 1,706.666… so <strong>1,706 complete files</strong> fit. Always round down for complete files. <em>[1 + 1 + 1]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>4 GiB = 4 × 1,024 = 4,096 MiB. <em>[1]</em></li>
+            <li>4,096 ÷ 2.4 = 1,706.666… so <strong>1,706 complete files</strong> fit. <em>[1]</em></li>
+            <li>Always round down for complete files. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-7",
         marks: 4,
         lines: 4,
         prompt: <><b>Convert 5.5 MiB to (a) KiB and (b) bytes.</b></>,
-        answer: <p><b>(a)</b> 5.5 × 1,024 = <strong>5,632 KiB</strong>. <b>(b)</b> 5.5 × 1,024² = <strong>5,767,168 B</strong>. <em>[2 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> 5.5 × 1,024 = <strong>5,632 KiB</strong>. <em>[2]</em></li>
+            <li><b>(b)</b> 5.5 × 1,024² = <strong>5,767,168 B</strong>. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-8",
         marks: 2,
         lines: 2,
         prompt: <><b>Complete two recent-paper style conversions.</b><p>(a) 3 KiB = ___ B &nbsp;&nbsp; (b) 2 TB = ___ GB</p></>,
-        answer: <p><b>(a)</b> <strong>3,072 B</strong>. <b>(b)</b> <strong>2,000 GB</strong>. The first uses the binary family; the second uses the decimal family. <em>[1 each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> <strong>3,072 B</strong>. <em>[1]</em></li>
+            <li><b>(b)</b> <strong>2,000 GB</strong>. The first uses the binary family; the second uses the decimal family. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -166,21 +211,40 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 3,
         prompt: <><b>Which quantity is largest: 0.3 MB, 3 MiB, 3,300 kB or 3,300 KiB?</b><p>Show enough working to justify the choice.</p></>,
-        answer: <p>0.3 MB = 300,000 B; 3 MiB = 3,145,728 B; 3,300 kB = 3,300,000 B; 3,300 KiB = 3,379,200 B. Therefore <strong>3,300 KiB</strong> is largest. <em>[2 normalisation; 1 choice]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks for converting to a common unit and 1 for choosing the largest value">
+            <li>0.3 MB = 300,000 B</li>
+            <li>3 MiB = 3,145,728 B</li>
+            <li>3,300 kB = 3,300,000 B</li>
+            <li>3,300 KiB = 3,379,200 B.</li>
+            <li>Therefore <strong>3,300 KiB</strong> is largest.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-10",
         marks: 3,
         lines: 3,
         prompt: <><b>A drive is advertised as 500 GB. Express this capacity in GiB.</b><p>Explain why the numerical value shown by an operating system may be smaller.</p></>,
-        answer: <p>500 GB = 500,000,000,000 B. Divide by 1,073,741,824 to obtain <strong>about 465.66 GiB</strong>. The byte capacity has not disappeared; the displayed number is smaller because GiB is a larger unit than GB. <em>[2 calculation; 1 explanation]</em></p>,
+        answer: (
+          <MarkPoints note="2 marks for the calculation and 1 for the explanation">
+            <li>500 GB = 500,000,000,000 B.</li>
+            <li>Divide by 1,073,741,824 to obtain <strong>about 465.66 GiB</strong>.</li>
+            <li>The byte capacity has not disappeared; the displayed number is smaller because GiB is a larger unit than GB.</li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l2-11",
         marks: 2,
         lines: 3,
         prompt: <><Mark>BRIDGE TO SYLLABUS 1.2</Mark> <b>A 2,048 × 1,024 image uses 10 bits per pixel. Calculate its size in MiB.</b></>,
-        answer: <p>(2,048 × 1,024 × 10) ÷ 8 = 2,621,440 B. Divide by 1,048,576: <strong>2.5 MiB</strong>. <em>[1 bit-to-byte conversion; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>(2,048 × 1,024 × 10) ÷ 8 = 2,621,440 B. <em>[1]</em></li>
+            <li>Divide by 1,048,576: <strong>2.5 MiB</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -477,7 +541,13 @@ export default function Lesson02Client() {
       challenge={{
         id: "l2-challenge",
         prompt: <p>By how many bytes is 3 GiB larger than 3 GB? Show both byte values before subtracting.</p>,
-        answer: <p>3 GiB = 3 × 1,073,741,824 = 3,221,225,472 B. 3 GB = 3,000,000,000 B. Difference = <strong>221,225,472 B</strong>.</p>,
+        answer: (
+          <MarkPoints>
+            <li>3 GiB = 3 × 1,073,741,824 = 3,221,225,472 B.</li>
+            <li>3 GB = 3,000,000,000 B.</li>
+            <li>Difference = <strong>221,225,472 B</strong>.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

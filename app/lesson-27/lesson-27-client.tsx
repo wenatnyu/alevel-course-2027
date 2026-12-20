@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { Choices, Listing, Sequence, StepControls } from "../_components/software-tools";
 import "../_components/reading.css";
 import "../_components/software.css";
@@ -54,25 +55,88 @@ const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Three translators", subtitle: "Describe the input, process and output of each translator", marks: 10,
     questions: [
-      { id: "l27-1", marks: 3, lines: 3, prompt: <><b>Describe the purpose of an assembler.</b></>, answer: <p>An assembler translates a program written in assembly language into machine/object code. Mnemonic opcodes are replaced by binary opcodes and symbolic labels/addresses are resolved. There is generally a one-to-one relationship between assembly instructions and machine instructions. <em>[any 3]</em></p> },
-      { id: "l27-2", marks: 4, lines: 4, prompt: <><b>Describe how a compiler translates a high-level-language program.</b></>, answer: <p>It analyses/translates the complete source program. It reports translation errors. A fatal syntax error prevents a successful build. If translation succeeds, object code is produced and can be linked with required library code to form an executable. <em>[4]</em></p> },
-      { id: "l27-3", marks: 3, lines: 3, prompt: <><b>Describe how an interpreter processes a program containing an error.</b></>, answer: <p>It translates and executes one statement at a time. At the erroneous statement it stops and reports the error. The programmer can correct it immediately and continue/restart; no standalone executable is produced. <em>[any 3]</em></p> },
+      { id: "l27-1", marks: 3, lines: 3, prompt: <><b>Describe the purpose of an assembler.</b></>, answer: (
+        <MarkPoints note="Any 3 points">
+          <li>An assembler translates a program written in assembly language into machine/object code.</li>
+          <li>Mnemonic opcodes are replaced by binary opcodes and symbolic labels/addresses are resolved.</li>
+          <li>There is generally a one-to-one relationship between assembly instructions and machine instructions.</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-2", marks: 4, lines: 4, prompt: <><b>Describe how a compiler translates a high-level-language program.</b></>, answer: (
+        <MarkPoints>
+          <li>It analyses/translates the complete source program.</li>
+          <li>It reports translation errors.</li>
+          <li>A fatal syntax error prevents a successful build.</li>
+          <li>If translation succeeds, object code is produced and can be linked with required library code to form an executable.</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-3", marks: 3, lines: 3, prompt: <><b>Describe how an interpreter processes a program containing an error.</b></>, answer: (
+        <MarkPoints note="Any 3 points">
+          <li>It translates and executes one statement at a time.</li>
+          <li>At the erroneous statement it stops and reports the error.</li>
+          <li>The programmer can correct it immediately and continue/restart</li>
+          <li>No standalone executable is produced.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Choose and combine", subtitle: "Use development, distribution and Java clues", marks: 10,
     questions: [
-      { id: "l27-4", marks: 4, lines: 4, prompt: <><b>Justify using an interpreter while an unfinished program is being developed.</b></>, answer: <p>An interpreter can run a partially completed section; reports an error when its statement is reached; allows immediate/real-time correction; can continue from that point; avoids waiting for the whole source program to compile after every small change. <em>[any 4]</em></p> },
-      { id: "l27-5", marks: 3, lines: 3, prompt: <><b>Give three reasons to compile a completed, tested program before distribution.</b></>, answer: <p>A native executable typically runs faster than repeated interpretation of the same source; users do not need the source code; users do not need the compiler at runtime; the programmer&apos;s source is less exposed; repeated runs do not translate the source again. <em>[any 3]</em></p> },
-      { id: "l27-6", marks: 3, lines: 3, prompt: <><b>Explain how Java uses both compilation and a virtual machine.</b></>, answer: <p>Java source is compiled into platform-independent Java bytecode. A Java Virtual Machine designed for the host platform loads and executes/translates that bytecode. Therefore the same bytecode can run on different systems that have a compatible JVM. <em>[3]</em></p> },
+      { id: "l27-4", marks: 4, lines: 4, prompt: <><b>Justify using an interpreter while an unfinished program is being developed.</b></>, answer: (
+        <MarkPoints note="Any 4 points">
+          <li>An interpreter can run a partially completed section</li>
+          <li>Reports an error when its statement is reached</li>
+          <li>Allows immediate/real-time correction</li>
+          <li>Can continue from that point</li>
+          <li>Avoids waiting for the whole source program to compile after every small change.</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-5", marks: 3, lines: 3, prompt: <><b>Give three reasons to compile a completed, tested program before distribution.</b></>, answer: (
+        <MarkPoints note="Any 3 points">
+          <li>A native executable typically runs faster than repeated interpretation of the same source</li>
+          <li>Users do not need the source code</li>
+          <li>Users do not need the compiler at runtime</li>
+          <li>The programmer&apos;s source is less exposed</li>
+          <li>Repeated runs do not translate the source again.</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-6", marks: 3, lines: 3, prompt: <><b>Explain how Java uses both compilation and a virtual machine.</b></>, answer: (
+        <MarkPoints>
+          <li>Java source is compiled into platform-independent Java bytecode.</li>
+          <li>A Java Virtual Machine designed for the host platform loads and executes/translates that bytecode.</li>
+          <li>Therefore the same bytecode can run on different systems that have a compatible JVM.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Recent compiler/interpreter forms and mark-scheme language", marks: 10,
     questions: [
-      { id: "l27-7", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the description.</b><p>A successful native build produces ______ that runs without the ______. An interpreter reaches an erroneous line, then ______; the programmer can correct it ______.</p><p className="question-source">Adapted from 9618/13 M/J 2025 Q3(a)</p></>, answer: <p><strong>an executable file, source code, stops, immediately.</strong> <em>[1 each]</em></p> },
-      { id: "l27-8", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a programmer can first use an interpreter and then a compiler during development.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q10(a)</p></>, answer: <p><strong>Interpreter:</strong> use while writing to test/debug incomplete code because errors are identified one at a time and can be corrected immediately. <strong>Compiler:</strong> use after completion to create an executable for repeated use/distribution, without exposing the source. <em>[max 2 per translator]</em></p> },
-      { id: "l27-9", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two disadvantages of a compiler compared with an interpreter during program development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(a)</p></>, answer: <p>Any two: a large program takes time to compile; it must be recompiled after changes; it cannot run while errors remain; errors cannot be corrected in real time; one error may trigger misleading further errors; partial code is harder to test. <em>[2]</em></p> },
+      { id: "l27-7", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Complete the description.</b><p>A successful native build produces ______ that runs without the ______. An interpreter reaches an erroneous line, then ______; the programmer can correct it ______.</p><p className="question-source">Adapted from 9618/13 M/J 2025 Q3(a)</p></>, answer: (
+        <MarkPoints note="In order · 1 mark per blank">
+          <li>An executable file</li>
+          <li>Source code</li>
+          <li>Stops</li>
+          <li>Immediately</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-8", marks: 4, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Explain how a programmer can first use an interpreter and then a compiler during development.</b><p className="question-source">Adapted from 9618/12 O/N 2025 Q10(a)</p></>, answer: (
+        <MarkPoints note="Max 2 per translator">
+          <li><strong>Interpreter:</strong> use while writing to test/debug incomplete code because errors are identified one at a time and can be corrected immediately.</li>
+          <li><strong>Compiler:</strong> use after completion to create an executable for repeated use/distribution, without exposing the source.</li>
+        </MarkPoints>
+      ) },
+      { id: "l27-9", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>State two disadvantages of a compiler compared with an interpreter during program development.</b><p className="question-source">Adapted from 9618/13 O/N 2025 Q8(a)</p></>, answer: (
+        <MarkPoints note="Any two">
+          <li>a large program takes time to compile</li>
+          <li>It must be recompiled after changes</li>
+          <li>It cannot run while errors remain</li>
+          <li>Errors cannot be corrected in real time</li>
+          <li>One error may trigger misleading further errors</li>
+          <li>Partial code is harder to test.</li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -311,7 +375,13 @@ export default function Lesson27Client() {
       challenge={{
         id: "l27-challenge",
         prompt: <p><Mark>CHALLENGE</Mark> A team develops one Java application for three operating systems. Explain why bytecode improves portability but does not remove the need for platform-specific system software.</p>,
-        answer: <p>The Java compiler produces the same platform-independent bytecode for distribution. Each operating system/processor combination still needs its own compatible JVM. That JVM is platform-specific software that translates or executes the bytecode using the host system&apos;s services and instructions.</p>,
+        answer: (
+          <MarkPoints>
+            <li>The Java compiler produces the same platform-independent bytecode for distribution.</li>
+            <li>Each operating system/processor combination still needs its own compatible JVM.</li>
+            <li>That JVM is platform-specific software that translates or executes the bytecode using the host system&apos;s services and instructions.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );

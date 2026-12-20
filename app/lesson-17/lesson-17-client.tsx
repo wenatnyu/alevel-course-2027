@@ -2,32 +2,87 @@
 
 import { HomeworkSheet, LessonShell, Mark, type HomeworkSection, type SlideData } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import { CycleTrace, IndexExample, MemoryRead, ProcessorPaths } from "../_components/cpu-diagrams";
 import "../_components/reading.css";
+import { PhotoSlide } from "../_components/device-photos";
 import "../_components/cpu-diagrams.css";
 
 const homeworkSections: HomeworkSection[] = [
   {
     code: "A", title: "Architecture and components", subtitle: "Use stored-program language and state precise roles", marks: 10,
     questions: [
-      { id: "l17-1", marks: 4, lines: 4, prompt: <><b>State four features of the basic Von Neumann model.</b></>, answer: <p>One processor/CPU; processor has direct access to memory; instructions and data are stored in the same memory; a program is stored as instructions; instructions are normally executed sequentially unless control flow changes. <em>[Any four, 1 each]</em></p> },
-      { id: "l17-2", marks: 6, lines: 5, prompt: <><b>Explain the roles of the CU, ALU, system clock and IAS.</b></>, answer: <p><b>CU:</b> decodes instructions and sends control signals to coordinate components. <b>ALU:</b> performs arithmetic and logical operations. <b>Clock:</b> supplies timing pulses that synchronise processor activity. <b>IAS:</b> fast, volatile storage holding programs, instructions and data currently in use. <em>[6 linked points]</em></p> },
+      { id: "l17-1", marks: 4, lines: 4, prompt: <><b>State four features of the basic Von Neumann model.</b></>, answer: (
+        <MarkPoints note="Any four, 1 each">
+          <li>One processor/CPU</li>
+          <li>Processor has direct access to memory</li>
+          <li>Instructions and data are stored in the same memory</li>
+          <li>a program is stored as instructions</li>
+          <li>Instructions are normally executed sequentially unless control flow changes.</li>
+        </MarkPoints>
+      ) },
+      { id: "l17-2", marks: 6, lines: 5, prompt: <><b>Explain the roles of the CU, ALU, system clock and IAS.</b></>, answer: (
+        <MarkPoints note="6 linked points">
+          <li><b>CU:</b> decodes instructions and sends control signals to coordinate components.</li>
+          <li><b>ALU:</b> performs arithmetic and logical operations.</li>
+          <li><b>Clock:</b> supplies timing pulses that synchronise processor activity.</li>
+          <li><b>IAS:</b> fast, volatile storage holding programs, instructions and data currently in use.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "B", title: "Register roles", subtitle: "Name the register, then say exactly what it holds", marks: 10,
     questions: [
-      { id: "l17-3", marks: 7, lines: 5, prompt: <><b>State the role of each register.</b><p>PC · MAR · MDR · CIR · ACC · IX · Status Register</p></>, answer: <p><b>PC:</b> address of next instruction. <b>MAR:</b> address currently accessed. <b>MDR:</b> data/instruction read from or written to that address. <b>CIR:</b> current instruction being decoded/executed. <b>ACC:</b> value/result used by the ALU. <b>IX:</b> value added to an address for indexed addressing. <b>Status:</b> individual condition flags. <em>[1 each]</em></p> },
-      { id: "l17-4", marks: 3, lines: 3, prompt: <><b>Distinguish a general-purpose register from a special-purpose register and give one suitable example of each.</b></>, answer: <p>A general-purpose register can hold working data/results for different operations, for example the <b>ACC in the syllabus instruction model</b>. A special-purpose register has a defined control/data-transfer role, for example PC, MAR, MDR, CIR or Status Register. <em>[1 distinction; 1 each example]</em></p> },
+      { id: "l17-3", marks: 7, lines: 5, prompt: <><b>State the role of each register.</b><p>PC · MAR · MDR · CIR · ACC · IX · Status Register</p></>, answer: (
+        <MarkPoints>
+          <li><b>PC:</b> address of next instruction. <em>[1]</em></li>
+          <li><b>MAR:</b> address currently accessed. <em>[1]</em></li>
+          <li><b>MDR:</b> data/instruction read from or written to that address. <em>[1]</em></li>
+          <li><b>CIR:</b> current instruction being decoded/executed. <em>[1]</em></li>
+          <li><b>ACC:</b> value/result used by the ALU. <em>[1]</em></li>
+          <li><b>IX:</b> value added to an address for indexed addressing. <em>[1]</em></li>
+          <li><b>Status:</b> individual condition flags. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l17-4", marks: 3, lines: 3, prompt: <><b>Distinguish a general-purpose register from a special-purpose register and give one suitable example of each.</b></>, answer: (
+        <MarkPoints note="1 mark for the distinction and 1 for each example">
+          <li>A general-purpose register can hold working data/results for different operations, for example the <b>ACC in the syllabus instruction model</b>.</li>
+          <li>A special-purpose register has a defined control/data-transfer role, for example PC, MAR, MDR, CIR or Status Register.</li>
+        </MarkPoints>
+      ) },
     ],
   },
   {
     code: "C", title: "Paper 1 practice", subtitle: "Recent Cambridge wording, concisely adapted", marks: 10,
     questions: [
-      { id: "l17-5", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Correct these three statements.</b><p>PC stores the next instruction. CU sends signals on the data bus. MDR transfers data to the address held in MAR.</p><p className="question-source">Adapted from 9618/12 M/J 2025 Q1(a)</p></>, answer: <p>PC stores the <b>address</b> of the next instruction. CU sends control signals on the <b>control bus</b>. MDR <b>holds</b> data read from, or to be written to, the address held in MAR. <em>[1 each]</em></p> },
-      { id: "l17-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the Immediate Access Store.</b><p className="question-source">Adapted from 9618/11 O/N 2023 Q5(b)</p></>, answer: <p>It is fast, volatile storage that holds data, instructions and programs currently in use. <em>[Any two valid points]</em></p> },
-      { id: "l17-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the roles of ACC and CIR.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q6(a)</p></>, answer: <p><b>ACC:</b> stores a value before/after an ALU operation. <b>CIR:</b> stores the instruction currently being decoded/executed. <em>[1 each]</em></p> },
-      { id: "l17-8", marks: 3, lines: 4, prompt: <><b>An instruction is stored at memory address 240.</b><p>Name the three registers that successively hold 240, the fetched instruction and then the instruction being decoded.</p></>, answer: <p><b>MAR</b> holds 240; <b>MDR</b> holds the instruction read from memory; <b>CIR</b> holds it while decoding/execution. <em>[1 each]</em></p> },
+      { id: "l17-5", marks: 3, lines: 4, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Correct these three statements.</b><p>PC stores the next instruction. CU sends signals on the data bus. MDR transfers data to the address held in MAR.</p><p className="question-source">Adapted from 9618/12 M/J 2025 Q1(a)</p></>, answer: (
+        <MarkPoints>
+          <li>PC stores the <b>address</b> of the next instruction. <em>[1]</em></li>
+          <li>CU sends control signals on the <b>control bus</b>. <em>[1]</em></li>
+          <li>MDR <b>holds</b> data read from, or to be written to, the address held in MAR. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l17-6", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the Immediate Access Store.</b><p className="question-source">Adapted from 9618/11 O/N 2023 Q5(b)</p></>, answer: (
+        <MarkPoints note="Any two valid points">
+          <li>It offers fast access.</li>
+          <li>It is volatile.</li>
+          <li>It holds data, instructions and programs currently in use.</li>
+        </MarkPoints>
+      ) },
+      { id: "l17-7", marks: 2, lines: 3, prompt: <><Mark>PAST PAPER PRACTICE</Mark> <b>Describe the roles of ACC and CIR.</b><p className="question-source">Adapted from 9618/11 O/N 2025 Q6(a)</p></>, answer: (
+        <MarkPoints>
+          <li><b>ACC:</b> stores a value before/after an ALU operation. <em>[1]</em></li>
+          <li><b>CIR:</b> stores the instruction currently being decoded/executed. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
+      { id: "l17-8", marks: 3, lines: 4, prompt: <><b>An instruction is stored at memory address 240.</b><p>Name the three registers that successively hold 240, the fetched instruction and then the instruction being decoded.</p></>, answer: (
+        <MarkPoints>
+          <li><b>MAR</b> holds 240 <em>[1]</em></li>
+          <li><b>MDR</b> holds the instruction read from memory <em>[1]</em></li>
+          <li><b>CIR</b> holds it while decoding/execution. <em>[1]</em></li>
+        </MarkPoints>
+      ) },
     ],
   },
 ];
@@ -56,15 +111,14 @@ export default function Lesson17Client() {
       source: "Coursebook, printed p. 81.",
       reference: "Textbook p. 81",
       content: (
-        <article className="reading-slide">
-          <h2>The stored-program concept</h2>
+        <PhotoSlide key="processor" device="processor" title="The stored-program concept" back="Stored program">
           <p>In the basic <strong>Von Neumann model</strong>, one central processing unit (CPU) has direct access to memory. The same memory holds <strong>program instructions</strong> and <strong className="reading-second">data</strong>.</p>
           <dl className="reading-list">
             <div><dt>Program</dt><dd>A program is a sequence of instructions stored in memory.</dd></div>
             <div><dt>Order</dt><dd>The CPU normally executes instructions in sequence. A jump can change which instruction comes next.</dd></div>
             <div><dt>Reuse</dt><dd>Loading a different program changes the task the same hardware performs.</dd></div>
           </dl>
-        </article>
+        </PhotoSlide>
       ),
     },
     {
@@ -241,7 +295,10 @@ export default function Lesson17Client() {
           <h2>Name a register and give its role</h2>
           <p className="reading-question">Apart from PC, MAR and MDR, <b>name</b> a register used in the fetch–execute cycle and <b>describe</b> its role. <strong>[2]</strong></p>
           <Reveal id="register" visible={revealed.has("register")} onToggle={toggleReveal}>
-            <p><strong>Current Instruction Register (CIR)</strong> earns the name mark. It holds the instruction while the CPU decodes and executes it.</p>
+            <MarkPoints>
+              <li>Name the <strong>Current Instruction Register (CIR)</strong>.</li>
+              <li>It holds the instruction while the CPU decodes and executes it.</li>
+            </MarkPoints>
             <p className="reading-note">In our example the instruction is ADD 80. Its address is 240.</p>
           </Reveal>
         </article>
@@ -270,7 +327,13 @@ export default function Lesson17Client() {
   ];
 
   const homework = <HomeworkSheet lessonNumber="17" title="Von Neumann Architecture and Registers" marks={30} minutes={45} syllabusLabel="SYLLABUS 4.1 · p.19" sourceLabel="TEXTBOOK CH.5 · PRINTED pp.80-83 / PDF pp.87-90 + PAPER 1" instructions="Use one precise role per mark. Where a question asks what a register stores, name the item and distinguish an address from the contents at that address. Past-paper prompts are concise adaptations with original references." sections={homeworkSections}
-    challenge={{ id: "l17-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why PC and MAR can temporarily contain the same value but still have different roles.</p>, answer: <p>During fetch, the next-instruction address is copied from PC to MAR. PC identifies the program sequence and is then incremented or changed by a jump; MAR identifies the memory location currently being accessed.</p> }}
+    challenge={{ id: "l17-challenge", prompt: <p><Mark>CHALLENGE</Mark> Explain why PC and MAR can temporarily contain the same value but still have different roles.</p>, answer: (
+      <MarkPoints>
+        <li>During fetch, the next-instruction address is copied from PC to MAR.</li>
+        <li>PC identifies the program sequence and is then incremented or changed by a jump</li>
+        <li>MAR identifies the memory location currently being accessed.</li>
+      </MarkPoints>
+    ) }}
   />;
 
   return <LessonShell lessonNumber="17" minimal defaultCoreOnly

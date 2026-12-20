@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { HomeworkSheet, LessonShell, Mark, type HomeworkQuestion, type HomeworkSection, type SlideData } from "./lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "./reading-tools";
-import { Code, Copy, Steps, Terms, PaperTask, type PaperLessonSpec, type PaperQuestion } from "./paper-tools";
+import { Code, Copy, Steps, Terms, PaperTask, PaperAnswer, type PaperLessonSpec, type PaperQuestion } from "./paper-tools";
 import { A2_PREVIEW_CATALOG, buildA2LessonLinks } from "../_data/a2-course";
 import { Chapter13Lab } from "./ch13-labs";
 import { Chapter14Lab, Chapter14Figure } from "./ch14-labs";
@@ -14,10 +14,12 @@ import { Chapter18Graph, Chapter18Lab, Chapter18Figure } from "./ch18-labs";
 import { ScoreLab, ScoreFigure, LabFiles } from "./score-practice";
 import { Chapter19Lab, Chapter19Figure } from "./ch19-labs";
 import { Chapter20Lab, Chapter20Figure } from "./ch20-labs";
+import { ApplicationExample, DataWordExample } from "./a2-examples";
 import "./reading.css";
 import "./software.css";
 import "./paper-two-reading.css";
 import "./paper-three-reading.css";
+import "./a2-examples.css";
 
 export type PaperThreeLessonSpec = PaperLessonSpec<"13" | "14" | "15" | "16" | "17" | "18" | "19" | "20">;
 
@@ -35,6 +37,7 @@ const labs = {
   "16": Chapter16Lab, "17": Chapter17Lab, "18": Chapter18Lab, "19": Chapter19Lab, "20": Chapter20Lab,
 };
 const figures = {
+  "13": DataWordExample,
   "14": Chapter14Figure, "15": Chapter15Figure, "16": Chapter16Figure, "17": Chapter17Figure,
   "18": Chapter18Figure, "19": Chapter19Figure, "20": Chapter20Figure,
 };
@@ -145,7 +148,7 @@ function homeworkSections(spec: PaperThreeLessonSpec): HomeworkSection[] {
         {spec.chapter === "15" && <Chapter15Solution lesson={spec.lessonNumber} source={q.source} corners={q.workspace === "map-abcd"} />}
         {q.workspace === "grammar" && <ExpressionSolution />}
         {(q.workspace === "jk" || q.workspace === "full-adder") && <LogicWorkspace kind={q.workspace} solved />}
-        <Copy text={q.answer} />
+        <PaperAnswer value={q.answer} />
       </>,
     })),
   }));
@@ -157,7 +160,7 @@ export function PaperThreeLesson({ spec }: { spec: PaperThreeLessonSpec }) {
   const isLab = lesson === "P01";
   const papersLabel = isLab ? "PAPER 4" : ["19", "20"].includes(spec.chapter) ? "PAPERS 3 & 4" : "PAPER 3";
   const Lab = isLab ? ScoreLab : labs[spec.chapter];
-  const Figure = isLab ? ScoreFigure : spec.chapter === "13" ? null : figures[spec.chapter];
+  const Figure = isLab ? ScoreFigure : figures[spec.chapter];
   const book = spec.textbook.replace(/^TEXTBOOK CH\.\S+ · /i, "Textbook ").replace("pp.", "pp. ");
   const height = extractHeights[lesson];
   const width = 1467;
@@ -183,7 +186,7 @@ export function PaperThreeLesson({ spec }: { spec: PaperThreeLessonSpec }) {
     return task("paper" + i, "Paper " + paperNumber(item.source) + " practice · " + item.marks.toLowerCase(), item.prompt,
       <Terms items={item.cues} />, <>
         {spec.chapter === "15" && <Chapter15Solution lesson={lesson} source={item.source} />}
-        <Copy text={item.answer} />
+        <PaperAnswer value={item.answer} />
       </>, lesson === "23" && <Chapter18Graph source={item.source} />);
   }
 
@@ -226,7 +229,7 @@ export function PaperThreeLesson({ spec }: { spec: PaperThreeLessonSpec }) {
       content: slide(<>
         <h2>{model.title}</h2>
         <div className={"paper-model" + (model.caption ? " paper-visual" : model.code.split("\n").length > 10 ? " paper-long" : "")}>
-          {model.caption && Figure
+          {model.caption
             ? <figure aria-label={model.caption}>
                 <Figure lesson={lesson} />
               </figure>
@@ -264,7 +267,10 @@ export function PaperThreeLesson({ spec }: { spec: PaperThreeLessonSpec }) {
       time: "6 min · cumulative 37", core: true, focus: application[lesson], prompt: spec.objectives.at(-1) ?? spec.title, source: book,
       content: slide(<>
         <h2>{application[lesson]}</h2>
-        <Terms items={spec.concepts.slice(3)} />
+        <div className="a2-application">
+          <ApplicationExample lesson={lesson} />
+          <Terms items={spec.concepts.slice(3)} />
+        </div>
       </>),
     },
     {
@@ -343,7 +349,7 @@ export function PaperThreeLesson({ spec }: { spec: PaperThreeLessonSpec }) {
         syllabusLabel={"SYLLABUS " + spec.syllabus + " · " + papersLabel} sourceLabel={spec.textbook}
         instructions={homework.instructions} sections={homeworkSections(spec)}
         challenge={{ id: "a2-" + lesson + "-challenge", prompt: <Copy text={homework.challenge.prompt} />,
-          answer: <Copy text={homework.challenge.answer} /> }} />
+          answer: <PaperAnswer value={homework.challenge.answer} /> }} />
     </>}
   />;
 }

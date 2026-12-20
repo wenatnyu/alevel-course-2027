@@ -9,6 +9,7 @@ import {
   type SlideData,
 } from "../_components/lesson-shell";
 import { Reveal, SyllabusExtract, useReveals } from "../_components/reading-tools";
+import { MarkPoints } from "../_components/mark-points";
 import "../_components/reading.css";
 import "./visuals.css";
 
@@ -97,21 +98,37 @@ const homeworkSections: HomeworkSection[] = [
         marks: 3,
         lines: 3,
         prompt: <><b>Define each term.</b><p>(a) bit &nbsp;&nbsp; (b) nibble &nbsp;&nbsp; (c) byte</p></>,
-        answer: <p><b>(a)</b> A bit is one binary digit. <b>(b)</b> A nibble is four bits. <b>(c)</b> A byte is eight bits. <em>[1 mark each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> A bit is one binary digit. <em>[1]</em></li>
+            <li><b>(b)</b> A nibble is four bits. <em>[1]</em></li>
+            <li><b>(c)</b> A byte is eight bits. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-2",
         marks: 3,
         lines: 3,
         prompt: <><Mark>PAST PAPER · ADAPTED</Mark><p><b>(a) Convert the unsigned binary integer 110001100111 into hexadecimal. [1]</b></p><p><b>(b) Convert A04<sub>16</sub> into denary. Show working. [2]</b></p><p className="question-source">Adapted from 9618/11 O/N 2024 Q1(b)(i) + 9618/12 M/J 2023 Q4(c)</p></>,
-        answer: <p><b>(a)</b> Group into nibbles: 1100 0110 0111 = <strong>C67<sub>16</sub></strong>. <b>(b)</b> 10×16² + 0×16 + 4 = 2560 + 4 = <strong>2564<sub>10</sub></strong>. <em>[1 + 2]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> Group into nibbles: 1100 0110 0111 = <strong>C67<sub>16</sub></strong>. <em>[1]</em></li>
+            <li><b>(b)</b> 10×16² + 0×16 + 4 = 2560 + 4 = <strong>2564<sub>10</sub></strong>. <em>[2]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-3",
         marks: 2,
         lines: 2,
         prompt: <><b>State the range of an 8-bit unsigned integer.</b><p>Give both the minimum and maximum values.</p></>,
-        answer: <p><strong>0 to 255</strong>, inclusive. <em>[1 minimum; 1 maximum]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Minimum → <strong>0</strong> <em>[1]</em></li>
+            <li>Maximum → <strong>255</strong> <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -126,21 +143,43 @@ const homeworkSections: HomeworkSection[] = [
         marks: 6,
         lines: 4,
         prompt: <><b>Coursebook Task 1.01 — complete all six conversions.</b><p>Denary → hexadecimal: (a) 96 &nbsp; (b) 215 &nbsp; (c) 374</p><p>Hexadecimal → denary: (d) B4 &nbsp; (e) FF &nbsp; (f) 3A2C</p></>,
-        answer: <p><b>(a)</b> 60<sub>16</sub> &nbsp; <b>(b)</b> D7<sub>16</sub> &nbsp; <b>(c)</b> 176<sub>16</sub> &nbsp; <b>(d)</b> 180<sub>10</sub> &nbsp; <b>(e)</b> 255<sub>10</sub> &nbsp; <b>(f)</b> 14892<sub>10</sub>. <em>[1 mark each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> 60<sub>16</sub> <em>[1]</em></li>
+            <li><b>(b)</b> D7<sub>16</sub> <em>[1]</em></li>
+            <li><b>(c)</b> 176<sub>16</sub> <em>[1]</em></li>
+            <li><b>(d)</b> 180<sub>10</sub> <em>[1]</em></li>
+            <li><b>(e)</b> 255<sub>10</sub> <em>[1]</em></li>
+            <li><b>(f)</b> 14892<sub>10</sub>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-5",
         marks: 4,
         lines: 4,
         prompt: <><b>Use successive division by 2 to convert 246<sub>10</sub> to binary.</b><p>Show the remainder at every stage and state how the remainders are read.</p></>,
-        answer: <p>Remainders from the divisions are 0, 1, 1, 0, 1, 1, 1, 1. Read them <strong>from bottom to top</strong>: <strong>11110110<sub>2</sub></strong>. <em>[2 valid division stages; 1 order; 1 answer]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Divide 246 by 2 repeatedly. The quotients are 123, 61, 30, 15, 7, 3, 1 and 0. The remainders are 0, 1, 1, 0, 1, 1, 1 and 1. <em>[2]</em></li>
+            <li>Read the remainders <strong>from bottom to top</strong>. <em>[1]</em></li>
+            <li>The result is <strong>11110110<sub>2</sub></strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-6",
         marks: 4,
         lines: 4,
         prompt: <><b>Convert between binary and hexadecimal.</b><p>(a) 01101101<sub>2</sub> → hex &nbsp;&nbsp; (b) 10101011<sub>2</sub> → hex</p><p>(c) F05<sub>16</sub> → binary &nbsp;&nbsp; (d) 3C<sub>16</sub> → binary</p></>,
-        answer: <p><b>(a)</b> 6D &nbsp;&nbsp; <b>(b)</b> AB &nbsp;&nbsp; <b>(c)</b> 1111 0000 0101 &nbsp;&nbsp; <b>(d)</b> 0011 1100. <em>[1 mark each]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)</b> 6D <em>[1]</em></li>
+            <li><b>(b)</b> AB <em>[1]</em></li>
+            <li><b>(c)</b> 1111 0000 0101 <em>[1]</em></li>
+            <li><b>(d)</b> 0011 1100. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
     ],
   },
@@ -155,14 +194,25 @@ const homeworkSections: HomeworkSection[] = [
         marks: 5,
         lines: 4,
         prompt: <><b>Coursebook Exam-style Question 1 — two successive bytes are 10010101 00110011.</b><p>(a)(i) Calculate the unsigned denary value. [2]</p><p>(a)(ii) Calculate the hexadecimal value. [2] &nbsp; (b) Give one use of hexadecimal representation. [1]</p></>,
-        answer: <p><b>(a)(i)</b> <strong>38195<sub>10</sub></strong>. <b>(a)(ii)</b> <strong>9533<sub>16</sub></strong>. <b>(b)</b> memory dump. <em>[2 + 2 + 1]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li><b>(a)(i)</b> <strong>38195<sub>10</sub></strong>. <em>[2]</em></li>
+            <li><b>(a)(ii)</b> <strong>9533<sub>16</sub></strong>. <em>[2]</em></li>
+            <li><b>(b)</b> memory dump. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-8",
         marks: 2,
         lines: 3,
         prompt: <><b>Explain why the maximum unsigned value in 8 bits is 255, not 256.</b></>,
-        answer: <p>Eight bits give <strong>2⁸ = 256 different patterns</strong>. The unsigned range begins at zero, so the largest value is <strong>2⁸ − 1 = 255</strong>. <em>[1 pattern count; 1 link to zero-based range]</em></p>,
+        answer: (
+          <MarkPoints>
+            <li>Eight bits give <strong>2⁸ = 256 different patterns</strong>. <em>[1]</em></li>
+            <li>The unsigned range begins at zero, so the largest value is <strong>2⁸ − 1 = 255</strong>. <em>[1]</em></li>
+          </MarkPoints>
+        ),
       },
       {
         id: "l1-9",
@@ -464,7 +514,12 @@ export default function Lesson01Client() {
       challenge={{
         id: "l1-challenge",
         prompt: <p>What is the minimum number of unsigned bits needed to represent 1000<sub>10</sub>? Justify your answer using a range.</p>,
-        answer: <p><strong>10 bits.</strong> The 9-bit maximum, 2⁹ − 1 = 511, is too small. The 10-bit maximum, 2¹⁰ − 1 = 1023, includes 1000.</p>,
+        answer: (
+          <MarkPoints>
+            <li><strong>10 bits.</strong> The 9-bit maximum, 2⁹ − 1 = 511, is too small.</li>
+            <li>The 10-bit maximum, 2¹⁰ − 1 = 1023, includes 1000.</li>
+          </MarkPoints>
+        ),
       }}
     />
   );
