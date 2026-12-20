@@ -38,6 +38,19 @@ test("emits a course directory with project-relative resource links", async () =
   assert.ok(a2.includes('href="/alevel-course-2027/a2/lab-01/?view=homework"'));
 });
 
+test("security lessons load their stylesheet and only preload published modules", async () => {
+  for (const n of [29, 30, 31, 32]) {
+    const html = await readFile(new URL(`lesson-${n}/index.html`, outputRoot), "utf8");
+    assert.match(html, /rel="stylesheet" href="[^"]*security-reading\.[^"]+\.css"/);
+    const preloads = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)];
+    assert.ok(preloads.some(([, url]) => url.includes(`lesson-${n}-client`)));
+    for (const [, url] of preloads) {
+      assert.ok(url.startsWith(siteUrl + "/_next/"), url);
+      await access(new URL(url.slice(siteUrl.length + 1), outputRoot));
+    }
+  }
+});
+
 test("reading decks in Chapters 1–12 link to their own syllabus image under the Pages project path", async () => {
   for (let n = 1; n <= 63; n++) {
     const lesson = String(n).padStart(2, "0");

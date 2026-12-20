@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,17 +17,25 @@ async function collectHtmlFiles(directory) {
   return files;
 }
 
-const routeFiles = (await collectHtmlFiles(outputRoot)).filter((filePath) => {
+// vinext can leave a modulepreload for a CSS-only chunk after Vite drops
+// its empty JS file. Keep the stylesheet and all emitted JS preloads.
+const chunks = new Set(await readdir(join(outputRoot, "_next/static/chunks")));
+const preload = /<link rel="modulepreload" href="[^"]*\/_next\/static\/chunks\/([^"/]+\.js)"[^>]*>/g;
+let routes = 0;
+for (const filePath of await collectHtmlFiles(outputRoot)) {
   const name = basename(filePath);
-  return name !== "index.html" && name !== "404.html" && name !== "500.html" && !name.startsWith("_");
-});
-
-for (const filePath of routeFiles) {
+  const html = await readFile(filePath, "utf8");
+  const output = html.replace(preload, (tag, chunk) => chunks.has(chunk) ? tag : "");
+  if (["index.html", "404.html", "500.html"].includes(name) || name.startsWith("_")) {
+    if (output !== html) await writeFile(filePath, output);
+    continue;
+  }
   const routePath = relative(outputRoot, filePath).replace(/\.html$/, "");
   const indexPath = join(outputRoot, routePath, "index.html");
   await mkdir(dirname(indexPath), { recursive: true });
-  await copyFile(filePath, indexPath);
+  await writeFile(indexPath, output);
   await rm(filePath);
+  routes++;
 }
 
-console.log(`Prepared ${routeFiles.length} nested GitHub Pages routes.`);
+console.log(`Prepared ${routes} nested GitHub Pages routes.`);
